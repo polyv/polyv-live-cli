@@ -1,6 +1,6 @@
 # 命令索引
 
-由 `polyv-live-cli@1.7.0` 的命令树生成，不要手工编辑。命令变动后运行 `node scripts/generate-skill-command-index.mjs polyv-live-cli` 重新生成。用于快速定位命令路径。执行前仍必须运行对应 `--help` 校验参数。
+由 `polyv-live-cli@1.8.0` 的命令树生成，不要手工编辑。命令变动后运行 `node scripts/generate-skill-command-index.mjs polyv-live-cli` 重新生成。用于快速定位命令路径。执行前仍必须运行对应 `--help` 校验参数。
 
 本文档和其它 reference 中的 `<CLI>` 表示 `npx --yes polyv-live-cli@latest`。
 
