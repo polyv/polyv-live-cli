@@ -442,7 +442,7 @@ export function registerStatisticsCommands(program: Command): void {
     ));
 
   statisticsCmd.command('viewlog-v1')
-    .description('Get V1 viewlog records')
+    .description('deprecated: use statistics viewlog-v2')
     .requiredOption('-c, --channel-id <channelId>', 'channel ID')
     .requiredOption('--current-day <date>', 'query date (yyyy-MM-dd)', validateDateFormat)
     .option('--user-id <id>', 'account user ID; defaults to configured userId')

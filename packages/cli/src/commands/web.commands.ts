@@ -175,7 +175,7 @@ export function registerWebCommands(program: Command): void {
     .action((options) => withWebHandler(program, handler => handler.listTuwen(options)));
 
   const donateCmd = webCmd.command('donate').description('Watch page donate APIs');
-  addOutput(donateCmd.command('get').description('Get donate settings')
+  addOutput(donateCmd.command('get').description('Get donate settings (V3 API, the old console model; see donate config get)')
     .option('-c, --channel-id <id>', 'channel ID; omit for global settings'))
     .action((options) => withWebHandler(program, handler => handler.getDonate(options)));
 
