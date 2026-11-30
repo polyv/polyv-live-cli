@@ -19,6 +19,7 @@
 
 - 回放列表、详情、标题、排序、开关、删除：`playback`
 - 录制设置、录制文件、合并、转码、断点续录：`record`
+- 研讨会要不要自动录制：`channel seminar-record get|update`（创建时是 `channel create --scene seminar --record-mode auto|manual`，见 `channel-management.md`）
 - 文档、课件、多媒体资源关联：`document`
 - 场次、场次外部 ID、场次回放/统计关联：`session`
 - 素材库、素材分类、素材标签：`material`
