@@ -146,7 +146,14 @@ When implementing new features, use the project-maintained API indexes first, th
 pnpm api:inventory && pnpm cli:inventory && pnpm api:drift
 ```
 
-The generators rewrite a file only when its content changes, so an unchanged week leaves `git status` clean. `pnpm api:drift` prints new endpoints, parameter changes on existing endpoints with the CLI call sites, and the endpoints that no command uses yet.
+The generators rewrite a file only when its content changes, so an unchanged week leaves `git status` clean. `pnpm api:drift` prints new endpoints, parameter changes on existing endpoints with the CLI call sites, and the endpoints that no command uses yet. An endpoint that several docs describe is listed once.
+
+**API versions.** The docs describe one function under more than one version, such as `/live/v3/channel/basic/create` and `/live/v4/channel/create`. The CLI uses the latest version only. `api-inventory.json` keeps the highest version of a function and records the older ones under `supersededApis` when the docs title the versions alike. `pnpm api:drift` prints two checks after that:
+
+- `CLI calls to a version the docs supersede`. It must stay at 0.
+- `Functions the inventory lists under more than one version`. The docs titled or filed these versions apart, so the inventory kept both. Decide per function which one the CLI keeps.
+
+When a new record replaces an older version that a command still calls, move that command to the newer version. Do not add a second command for the same function.
 
 A parameter change in the report does not mean that the CLI lacks the parameter. Read the options that the CLI service passes at the printed `file:line`. Do not search for an option by the parameter name, because the two often differ: `maxViewer` is `--max-viewers`.
 

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildReport, diffInventories, diffParams, parseArgs } from './report-api-drift.mjs';
+import { buildReport, diffInventories, diffParams, oldVersionUsages, parseArgs, versionGroups } from './report-api-drift.mjs';
 
 const param = (name, extra = {}) => ({ group: '', name, required: 'false', type: 'String', desc: '', ...extra });
+// A record has the fields the inventory writes: the id is the method and the path.
 const api = (id, requestParams, extra = {}) => ({
   id,
+  method: id.slice(0, id.indexOf(' ')),
+  path: id.slice(id.indexOf(' ') + 1),
   sourceDoc: `docs/${id}.md`,
   module: id.split('/')[2],
   sdk: { implemented: false },
@@ -159,9 +162,9 @@ test('the report names the baseline, lists each class of drift with its CLI call
   assert.equal(report.count, 2);
   assert.match(text, /base:    HEAD:docs\/api-reference\/api-inventory\.json, generated 2026-06-01T00:00:00\.000Z, 1 APIs/);
   assert.match(text, /current: docs\/api-reference\/api-inventory\.json, generated 2026-06-08T00:00:00\.000Z, 2 APIs/);
-  assert.match(text, /## New endpoints \(1\)\nsdk  cli  endpoint  source doc\nN    N    GET \/live\/new  docs\/GET \/live\/new\.md/);
+  assert.match(text, /## New endpoints \(1 endpoint, 1 doc\)\nsdk  cli  endpoint  source doc\nN    N    GET \/live\/new  docs\/GET \/live\/new\.md/);
   assert.match(text, /### GET \/live\/a  \(docs\/GET \/live\/a\.md\)\nCLI: packages\/cli\/src\/services\/a\.ts:12\n  \+ added  String  required=false  新增参数/);
-  assert.match(text, /## Endpoints no CLI command uses yet \(1, cumulative\)\nchannel \(1\)\nN    N    GET \/live\/new/);
+  assert.match(text, /## Endpoints no CLI command uses yet \(1 endpoint, cumulative\)\nchannel \(1\)\nN    N    GET \/live\/new/);
 });
 
 test('without drift the report says so and counts nothing', () => {
@@ -191,4 +194,114 @@ test('every value option lands under the name the script reads', () => {
   assert.deepEqual(parseArgs([]), {});
   assert.throws(() => parseArgs(['--base-ref']), Error);
   assert.throws(() => parseArgs(['--bogus', 'x']), Error);
+});
+
+test('an endpoint documented twice is listed once, with its other docs', () => {
+  const base = { generatedAt: '2026-12-01T00:00:00.000Z', apis: [] };
+  const current = {
+    generatedAt: '2026-12-08T00:00:00.000Z',
+    apis: [
+      api('GET /live/v4/user/package-resource/get', [], { sourceDoc: 'a.md', module: 'user' }),
+      api('GET /live/v4/user/package-resource/get', [], { sourceDoc: 'b.md', module: 'user' })
+    ]
+  };
+  const cliInventory = { apis: [], unmatchedUsages: [] };
+
+  const text = buildReport({
+    base,
+    baseLabel: 'HEAD',
+    current,
+    currentLabel: 'working copy',
+    drift: diffInventories(base, current, cliInventory),
+    cliInventory
+  }).text;
+
+  assert.match(
+    text,
+    /## New endpoints \(1 endpoint, 2 docs\)\nsdk  cli  endpoint  source doc\nN    N    GET \/live\/v4\/user\/package-resource\/get  a\.md\n           also documented in b\.md/
+  );
+  assert.match(
+    text,
+    /## Endpoints no CLI command uses yet \(1 endpoint, cumulative\)\nuser \(1\)\nN    N    GET \/live\/v4\/user\/package-resource\/get  a\.md\n           also documented in b\.md/
+  );
+});
+
+test('a new record that replaces an older version says so, and names the command still on the old version', () => {
+  const newer = api('POST /live/v5/channel/create', [], {
+    sourceDoc: 'v5/channel/create.md',
+    module: 'v5',
+    supersededBy: [{ title: '创建频道', version: 4, method: 'POST', path: '/live/v4/channel/create', sourceDoc: 'v4/channel/create.md' }]
+  });
+  const base = { generatedAt: '2026-12-01T00:00:00.000Z', apis: [] };
+  const current = {
+    generatedAt: '2026-12-08T00:00:00.000Z',
+    apis: [newer],
+    supersededApis: [
+      {
+        title: '创建频道',
+        version: 4,
+        method: 'POST',
+        path: '/live/v4/channel/create',
+        sourceDoc: 'v4/channel/create.md',
+        replacedBy: 'v5/channel/create.md'
+      }
+    ]
+  };
+  const cliInventory = {
+    apis: [cli('POST /live/v5/channel/create', false)],
+    unmatchedUsages: [
+      { usageType: 'sdk-service', method: 'POST', normalizedPath: '/live/v4/channel/create', file: 'packages/cli/src/services/channel.service.sdk.ts', line: 78 },
+      { usageType: 'sdk-service', method: 'POST', normalizedPath: '/live/v3/other', file: 'other.ts', line: 1 },
+      { usageType: 'sdk-unresolved' }
+    ]
+  };
+
+  const text = buildReport({
+    base,
+    baseLabel: 'HEAD',
+    current,
+    currentLabel: 'working copy',
+    drift: diffInventories(base, current, cliInventory),
+    cliInventory
+  }).text;
+
+  assert.match(text, /N    N    POST \/live\/v5\/channel\/create  v5\/channel\/create\.md\n           replaces v4 POST \/live\/v4\/channel\/create \(v4\/channel\/create\.md\)\n           the CLI still calls an old version at packages\/cli\/src\/services\/channel\.service\.sdk\.ts:78: move that command to the newer version/);
+  assert.match(
+    text,
+    /## CLI calls to a version the docs supersede \(1\)\nv4  POST \/live\/v4\/channel\/create  packages\/cli\/src\/services\/channel\.service\.sdk\.ts:78  replaced by v5\/channel\/create\.md/
+  );
+  assert.doesNotMatch(text, /\/live\/v3\/other/);
+});
+
+test('functions listed under more than one version are grouped, same-version duplicates are not', () => {
+  const v1 = api('GET /live/v1/statistics/{param}/viewlog', [], { version: 1 });
+  const v2 = api('GET /live/v2/statistics/{param}/viewlog', [], { version: 2 });
+  const twice = api('GET /live/v3/channel/pptRecord/get-setting', [], { version: 3, sourceDoc: 'a.md' });
+  const twiceAgain = { ...twice, sourceDoc: 'b.md' };
+  const other = api('GET /live/v3/channel/pptRecord/setting', [], { version: 3 });
+
+  assert.deepEqual(
+    versionGroups([v1, v2, twice, twiceAgain, other]).map((group) => [group.key, group.records.map((record) => record.version)]),
+    [['GET /live/v*/statistics/{param}/viewlog', [1, 2]]]
+  );
+});
+
+test('with no drift the report still prints the backlog and the version checks', () => {
+  const inventory = { generatedAt: '2026-06-01T00:00:00.000Z', apis: [api('GET /live/a', [param('x')], { version: 3 })] };
+  const cliInventory = { apis: [cli('GET /live/a', false)], unmatchedUsages: [] };
+
+  const report = buildReport({
+    base: inventory,
+    baseLabel: 'HEAD',
+    current: inventory,
+    currentLabel: 'working copy',
+    drift: diffInventories(inventory, inventory, cliInventory),
+    cliInventory
+  });
+
+  assert.equal(report.count, 0);
+  assert.match(report.text, /No drift\./);
+  assert.match(report.text, /## CLI calls to a version the docs supersede \(0\)/);
+  assert.match(report.text, /## Functions the inventory lists under more than one version \(0\)/);
+  assert.match(report.text, /## Endpoints no CLI command uses yet \(1 endpoint, cumulative\)/);
 });

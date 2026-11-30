@@ -169,7 +169,7 @@ function endpointHost(endpoint) {
   return bareHost ? bareHost[1].toLowerCase() : '';
 }
 
-function normalizeEndpointPath(pathValue) {
+export function normalizeEndpointPath(pathValue) {
   const rawPath = pathValue
     .replace(/^https?:\/\/[^/]+/i, '')
     .replace(/^\/\/[^/]+/i, '')
