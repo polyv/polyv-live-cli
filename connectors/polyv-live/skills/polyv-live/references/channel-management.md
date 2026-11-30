@@ -250,6 +250,8 @@
 
 大班课、活动营销、企业培训、双师课、导播没有创建时的录制设置，录制由推流客户端发起。`--record-mode` 只对 `seminar` 生效，`--is-record` 和 `--small-class-size-limit` 只对 `smallclass` 生效，用在别的场景会报错。
 
+小班课的班型和录制开关创建后没有公开接口可以读回：`channel get`、`channel list`、`channel basic-list` 都不返回这两个字段，班型只体现在频道的连麦人数（`linkMicLimit`）上。
+
 ### 直播间图标和直播封面
 
 ```bash
