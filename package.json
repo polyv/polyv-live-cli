@@ -15,6 +15,7 @@
     "skill:check": "POLYV_SKILL_CHECK_CLI=local node scripts/check-skill-regression.mjs",
     "skill:check:latest": "POLYV_SKILL_CHECK_CLI=latest node scripts/check-skill-regression.mjs",
     "skill:command-index": "node scripts/generate-skill-command-index.mjs",
+    "skill:command-index:check": "node scripts/generate-skill-command-index.mjs --check",
     "skill:sync": "node scripts/sync-packaged-skills.mjs",
     "skill:sync:check": "node scripts/sync-packaged-skills.mjs --check",
     "expert:check": "node scripts/check-workbuddy-expert.mjs experts/polyv-live-ops && node scripts/check-workbuddy-expert.mjs experts/polyv-vod-ops",

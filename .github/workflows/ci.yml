@@ -52,6 +52,9 @@ jobs:
       - name: Check AI Agent skill regression
         run: pnpm skill:check
 
+      - name: Check skill command indexes are up to date
+        run: pnpm skill:command-index:check
+
       - name: Check packaged skill copies are up to date
         run: pnpm skill:sync:check
 
