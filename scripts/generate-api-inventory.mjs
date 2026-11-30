@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveGeneratedAt, writeIfChanged } from './lib/stable-inventory-output.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const defaultApiDocsRoot = resolve(repoRoot, '../document-center/docs/live/api');
@@ -18,7 +19,8 @@ const outputDir = resolve(repoRoot, 'docs/api-reference');
 const inventoryMarkdownPath = resolve(outputDir, 'API_INVENTORY.md');
 const inventoryJsonPath = resolve(outputDir, 'api-inventory.json');
 const sdkServicesRoot = resolve(repoRoot, 'packages/sdk/src/services');
-const commonRequiredParams = new Set(['appId', 'sign', 'timestamp', 'signatureNonce', 'signatureMethod']);
+const commonParams = new Set(['appId', 'sign', 'timestamp', 'signatureNonce', 'signatureMethod']);
+const requiredValuePattern = /^(是|yes|true|required|必填)$/i;
 
 const moduleLabels = {
   account: '账号与财务',
@@ -206,73 +208,112 @@ function extractDescription(markdown, title) {
   return lines[0] || title;
 }
 
-function extractRequiredParams(markdown) {
-  const sections = [
-    extractSection(markdown, ['请求参数描述', '请求参数', 'Query请求参数']),
-    extractSection(markdown, ['请求体参数描述', '请求体参数', 'Body请求参数'])
-  ].filter(Boolean);
+// The docs mark request parameters with a heading of level 3 or above, or with a bold label,
+// and the zone ends at the next such heading. Inside an open zone, a deeper heading such as
+// `ReceiveInfo参数描述`, or a bare class name such as `EXT`, names a nested object.
+const sectionLabelPattern = /^(#{1,3})\s+(.+)$|^\s*(?:[-*]\s+)?\*\*(.+?)\*\*\s*[:：]?\s*$/;
+const nestedHeadingPattern = /^(#{4,6})\s+(.+)$|^<h([4-6])[^>]*>.*?<span>([^<]+)<\/span>/i;
+const nestedObjectPattern = /^(.+?)(?:参数描述|字段描述|参数说明|字段说明)\s*[:：]?$/;
+const requestZonePattern = /参数|body|入参|query/i;
+const nonRequestZonePattern = /响应|返回|出参|示例|限制/;
+const topLevelRequestLabelPattern = /^(?:url\s*)?请求(?:体)?(?:\s*\(.*\))?|^body\b|^post\s+form-data/i;
+const bareDescriptionLabelPattern = /^(?:参数描述|字段描述|参数说明|字段说明)\s*[:：]?$/;
 
-  if (sections.length === 0) {
-    sections.push(markdown);
-  }
-
-  const required = new Set();
-
-  for (const section of sections) {
-    const tables = extractMarkdownTables(section);
-
-    for (const rows of tables) {
-      if (rows.length < 2) continue;
-
-      const headers = rows[0]
-        .split('|')
-        .slice(1, -1)
-        .map((header) => stripMarkdown(header).toLowerCase());
-      const nameIndex = headers.findIndex((header) => /参数名|字段名|名称|name|key/.test(header));
-      const requiredIndex = headers.findIndex((header) => /必选|必填|是否必须|required/.test(header));
-
-      if (nameIndex === -1 || requiredIndex === -1) continue;
-
-      for (const row of rows.slice(2)) {
-        if (/^\|\s*:?-{3,}:?\s*\|/.test(row)) continue;
-
-        const cells = row
-          .split('|')
-          .slice(1, -1)
-          .map(stripMarkdown);
-        const name = cells[nameIndex];
-        const isRequired = cells[requiredIndex];
-
-        if (name && !commonRequiredParams.has(name) && /^(是|yes|true|required|必填)$/i.test(isRequired)) {
-          required.add(name);
-        }
-      }
-    }
-  }
-
-  return [...required].sort((left, right) => left.localeCompare(right));
+function stripHeadingNumber(value) {
+  return stripMarkdown(value).replace(/^\d+[.、．\s]+/, '').trim();
 }
 
-function extractMarkdownTables(section) {
-  const tables = [];
-  let current = [];
+function parseParamTable(lines) {
+  if (lines.length < 2) return [];
 
-  for (const rawLine of section.split('\n')) {
-    const line = rawLine.trim();
+  const rows = lines.map((line) => line.split('|').slice(1).map((cell) => stripMarkdown(cell ?? '')));
+  const headers = rows[0].map((header) => header.toLowerCase());
+  const nameIndex = headers.findIndex((header) => /参数名|字段名|名称|name|key/.test(header));
+  if (nameIndex === -1) return [];
 
-    if (line.startsWith('|') && line.endsWith('|')) {
-      current.push(line);
-      continue;
+  const requiredIndex = headers.findIndex((header) => /必选|必填|是否必须|required/.test(header));
+  const typeIndex = headers.findIndex((header) => /类型|type/.test(header));
+  const descIndex = headers.findIndex((header) => /说明|描述|desc/.test(header));
+  const cellOrEmpty = (row, index) => (index === -1 ? '' : row[index] ?? '');
+
+  return rows
+    .slice(1)
+    .filter((row) => !/^:?-{3,}:?$/.test(cellOrEmpty(row, nameIndex)))
+    .map((row) => ({
+      name: cellOrEmpty(row, nameIndex),
+      required: cellOrEmpty(row, requiredIndex),
+      type: cellOrEmpty(row, typeIndex),
+      desc: cellOrEmpty(row, descIndex)
+    }));
+}
+
+export function extractRequestParams(markdown) {
+  const params = new Map();
+  let inRequestZone = false;
+  let nestedPath = [];
+  let tableLines = [];
+
+  const flushTable = () => {
+    const group = nestedPath.map((entry) => entry.name).join('.');
+    for (const param of parseParamTable(tableLines)) {
+      const key = `${group}.${param.name}`;
+      if (param.name && param.name !== '-' && !params.has(key)) params.set(key, { group, ...param });
     }
+    tableLines = [];
+  };
 
-    if (current.length > 0) {
-      tables.push(current);
-      current = [];
+  for (const rawLine of markdown.split('\n')) {
+    const line = rawLine.trim();
+    const nestedHeading = line.match(nestedHeadingPattern);
+    const sectionLabel = line.match(sectionLabelPattern);
+
+    if (nestedHeading || sectionLabel) {
+      flushTable();
+      const heading = nestedHeading || sectionLabel;
+      const label = stripHeadingNumber(heading[2] || heading[nestedHeading ? 4 : 3] || '');
+      const objectName = label.match(nestedObjectPattern)?.[1]?.trim();
+
+      if (nonRequestZonePattern.test(label)) {
+        inRequestZone = false;
+        nestedPath = [];
+      } else if (objectName && !topLevelRequestLabelPattern.test(objectName)) {
+        if (inRequestZone) enterNestedObject(objectName, nestedHeading ? nestedLevel(nestedHeading) : 3);
+      } else if (nestedHeading) {
+        if (inRequestZone && !bareDescriptionLabelPattern.test(label) && !topLevelRequestLabelPattern.test(label)) {
+          enterNestedObject(label, nestedLevel(nestedHeading));
+        }
+      } else {
+        inRequestZone = requestZonePattern.test(label);
+        nestedPath = [];
+      }
+    } else if (line.startsWith('|')) {
+      // Some rows in the docs lack the closing pipe; they still belong to the table.
+      if (inRequestZone) tableLines.push(line.replace(/\|$/, ''));
+    } else {
+      flushTable();
     }
   }
 
-  if (current.length > 0) tables.push(current);
-  return tables;
+  flushTable();
+  return [...params.values()].filter((param) => !commonParams.has(param.name));
+
+  function enterNestedObject(name, level) {
+    nestedPath = [...nestedPath.filter((entry) => entry.level < level), { level, name }];
+  }
+}
+
+function nestedLevel(nestedHeading) {
+  return nestedHeading[1] ? nestedHeading[1].length : Number(nestedHeading[3]);
+}
+
+export function requiredParamNames(requestParams) {
+  return [
+    ...new Set(
+      requestParams
+        .filter((param) => !param.group && requiredValuePattern.test(param.required))
+        .map((param) => param.name)
+    )
+  ].sort((left, right) => left.localeCompare(right));
 }
 
 function inferRequestStyle(markdown, method) {
@@ -326,6 +367,7 @@ function makeApiRecord({ markdown, absolutePath, title, description, endpoint, m
   const module = deriveModule(relativeDocPath, pathValue);
   const version = extractVersion(relativeDocPath, pathValue);
   const sourceDoc = sourceDocSuffix ? `${relativeDocPath}#${sourceDocSuffix}` : relativeDocPath;
+  const requestParams = extractRequestParams(markdown);
 
   return {
     id: `${method} ${pathValue}`,
@@ -342,7 +384,8 @@ function makeApiRecord({ markdown, absolutePath, title, description, endpoint, m
     sourceDoc,
     actualDocumentPath: `${apiDocsRootDisplay}/${sourceDoc}`,
     requestStyle: inferRequestStyle(markdown, method),
-    requiredParams: extractRequiredParams(markdown),
+    requiredParams: requiredParamNames(requestParams),
+    requestParams,
     dedupeKey: `${module}:${normalizeTitleForKey(title) || normalizeEndpointPath(pathValue)}`
   };
 }
@@ -657,12 +700,12 @@ function buildMarkdown({
   latestApis,
   supersededApis,
   moduleSummaries,
-  sdkEndpointCount
+  sdkEndpointCount,
+  generatedAt
 }) {
   const implemented = latestApis.filter((api) => api.sdk.implemented).length;
   const missing = latestApis.length - implemented;
   const coverage = latestApis.length === 0 ? 0 : (implemented / latestApis.length) * 100;
-  const generatedAt = new Date().toISOString();
   const topMissing = moduleSummaries.filter((entry) => entry.missing > 0).slice(0, 8);
 
   const lines = [
@@ -789,9 +832,7 @@ async function main() {
   }));
   const moduleSummaries = buildSummaries(enrichedApis);
   const parsedDocumentFileCount = new Set(parsedApis.map((api) => api.sourceDoc.split('#')[0])).size;
-  const generatedAt = new Date().toISOString();
-  const payload = {
-    generatedAt,
+  const inventoryContent = {
     source: {
       apiDocsRoot: apiDocsRootDisplay,
       resolvedApiDocsRoot: apiDocsRoot,
@@ -801,7 +842,9 @@ async function main() {
       apiDocFilter: 'Requires both 接口URL and 请求方式.',
       dedupe: 'Within the same module, normalized matching titles across multiple versions keep the highest version.',
       sdkCoverage: 'Matches method and normalized endpoint path from packages/sdk/src/services source files.',
-      requiredParams: 'Business required params only; common signature params such as appId, sign, and timestamp are omitted.'
+      requiredParams: 'Business required params only; common signature params such as appId, sign, and timestamp are omitted.',
+      requestParams:
+        'Every request parameter under the request sections, nested objects included; common signature params are omitted.'
     },
     summary: {
       markdownFiles: markdownFiles.length,
@@ -819,31 +862,33 @@ async function main() {
     supersededApis,
     sdkEndpoints
   };
+  const inventory = { generatedAt: resolveGeneratedAt(inventoryJsonPath, inventoryContent), ...inventoryContent };
+  const markdown = buildMarkdown({
+    allApiCount: markdownFiles.length,
+    parsedDocumentFileCount,
+    excludedDocumentFileCount: markdownFiles.length - parsedDocumentFileCount,
+    latestApis: enrichedApis,
+    supersededApis,
+    moduleSummaries,
+    sdkEndpointCount: sdkEndpoints.length,
+    generatedAt: inventory.generatedAt
+  });
 
   await mkdir(outputDir, { recursive: true });
-  await writeFile(inventoryJsonPath, `${JSON.stringify(payload, null, 2)}\n`);
-  await writeFile(
-    inventoryMarkdownPath,
-    buildMarkdown({
-      allApiCount: markdownFiles.length,
-      parsedDocumentFileCount,
-      excludedDocumentFileCount: markdownFiles.length - parsedDocumentFileCount,
-      latestApis: enrichedApis,
-      supersededApis,
-      moduleSummaries,
-      sdkEndpointCount: sdkEndpoints.length
-    })
-  );
+  const wroteJson = await writeIfChanged(inventoryJsonPath, `${JSON.stringify(inventory, null, 2)}\n`);
+  const wroteMarkdown = await writeIfChanged(inventoryMarkdownPath, markdown);
 
   console.log(`Parsed API docs: ${parsedApis.length}/${markdownFiles.length}`);
   console.log(`Latest APIs: ${enrichedApis.length}`);
   console.log(`Superseded APIs: ${supersededApis.length}`);
-  console.log(`SDK implemented: ${payload.summary.sdkImplemented}/${enrichedApis.length}`);
-  console.log(`Wrote ${toPosix(relative(repoRoot, inventoryMarkdownPath))}`);
-  console.log(`Wrote ${toPosix(relative(repoRoot, inventoryJsonPath))}`);
+  console.log(`SDK implemented: ${inventory.summary.sdkImplemented}/${enrichedApis.length}`);
+  console.log(`${wroteJson ? 'Wrote' : 'Unchanged'} ${toPosix(relative(repoRoot, inventoryJsonPath))}`);
+  console.log(`${wroteMarkdown ? 'Wrote' : 'Unchanged'} ${toPosix(relative(repoRoot, inventoryMarkdownPath))}`);
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

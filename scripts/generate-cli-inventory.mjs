@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isDeepStrictEqual } from 'node:util';
+import { resolveGeneratedAt, writeIfChanged } from './lib/stable-inventory-output.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const apiInventoryPath = resolve(repoRoot, 'docs/api-reference/api-inventory.json');
@@ -174,9 +174,7 @@ async function main() {
     }))
   };
 
-  // Reuse the previous generatedAt when the inventory content hasn't changed,
-  // so reruns that produce no substantive change yield an empty diff.
-  const generatedAt = await resolveGeneratedAt(inventoryContent);
+  const generatedAt = resolveGeneratedAt(cliInventoryJsonPath, inventoryContent);
   const inventory = { generatedAt, ...inventoryContent };
 
   await mkdir(outputDir, { recursive: true });
@@ -211,37 +209,6 @@ async function walkFiles(rootDir, predicate = () => true) {
 
   await visit(rootDir);
   return results.sort((left, right) => toPosix(left).localeCompare(toPosix(right)));
-}
-
-function contentMatches(existing, nextContent) {
-  if (!existing || typeof existing !== 'object') return false;
-  // Compare every content field of the freshly built inventory against the
-  // previously generated one. The generatedAt timestamp (present only on the
-  // parsed existing object) is deliberately ignored.
-  return Object.keys(nextContent).every((key) => isDeepStrictEqual(existing[key], nextContent[key]));
-}
-
-async function resolveGeneratedAt(inventoryContent) {
-  try {
-    if (!existsSync(cliInventoryJsonPath)) return new Date().toISOString();
-    const existing = JSON.parse(await readFile(cliInventoryJsonPath, 'utf8'));
-    if (contentMatches(existing, inventoryContent)) return existing.generatedAt;
-  } catch {
-    // Ignore read/parse errors and fall back to a fresh timestamp.
-  }
-  return new Date().toISOString();
-}
-
-async function writeIfChanged(filePath, nextContent) {
-  let previous = null;
-  try {
-    previous = await readFile(filePath, 'utf8');
-  } catch {
-    // File may not exist yet; proceed to write.
-  }
-  if (previous === nextContent) return false;
-  await writeFile(filePath, nextContent, 'utf8');
-  return true;
 }
 
 function toPosix(pathValue) {
@@ -568,7 +535,8 @@ function applyCliCoverage(latestApis, cliUsages) {
         cliModule: usage.cliModule,
         file: usage.file,
         line: usage.line,
-        sdkFile: usage.sdkFile
+        // No undefined key: JSON drops it, and the file would never read back equal.
+        ...(usage.sdkFile ? { sdkFile: usage.sdkFile } : {})
       });
       matchedApis.add(api.id);
     }
