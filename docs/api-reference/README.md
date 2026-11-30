@@ -28,3 +28,28 @@
 pnpm api:inventory
 pnpm cli:inventory
 ```
+
+两个生成脚本只在内容变化时改写文件。文档和已提交的 inventory 一致时，重新生成后 `git status` 没有输出。
+
+## 检查文档差异
+
+已提交的 `api-inventory.json` 是 CLI 当前依据的文档基线。按下面的顺序检查它和最新文档的差异：
+
+```bash
+pnpm api:inventory && pnpm cli:inventory && pnpm api:drift
+```
+
+`pnpm api:drift` 对比 `HEAD` 里的 `api-inventory.json` 和重新生成的文件，输出四类差异：
+
+1. 文档新增的接口，以及 SDK 和 CLI 是否已覆盖。
+2. 文档删除的接口。
+3. 已有接口的参数变化：新增、删除、必填位变化、类型变化。每项后面列出调用该接口的 CLI 源码位置。
+4. 只有说明文字变化的参数，例如枚举值增加。
+
+报告末尾列出还没有 CLI 命令使用的全部接口，包括基线之前就缺的。
+
+参数变化不等于 CLI 缺少该参数。判断方法是在报告给出的 `file:line` 处读 CLI service 的调用参数，不要按选项名搜索，因为选项名和参数名常常不同，例如 `maxViewer` 对应 `--max-viewers`。
+
+重新生成的 inventory 要和实现这些变化的代码一起提交。只提交 inventory 会让基线越过还没有实现的参数变化，之后 `pnpm api:drift` 不再报告它们。一次做不完时，不要提交 `docs/api-reference` 下的四个生成文件，留到下一次。
+
+`pnpm test:scripts` 运行 `scripts/` 下脚本的测试。

@@ -140,6 +140,18 @@ When implementing new features, use the project-maintained API indexes first, th
 | Product | `channel/operate/*product*.md` and `v4/user/product/` under the raw docs root |
 | Channel | `channel/` and `v4/channel/` under the raw docs root |
 
+**Doc drift.** The committed `docs/api-reference/api-inventory.json` is the baseline of what the CLI was built against. To compare it with the current docs, run:
+
+```bash
+pnpm api:inventory && pnpm cli:inventory && pnpm api:drift
+```
+
+The generators rewrite a file only when its content changes, so an unchanged week leaves `git status` clean. `pnpm api:drift` prints new endpoints, parameter changes on existing endpoints with the CLI call sites, and the endpoints that no command uses yet.
+
+A parameter change in the report does not mean that the CLI lacks the parameter. Read the options that the CLI service passes at the printed `file:line`. Do not search for an option by the parameter name, because the two often differ: `maxViewer` is `--max-viewers`.
+
+Commit a regenerated inventory together with the code that implements its changes. An inventory committed on its own moves the baseline past parameter changes that no command supports yet, and `pnpm api:drift` stops reporting them. When the work is not finished, leave the four generated files under `docs/api-reference/` uncommitted.
+
 ## Signature Mechanism
 
 PolyV API uses MD5-based signature authentication:
