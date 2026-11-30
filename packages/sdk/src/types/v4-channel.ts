@@ -2967,6 +2967,20 @@ export interface BookingSetting {
 }
 
 /**
+ * Enrollment and audit status of one viewer of a channel.
+ */
+export interface EnrollRecord {
+  /** Channel enrollment switch */
+  enabled: YNFlag;
+  /** Enrollment audit switch */
+  auditEnabled: YNFlag;
+  /** Whether the viewer has enrolled */
+  hasEnroll: YNFlag;
+  /** Audit status: `W` pending, `P` passed, `F` rejected; empty when the viewer has not enrolled */
+  auditStatus: 'W' | 'P' | 'F' | '';
+}
+
+/**
  * The API doc calls this update partial. The live API still answers
  * "开播短信提醒开关不能为空" unless both bookingEnabled and smsRemindEnabled are
  * present, so a caller that changes one switch sends the stored value for the rest.

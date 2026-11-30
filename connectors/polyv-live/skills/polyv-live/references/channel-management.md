@@ -205,6 +205,15 @@
 
 > 接口要求 `bookingEnabled` 和 `smsRemindEnabled` 同时存在，缺一个就报“开播短信提醒开关不能为空”。`update` 会先读取当前设置、再合并你给的字段，所以只传一个开关也可以。可选开关还有 `--display-booking-number-enabled`、`--custom-booking-enabled`、`--custom-booking-callback-url`。记录查询仍是 `statistics weixin-booking-list`。
 
+### 观众报名状态
+
+```bash
+# 按接入方观众ID查询报名及审核状态；未报名返回 hasEnroll=N，不算调用失败
+<CLI> channel enroll-record get --channel-id <频道ID> --viewer-id <观众ID>
+```
+
+> `auditStatus` 为 `W` 待审核、`P` 已通过、`F` 已拒绝，未报名时为空。频道没开审核时报名成功即满足观看条件。
+
 ## 频道配置
 
 ### 密码保护

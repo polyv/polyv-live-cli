@@ -619,6 +619,7 @@ export type {
   SmsRemindSendTimePoint,
   BookingSetting,
   UpdateBookingSettingParams,
+  EnrollRecord,
   InviteListParams,
   InviteListItem,
   InviteListResponse,

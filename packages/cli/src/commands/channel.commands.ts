@@ -1323,6 +1323,14 @@ Note:
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.updateSeminarRecordSetting(options)));
 
+  const enrollRecordCmd = channelCmd.command('enroll-record').description('Read the enrollment status of a viewer');
+  enrollRecordCmd.command('get')
+    .description('Get the enrollment and audit status of one viewer')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .requiredOption('--viewer-id <id>', 'viewer ID the enrolling party sent')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.getEnrollRecord(options)));
+
   const pptRecordCmd = channelCmd.command('ppt-record').description('Manage PPT record remake tasks and settings');
   const pptRecordSettingCmd = pptRecordCmd.command('setting').description('Manage PPT record setting');
   pptRecordSettingCmd.command('get')

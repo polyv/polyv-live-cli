@@ -6,6 +6,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { V4ChannelService } from './channel.service.js';
 import type { PolyVClient } from '../../client.js';
+import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 
 // Mock the PolyVClient
 const mockHttpClient = {
@@ -518,6 +519,31 @@ describe('V4ChannelService', () => {
       const result = await service.getLiveSession({ channelId: '12345678' });
 
       expect(result).toEqual(mockResponse);
+    });
+  });
+
+  // ============================================
+  // getEnrollRecord Tests
+  // ============================================
+
+  describe('getEnrollRecord', () => {
+    it('queries one viewer by channel ID and viewer ID', async () => {
+      const record = { enabled: 'Y', auditEnabled: 'N', hasEnroll: 'Y', auditStatus: 'P' };
+      mockHttpClient.get.mockResolvedValueOnce(record);
+
+      const result = await service.getEnrollRecord('12345678', 'viewer001');
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/enroll/record/get',
+        { params: { channelId: '12345678', viewerId: 'viewer001' } }
+      );
+      expect(result).toEqual(record);
+    });
+
+    it('rejects an empty viewer ID before it calls the API', async () => {
+      await expect(service.getEnrollRecord('12345678', '')).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
     });
   });
 });
