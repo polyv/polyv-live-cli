@@ -8,6 +8,7 @@ import { BaseHandler, OutputFormat } from './base.handler';
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError } from '../utils/errors';
 import { AIDigitalHumanServiceSdk } from '../services/ai-digital-human-service';
+import { toLocalDateString } from '../utils/local-date';
 import {
   AIDigitalHumanServiceConfig,
   AIDigitalHumanListOptions,
@@ -254,7 +255,6 @@ export class AIDigitalHumanHandler extends BaseHandler {
 
   private formatTimestamp(timestamp: number): string {
     if (!timestamp) return '-';
-    const date = new Date(timestamp);
-    return date.toISOString().split('T')[0] || '-';
+    return toLocalDateString(new Date(timestamp));
   }
 }
