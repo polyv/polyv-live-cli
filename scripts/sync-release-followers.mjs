@@ -48,6 +48,21 @@ function run(command, args) {
   }
 }
 
+/** Tracked files that a build may rewrite: each SDK's prebuild regenerates them from the API docs. */
+const GENERATED_TYPES = ['packages/sdk/src/types/generated', 'packages/vod-sdk/src/types/generated'];
+
+/** Restores tracked files under the generated type folders. A release commit must not carry what a build regenerated. */
+function restoreGeneratedTypes() {
+  const changed = spawnSync('git', ['diff', '--name-only', '--', ...GENERATED_TYPES], { cwd: repoRoot, encoding: 'utf8' });
+  if (changed.error) {
+    throw changed.error;
+  }
+  const files = (changed.stdout ?? '').split('\n').filter(Boolean);
+  if (files.length > 0) {
+    run('git', ['checkout', '--', ...files]);
+  }
+}
+
 /** Sets `version:` in the frontmatter of a SKILL.md. A file without such a line is left alone. */
 function setFrontmatterVersion(file, next) {
   const text = readFileSync(file, 'utf8');
@@ -63,8 +78,14 @@ function setFrontmatterVersion(file, next) {
 }
 
 try {
-  // The index generator reads the built command tree.
-  run('pnpm', ['--filter', follower.filter, 'build']);
+  // The index generator reads the built command trees, and the skill checks parse the help
+  // of both CLIs, so both are built, each with its workspace dependencies (a CLI only
+  // compiles against a built SDK, and a fresh checkout has none of them). pre and post
+  // scripts stay off: an SDK's prebuild regenerates tracked type files, which must not
+  // reach the release commit.
+  const selectors = Object.values(FOLLOWERS).flatMap((entry) => `${entry.filter}...`);
+  run('pnpm', ['--config.enable-pre-post-scripts=false', ...selectors.flatMap((selector) => ['--filter', selector]), 'build']);
+  restoreGeneratedTypes();
   run('node', ['scripts/generate-skill-command-index.mjs']);
 
   if (follower.frontmatter) {
