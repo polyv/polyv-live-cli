@@ -4,6 +4,7 @@
  */
 
 import { Command } from 'commander';
+import { isDeepStrictEqual } from 'util';
 import { applyCuration } from './curation';
 import { LoadedCliTree, collectLeaves, collectTreeStats, sourceExemptCommandNames } from './load-cli';
 import { findNameCollisions, toolNameFromPath } from './naming';
@@ -131,4 +132,26 @@ function countBy<T extends string>(items: { verbClass: T }[]): Map<T, number> {
 /** Stable JSON serialization: key order is fixed by construction; 2-space indent + trailing newline. */
 export function serializeManifest(manifest: ToolManifest): string {
   return JSON.stringify(manifest, null, 2) + '\n';
+}
+
+/**
+ * The timestamp for a regenerated manifest: the one in `previousJson` when the rest of the
+ * manifest is unchanged, so a rerun over the same CLI tree leaves the file as it is.
+ */
+export function resolveGeneratedAt(next: ToolManifest, previousJson: string | null): string {
+  const previous = parseManifest(previousJson);
+  if (!previous) return next.generatedAt;
+
+  const { generatedAt: previousAt, ...previousRest } = previous;
+  const { generatedAt: nextAt, ...nextRest } = next;
+  return isDeepStrictEqual(previousRest, nextRest) ? previousAt : nextAt;
+}
+
+function parseManifest(json: string | null): ToolManifest | null {
+  if (!json) return null;
+  try {
+    return JSON.parse(json) as ToolManifest;
+  } catch {
+    return null;
+  }
 }

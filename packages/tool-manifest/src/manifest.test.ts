@@ -1,5 +1,5 @@
 import { Command } from 'commander';
-import { FORMAT_VERSION, buildManifest, serializeManifest } from './manifest';
+import { FORMAT_VERSION, buildManifest, resolveGeneratedAt, serializeManifest } from './manifest';
 import { LoadedCliTree } from './load-cli';
 import { ToolEntry } from './types';
 
@@ -105,5 +105,24 @@ describe('manifest assembly', () => {
     const strip = (json: string): string => json.replace(/"generatedAt": "[^"]+"/, '"generatedAt": "X"');
     expect(strip(serializeManifest(first))).toBe(strip(serializeManifest(second)));
     expect(serializeManifest(first).endsWith('\n')).toBe(true);
+  });
+
+  it('keeps the timestamp of the manifest on disk when the tree did not change', () => {
+    const first = buildManifest(fixtureTree(), '2026-11-07T00:00:00.000Z', { curation: false });
+    const regenerated = buildManifest(fixtureTree(), '2026-11-08T00:00:00.000Z', { curation: false });
+
+    expect(resolveGeneratedAt(regenerated, serializeManifest(first))).toBe('2026-11-07T00:00:00.000Z');
+  });
+
+  it('takes the new timestamp when a tool changed or when there is no readable manifest yet', () => {
+    const first = buildManifest(fixtureTree(), '2026-11-07T00:00:00.000Z', { curation: false });
+    const changedTree = fixtureTree();
+    changedTree.program.command('extra').description('Extra').command('do').description('Do it');
+    const changed = buildManifest(changedTree, '2026-11-08T00:00:00.000Z', { curation: false });
+    const regenerated = buildManifest(fixtureTree(), '2026-11-08T00:00:00.000Z', { curation: false });
+
+    expect(resolveGeneratedAt(changed, serializeManifest(first))).toBe('2026-11-08T00:00:00.000Z');
+    expect(resolveGeneratedAt(regenerated, null)).toBe('2026-11-08T00:00:00.000Z');
+    expect(resolveGeneratedAt(regenerated, 'not json')).toBe('2026-11-08T00:00:00.000Z');
   });
 });

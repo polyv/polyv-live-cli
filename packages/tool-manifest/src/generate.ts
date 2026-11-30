@@ -11,7 +11,7 @@
 import fs from 'fs';
 import path from 'path';
 import { ensureCliBuilt, loadCliTree } from './load-cli';
-import { buildManifest, serializeManifest } from './manifest';
+import { buildManifest, resolveGeneratedAt, serializeManifest } from './manifest';
 
 const OUTPUT_RELATIVE_PATH = path.join('generated', 'tools.manifest.json');
 
@@ -22,16 +22,17 @@ function main(): void {
   }
 
   const tree = loadCliTree();
-  const generatedAt = new Date().toISOString();
-  const manifest = buildManifest(tree, generatedAt);
+  const outputPath = path.resolve(__dirname, '..', OUTPUT_RELATIVE_PATH);
+  const previousJson = fs.existsSync(outputPath) ? fs.readFileSync(outputPath, 'utf8') : null;
+  const manifest = buildManifest(tree, new Date().toISOString());
+  manifest.generatedAt = resolveGeneratedAt(manifest, previousJson);
   const json = serializeManifest(manifest);
 
-  const outputPath = path.resolve(__dirname, '..', OUTPUT_RELATIVE_PATH);
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-  fs.writeFileSync(outputPath, json, 'utf8');
+  if (json !== previousJson) fs.writeFileSync(outputPath, json, 'utf8');
 
   const { stats } = manifest;
-  console.log(`[tool-manifest] wrote ${path.relative(process.cwd(), outputPath)}`);
+  console.log(`[tool-manifest] ${json === previousJson ? 'unchanged' : 'wrote'} ${path.relative(process.cwd(), outputPath)}`);
   console.log(
     `[tool-manifest] cli ${manifest.cli.version} | top-level=${stats.topLevelCommands} nodes=${stats.treeNodes} leaves=${stats.leafTools} maxDepth=${stats.maxDepth}`,
   );
