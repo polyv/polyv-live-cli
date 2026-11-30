@@ -75,6 +75,20 @@ describe('AI Commands', () => {
       expect(videoProduceCmd?.commands.find(cmd => cmd.name() === 'delete')?.options.some(opt => opt.long === '--force')).toBe(true);
     });
 
+    it('[AI-VIDEO] should register download command with id/type/dir/force/output options', () => {
+      const aiCmd = program.commands.find(cmd => cmd.name() === 'ai');
+      const videoProduceCmd = aiCmd?.commands.find(cmd => cmd.name() === 'video-produce');
+      const downloadCmd = videoProduceCmd?.commands.find(cmd => cmd.name() === 'download');
+      const options = downloadCmd?.options || [];
+
+      expect(downloadCmd).toBeDefined();
+      expect(options.some(opt => opt.long === '--id')).toBe(true);
+      expect(options.some(opt => opt.long === '--type')).toBe(true);
+      expect(options.some(opt => opt.long === '--dir')).toBe(true);
+      expect(options.some(opt => opt.long === '--force')).toBe(true);
+      expect(options.find(opt => opt.long === '--output')?.short).toBe('-o');
+    });
+
     it('[AI-VIDEO] should register PPT list/get/upload/async-upload commands', () => {
       const aiCmd = program.commands.find(cmd => cmd.name() === 'ai');
       const videoProduceCmd = aiCmd?.commands.find(cmd => cmd.name() === 'video-produce');

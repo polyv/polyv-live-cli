@@ -110,6 +110,13 @@ function validatePptConvertType(value: string): 'common' | 'animate' {
   return value;
 }
 
+function validateDownloadType(value: string): 'video' | 'subtitle' | 'cover' | 'all' {
+  if (value !== 'video' && value !== 'subtitle' && value !== 'cover' && value !== 'all') {
+    throw new Error('Download type must be video, subtitle, cover or all');
+  }
+  return value;
+}
+
 async function createDigitalHumanHandler(
   program: Command,
   commandOptions: Record<string, unknown>
@@ -281,6 +288,30 @@ Tip: discover organization IDs with \`user org list\`, and digital-human IDs wit
         const handler = await createVideoProduceHandler(program, options);
         await handler.getVideoProduce({
           id: options.id,
+          output: options.output as OutputFormat,
+        });
+      } catch (error) {
+        logError(error instanceof Error ? error : new Error(String(error)));
+        process.exit(1);
+      }
+    });
+
+  videoProduceCmd
+    .command('download')
+    .description('Download AI video production task files (下载AI视频制作任务文件)')
+    .requiredOption('--id <id>', 'AI video production task ID', parsePositiveInteger)
+    .option('--type <type>', 'File to download: video|subtitle|cover|all (default: video)', validateDownloadType, 'video')
+    .option('--dir <directory>', 'Target directory (default: current directory)')
+    .option('-f, --force', 'Overwrite existing files')
+    .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
+    .action(async (options) => {
+      try {
+        const handler = await createVideoProduceHandler(program, options);
+        await handler.downloadVideoProduce({
+          id: options.id,
+          type: options.type,
+          dir: options.dir,
+          force: options.force || false,
           output: options.output as OutputFormat,
         });
       } catch (error) {

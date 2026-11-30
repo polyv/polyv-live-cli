@@ -2,24 +2,50 @@
  * @fileoverview AI video production command handler for CLI operations
  */
 
+import * as path from 'path';
 import { BaseHandler, OutputFormat } from './base.handler';
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError } from '../utils/errors';
 import { confirmDeletion } from '../utils/confirmation';
+import { downloadFile } from '../utils/download-file';
 import { AIVideoProduceServiceSdk, ListVideoProducesServiceParams } from '../services/ai-video-produce-service';
 import {
   AITtsVoiceListOptions,
   AIVideoProduceCreateOptions,
   AIVideoProduceCreateTask,
   AIVideoProduceDeleteOptions,
+  AIVideoProduceDownloadArtifact,
+  AIVideoProduceDownloadOptions,
   AIVideoProduceGetOptions,
   AIVideoProduceListOptions,
   AIVideoProducePptAsyncUploadOptions,
   AIVideoProducePptGetOptions,
   AIVideoProducePptListOptions,
+  VideoProduceStatus,
   AIVideoProducePptUploadOptions,
   AIVideoProduceServiceConfig,
+  AIVideoProduceTask,
 } from '../types/ai-video-produce';
+
+type DownloadableArtifact = Exclude<AIVideoProduceDownloadArtifact, 'all'>;
+
+const DOWNLOAD_ARTIFACTS: readonly DownloadableArtifact[] = ['video', 'subtitle', 'cover'];
+
+function artifactUrl(task: AIVideoProduceTask, artifact: DownloadableArtifact): string | null {
+  if (artifact === 'video') return task.videoPath;
+  if (artifact === 'subtitle') return task.subtitlePath;
+  return task.videoImage;
+}
+
+function artifactExtension(url: string, artifact: DownloadableArtifact): string {
+  const ext = path.extname(new URL(url).pathname);
+  if (ext) return ext;
+  return artifact === 'video' ? '.mp4' : artifact === 'cover' ? '.jpg' : '';
+}
+
+function sanitizeFileName(name: string): string {
+  return name.replace(/[\\/\x00-\x1f\x7f:]/g, '_').trim();
+}
 
 export class AIVideoProduceHandler extends BaseHandler {
   readonly aiVideoProduceService: AIVideoProduceServiceSdk;
@@ -95,6 +121,46 @@ export class AIVideoProduceHandler extends BaseHandler {
     const format: OutputFormat = options.output || 'table';
     const task = await this.aiVideoProduceService.getVideoProduce(options.id);
     this.displayData(task, format);
+  }
+
+  async downloadVideoProduce(options: AIVideoProduceDownloadOptions): Promise<void> {
+    const format: OutputFormat = options.output || 'table';
+    const type: AIVideoProduceDownloadArtifact = options.type || 'video';
+    const artifacts: readonly DownloadableArtifact[] = type === 'all' ? DOWNLOAD_ARTIFACTS : [type];
+    const task = await this.aiVideoProduceService.getVideoProduce(options.id);
+    // An expired task still lists its paths, but the files are gone and every
+    // download answers 404. Say so before any request.
+    if (task.status === VideoProduceStatus.EXPIRED) {
+      throw new Error(`Task ${task.id} expired (status ${task.status}): its files are no longer available`);
+    }
+    const baseName = sanitizeFileName(task.videoName) || String(task.id);
+
+    const saved: Partial<Record<DownloadableArtifact, string>> = {};
+    let missing: string | undefined;
+
+    for (const artifact of artifacts) {
+      const url = artifactUrl(task, artifact);
+      if (!url) {
+        missing = missing || `Task ${task.id} has no ${artifact} to download (status ${task.status})`;
+        continue;
+      }
+      const extension = artifactExtension(url, artifact);
+      const targetPath = path.resolve(options.dir || process.cwd(), `${baseName}-${artifact}${extension}`);
+      saved[artifact] = await downloadFile(url, targetPath, options.force === true);
+    }
+
+    if (missing) {
+      throw new Error(missing);
+    }
+
+    if (format === 'json') {
+      this.displayData({ id: task.id, files: saved }, 'json');
+      return;
+    }
+    for (const artifact of DOWNLOAD_ARTIFACTS) {
+      const savedPath = saved[artifact];
+      if (savedPath) console.log(savedPath);
+    }
   }
 
   async createVideoProduces(options: AIVideoProduceCreateOptions): Promise<void> {
