@@ -2,7 +2,7 @@
   "formatVersion": "1",
   "generator": {
     "name": "@polyv/tool-manifest",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "cli": {
     "package": "polyv-live-cli",
@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 728,
-    "leafTools": 572,
+    "treeNodes": 734,
+    "leafTools": 576,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 256,
-      "write": 282,
+      "read": 258,
+      "write": 284,
       "unknown": 34
     },
     "enumCoverage": {
-      "high": 400,
-      "medium": 154,
+      "high": 403,
+      "medium": 155,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 526,
+    "sourceInjectedTools": 530,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -39,7 +39,30 @@
       ]
     ],
     "warnings": [
-      "register functions not wired into the CLI entry (dead code, excluded from the tree): registerConfigCommands"
+      "register functions not wired into the CLI entry (dead code, excluded from the tree): registerConfigCommands",
+      "duplicate parameter name \"channelId\" on card-push cancel (option --channel-id)",
+      "duplicate parameter name \"channelId\" on card-push create (option --channel-id)",
+      "duplicate parameter name \"channelId\" on card-push delete (option --channel-id)",
+      "duplicate parameter name \"channelId\" on card-push list (option --channel-id)",
+      "duplicate parameter name \"channelId\" on card-push push (option --channel-id)",
+      "duplicate parameter name \"channelId\" on card-push share get (option --channel-id)",
+      "duplicate parameter name \"channelId\" on card-push share update (option --channel-id)",
+      "duplicate parameter name \"channelId\" on card-push update (option --channel-id)",
+      "duplicate parameter name \"channelId\" on channel delete (option --channel-id)",
+      "duplicate parameter name \"channelId\" on channel get (option --channel-id)",
+      "duplicate parameter name \"channelId\" on channel update (option --channel-id)",
+      "duplicate parameter name \"channelId\" on promotion create (option --channel-id)",
+      "duplicate parameter name \"channelId\" on promotion list (option --channel-id)",
+      "duplicate parameter name \"channelId\" on stream get-key (option --channel-id)",
+      "duplicate parameter name \"channelId\" on stream monitor (option --channel-id)",
+      "duplicate parameter name \"channelId\" on stream push (option --channel-id)",
+      "duplicate parameter name \"channelId\" on stream start (option --channel-id)",
+      "duplicate parameter name \"channelId\" on stream status (option --channel-id)",
+      "duplicate parameter name \"channelId\" on stream stop (option --channel-id)",
+      "duplicate parameter name \"channelId\" on stream verify (option --channel-id)",
+      "duplicate parameter name \"channelId\" on transmit associate (option --channel-id)",
+      "duplicate parameter name \"channelId\" on transmit create (option --channel-id)",
+      "duplicate parameter name \"channelId\" on transmit list (option --channel-id)"
     ]
   },
   "curatedWhitelist": [
@@ -1343,6 +1366,66 @@
             ],
             "enumConfidence": "medium",
             "default": "table"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_ai_video_produce_download",
+      "description": "Download AI video production task files (下载AI视频制作任务文件)",
+      "commandPath": [
+        "ai",
+        "video-produce",
+        "download"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dir": {
+            "type": "string",
+            "flag": "--dir",
+            "origin": "option",
+            "description": "Target directory (default: current directory)"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "Overwrite existing files"
+          },
+          "id": {
+            "type": "integer",
+            "flag": "--id",
+            "origin": "option",
+            "description": "AI video production task ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "Output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          },
+          "type": {
+            "type": "string",
+            "flag": "--type",
+            "origin": "option",
+            "description": "File to download: video|subtitle|cover|all (default: video)",
+            "default": "video"
           }
         },
         "required": [
@@ -2766,6 +2849,145 @@
       }
     },
     {
+      "name": "mcp_polyv_channel_booking_get",
+      "description": "Get channel booking/reminder settings",
+      "commandPath": [
+        "channel",
+        "booking",
+        "get"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_booking_update",
+      "description": "Update channel booking/reminder settings",
+      "commandPath": [
+        "channel",
+        "booking",
+        "update"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookingEnabled": {
+            "type": "string",
+            "flag": "--booking-enabled",
+            "origin": "option",
+            "description": "WeChat booking (WeChat remind) switch"
+          },
+          "bookingTips": {
+            "type": "string",
+            "flag": "--booking-tips",
+            "origin": "option",
+            "description": "booking tips text, max 60 characters"
+          },
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "customBookingCallbackUrl": {
+            "type": "string",
+            "flag": "--custom-booking-callback-url",
+            "origin": "option",
+            "description": "custom remind callback URL, max 250 characters"
+          },
+          "customBookingEnabled": {
+            "type": "string",
+            "flag": "--custom-booking-enabled",
+            "origin": "option",
+            "description": "custom remind switch"
+          },
+          "displayBookingNumberEnabled": {
+            "type": "string",
+            "flag": "--display-booking-number-enabled",
+            "origin": "option",
+            "description": "display booking number switch"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "smsRemindEnabled": {
+            "type": "string",
+            "flag": "--sms-remind-enabled",
+            "origin": "option",
+            "description": "SMS remind switch"
+          },
+          "smsRemindSendTimePoint": {
+            "type": "string",
+            "flag": "--sms-remind-send-time-point",
+            "origin": "option",
+            "description": "SMS remind send time point: living|5m|15m|30m|60m|1d",
+            "enum": [
+              "living",
+              "5m",
+              "15m",
+              "30m",
+              "60m",
+              "1d"
+            ],
+            "enumConfidence": "high"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_channel_callback_get",
       "description": "Get channel callback settings",
       "commandPath": [
@@ -3898,6 +4120,60 @@
         },
         "required": [
           "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_label_add",
+      "description": "Add account labels to channels (same as `viewer label channel-ref add`; label IDs come from `viewer label list`)",
+      "commandPath": [
+        "channel",
+        "label",
+        "add"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelIds": {
+            "type": "string",
+            "flag": "--channel-ids",
+            "origin": "option",
+            "description": "comma-separated channel IDs"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "labelIds": {
+            "type": "string",
+            "flag": "--label-ids",
+            "origin": "option",
+            "description": "comma-separated account label IDs from viewer label list"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          }
+        },
+        "required": [
+          "channelIds",
+          "labelIds"
         ],
         "additionalProperties": false
       }
@@ -30652,7 +30928,7 @@
     },
     {
       "name": "mcp_polyv_viewer_label_channel_ref_add",
-      "description": "Add account label refs to channels",
+      "description": "Add account label refs to channels (alias: channel label add)",
       "commandPath": [
         "viewer",
         "label",
@@ -31475,7 +31751,7 @@
             "type": "string",
             "flag": "--auth-type",
             "origin": "option",
-            "description": "认证类型 (none|code|pay|phone|info|custom|external|direct)",
+            "description": "认证类型 (none|code|pay|phone|info|custom|external|direct)；code 为密码观看，配合 --auth-code 使用",
             "enum": [
               "none",
               "code",
@@ -34099,7 +34375,7 @@
       }
     }
   ],
-  "generatedAt": "2026-11-07T11:47:38.247Z",
+  "generatedAt": "2026-11-30T13:23:20.355Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
