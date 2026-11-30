@@ -27,6 +27,7 @@ interface OptionLike {
   variadic: boolean;
   defaultValue?: unknown;
   description?: string;
+  hidden?: boolean;
   parseArg?: unknown;
   isBoolean(): boolean;
   attributeName(): string;
@@ -89,6 +90,11 @@ function buildOptionParam(option: OptionLike): { name: string; param: ParamSchem
     return undefined;
   }
   if (EXCLUDED_FLAGS.has(long)) {
+    return undefined;
+  }
+  if (option.hidden) {
+    // A hidden option is kept only so that the CLI can explain why it has no
+    // effect. It is not part of what a caller may pass.
     return undefined;
   }
 

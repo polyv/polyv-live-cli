@@ -11,6 +11,9 @@
 #   sdk      -> sdk-v<version>       polyv-live-api-sdk
 #   vod      -> vod-v<version>       polyv-vod-cli
 #   vod-sdk  -> vod-sdk-v<version>   polyv-vod-api-sdk
+#
+# cli 和 vod 发版时，scripts/sync-release-followers.mjs 会把嵌入了版本号的命令索引和
+# 技能副本一并更新，让它们和版本号在同一个提交里。
 
 set -e
 
@@ -90,8 +93,21 @@ node -e "const fs=require('fs');const p=require('./$PACKAGE_DIR/package.json');p
 # 删除可能存在的 package-lock.json (使用 pnpm)
 rm -f "$PACKAGE_DIR/package-lock.json"
 
-# 提交版本更新 (只提交 package.json)
-git add "$PACKAGE_DIR/package.json"
+# 两个 CLI 的版本号还写在命令索引的头部和技能副本里，它们必须和版本号进同一个提交，
+# 否则 CI 的索引检查会在发版提交上失败。脚本失败时回退所有改动，什么都不提交。
+if [ "$PACKAGE_KEY" = "cli" ] || [ "$PACKAGE_KEY" = "vod" ]; then
+  if ! node scripts/sync-release-followers.mjs "$PACKAGE_KEY" "$NEW_VERSION"; then
+    git checkout -- .
+    echo "❌ 索引和技能副本没能跟上新版本号，已回退，未提交任何内容。"
+    exit 1
+  fi
+  # 运行脚本前工作区是干净的，被修改的跟踪文件只有版本号和跟随时写入的文件
+  git add -u
+else
+  git add "$PACKAGE_DIR/package.json"
+fi
+
+# 提交版本更新
 git commit -m "chore(release): $PKG_NAME v$NEW_VERSION"
 
 # 创建并推送 tag (触发 GitHub Action)

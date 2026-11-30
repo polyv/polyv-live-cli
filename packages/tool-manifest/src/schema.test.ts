@@ -1,4 +1,4 @@
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 import { buildInputSchema, EXCLUDED_FLAGS } from './schema';
 
 function parsePositiveInteger(value: string): number {
@@ -189,6 +189,20 @@ describe('inputSchema generation', () => {
     expect(schema.properties.force?.type).toBe('boolean');
     expect(schema.properties.color?.type).toBe('string');
     expect(schema.required).toEqual(['channelIds']);
+  });
+
+  it('leaves hidden options out of the schema', () => {
+    const program = new Command();
+    const leaf = program
+      .command('channel')
+      .command('create')
+      .requiredOption('-n, --name <name>', 'channel name')
+      .addOption(new Option('--auto-record').hideHelp())
+      .description('Create a channel');
+
+    const { schema } = buildInputSchema(leaf);
+
+    expect(Object.keys(schema.properties)).toEqual(['name']);
   });
 
   it('sorts properties and required arrays deterministically', () => {

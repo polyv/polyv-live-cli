@@ -91,7 +91,10 @@ describe('ChannelHandler', () => {
       importChannelViewers: jest.fn(),
       listUnrelatedChannelViewers: jest.fn(),
       getBookingSetting: jest.fn(),
-      updateBookingSetting: jest.fn()
+      updateBookingSetting: jest.fn(),
+      setMaxViewer: jest.fn(),
+      getSeminarRecordSetting: jest.fn(),
+      updateSeminarRecordSetting: jest.fn()
     } as any;
 
     // Mock the ChannelService constructor
@@ -115,9 +118,6 @@ describe('ChannelHandler', () => {
   describe('create', () => {
     const validOptions: ChannelCreateOptions = {
       name: 'Test Channel',
-      description: 'Test description',
-      maxViewers: 100,
-      autoRecord: true,
       output: 'table'
     };
 
@@ -132,6 +132,10 @@ describe('ChannelHandler', () => {
       createdAt: new Date('2023-01-01T00:00:00Z')
     };
 
+    beforeEach(() => {
+      mockChannelService.setMaxViewer.mockResolvedValue('设置成功');
+    });
+
     it('should create channel successfully with valid options', async () => {
       mockChannelService.createChannel.mockResolvedValue(mockChannel);
 
@@ -142,6 +146,52 @@ describe('ChannelHandler', () => {
         newScene: 'topclass',
         template: 'ppt'
       });
+      expect(mockChannelService.setMaxViewer).not.toHaveBeenCalled();
+    });
+
+    it('should send the description with the create request', async () => {
+      mockChannelService.createChannel.mockResolvedValue(mockChannel);
+
+      await channelHandler.create({ ...validOptions, description: 'Test description' });
+
+      expect(mockChannelService.createChannel).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt',
+        description: 'Test description'
+      });
+    });
+
+    it('should set the viewer limit right after the channel is created', async () => {
+      mockChannelService.createChannel.mockResolvedValue(mockChannel);
+
+      await channelHandler.create({ ...validOptions, maxViewers: 500 });
+
+      // The limit is not part of the create request; it is a second call that also switches it on
+      expect(mockChannelService.createChannel).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt'
+      });
+      expect(mockChannelService.setMaxViewer).toHaveBeenCalledWith('ch123456', 'user123', 500);
+    });
+
+    it('should switch the limit off when 0 viewers is asked', async () => {
+      mockChannelService.createChannel.mockResolvedValue(mockChannel);
+
+      await channelHandler.create({ ...validOptions, maxViewers: 0 });
+
+      expect(mockChannelService.setMaxViewer).toHaveBeenCalledWith('ch123456', 'user123', 0);
+    });
+
+    it('should name the created channel when the viewer limit cannot be set', async () => {
+      mockChannelService.createChannel.mockResolvedValue(mockChannel);
+      mockChannelService.setMaxViewer.mockRejectedValue(new Error('Failed to setMaxViewer: 设置失败'));
+
+      await expect(channelHandler.create({ ...validOptions, maxViewers: 500 }))
+        .rejects
+        .toThrow(/Channel ch123456 was created.*channel max-viewer-set --channel-id ch123456 --user-id user123 --max-viewer 500/);
+      expect(mockChannelService.createChannel).toHaveBeenCalled();
     });
 
     it('should create channel with custom scene and template', async () => {
@@ -159,6 +209,33 @@ describe('ChannelHandler', () => {
         name: 'Test Channel',
         newScene: 'alone',
         template: 'portrait_alone'
+      });
+    });
+
+    it('should send the seminar recording mode with the create request', async () => {
+      mockChannelService.createChannel.mockResolvedValue({ ...mockChannel, newScene: 'seminar', template: 'seminar' });
+
+      await channelHandler.create({ ...validOptions, scene: 'seminar', template: 'seminar', recordMode: 'manual' });
+
+      expect(mockChannelService.createChannel).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'seminar',
+        template: 'seminar',
+        recordMode: 'manual'
+      });
+    });
+
+    it('should send the class size and the record switch of a small class', async () => {
+      mockChannelService.createChannel.mockResolvedValue({ ...mockChannel, newScene: 'smallclass' });
+
+      await channelHandler.create({ ...validOptions, scene: 'smallclass', smallClassSizeLimit: 6, isRecord: 'Y' });
+
+      expect(mockChannelService.createChannel).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'smallclass',
+        template: 'ppt',
+        smallClassSizeLimit: 6,
+        isRecord: 'Y'
       });
     });
 
@@ -251,12 +328,47 @@ describe('ChannelHandler', () => {
           .toThrow(PolyVValidationError);
       });
 
-      it('should throw validation error for invalid autoRecord type', async () => {
-        const invalidOptions = { ...validOptions, autoRecord: 'yes' as any };
+      it('should reject the removed --auto-record and name what to use instead', async () => {
+        await expect(channelHandler.create({ ...validOptions, autoRecord: true }))
+          .rejects
+          .toThrow(/--auto-record has no effect.*--record-mode <auto\|manual>.*--is-record <Y\|N>/);
 
-        await expect(channelHandler.create(invalidOptions))
+        expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+      });
+
+      it('should accept --record-mode only for the seminar scene', async () => {
+        await expect(channelHandler.create({ ...validOptions, recordMode: 'manual' }))
+          .rejects
+          .toThrow(/--record-mode applies only to --scene seminar/);
+
+        expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+      });
+
+      it('should require the class size for a small class', async () => {
+        await expect(channelHandler.create({ ...validOptions, scene: 'smallclass', isRecord: 'Y' }))
+          .rejects
+          .toThrow(/--small-class-size-limit is required for --scene smallclass/);
+
+        expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+      });
+
+      it('should reject a class size that is not 1, 6 or 12', async () => {
+        await expect(channelHandler.create({ ...validOptions, scene: 'smallclass', smallClassSizeLimit: 5 as any }))
           .rejects
           .toThrow(PolyVValidationError);
+
+        expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+      });
+
+      it('should reject --is-record and --small-class-size-limit on every other scene', async () => {
+        await expect(channelHandler.create({ ...validOptions, isRecord: 'Y' }))
+          .rejects
+          .toThrow(/--is-record applies only to --scene smallclass/);
+        await expect(channelHandler.create({ ...validOptions, smallClassSizeLimit: 6 }))
+          .rejects
+          .toThrow(/--small-class-size-limit applies only to --scene smallclass/);
+
+        expect(mockChannelService.createChannel).not.toHaveBeenCalled();
       });
 
       it('should throw validation error for invalid output format', async () => {
@@ -1037,6 +1149,7 @@ describe('ChannelHandler', () => {
             publisher: 'New Publisher',
             channelPasswd: 'newpass123',
             maxViewer: 1000,
+            maxViewerRestrict: 'Y',
             startTime: 1640995200000,
             endTime: 1641081600000,
             pageView: 500,
@@ -1060,7 +1173,9 @@ describe('ChannelHandler', () => {
           channelId: '3151318',
           basicSetting: {
             name: 'Only Name',
-            maxViewer: 500
+            maxViewer: 500,
+            // The number alone would be stored with the limit still off
+            maxViewerRestrict: 'Y'
           }
         });
       });
@@ -1498,6 +1613,53 @@ describe('ChannelHandler', () => {
       })).rejects.toThrow();
 
       expect(mockChannelService.updateBookingSetting).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('seminar recording', () => {
+    it('should read the setting for the channel', async () => {
+      mockChannelService.getSeminarRecordSetting.mockResolvedValue({ channelId: 3151318, enabled: 'Y', mode: 'auto' });
+
+      await channelHandler.getSeminarRecordSetting({ channelId: '3151318', output: 'json' });
+
+      expect(mockChannelService.getSeminarRecordSetting).toHaveBeenCalledWith('3151318');
+    });
+
+    it('should send the switch and the mode together', async () => {
+      mockChannelService.updateSeminarRecordSetting.mockResolvedValue(true);
+
+      await channelHandler.updateSeminarRecordSetting({
+        channelId: '3151318',
+        enabled: 'Y',
+        recordMode: 'manual',
+        force: true,
+        output: 'json'
+      });
+
+      expect(mockChannelService.updateSeminarRecordSetting).toHaveBeenCalledWith('3151318', 'Y', 'manual');
+    });
+
+    it('should name both missing options at once before calling the service', async () => {
+      await expect(channelHandler.updateSeminarRecordSetting({
+        channelId: '3151318',
+        force: true,
+        output: 'json'
+      })).rejects.toThrow(/missing required options: --enabled, --record-mode\./);
+
+      expect(mockChannelService.updateSeminarRecordSetting).not.toHaveBeenCalled();
+    });
+
+    it('should honour confirmWrite when force is not set', async () => {
+      mockChannelService.updateSeminarRecordSetting.mockResolvedValue(true);
+
+      await expect(channelHandler.updateSeminarRecordSetting({
+        channelId: '3151318',
+        enabled: 'N',
+        recordMode: 'auto',
+        output: 'json'
+      })).rejects.toThrow();
+
+      expect(mockChannelService.updateSeminarRecordSetting).not.toHaveBeenCalled();
     });
   });
 });

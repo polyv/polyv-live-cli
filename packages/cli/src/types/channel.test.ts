@@ -89,14 +89,12 @@ describe('Channel Types', () => {
         template: 'ppt',
         description: 'Test description',
         maxViewers: 100,
-        autoRecord: true,
         createdAt: new Date(),
         updatedAt: new Date()
       };
 
       expect(channel.description).toBe('Test description');
       expect(channel.maxViewers).toBe(100);
-      expect(channel.autoRecord).toBe(true);
     });
   });
 
@@ -106,16 +104,28 @@ describe('Channel Types', () => {
         name: 'CLI Channel',
         description: 'Created via CLI',
         maxViewers: 50,
-        autoRecord: false,
         output: 'table',
         scene: 'seminar',
         template: 'seminar',
+        recordMode: 'manual',
         password: 'secure123'
       };
 
       expect(options.name).toBe('CLI Channel');
       expect(options.output).toBe('table');
       expect(options.scene).toBe('seminar');
+    });
+
+    it('should type the recording options of a small class', () => {
+      const options: ChannelCreateOptions = {
+        name: 'Small class',
+        scene: 'smallclass',
+        smallClassSizeLimit: 6,
+        isRecord: 'Y'
+      };
+
+      expect(options.scene).toBe('smallclass');
+      expect(options.smallClassSizeLimit).toBe(6);
     });
   });
 

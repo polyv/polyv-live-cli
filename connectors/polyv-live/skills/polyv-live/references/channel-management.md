@@ -22,8 +22,10 @@
   --scene topclass \
   --template ppt \
   --password web123 \
-  --max-viewers 1000 \
-  --auto-record
+  --max-viewers 1000
+
+# 研讨会：默认自动录制，要改成主持人手动开始录制
+<CLI> channel create -n "季度复盘会" --scene seminar --template seminar --record-mode manual
 
 # JSON输出（便于程序化处理）
 <CLI> channel create -n "API频道" -o json
@@ -50,6 +52,7 @@
 | `train` | 企业培训 | ✅ |
 | `double` | 双师课 | ⚠️ 需开通权限 |
 | `guide` | 导播 | ⚠️ 需开通权限 |
+| `smallclass` | 小班课 | ⚠️ 必须带 `--small-class-size-limit 1|6|12`；接口会校验账号余额 |
 
 ### 模板类型 (template)
 
@@ -220,19 +223,34 @@
 ### 观众人数限制
 
 ```bash
-# 设置最大观看人数
+# 创建时限定：频道建好后立刻设置上限并开启限制
 <CLI> channel create -n "限定直播" --max-viewers 500
 
-# 更新人数限制
+# 更新人数限制（同时开启限制）
 <CLI> channel update -c <频道ID> --max-viewers 1000
 ```
 
-### 自动录制
+`--max-viewers 0` 表示不限制。上限不超过 100,000。
+
+### 录制
+
+创建接口的录制设置按场景各有一个，没有通用的 `--auto-record`（带上会报错并提示下面两项）：
 
 ```bash
-# 启用自动录制
-<CLI> channel create -n "录制直播" --auto-record
+# 研讨会：auto 自动录制（默认），manual 由主持人手动开始
+<CLI> channel create -n "季度复盘会" --scene seminar --template seminar --record-mode manual
+
+# 创建后查看和修改研讨会的录制设置
+<CLI> channel seminar-record get --channel-id <频道ID>
+<CLI> channel seminar-record update --channel-id <频道ID> --enabled N --record-mode auto --force
+
+# 小班课：Y 开启录制（默认 N）
+<CLI> channel create -n "小班课" --scene smallclass --small-class-size-limit 6 --is-record Y
 ```
+
+大班课、活动营销、企业培训、双师课、导播没有创建时的录制设置，录制由推流客户端发起。`--record-mode` 只对 `seminar` 生效，`--is-record` 和 `--small-class-size-limit` 只对 `smallclass` 生效，用在别的场景会报错。
+
+小班课的班型和录制开关创建后没有公开接口可以读回：`channel get`、`channel list`、`channel basic-list` 都不返回这两个字段，班型只体现在频道的连麦人数（`linkMicLimit`）上。
 
 ### 直播间图标和直播封面
 
@@ -294,8 +312,10 @@
   --scene seminar \
   --template seminar \
   --max-viewers 500 \
-  --auto-record \
   -o json
+
+# 研讨会默认自动录制；需要时在创建后关掉
+<CLI> channel seminar-record update --channel-id <频道ID> --enabled N --record-mode auto --force
 ```
 
 ### 创建电商直播频道

@@ -184,6 +184,7 @@ import type {
   ListUnrelatedChannelViewersParams,
   ListUnrelatedChannelViewersResponse,
 } from '../types/channel.js';
+import type { SeminarRecordSetting, SetSeminarRecordSettingParams } from '../types/channel.js';
 import { PolyVValidationError } from '../errors/polyv-validation-error.js';
 import { generateSignature } from '../auth/signature.js';
 
@@ -2466,6 +2467,81 @@ export class ChannelService {
       '/live/v3/channel/record/set-setting',
       null,
       { params }
+    );
+
+    return true;
+  }
+
+  /**
+   * Get the seminar recording setting of a channel
+   *
+   * Reads whether and how a seminar channel records: the switch, the mode
+   * (`auto` or `manual`), the period and the resolution. A channel created
+   * through the V4 create API starts with the switch on and the mode `auto`.
+   *
+   * @param channelId - The channel ID
+   * @returns The recording setting
+   * @throws PolyVValidationError if channelId is empty
+   *
+   * @example
+   * ```typescript
+   * const setting = await channelService.getSeminarRecordSetting('ch123456');
+   * console.log(setting.mode);
+   * ```
+   */
+  async getSeminarRecordSetting(channelId: string): Promise<SeminarRecordSetting> {
+    if (!channelId || channelId.trim() === '') {
+      throw PolyVValidationError.required('channelId');
+    }
+
+    const response = await this.client.httpClient.get<SeminarRecordSetting>(
+      '/live/v3/channel/seminar/setting/get-record',
+      { params: { channelId } }
+    );
+
+    return response as unknown as SeminarRecordSetting;
+  }
+
+  /**
+   * Set the seminar recording setting of a channel
+   *
+   * Turns the recording switch on or off and chooses whether the seminar
+   * records by itself (`auto`) or only when the host starts it (`manual`).
+   * It is the same setting that `recordMode` sets when the channel is created.
+   *
+   * @param params - The channel, the switch and the mode
+   * @returns true if operation was successful
+   * @throws PolyVValidationError if a parameter is missing or not one of its values
+   *
+   * @example
+   * ```typescript
+   * await channelService.setSeminarRecordSetting({
+   *   channelId: 'ch123456',
+   *   enabled: 'Y',
+   *   recordMode: 'manual',
+   * });
+   * ```
+   */
+  async setSeminarRecordSetting(params: SetSeminarRecordSettingParams): Promise<boolean> {
+    const errors: PolyVValidationError[] = [];
+    if (!params.channelId || params.channelId.trim() === '') {
+      errors.push(PolyVValidationError.required('channelId'));
+    }
+    if (params.enabled !== 'Y' && params.enabled !== 'N') {
+      errors.push(PolyVValidationError.invalidType('enabled', "'Y' | 'N'", params.enabled));
+    }
+    if (params.recordMode !== 'auto' && params.recordMode !== 'manual') {
+      errors.push(PolyVValidationError.invalidType('recordMode', "'auto' | 'manual'", params.recordMode));
+    }
+    const aggregated = PolyVValidationError.aggregate(errors);
+    if (aggregated) {
+      throw aggregated;
+    }
+
+    await this.client.httpClient.post<boolean>(
+      '/live/v3/channel/seminar/setting/set-record',
+      null,
+      { params: { channelId: params.channelId, enabled: params.enabled, recordMode: params.recordMode } }
     );
 
     return true;

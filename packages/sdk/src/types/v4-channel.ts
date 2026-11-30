@@ -13,7 +13,7 @@
 /**
  * Channel scene types
  */
-export type ChannelScene = 'topclass' | 'double' | 'train' | 'alone' | 'seminar' | 'guide';
+export type ChannelScene = 'topclass' | 'double' | 'train' | 'alone' | 'seminar' | 'guide' | 'smallclass';
 
 /**
  * Channel template types
@@ -33,6 +33,23 @@ export type ChannelTemplate =
 export type YNFlag = 'Y' | 'N';
 
 /**
+ * Settings applied while the channel is created. The API stores each one the
+ * same way the matching update call does.
+ */
+export interface CreateChannelSettingParams {
+  /** 直播介绍内容，写入频道的"直播介绍"菜单 */
+  descContent?: string;
+  /** 回放开关 */
+  playbackEnabled?: YNFlag;
+  /** 皮肤 */
+  skin?: string;
+  /** 邀请海报开关 */
+  invitePosterEnabled?: YNFlag;
+  /** 邀请榜开关 */
+  inviteListEnabled?: YNFlag;
+}
+
+/**
  * Parameters for creating a channel
  */
 export interface CreateChannelParams {
@@ -48,6 +65,14 @@ export interface CreateChannelParams {
   seminarHostPassword?: string;
   /** Seminar attendee password (6-16 chars) */
   seminarAttendeePassword?: string;
+  /** Seminar recording mode, only for the seminar scene: `auto` (the default) or `manual` */
+  recordMode?: 'auto' | 'manual';
+  /** Small-class class size, required for the smallclass scene */
+  smallClassSizeLimit?: 1 | 6 | 12;
+  /** Small-class recording switch, only for the smallclass scene (default N) */
+  isRecord?: YNFlag;
+  /** Settings applied while the channel is created */
+  createSetting?: CreateChannelSettingParams;
   /** Pure RTC enabled */
   pureRtcEnabled?: YNFlag;
   /** Transmit type */

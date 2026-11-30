@@ -417,7 +417,12 @@ POLYV_DEBUG=true
       expect(output).toContain('channel name (required');
       expect(output).toContain('--description');
       expect(output).toContain('--max-viewers');
-      expect(output).toContain('--auto-record');
+      expect(output).toContain('--record-mode');
+      expect(output).toContain('--is-record');
+      // Not offered as an option any more; the text below the options still names it
+      // to say what to use instead, so look at the options block only.
+      const optionsBlock = output.split('Options:')[1].split('Examples:')[0];
+      expect(optionsBlock).not.toContain('--auto-record');
       expect(output).toContain('--scene');
       expect(output).toContain('--template');
       expect(output).toContain('--password');
