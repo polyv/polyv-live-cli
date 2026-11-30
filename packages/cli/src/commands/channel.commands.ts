@@ -7,6 +7,7 @@
 import { Command } from 'commander';
 import { ChannelHandler } from '../handlers/channel.handler';
 import { ChannelServiceSdk } from '../services/channel.service.sdk';
+import { ViewerHandler } from '../handlers/viewer.handler';
 import { ChannelCreateOptions, ChannelListOptions, ChannelListOrderBy, ChannelListWatchStatus, ChannelGetOptions, ChannelUpdateOptions, ChannelDeleteOptions, ChannelServiceConfig } from '../types/channel';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
@@ -356,6 +357,7 @@ Output Formats:
     .command('get')
     .description('Get detailed information for a specific channel')
     .requiredOption('-c, --channelId <id>', 'channel ID (required)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -420,6 +422,7 @@ Note:
     .command('update')
     .description('Update an existing live streaming channel')
     .requiredOption('-c, --channelId <id>', 'channel ID (required)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-n, --name <name>', 'channel name (max 100 characters)')
     .option('-d, --description <description>', 'channel description (max 500 characters)')
     .option('--publisher <publisher>', 'publisher/host name')
@@ -512,6 +515,7 @@ Note:
     .command('delete')
     .description('Delete a single live streaming channel with confirmation')
     .requiredOption('-c, --channelId <id>', 'channel ID to delete')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-f, --force', 'force delete without confirmation')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -1256,6 +1260,26 @@ Note:
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.updateCallbackSetting(options)));
 
+  const bookingCmd = channelCmd.command('booking').description('Manage channel booking and reminder switches');
+  bookingCmd.command('get')
+    .description('Get channel booking/reminder settings')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.getBookingSetting(options)));
+  bookingCmd.command('update')
+    .description('Update channel booking/reminder settings')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('--booking-enabled <Y|N>', 'WeChat booking (WeChat remind) switch', validateYnFlag)
+    .option('--sms-remind-enabled <Y|N>', 'SMS remind switch', validateYnFlag)
+    .option('--sms-remind-send-time-point <point>', 'SMS remind send time point: living|5m|15m|30m|60m|1d', validateSmsRemindSendTimePoint)
+    .option('--booking-tips <text>', 'booking tips text, max 60 characters')
+    .option('--display-booking-number-enabled <Y|N>', 'display booking number switch', validateYnFlag)
+    .option('--custom-booking-enabled <Y|N>', 'custom remind switch', validateYnFlag)
+    .option('--custom-booking-callback-url <url>', 'custom remind callback URL, max 250 characters')
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.updateBookingSetting(options)));
+
   const pptRecordCmd = channelCmd.command('ppt-record').description('Manage PPT record remake tasks and settings');
   const pptRecordSettingCmd = pptRecordCmd.command('setting').description('Manage PPT record setting');
   pptRecordSettingCmd.command('get')
@@ -1497,6 +1521,40 @@ Note:
         process.exit(1);
       }
     });
+
+  // ========================================
+  // channel label: account labels on channels (alias of viewer label channel-ref)
+  // ========================================
+  const labelCmd = channelCmd.command('label');
+  labelCmd.description('Manage channel account labels');
+
+  labelCmd
+    .command('add')
+    .description('Add account labels to channels (same as `viewer label channel-ref add`; label IDs come from `viewer label list`)')
+    .requiredOption('-c, --channel-ids <ids>', 'comma-separated channel IDs')
+    .requiredOption('-l, --label-ids <ids>', 'comma-separated account label IDs from viewer label list')
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action(async (options) => {
+      try {
+        // Load authentication and service configuration
+        const parentOptions = program.opts();
+        const { authConfig, serviceConfig } = await loadAuthAndServiceConfig(parentOptions);
+
+        // Reuse the viewer handler, which owns the account-label API
+        const viewerHandler = new ViewerHandler(authConfig, serviceConfig);
+
+        await viewerHandler.addChannelLabelRefs({
+          channelIds: options.channelIds,
+          labelIds: options.labelIds,
+          force: options.force,
+          output: options.output,
+        });
+      } catch (error) {
+        logError(error instanceof Error ? error : new Error(String(error)));
+        process.exit(1);
+      }
+    });
 }
 
 /**
@@ -1619,6 +1677,14 @@ function validateYnFlag(value: string): 'Y' | 'N' {
     throw new Error('Invalid value. Must be Y or N');
   }
   return value;
+}
+
+function validateSmsRemindSendTimePoint(value: string): 'living' | '5m' | '15m' | '30m' | '60m' | '1d' {
+  const validPoints = ['living', '5m', '15m', '30m', '60m', '1d'] as const;
+  if (!validPoints.includes(value as any)) {
+    throw new Error(`Invalid SMS remind send time point: ${value}. Must be one of: ${validPoints.join(', ')}`);
+  }
+  return value as 'living' | '5m' | '15m' | '30m' | '60m' | '1d';
 }
 
 function validateChatTokenRole(value: string): 'teacher' | 'admin' | 'guest' | 'assistant' | 'viewer' {

@@ -14,6 +14,9 @@ import type {
   VideoProducePptConvertType,
   VideoProduceTask,
 } from 'polyv-live-api-sdk';
+import { VideoProduceStatus } from 'polyv-live-api-sdk';
+
+export { VideoProduceStatus };
 
 export interface AIVideoProduceServiceConfig {
   baseUrl?: string;
@@ -50,6 +53,16 @@ export interface AIVideoProduceListOptions {
 
 export interface AIVideoProduceGetOptions {
   id: number;
+  output?: 'table' | 'json';
+}
+
+export type AIVideoProduceDownloadArtifact = 'video' | 'subtitle' | 'cover' | 'all';
+
+export interface AIVideoProduceDownloadOptions {
+  id: number;
+  type?: AIVideoProduceDownloadArtifact;
+  dir?: string;
+  force?: boolean;
   output?: 'table' | 'json';
 }
 

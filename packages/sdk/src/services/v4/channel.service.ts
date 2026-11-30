@@ -209,6 +209,8 @@ import type {
   ListAllChannelSimpleResponse,
   WeixinBookingListParams,
   WeixinBookingListResponse,
+  BookingSetting,
+  UpdateBookingSettingParams,
   InviteListParams,
   InviteListResponse,
   DistributeStatisticExactParams,
@@ -2396,6 +2398,32 @@ export class V4ChannelService {
       { params }
     );
     return response as unknown as WeixinBookingListResponse;
+  }
+
+  /**
+   * Query booking/reminder switch settings.
+   */
+  async getBookingSetting(channelId: string): Promise<BookingSetting> {
+    this.validateChannelId(channelId);
+
+    const response = await this.client.httpClient.get<BookingSetting>(
+      '/live/v4/channel/booking/setting/get',
+      { params: { channelId } }
+    );
+    return response as unknown as BookingSetting;
+  }
+
+  /**
+   * Update booking/reminder switch settings (partial update).
+   */
+  async updateBookingSetting(params: UpdateBookingSettingParams): Promise<void> {
+    this.validateChannelId(params.channelId);
+
+    await this.client.httpClient.post(
+      '/live/v4/channel/booking/setting/update',
+      null,
+      { params }
+    );
   }
 
   /**

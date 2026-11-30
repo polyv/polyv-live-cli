@@ -136,6 +136,40 @@ describe('V4ChannelService core exact API paths', () => {
     );
   });
 
+  it('calls booking setting read and update endpoints', async () => {
+    mockHttpClient.get.mockResolvedValue({});
+    mockHttpClient.post.mockResolvedValue({});
+
+    await service.getBookingSetting('123');
+    await service.updateBookingSetting({
+      channelId: '123',
+      bookingEnabled: 'Y',
+      smsRemindEnabled: 'N',
+    });
+
+    expect(mockHttpClient.get).toHaveBeenNthCalledWith(
+      1,
+      '/live/v4/channel/booking/setting/get',
+      { params: { channelId: '123' } }
+    );
+    expect(mockHttpClient.post).toHaveBeenNthCalledWith(
+      1,
+      '/live/v4/channel/booking/setting/update',
+      null,
+      { params: { channelId: '123', bookingEnabled: 'Y', smsRemindEnabled: 'N' } }
+    );
+  });
+
+  it('rejects empty channelId for booking setting calls', async () => {
+    await expect(service.getBookingSetting('')).rejects.toBeInstanceOf(PolyVValidationError);
+    await expect(
+      service.updateBookingSetting({ channelId: '' })
+    ).rejects.toBeInstanceOf(PolyVValidationError);
+
+    expect(mockHttpClient.get).not.toHaveBeenCalled();
+    expect(mockHttpClient.post).not.toHaveBeenCalled();
+  });
+
   it('calls channel creation and role account write endpoints', async () => {
     mockHttpClient.post.mockResolvedValue({});
 

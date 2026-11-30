@@ -535,7 +535,7 @@ Examples:
   channelRefCmd.description('Manage channel label refs');
   channelRefCmd
     .command('add')
-    .description('Add account label refs to channels')
+    .description('Add account label refs to channels (alias: channel label add)')
     .requiredOption('-c, --channel-ids <ids>', 'comma-separated channel IDs')
     .requiredOption('-l, --label-ids <ids>', 'comma-separated account label IDs from viewer label list')
     .option('-f, --force', 'skip confirmation prompt')

@@ -2915,6 +2915,36 @@ export interface WeixinBookingItem {
 
 export type WeixinBookingListResponse = V4ChannelPageResponse<WeixinBookingItem>;
 
+export type SmsRemindSendTimePoint = 'living' | '5m' | '15m' | '30m' | '60m' | '1d';
+
+export interface BookingSetting {
+  channelId: number;
+  smsRemindEnabled: YNFlag;
+  smsRemindSendTimePoint: SmsRemindSendTimePoint;
+  bookingEnabled: YNFlag;
+  bookingTips: string;
+  displayBookingNumberEnabled: YNFlag;
+  customBookingEnabled: YNFlag;
+  customBookingCallbackUrl: string;
+  otherChannelIds: Array<string | number>;
+}
+
+/**
+ * The API doc calls this update partial. The live API still answers
+ * "开播短信提醒开关不能为空" unless both bookingEnabled and smsRemindEnabled are
+ * present, so a caller that changes one switch sends the stored value for the rest.
+ */
+export interface UpdateBookingSettingParams {
+  channelId: string;
+  bookingEnabled?: YNFlag;
+  smsRemindEnabled?: YNFlag;
+  smsRemindSendTimePoint?: SmsRemindSendTimePoint;
+  bookingTips?: string;
+  displayBookingNumberEnabled?: YNFlag;
+  customBookingEnabled?: YNFlag;
+  customBookingCallbackUrl?: string;
+}
+
 export interface InviteListParams extends V4PaginationParams {
   channelId: string;
   senderViewerId?: string;

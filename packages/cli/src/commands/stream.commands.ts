@@ -118,6 +118,7 @@ export function registerStreamCommands(program: Command): void {
     .command('get-key')
     .description('Get RTMP URL and stream key for a live channel')
     .requiredOption('-c, --channelId <id>', 'channel ID (required, must be a live channel)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .option('-v, --verbose', 'show detailed authentication information')
     .action(async (options) => {
@@ -201,6 +202,7 @@ Usage in OBS/Streaming Software:
     .command('start')
     .description('Start live streaming for a channel')
     .requiredOption('-c, --channelId <id>', 'channel ID (required)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .action(async (options) => {
       try {
         // Load authentication and service configuration
@@ -268,6 +270,7 @@ Expected Behavior:
     .command('stop')
     .description('Stop live streaming for a channel')
     .requiredOption('-c, --channelId <id>', 'channel ID (required)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .action(async (options) => {
       try {
         // Load authentication and service configuration
@@ -336,6 +339,7 @@ Expected Behavior:
     .command('status')
     .description('Get real-time status information for a live channel')
     .requiredOption('-c, --channelId <id>', 'channel ID (required)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .option('-w, --watch', 'enable continuous monitoring (updates every 5 seconds)')
     .action(async (options) => {
@@ -544,6 +548,7 @@ Watch Mode:
     .command('push')
     .description('Push a local video file to a live channel')
     .requiredOption('-c, --channelId <id>', 'channel ID (required)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .requiredOption('-f, --file <path>', 'path to the video file (required)')
     .option('--verify', 'enable real-time stream verification')
     .option('--verification-interval <seconds>', 'verification check interval in seconds (default: 10)', parseFloat, 10)
@@ -623,6 +628,7 @@ Verification Options:
     .command('verify')
     .description('Verify stream quality and performance for a live channel')
     .requiredOption('-c, --channelId <id>', 'channel ID (required)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-d, --duration <seconds>', 'verification duration in seconds (default: 60)', parseFloat, 60)
     .option('-i, --interval <seconds>', 'check interval in seconds (default: 10)', parseFloat, 10)
     .option('-t, --quality-threshold <fps>', 'quality threshold for FPS warnings (default: 15)', parseFloat, 15)
@@ -714,6 +720,7 @@ Report Contents:
     .command('monitor')
     .description('Monitor stream status in real-time with live dashboard')
     .requiredOption('-c, --channelId <id>', 'channel ID (required)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-r, --refresh <seconds>', 'refresh interval in seconds (default: 5)', parseFloat, 5)
     .option('--alerts', 'enable quality alerts and notifications')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')

@@ -43,6 +43,8 @@ npx --yes polyv-live-cli@latest
 
 不要根据本地源码、旧示例、缓存文档或记忆推断 npm latest 语法。
 
+频道 ID 参数有两种拼写。大多数命令用 `--channel-id`；`channel get/update/delete` 以及 `stream`、`card-push`、`transmit`、`promotion` 的部分命令是 `-c, --channelId`，这些命令两种写法都接受。提示词里统一写 `--channel-id`。
+
 ## 认证预检
 
 除 `--help`、`--version`、`account` 和 `use` 外，直播 API 命令通常需要账号配置。
@@ -83,6 +85,8 @@ npx --yes polyv-live-cli@latest
 ## 风险规则
 
 只读命令如 `list`、`get`、`detail`、`status`、`export` 通常可以直接执行。写入或影响生产状态的命令必须先确认，或者在用户已经明确授权时使用命令支持的 `--force`。
+
+非交互环境（agent、脚本、CI）无法弹出确认，这类命令必须带 `--force`。也可以用全局的 `--yes`，放在命令的任意位置，作用等同该命令的 `--force`。
 
 下列动词默认视为高风险：`create`、`add`、`update`、`delete`、`remove`、`clear`、`batch-delete`、`enable`、`disable`、`start`、`stop`、`end`、`push`、`send`、`import`、`apply`、`register`、`allocate`、`merge`、`transcode`、`resume`、`cancel`。
 

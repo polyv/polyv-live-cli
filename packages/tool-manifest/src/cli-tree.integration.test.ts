@@ -16,14 +16,15 @@ const cliDistAvailable = fs.existsSync(distCommands);
 const describeIfBuilt = cliDistAvailable ? describe : describe.skip;
 
 describeIfBuilt('real CLI tree (dist)', () => {
-  it('builds the expected tree shape: 41 top-level groups / 728 nodes / 572 leaves / depth 4', () => {
+  it('builds the expected tree shape: 41 top-level groups / 734 nodes / 576 leaves / depth 4', () => {
     const tree = loadCliTree();
     const stats = collectTreeStats(tree.program);
     expect(stats.topLevelCommands).toBe(41);
-    expect(stats.treeNodes).toBe(728);
-    expect(stats.leafTools).toBe(572);
+    expect(stats.treeNodes).toBe(734);
+    expect(stats.leafTools).toBe(576);
     expect(stats.maxDepth).toBe(4);
-    // every node carries a non-empty description (728/728 per Story 1 survey)
+    // every node carries a non-empty description (734/734; Story 1 surveyed 728 before
+    // channel label, channel booking and ai video-produce download added 6 nodes)
     const leaves = collectLeaves(tree.program);
     for (const { command, commandPath } of leaves) {
       expect(command.description()).toBeTruthy();
@@ -43,10 +44,10 @@ describeIfBuilt('real CLI tree (dist)', () => {
 });
 
 describeIfBuilt('real manifest (dist)', () => {
-  it('produces 572 unique mcp_polyv_ tools with --source never in any inputSchema', () => {
+  it('produces 576 unique mcp_polyv_ tools with --source never in any inputSchema', () => {
     const manifest = buildManifest(loadCliTree(), '2026-11-07T00:00:00.000Z');
     expect(manifest.formatVersion).toBe('1');
-    expect(manifest.tools).toHaveLength(572);
+    expect(manifest.tools).toHaveLength(576);
 
     const names = new Set<string>();
     for (const tool of manifest.tools) {
@@ -65,7 +66,7 @@ describeIfBuilt('real manifest (dist)', () => {
     expect(byName.get('mcp_polyv_account_api_playback_list')).toMatchObject({ sourceExempt: true });
 
     const verbTotals = manifest.stats.toolsByVerbClass;
-    expect(verbTotals.read + verbTotals.write + verbTotals.unknown).toBe(572);
+    expect(verbTotals.read + verbTotals.write + verbTotals.unknown).toBe(576);
   });
 
   it('applies D3 curation: 20-tool whitelist plus generator-side boundary rules', () => {

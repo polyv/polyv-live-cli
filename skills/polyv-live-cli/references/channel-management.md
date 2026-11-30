@@ -29,6 +29,8 @@
 <CLI> channel create -n "API频道" -o json
 ```
 
+> `channel create-init` 是另一条命令，用于一次写入 basicSetting、masterAuthSetting、playbackSetting、roles 四个 JSON 对象。它没有平铺参数，缺 `newScene`、`template` 时报错一次只暴露一个。没有这些完整配置时用上面的 `channel create`。
+
 ### 场景类型 (newScene)
 
 | 场景 | 说明 | 备注 |
@@ -92,6 +94,8 @@
 <CLI> channel get -c <频道ID> -o json
 ```
 
+> `get`、`update`、`delete` 的频道 ID 参数同时接受 `-c <ID>`、`--channelId <ID>` 和 `--channel-id <ID>`。其它命令族一律用 `--channel-id`，提示词里统一写 `--channel-id` 即可。
+
 ### 更新频道
 
 ```bash
@@ -110,6 +114,19 @@
   -n "重命名频道" \
   --max-viewers 5000 \
   --publisher "主持人姓名"
+```
+
+### 复制频道
+
+```bash
+# 复制频道，新频道沿用来源频道的配置
+<CLI> channel copy --channel-id <源频道ID>
+
+# 指定新频道名称和分类
+<CLI> channel copy --channel-id <源频道ID> --name "周四场" --category-id 340019
+
+# 非交互环境（agent、脚本）无法弹出确认，必须加 --force
+<CLI> channel copy --channel-id <源频道ID> --name "周四场" --force -o json
 ```
 
 ### 删除频道
@@ -134,6 +151,47 @@
 # 强制批量删除
 <CLI> channel batch-delete --channelIds <频道ID> <频道ID2> -f
 ```
+
+### 频道标签
+
+标签先建后贴。标签 ID 来自 `viewer label list`，名称最多 8 个字符。
+
+```bash
+# 列出账号标签
+<CLI> viewer label list
+
+# 新建标签
+<CLI> viewer label create --label-name "重点客" --force
+
+# 给一个或多个频道贴标签，频道 ID 和标签 ID 都是逗号分隔
+<CLI> channel label add -c <频道ID>,<频道ID2> -l <标签ID> --force -o json
+
+# 等价写法
+<CLI> viewer label channel-ref add -c <频道ID> -l <标签ID> --force -o json
+
+# 按标签查频道
+<CLI> account api channels --label-id <标签ID> -o json
+
+# 删除标签
+<CLI> viewer label delete --label-id <标签ID> --force
+```
+
+> `platform label` 管理的是平台标签，不能贴到频道上。
+
+### 预约与提醒开关
+
+```bash
+# 查看频道的预约、短信提醒、自定义提醒等开关
+<CLI> channel booking get --channel-id <频道ID>
+
+# 只改提示文案，其余开关保持原值
+<CLI> channel booking update --channel-id <频道ID> --booking-tips "开播前十分钟入场" --force
+
+# 开启微信预约，短信提醒在开播前 30 分钟发送
+<CLI> channel booking update --channel-id <频道ID> --booking-enabled Y --sms-remind-enabled Y --sms-remind-send-time-point 30m --force
+```
+
+> 接口要求 `bookingEnabled` 和 `smsRemindEnabled` 同时存在，缺一个就报“开播短信提醒开关不能为空”。`update` 会先读取当前设置、再合并你给的字段，所以只传一个开关也可以。可选开关还有 `--display-booking-number-enabled`、`--custom-booking-enabled`、`--custom-booking-callback-url`。记录查询仍是 `statistics weixin-booking-list`。
 
 ## 频道配置
 

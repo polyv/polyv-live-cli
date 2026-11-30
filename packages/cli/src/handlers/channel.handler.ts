@@ -30,7 +30,7 @@ import {
 } from '../types/channel';
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError } from '../utils/errors';
-import { confirmWrite } from '../utils/api-command';
+import { apiParams, confirmWrite } from '../utils/api-command';
 
 /**
  * Handler for channel-related CLI commands
@@ -464,6 +464,56 @@ export class ChannelHandler extends BaseHandler {
       const result = await this.channelService.updateCallbackSetting(options.channelId, payload);
       this.displayHistoricalResult(result ?? { success: true }, options.output, 'Callback settings updated successfully');
     }, 'channel.callback.update');
+  }
+
+  async getBookingSetting(options: any): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.requireFields(options, ['channelId']);
+      const result = await this.channelService.getBookingSetting(options.channelId);
+      this.displayHistoricalResult(result, options.output);
+    }, 'channel.booking.get');
+  }
+
+  async updateBookingSetting(options: any): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.requireFields(options, ['channelId']);
+      const given = apiParams(options) as Record<string, unknown>;
+      const switchKeys = [
+        'bookingEnabled',
+        'smsRemindEnabled',
+        'smsRemindSendTimePoint',
+        'bookingTips',
+        'displayBookingNumberEnabled',
+        'customBookingEnabled',
+        'customBookingCallbackUrl'
+      ];
+      if (!switchKeys.some((key) => given[key] !== undefined)) {
+        throw new PolyVValidationError(
+          'At least one booking switch option is required: --booking-enabled, --sms-remind-enabled, --sms-remind-send-time-point, --booking-tips, --display-booking-number-enabled, --custom-booking-enabled, --custom-booking-callback-url',
+          'options',
+          options,
+          'validation_failed'
+        );
+      }
+      await confirmWrite(options.force, `Update booking settings for channel ${options.channelId}?`);
+      // The live API rejects an update that leaves bookingEnabled or smsRemindEnabled
+      // out, and reports one missing field at a time. Send the stored value for every
+      // switch the caller did not set.
+      const current = await this.channelService.getBookingSetting(options.channelId);
+      const payload: Record<string, unknown> = {
+        channelId: options.channelId,
+        bookingEnabled: current.bookingEnabled,
+        smsRemindEnabled: current.smsRemindEnabled,
+        smsRemindSendTimePoint: current.smsRemindSendTimePoint,
+        bookingTips: current.bookingTips,
+        displayBookingNumberEnabled: current.displayBookingNumberEnabled,
+        customBookingEnabled: current.customBookingEnabled,
+        ...(current.customBookingCallbackUrl ? { customBookingCallbackUrl: current.customBookingCallbackUrl } : {}),
+        ...given
+      };
+      const result = await this.channelService.updateBookingSetting(payload);
+      this.displayHistoricalResult(result ?? { success: true }, options.output, 'Booking settings updated successfully');
+    }, 'channel.booking.update');
   }
 
   async getPptRecordSetting(options: any): Promise<void> {
