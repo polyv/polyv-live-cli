@@ -9,9 +9,44 @@ import { WatchConditionHandler } from '../handlers/watch-condition.handler';
 import { WatchConditionServiceConfig } from '../types/watch-condition';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
-import { logError } from '../utils/errors';
+import { logError, PolyVValidationError } from '../utils/errors';
 import { AuthConfig } from '../types/auth';
 import { OutputFormat } from '../handlers/base.handler';
+
+/**
+ * Collect the options `watch-condition set` requires that the CLI can check
+ * locally, so the user hears about every one of them in a single error.
+ * What only the API can judge (for example the whitelist the phone type
+ * needs) is left to the API.
+ * @param options Command options
+ * @throws PolyVValidationError naming every missing required option
+ */
+export function requireWatchConditionSetOptions(options: {
+  rank?: unknown;
+  enabled?: unknown;
+  authType?: unknown;
+  authCode?: unknown;
+  price?: unknown;
+  configFile?: unknown;
+}): void {
+  if (options.configFile !== undefined) {
+    return;
+  }
+
+  const missing: string[] = [];
+  if (options.rank === undefined) missing.push('--rank');
+  if (options.enabled === undefined) missing.push('--enabled');
+  if (options.authType === 'code' && options.authCode === undefined) missing.push('--auth-code');
+  if (options.authType === 'pay' && options.price === undefined) missing.push('--price');
+  if (missing.length > 0) {
+    throw new PolyVValidationError(
+      `watch-condition set is missing required options: ${missing.join(', ')}.`,
+      'options',
+      missing,
+      'required'
+    );
+  }
+}
 
 /**
  * Validate output format
@@ -90,6 +125,8 @@ Output Formats:
     .option('-o, --output <format>', '输出格式 (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
+        requireWatchConditionSetOptions(options);
+
         const parentOptions = program.opts();
         const { authConfig, serviceConfig } = await loadAuthAndServiceConfig(parentOptions);
 
