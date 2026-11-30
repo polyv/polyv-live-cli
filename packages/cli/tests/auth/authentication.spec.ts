@@ -97,7 +97,7 @@ describe('Authentication Integration Tests', () => {
       
       try {
         execSync(
-          `node ${cliPath} channel list`,
+          `node ${cliPath} --source integration-test channel list`,
           { encoding: 'utf8', stdio: 'pipe', env, cwd: tempDir }
         );
         fail('Should have thrown an error for missing authentication');
@@ -193,7 +193,7 @@ describe('Authentication Integration Tests', () => {
 
       try {
         execSync(
-          `node ${cliPath} channel list`,  // Use a valid command that requires auth
+          `node ${cliPath} --source integration-test channel list`,  // Use a valid command that requires auth
           { encoding: 'utf8', stdio: 'pipe', env, cwd: tempDir }
         );
         fail('Should have thrown an error for missing appSecret');

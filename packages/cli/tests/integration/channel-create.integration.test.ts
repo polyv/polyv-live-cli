@@ -5,6 +5,7 @@
  */
 
 import { execSync } from 'child_process';
+import { TEST_SOURCE_ARG } from '../helpers/cli-runner';
 import { join } from 'path';
 import { writeFileSync, unlinkSync, existsSync } from 'fs';
 import { tmpdir } from 'os';
@@ -77,7 +78,7 @@ POLYV_DEBUG=false
       
       try {
         const channelIdsStr = channelIdsToClean.join(' ');
-        execSync(`node ${cliPath} channel batch-delete --channelIds ${channelIdsStr} --force`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel batch-delete --channelIds ${channelIdsStr} --force`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 15000 // Increased timeout
@@ -90,7 +91,7 @@ POLYV_DEBUG=false
         // Try to delete channels individually
         for (const channelId of channelIdsToClean) {
           try {
-            execSync(`node ${cliPath} channel delete --channelId ${channelId} --force`, {
+            execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel delete --channelId ${channelId} --force`, {
               encoding: 'utf8', stdio: 'pipe',
               env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
               timeout: 10000
@@ -128,7 +129,7 @@ POLYV_DEBUG=false
       
       try {
         const channelIdsStr = channelIdsToClean.join(' ');
-        execSync(`node ${cliPath} channel batch-delete --channelIds ${channelIdsStr} --force`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel batch-delete --channelIds ${channelIdsStr} --force`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: process.env,
           timeout: 15000
@@ -141,7 +142,7 @@ POLYV_DEBUG=false
         // Try individual cleanup as fallback
         for (const channelId of channelIdsToClean) {
           try {
-            execSync(`node ${cliPath} channel delete --channelId ${channelId} --force`, {
+            execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel delete --channelId ${channelId} --force`, {
               encoding: 'utf8', stdio: 'pipe',
               env: process.env,
               timeout: 10000
@@ -164,7 +165,7 @@ POLYV_DEBUG=false
   describe('Command line argument validation', () => {
     it('should show error for missing required --name parameter', () => {
       try {
-        execSync(`node ${cliPath} channel create`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile }
         });
@@ -179,7 +180,7 @@ POLYV_DEBUG=false
 
     it('should show error for empty --name parameter', () => {
       try {
-        execSync(`node ${cliPath} channel create --name ""`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name ""`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile }
         });
@@ -196,7 +197,7 @@ POLYV_DEBUG=false
       validScenes.forEach(scene => {
         try {
           // This may succeed in creating a channel, so we need to track it
-          const output = execSync(`node ${cliPath} channel create --name "Test Channel" --scene ${scene} --output json`, { 
+          const output = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel" --scene ${scene} --output json`, { 
             encoding: 'utf8', stdio: 'pipe',
             env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
             timeout: 5000
@@ -218,7 +219,7 @@ POLYV_DEBUG=false
 
     it('should reject invalid scene types', () => {
       try {
-        execSync(`node ${cliPath} channel create --name "Test Channel" --scene invalid`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel" --scene invalid`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile }
         });
@@ -235,7 +236,7 @@ POLYV_DEBUG=false
 
       validTemplates.forEach(template => {
         try {
-          const output = execSync(`node ${cliPath} channel create --name "Test Channel" --template ${template} --output json`, { 
+          const output = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel" --template ${template} --output json`, { 
             encoding: 'utf8', stdio: 'pipe',
             env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
             timeout: 5000
@@ -257,7 +258,7 @@ POLYV_DEBUG=false
 
     it('should reject invalid template types', () => {
       try {
-        execSync(`node ${cliPath} channel create --name "Test Channel" --template invalid`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel" --template invalid`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile }
         });
@@ -274,7 +275,7 @@ POLYV_DEBUG=false
       
       validFormats.forEach(format => {
         try {
-          const output = execSync(`node ${cliPath} channel create --name "Test Channel" --output ${format}`, { 
+          const output = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel" --output ${format}`, { 
             encoding: 'utf8', stdio: 'pipe',
             env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
             timeout: 5000
@@ -296,7 +297,7 @@ POLYV_DEBUG=false
 
     it('should reject invalid output formats', () => {
       try {
-        execSync(`node ${cliPath} channel create --name "Test Channel" --output invalid`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel" --output invalid`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile }
         });
@@ -310,7 +311,7 @@ POLYV_DEBUG=false
 
     it('should parse integer values for max-viewers', () => {
       try {
-        const output = execSync(`node ${cliPath} channel create --name "Test Channel" --max-viewers 500 --output json`, { 
+        const output = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel" --max-viewers 500 --output json`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 5000
@@ -331,7 +332,7 @@ POLYV_DEBUG=false
 
     it('should reject invalid integer values for max-viewers', () => {
       try {
-        execSync(`node ${cliPath} channel create --name "Test Channel" --max-viewers invalid`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel" --max-viewers invalid`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile }
         });
@@ -356,7 +357,7 @@ POLYV_DEBUG=true
       try {
         // Use a custom HOME to prevent reading from ~/.polyv/accounts.json
         const customHome = join(tmpdir(), `.polyv-test-home.${Date.now()}`);
-        execSync(`node ${cliPath} channel create --name "Test Channel"`, {
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel"`, {
           encoding: 'utf8', stdio: 'pipe',
           env: {
             ...process.env,
@@ -395,7 +396,7 @@ POLYV_DEBUG=true
 
     it('should use command line auth parameters over environment', () => {
       try {
-        execSync(`node ${cliPath} channel create --name "Test Channel" --appId cli-app-id --appSecret cli-app-secret`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel" --appId cli-app-id --appSecret cli-app-secret`, { 
           encoding: 'utf8', stdio: 'pipe',
           timeout: 5000
         });
@@ -409,7 +410,7 @@ POLYV_DEBUG=true
 
   describe('Help and usage', () => {
     it('should show help for channel create command', () => {
-      const output = execSync(`node ${cliPath} channel create --help`, { encoding: 'utf8', stdio: 'pipe' });
+      const output = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --help`, { encoding: 'utf8', stdio: 'pipe' });
       
       expect(output).toContain('Create a new live streaming channel');
       expect(output).toContain('--name <name>');
@@ -424,7 +425,7 @@ POLYV_DEBUG=true
     });
 
     it('should show examples in help text', () => {
-      const output = execSync(`node ${cliPath} channel create --help`, { encoding: 'utf8', stdio: 'pipe' });
+      const output = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --help`, { encoding: 'utf8', stdio: 'pipe' });
 
       expect(output).toContain('Examples:');
       expect(output).toContain('polyv-live-cli channel create');
@@ -437,7 +438,7 @@ POLYV_DEBUG=true
     });
 
     it('should show channel command group help', () => {
-      const output = execSync(`node ${cliPath} channel --help`, { encoding: 'utf8', stdio: 'pipe' });
+      const output = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel --help`, { encoding: 'utf8', stdio: 'pipe' });
       
       expect(output).toContain('Manage live streaming channels');
       expect(output).toContain('create');
@@ -448,7 +449,7 @@ POLYV_DEBUG=true
   describe('Error handling', () => {
     it('should handle API connection errors gracefully', () => {
       try {
-        execSync(`node ${cliPath} channel create --name "Test Channel"`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel"`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 10000
@@ -464,7 +465,7 @@ POLYV_DEBUG=true
 
     it('should handle timeout errors gracefully', () => {
       try {
-        execSync(`node ${cliPath} channel create --name "Test Channel"`, {
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel"`, {
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 2000 // Short timeout to force timeout error
@@ -481,7 +482,7 @@ POLYV_DEBUG=true
   describe('Output formats', () => {
     it('should indicate table output format is default', () => {
       try {
-        execSync(`node ${cliPath} channel create --name "Test Channel"`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel"`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 5000
@@ -495,7 +496,7 @@ POLYV_DEBUG=true
 
     it('should accept JSON output format', () => {
       try {
-        execSync(`node ${cliPath} channel create --name "Test Channel" --output json`, { 
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "Test Channel" --output json`, { 
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 5000

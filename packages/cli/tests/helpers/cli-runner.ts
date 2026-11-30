@@ -18,6 +18,8 @@ export interface CliRunOptions {
   retries?: number;
   retryDelayMs?: number;
   timeout?: number;
+  /** Set to false to run a command without a caller source, for testing the refusal. Default true. */
+  declareSource?: boolean;
 }
 
 export interface CliRunResult {
@@ -32,6 +34,29 @@ export interface CliRunResult {
 const cliPackageRoot = path.resolve(__dirname, '../..');
 const cliEntryPath = path.join(cliPackageRoot, 'dist', 'index.js');
 let sharedIsolatedHome: string | null = null;
+
+/** The caller source the test harness declares, as every caller of an API command must. */
+export const TEST_SOURCE = 'integration-test';
+// Same set as SOURCE_EXEMPT_COMMANDS in src/utils/source-context.ts.
+const sourceExemptCommands = new Set(['auth', 'account', 'use', 'config']);
+
+/**
+ * Prepends `--source integration-test` to a command line, unless it already declares a
+ * source or only asks for help or the version.
+ */
+export function withTestSource(args: string[]): string[] {
+  if (args.includes('--source') || args.some((arg) => ['--help', '-h', '--version'].includes(arg))) {
+    return args;
+  }
+  const command = args.find((arg) => !arg.startsWith('-'));
+  if (command && sourceExemptCommands.has(command)) {
+    return args;
+  }
+  return ['--source', TEST_SOURCE, ...args];
+}
+
+/** The same prefix for tests that build a shell command instead of calling runCli. */
+export const TEST_SOURCE_ARG = `--source ${TEST_SOURCE}`;
 
 const transientFailurePatterns = [
   /No response from server/i,
@@ -133,10 +158,11 @@ export function runCli(args: string[], options: CliRunOptions = {}): CliRunResul
 
   const maxRetries = options.retries ?? 2;
   const retryDelayMs = options.retryDelayMs ?? 1000;
+  const cliArgs = options.declareSource === false ? args : withTestSource(args);
   let runResult: CliRunResult | undefined;
 
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-    const result = spawnSync(process.execPath, [cliEntryPath, ...args], {
+    const result = spawnSync(process.execPath, [cliEntryPath, ...cliArgs], {
       cwd: cliPackageRoot,
       encoding: 'utf8',
       env: getCliTestEnv(options),

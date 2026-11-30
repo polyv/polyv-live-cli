@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import { execSync } from 'child_process';
+import { TEST_SOURCE_ARG } from '../helpers/cli-runner';
 
 describe('Account Management Integration', () => {
   let tempDir: string;
@@ -45,7 +46,7 @@ describe('Account Management Integration', () => {
 
   const runCLI = (args: string[]): { stdout: string; stderr: string; exitCode: number } => {
     try {
-      const result = execSync(`node dist/index.js ${args.join(' ')}`, {
+      const result = execSync(`node dist/index.js ${TEST_SOURCE_ARG} ${args.join(' ')}`, {
         cwd: path.join(__dirname, '../../'),
         encoding: 'utf8',
         stdio: 'pipe',
