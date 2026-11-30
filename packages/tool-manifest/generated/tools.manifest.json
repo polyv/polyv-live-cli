@@ -6,26 +6,26 @@
   },
   "cli": {
     "package": "polyv-live-cli",
-    "version": "1.8.0",
+    "version": "1.9.1",
     "commanderVersion": "11.1.0"
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 737,
-    "leafTools": 578,
+    "treeNodes": 739,
+    "leafTools": 579,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 259,
+      "read": 260,
       "write": 285,
       "unknown": 34
     },
     "enumCoverage": {
-      "high": 405,
+      "high": 406,
       "medium": 155,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 532,
+    "sourceInjectedTools": 533,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -4021,6 +4021,54 @@
         "required": [
           "channelId",
           "distributesJson"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_enroll_record_get",
+      "description": "Get the enrollment and audit status of one viewer",
+      "commandPath": [
+        "channel",
+        "enroll-record",
+        "get"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "viewerId": {
+            "type": "string",
+            "flag": "--viewer-id",
+            "origin": "option",
+            "description": "viewer ID the enrolling party sent"
+          }
+        },
+        "required": [
+          "channelId",
+          "viewerId"
         ],
         "additionalProperties": false
       }
@@ -19207,7 +19255,7 @@
             "type": "string",
             "flag": "--param",
             "origin": "option",
-            "description": "switch parameter name (isClosePreview|mobileWatch|mobileAudio|autoPlay|booking|redPack|shareBtnEnabled|chat|chatPlayBack|closeChaterList|consultingMenu|closeDanmu|praise|welcome|viewerSendImgEnabled|sendFlowersEnabled|pushSharingEnabled|qaMenuEnabled|filterManagerMsgEnabled|showCustomMessageEnabled|chatOnlineNumberEnable|pvShowEnabled|rtsEnabled)",
+            "description": "switch parameter name (isClosePreview|mobileWatch|mobileAudio|autoPlay|booking|redPack|shareBtnEnabled|chat|chatPlayBack|closeChaterList|consultingMenu|closeDanmu|praise|welcome|viewerSendImgEnabled|sendFlowersEnabled|pushSharingEnabled|qaMenuEnabled|filterManagerMsgEnabled|showCustomMessageEnabled|chatOnlineNumberEnable|pvShowEnabled|recordAutoConvertEnabled|rtsEnabled)",
             "enum": [
               "isClosePreview",
               "mobileWatch",
@@ -19231,6 +19279,7 @@
               "showCustomMessageEnabled",
               "chatOnlineNumberEnable",
               "pvShowEnabled",
+              "recordAutoConvertEnabled",
               "rtsEnabled"
             ],
             "enumConfidence": "medium"
@@ -26355,6 +26404,30 @@
             "origin": "option",
             "description": "计划开始时间戳"
           },
+          "playbackEnabled": {
+            "type": "string",
+            "flag": "--playback-enabled",
+            "origin": "option",
+            "description": "场次回放开关，不传时保持场次原有开关"
+          },
+          "playbackOrigin": {
+            "type": "string",
+            "flag": "--playback-origin",
+            "origin": "option",
+            "description": "场次回放来源：record（本场直播录制）、material（素材库）或 vod（点播），仅在传了 --playback-enabled 时生效",
+            "enum": [
+              "record",
+              "material",
+              "vod"
+            ],
+            "enumConfidence": "high"
+          },
+          "playbackVideoId": {
+            "type": "string",
+            "flag": "--playback-video-id",
+            "origin": "option",
+            "description": "场次回放视频ID，素材库传素材ID，点播传点播视频ID，不传时保持场次原有回放视频"
+          },
           "sessionId": {
             "type": "string",
             "flag": "--session-id",
@@ -26366,6 +26439,24 @@
             "flag": "--splash-img",
             "origin": "option",
             "description": "暖场图 URL"
+          },
+          "streamType": {
+            "type": "string",
+            "flag": "--stream-type",
+            "origin": "option",
+            "description": "流类型：client（普通直播）或 realDiskVideo（伪直播）"
+          },
+          "videoPoolId": {
+            "type": "string",
+            "flag": "--video-pool-id",
+            "origin": "option",
+            "description": "伪直播视频ID，streamType 为 realDiskVideo 时必填：素材库传素材ID，点播传点播视频ID（vid）"
+          },
+          "videoSource": {
+            "type": "string",
+            "flag": "--video-source",
+            "origin": "option",
+            "description": "伪直播视频来源：Material（素材库）或 VideoPool（点播），区分大小写，默认 Material"
           }
         },
         "required": [
@@ -34546,7 +34637,7 @@
       }
     }
   ],
-  "generatedAt": "2026-11-30T20:33:15.802Z",
+  "generatedAt": "2026-11-30T23:11:03.225Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
