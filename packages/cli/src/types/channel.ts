@@ -5,17 +5,30 @@
  */
 
 /**
+ * The scenes `channel create` accepts (V4 API)
+ */
+export type ChannelCreateScene = 'topclass' | 'alone' | 'seminar' | 'train' | 'double' | 'guide' | 'smallclass';
+
+/**
  * Channel creation request interface for PolyV API
  */
 export interface ChannelCreateRequest {
   /** Channel name (required, max 100 characters) */
   name: string;
-  /** Live scene type (V4 API: topclass/alone/seminar/train/double/guide) */
-  newScene: 'topclass' | 'alone' | 'seminar' | 'train' | 'double' | 'guide';
+  /** Live scene type (V4 API) */
+  newScene: ChannelCreateScene;
   /** Channel template (V4 API: ppt/portrait_ppt/alone/portrait_alone/topclass/portrait_topclass/seminar) */
   template: 'ppt' | 'portrait_ppt' | 'alone' | 'portrait_alone' | 'topclass' | 'portrait_topclass' | 'seminar';
   /** Channel password (optional, 6-16 alphanumeric characters) */
   channelPasswd?: string;
+  /** Channel description (optional), stored as the 直播介绍 menu while the channel is created */
+  description?: string;
+  /** Seminar recording mode (optional, seminar scene only); the API defaults to auto */
+  recordMode?: 'auto' | 'manual';
+  /** Small-class class size (required for the smallclass scene) */
+  smallClassSizeLimit?: 1 | 6 | 12;
+  /** Small-class recording switch (optional, smallclass scene only) */
+  isRecord?: 'Y' | 'N';
   /** Enable pure RTC (optional) */
   pureRtcEnabled?: boolean;
   /** Link mic limit (optional) */
@@ -73,8 +86,6 @@ export interface ChannelModel {
   description?: string;
   /** Maximum viewers */
   maxViewers?: number;
-  /** Auto record setting */
-  autoRecord?: boolean;
   /** Creation timestamp */
   createdAt?: Date;
   /** Update timestamp */
@@ -89,18 +100,24 @@ export interface ChannelCreateOptions {
   name: string;
   /** Channel description (optional) */
   description?: string;
-  /** Maximum viewers (optional) */
+  /** Maximum viewers (optional, 0 to 100,000; 0 means no limit). Applied right after the channel is created */
   maxViewers?: number;
-  /** Auto record setting (optional) */
-  autoRecord?: boolean;
   /** Output format (optional) */
   output?: 'table' | 'json';
-  /** Live scene type (V4 API: topclass/alone/seminar/train/double/guide) */
-  scene?: 'topclass' | 'alone' | 'seminar' | 'train' | 'double' | 'guide';
+  /** Live scene type (V4 API) */
+  scene?: ChannelCreateScene;
   /** Channel template (V4 API: ppt/portrait_ppt/alone/portrait_alone/topclass/portrait_topclass/seminar) */
   template?: 'ppt' | 'portrait_ppt' | 'alone' | 'portrait_alone' | 'topclass' | 'portrait_topclass' | 'seminar';
   /** Channel password (optional) */
   password?: string;
+  /** Seminar recording mode (optional, seminar scene only) */
+  recordMode?: 'auto' | 'manual';
+  /** Small-class class size (smallclass scene only) */
+  smallClassSizeLimit?: 1 | 6 | 12;
+  /** Small-class recording switch (optional, smallclass scene only) */
+  isRecord?: 'Y' | 'N';
+  /** The removed `--auto-record` flag. The command still parses it so that it can explain why it has no effect */
+  autoRecord?: boolean;
 }
 
 /**
@@ -489,8 +506,6 @@ export interface ChannelUpdateOptions {
   password?: string;
   /** Maximum viewers (optional, positive integer) */
   maxViewers?: number;
-  /** Auto record setting (optional) */
-  autoRecord?: boolean;
   /** Start time (optional, timestamp) */
   startTime?: number;
   /** End time (optional, timestamp) */

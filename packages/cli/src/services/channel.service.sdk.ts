@@ -24,9 +24,10 @@ import {
 import { AuthConfig } from '../types/auth';
 import { PolyVError, PolyVAPIError, PolyVValidationError } from '../utils/errors';
 import { createSdkClient } from '../sdk';
+import type { CreateChannelParams } from 'polyv-live-api-sdk';
 
 // V4 API 原生场景值（不做映射，直接使用）
-// newScene: topclass(大班课) | alone(活动营销) | seminar(研讨会) | train(企业培训) | double(双师课,需开通) | guide(导播,需开通)
+// newScene: topclass(大班课) | alone(活动营销) | seminar(研讨会) | train(企业培训) | double(双师课,需开通) | guide(导播,需开通) | smallclass(小班课,需班型和账号余额)
 // template: ppt(三分屏-横屏) | portrait_ppt(三分屏-竖屏) | alone(纯视频-横屏) | portrait_alone(纯视频-竖屏) | topclass(纯视频极速-横屏) | portrait_topclass(纯视频极速-竖屏) | seminar(研讨会)
 
 /**
@@ -58,14 +59,20 @@ export class ChannelServiceSdk {
       const client = createSdkClient(this.authConfig, this.config.baseUrl);
 
       // 直接使用 V4 API 原生值，默认 topclass/ppt
-      const createParams: any = {
+      const createParams: CreateChannelParams = {
         name: request.name,
         newScene: request.newScene || 'topclass',
         template: request.template || 'ppt',
-        channelPasswd: request.channelPasswd,
-        linkMicLimit: request.linkMicLimit,
-        startTime: request.startTime,
-        endTime: request.endTime,
+        ...(request.channelPasswd ? { channelPasswd: request.channelPasswd } : {}),
+        ...(request.linkMicLimit !== undefined ? { linkMicLimit: request.linkMicLimit } : {}),
+        ...(request.startTime !== undefined ? { startTime: request.startTime } : {}),
+        ...(request.endTime !== undefined ? { endTime: request.endTime } : {}),
+        ...(request.recordMode !== undefined ? { recordMode: request.recordMode } : {}),
+        ...(request.smallClassSizeLimit !== undefined ? { smallClassSizeLimit: request.smallClassSizeLimit } : {}),
+        ...(request.isRecord !== undefined ? { isRecord: request.isRecord } : {}),
+        // The create API has no description field at the top level; the 直播介绍
+        // menu is written through createSetting while the channel is created
+        ...(request.description ? { createSetting: { descContent: request.description } } : {}),
       };
 
       const result = await client.v4Channel.create(createParams);
@@ -77,6 +84,7 @@ export class ChannelServiceSdk {
         channelPasswd: request.channelPasswd || '',
         newScene: request.newScene,
         template: request.template,
+        ...(request.description ? { description: request.description } : {}),
         status: 'waiting',
         createdAt: new Date(),
       };
@@ -622,6 +630,28 @@ export class ChannelServiceSdk {
     }
   }
 
+  async getSeminarRecordSetting(channelId: string): Promise<any> {
+    try {
+      const client = createSdkClient(this.authConfig, this.config.baseUrl);
+      return await client.channel.getSeminarRecordSetting(channelId);
+    } catch (error) {
+      throw this.handleError(error, 'getSeminarRecordSetting');
+    }
+  }
+
+  async updateSeminarRecordSetting(
+    channelId: string,
+    enabled: 'Y' | 'N',
+    recordMode: 'auto' | 'manual'
+  ): Promise<any> {
+    try {
+      const client = createSdkClient(this.authConfig, this.config.baseUrl);
+      return await client.channel.setSeminarRecordSetting({ channelId, enabled, recordMode });
+    } catch (error) {
+      throw this.handleError(error, 'updateSeminarRecordSetting');
+    }
+  }
+
   async updateChannelPassword(userId: string, passwd: string, channelId?: string): Promise<any> {
     try {
       const client = createSdkClient(this.authConfig, this.config.baseUrl);
@@ -800,8 +830,8 @@ export class ChannelServiceSdk {
       errors.push('Channel name cannot exceed 100 characters');
     }
 
-    if (!request.newScene || !['topclass', 'alone', 'seminar', 'train', 'double', 'guide'].includes(request.newScene)) {
-      errors.push('newScene must be one of: topclass, alone, seminar, train, double, guide');
+    if (!request.newScene || !['topclass', 'alone', 'seminar', 'train', 'double', 'guide', 'smallclass'].includes(request.newScene)) {
+      errors.push('newScene must be one of: topclass, alone, seminar, train, double, guide, smallclass');
     }
 
     if (!request.template || !['ppt', 'portrait_ppt', 'alone', 'portrait_alone', 'topclass', 'portrait_topclass', 'seminar'].includes(request.template)) {

@@ -162,6 +162,46 @@ describe('ChannelServiceSdk', () => {
       expect(result.channelPasswd).toBe('password123');
     });
 
+    it('should send the description inside createSetting, where the API stores it', async () => {
+      mockSdkClient.v4Channel.create.mockResolvedValueOnce({ channelId: '3151320' });
+
+      const result = await service.createChannel({ ...validRequest, description: 'Live introduction' });
+
+      expect(mockSdkClient.v4Channel.create).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt',
+        createSetting: { descContent: 'Live introduction' },
+      });
+      expect(result.description).toBe('Live introduction');
+    });
+
+    it('should send the recording options and the class size as they are', async () => {
+      mockSdkClient.v4Channel.create.mockResolvedValue({ channelId: '3151321' });
+
+      await service.createChannel({
+        ...validRequest,
+        newScene: 'smallclass',
+        smallClassSizeLimit: 6,
+        isRecord: 'Y',
+      });
+      await service.createChannel({ ...validRequest, newScene: 'seminar', recordMode: 'manual' });
+
+      expect(mockSdkClient.v4Channel.create).toHaveBeenNthCalledWith(1, {
+        name: 'Test Channel',
+        newScene: 'smallclass',
+        template: 'ppt',
+        smallClassSizeLimit: 6,
+        isRecord: 'Y',
+      });
+      expect(mockSdkClient.v4Channel.create).toHaveBeenNthCalledWith(2, {
+        name: 'Test Channel',
+        newScene: 'seminar',
+        template: 'ppt',
+        recordMode: 'manual',
+      });
+    });
+
     it('should throw PolyVValidationError for empty name', async () => {
       const invalidRequest = { ...validRequest, name: '' };
 

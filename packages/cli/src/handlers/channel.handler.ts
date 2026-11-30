@@ -29,8 +29,11 @@ import {
   BasicSetting
 } from '../types/channel';
 import { AuthConfig } from '../types/auth';
-import { PolyVValidationError } from '../utils/errors';
+import { PolyVValidationError, PolyVError } from '../utils/errors';
 import { apiParams, confirmWrite } from '../utils/api-command';
+
+/** The scenes the V4 create API takes */
+const validCreateScenes = ['topclass', 'alone', 'seminar', 'train', 'double', 'guide', 'smallclass'] as const;
 
 /**
  * Handler for channel-related CLI commands
@@ -77,10 +80,43 @@ export class ChannelHandler extends BaseHandler {
       // Create channel via service
       const channel = await this.channelService.createChannel(request);
 
+      // The create API has no viewer limit field: a new channel takes the limit of
+      // the account's default template. Set the asked limit right after, with the
+      // call that also switches the limit on.
+      if (options.maxViewers !== undefined) {
+        await this.applyViewerLimit(channel, options.maxViewers);
+      }
+
       // Display success result
-      this.displayChannelCreated(channel, options.output);
+      this.displayChannelCreated(channel, options);
 
     }, 'channel.create');
+  }
+
+  /**
+   * Applies the viewer limit asked on creation
+   *
+   * The channel exists by now, so a failure here must not read as if nothing was
+   * created: the error carries the channel ID and the command that finishes the job.
+   *
+   * @param channel The channel that was just created
+   * @param maxViewers The limit; 0 switches the limit off
+   * @throws {PolyVError} When the limit could not be set
+   */
+  private async applyViewerLimit(channel: ChannelModel, maxViewers: number): Promise<void> {
+    try {
+      await this.channelService.setMaxViewer(channel.channelId, channel.userId, maxViewers);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new PolyVError(
+        `Channel ${channel.channelId} was created, but its viewer limit was not set: ${reason}. `
+          + `Finish it with: polyv-live-cli channel max-viewer-set --channel-id ${channel.channelId} `
+          + `--user-id ${channel.userId} --max-viewer ${maxViewers} --force`,
+        'MAX_VIEWER_NOT_SET',
+        1,
+        { channelId: channel.channelId, maxViewers }
+      );
+    }
   }
 
   /**
@@ -516,6 +552,40 @@ export class ChannelHandler extends BaseHandler {
     }, 'channel.booking.update');
   }
 
+  async getSeminarRecordSetting(options: any): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.requireFields(options, ['channelId']);
+      const result = await this.channelService.getSeminarRecordSetting(options.channelId);
+      this.displayHistoricalResult(result, options.output);
+    }, 'channel.seminar-record.get');
+  }
+
+  async updateSeminarRecordSetting(options: any): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.requireFields(options, ['channelId']);
+      // The API takes the switch and the mode together; name both when one is missing
+      const missing: string[] = [];
+      if (options.enabled === undefined) missing.push('--enabled');
+      if (options.recordMode === undefined) missing.push('--record-mode');
+      if (missing.length > 0) {
+        throw new PolyVValidationError(
+          `channel seminar-record update is missing required options: ${missing.join(', ')}.`,
+          'options',
+          missing,
+          'required'
+        );
+      }
+      await confirmWrite(options.force, `Update the seminar recording of channel ${options.channelId}?`);
+      await this.channelService.updateSeminarRecordSetting(options.channelId, options.enabled, options.recordMode);
+      // The API answers with a bare true; show what was asked for instead
+      this.displayHistoricalResult(
+        { channelId: options.channelId, enabled: options.enabled, recordMode: options.recordMode },
+        options.output,
+        'Seminar recording updated successfully'
+      );
+    }, 'channel.seminar-record.update');
+  }
+
   async getPptRecordSetting(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId']);
@@ -725,25 +795,44 @@ export class ChannelHandler extends BaseHandler {
     }
 
     if (options.maxViewers !== undefined) {
-      if (typeof options.maxViewers !== 'number' || options.maxViewers < 0) {
-        errors.push('Max viewers must be a non-negative number');
+      if (typeof options.maxViewers !== 'number' || !Number.isInteger(options.maxViewers) || options.maxViewers < 0) {
+        errors.push('Max viewers must be a whole number of 0 or more');
       } else if (options.maxViewers > 100000) {
         errors.push('Max viewers cannot exceed 100,000');
       }
     }
 
-    if (options.autoRecord !== undefined && typeof options.autoRecord !== 'boolean') {
-      errors.push('Auto record must be a boolean value');
+    if (options.autoRecord) {
+      errors.push(
+        '--auto-record has no effect and is not supported. Use --record-mode <auto|manual> with --scene seminar, '
+          + 'or --is-record <Y|N> with --scene smallclass. The other scenes have no recording setting when a channel is created'
+      );
     }
 
     if (options.output !== undefined && !['table', 'json'].includes(options.output)) {
       errors.push('Output format must be either "table" or "json"');
     }
 
-    if (options.scene !== undefined) {
-      const validScenes = ['topclass', 'alone', 'seminar', 'train', 'double', 'guide'];
-      if (!validScenes.includes(options.scene)) {
-        errors.push(`Scene must be one of: ${validScenes.join(', ')}`);
+    // Each recording setting belongs to one scene; the API drops it on every other scene
+    const scene = options.scene ?? 'topclass';
+    if (!(validCreateScenes as readonly string[]).includes(scene)) {
+      errors.push(`Scene must be one of: ${validCreateScenes.join(', ')}`);
+    }
+    if (options.recordMode !== undefined && scene !== 'seminar') {
+      errors.push('--record-mode applies only to --scene seminar');
+    }
+    if (scene === 'smallclass') {
+      if (options.smallClassSizeLimit === undefined || ![1, 6, 12].includes(options.smallClassSizeLimit)) {
+        errors.push('--small-class-size-limit is required for --scene smallclass and must be 1, 6 or 12');
+      }
+    } else if (options.smallClassSizeLimit !== undefined) {
+      errors.push('--small-class-size-limit applies only to --scene smallclass');
+    }
+    if (options.isRecord !== undefined) {
+      if (scene !== 'smallclass') {
+        errors.push('--is-record applies only to --scene smallclass');
+      } else if (options.isRecord !== 'Y' && options.isRecord !== 'N') {
+        errors.push('Is-record must be Y or N');
       }
     }
 
@@ -791,9 +880,23 @@ export class ChannelHandler extends BaseHandler {
       request.channelPasswd = options.password;
     }
 
-    // Note: description, maxViewers, and autoRecord are CLI-specific options
-    // They would be used for additional configuration if supported by the API
-    // For now, we'll store them as metadata or handle them separately
+    if (options.description !== undefined && options.description.trim()) {
+      request.description = options.description;
+    }
+
+    // The recording settings reach the API only for the scene they belong to, which
+    // validateCreateOptions has checked
+    if (options.recordMode !== undefined) {
+      request.recordMode = options.recordMode;
+    }
+    if (options.smallClassSizeLimit !== undefined) {
+      request.smallClassSizeLimit = options.smallClassSizeLimit;
+    }
+    if (options.isRecord !== undefined) {
+      request.isRecord = options.isRecord;
+    }
+
+    // maxViewers is not part of the create request: see applyViewerLimit
 
     return request;
   }
@@ -801,9 +904,10 @@ export class ChannelHandler extends BaseHandler {
   /**
    * Displays the created channel information
    * @param channel Created channel model
-   * @param format Output format
+   * @param options The options the channel was created with
    */
-  private displayChannelCreated(channel: ChannelModel, format: OutputFormat = 'table'): void {
+  private displayChannelCreated(channel: ChannelModel, options: ChannelCreateOptions): void {
+    const format = options.output ?? 'table';
     const displayData = {
       channelId: channel.channelId,
       name: channel.name,
@@ -812,7 +916,12 @@ export class ChannelHandler extends BaseHandler {
       scene: channel.newScene,
       template: channel.template,
       status: channel.status || 'waiting',
-      created: channel.createdAt ? channel.createdAt.toLocaleString() : 'Just now'
+      created: channel.createdAt ? channel.createdAt.toLocaleString() : 'Just now',
+      // Shown only when they were asked for, so the output of a plain create stays as it was
+      ...(channel.description ? { description: channel.description } : {}),
+      ...(options.maxViewers !== undefined ? { maxViewers: options.maxViewers } : {}),
+      ...(options.recordMode !== undefined ? { recordMode: options.recordMode } : {}),
+      ...(options.isRecord !== undefined ? { isRecord: options.isRecord } : {})
     };
 
     this.displaySuccess('Channel created successfully', displayData, format);
@@ -937,7 +1046,7 @@ export class ChannelHandler extends BaseHandler {
     // Ensure at least one update field is provided
     const updateFields = [
       'name', 'description', 'publisher', 'password', 'maxViewers',
-      'autoRecord', 'startTime', 'endTime', 'pageView', 'likes',
+      'startTime', 'endTime', 'pageView', 'likes',
       'coverImg', 'splashImg'
     ];
     const hasUpdateField = updateFields.some(field => options[field as keyof ChannelUpdateOptions] !== undefined);
@@ -985,10 +1094,6 @@ export class ChannelHandler extends BaseHandler {
       if (typeof options.maxViewers !== 'number' || options.maxViewers <= 0) {
         errors.push('Max viewers must be a positive number');
       }
-    }
-
-    if (options.autoRecord !== undefined && typeof options.autoRecord !== 'boolean') {
-      errors.push('Auto record must be a boolean value');
     }
 
     if (options.startTime !== undefined) {
@@ -1077,6 +1182,9 @@ export class ChannelHandler extends BaseHandler {
 
     if (options.maxViewers !== undefined) {
       basicSetting.maxViewer = options.maxViewers;
+      // The API stores the switch as it is sent and leaves it alone when it is left
+      // out, so the number alone would be stored with the limit still off
+      basicSetting.maxViewerRestrict = 'Y';
       hasBasicSetting = true;
     }
 

@@ -417,7 +417,9 @@ POLYV_DEBUG=true
       expect(output).toContain('channel name (required');
       expect(output).toContain('--description');
       expect(output).toContain('--max-viewers');
-      expect(output).toContain('--auto-record');
+      expect(output).toContain('--record-mode');
+      expect(output).toContain('--is-record');
+      expect(output).not.toContain('--auto-record');
       expect(output).toContain('--scene');
       expect(output).toContain('--template');
       expect(output).toContain('--password');

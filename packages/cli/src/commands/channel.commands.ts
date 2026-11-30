@@ -4,7 +4,7 @@
  * @since 2.1.0
  */
 
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 import { ChannelHandler } from '../handlers/channel.handler';
 import { ChannelServiceSdk } from '../services/channel.service.sdk';
 import { ViewerHandler } from '../handlers/viewer.handler';
@@ -176,13 +176,18 @@ export function registerChannelCommands(program: Command): void {
     .command('create')
     .description('Create a new live streaming channel')
     .requiredOption('-n, --name <name>', 'channel name (required, max 100 characters)')
-    .option('-d, --description <description>', 'channel description (optional, max 500 characters)')
-    .option('--max-viewers <number>', 'maximum number of viewers (optional, max 100,000)', parseInteger)
-    .option('--auto-record', 'enable automatic recording (optional)')
+    .option('-d, --description <description>', 'channel description (optional, max 500 characters), stored as the 直播介绍')
+    .option('--max-viewers <number>', 'maximum number of viewers, 0 for no limit (optional, max 100,000); set right after the channel is created', parseInteger)
     .option('--scene <scene>', 'live scene type (optional)', validateScene, 'topclass')
     .option('--template <template>', 'channel template (optional)', validateTemplate, 'ppt')
+    .option('--record-mode <mode>', 'seminar recording mode: auto|manual (seminar scene only; auto unless given)', validateRecordMode)
+    .option('--small-class-size-limit <size>', 'small-class class size: 1|6|12 (required for --scene smallclass)', parseInteger)
+    .option('--is-record <Y|N>', 'small-class recording switch (smallclass scene only)', validateYnFlag)
     .option('-p, --password <password>', 'channel password (optional, 6-16 alphanumeric characters)')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    // Removed: no scene has such a setting when a channel is created. It is still parsed
+    // so that the command can say what to use instead of "unknown option".
+    .addOption(new Option('--auto-record').hideHelp())
     .action(async (options) => {
       try {
         // Load authentication and service configuration
@@ -197,11 +202,14 @@ export function registerChannelCommands(program: Command): void {
           name: options.name,
           description: options.description,
           maxViewers: options.maxViewers,
-          autoRecord: options.autoRecord || false,
           scene: options.scene,
           template: options.template,
+          recordMode: options.recordMode,
+          smallClassSizeLimit: options.smallClassSizeLimit,
+          isRecord: options.isRecord,
           password: options.password,
-          output: options.output
+          output: options.output,
+          autoRecord: options.autoRecord
         };
 
         // Execute channel creation
@@ -234,6 +242,7 @@ Examples:
   $ polyv-live-cli channel create -n "Demo Channel" -d "Test channel for demo"
   $ polyv-live-cli channel create -n "Secure Stream" -p "stream123" --max-viewers 500
   $ polyv-live-cli channel create -n "Activity" --scene alone --template portrait_alone
+  $ polyv-live-cli channel create -n "Weekly sync" --scene seminar --record-mode manual
   $ polyv-live-cli channel create -n "JSON Output" -o json
 
 Alternative (full parameter names):
@@ -243,10 +252,11 @@ Alternative (full parameter names):
 Scene Types (V4 API):
   topclass    - 大班课 (default)
   alone       - 活动营销
-  seminar     - 研讨会
+  seminar     - 研讨会 (records automatically unless --record-mode manual)
   train       - 企业培训
   double      - 双师课 (需开通权限)
   guide       - 导播 (需开通权限)
+  smallclass  - 小班课 (needs --small-class-size-limit and account balance)
 
 Templates (V4 API):
   ppt               - 三分屏-横屏 (default)
@@ -256,6 +266,11 @@ Templates (V4 API):
   topclass          - 纯视频极速-横屏
   portrait_topclass - 纯视频极速-竖屏
   seminar           - 研讨会
+
+Recording:
+  The create API has one recording setting per scene, so there is no general
+  --auto-record. Seminars take --record-mode auto|manual and small classes take
+  --is-record Y|N. The other scenes record from the streaming client.
 
 Output Formats:
   table       - Formatted table output (default)
@@ -1293,6 +1308,21 @@ Note:
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.updateBookingSetting(options)));
 
+  const seminarRecordCmd = channelCmd.command('seminar-record').description('Read and change the seminar recording of a channel');
+  seminarRecordCmd.command('get')
+    .description('Get the seminar recording setting of a channel')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.getSeminarRecordSetting(options)));
+  seminarRecordCmd.command('update')
+    .description('Turn the seminar recording on or off and choose its mode')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('--enabled <Y|N>', 'seminar recording switch', validateYnFlag)
+    .option('--record-mode <mode>', 'seminar recording mode: auto|manual', validateRecordMode)
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.updateSeminarRecordSetting(options)));
+
   const pptRecordCmd = channelCmd.command('ppt-record').description('Manage PPT record remake tasks and settings');
   const pptRecordSettingCmd = pptRecordCmd.command('setting').description('Manage PPT record setting');
   pptRecordSettingCmd.command('get')
@@ -1649,12 +1679,25 @@ export function buildCreateInitBasicSetting(options: Record<string, any>): Recor
  * @param value Scene value from CLI
  * @returns Validated scene
  */
-function validateScene(value: string): 'topclass' | 'alone' | 'seminar' | 'train' | 'double' | 'guide' {
-  const validScenes = ['topclass', 'alone', 'seminar', 'train', 'double', 'guide'] as const;
+function validateScene(value: string): 'topclass' | 'alone' | 'seminar' | 'train' | 'double' | 'guide' | 'smallclass' {
+  const validScenes = ['topclass', 'alone', 'seminar', 'train', 'double', 'guide', 'smallclass'] as const;
   if (!validScenes.includes(value as any)) {
     throw new Error(`Invalid scene type: ${value}. Must be one of: ${validScenes.join(', ')}`);
   }
-  return value as 'topclass' | 'alone' | 'seminar' | 'train' | 'double' | 'guide';
+  return value as 'topclass' | 'alone' | 'seminar' | 'train' | 'double' | 'guide' | 'smallclass';
+}
+
+/**
+ * Validates the seminar recording mode
+ * @param value Mode value from CLI
+ * @returns Validated mode
+ */
+function validateRecordMode(value: string): 'auto' | 'manual' {
+  const validModes = ['auto', 'manual'] as const;
+  if (!validModes.includes(value as any)) {
+    throw new Error(`Invalid record mode: ${value}. Must be one of: ${validModes.join(', ')}`);
+  }
+  return value as 'auto' | 'manual';
 }
 
 /**

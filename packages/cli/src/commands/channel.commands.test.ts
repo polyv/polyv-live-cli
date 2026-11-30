@@ -163,9 +163,11 @@ describe('Channel Commands', () => {
         '--name',
         '--description', 
         '--max-viewers',
-        '--auto-record',
         '--scene',
         '--template',
+        '--record-mode',
+        '--small-class-size-limit',
+        '--is-record',
         '--password',
         '--output'
       ];
@@ -174,6 +176,18 @@ describe('Channel Commands', () => {
         const option = options.find(opt => opt.long === optionName);
         expect(option).toBeDefined();
       });
+    });
+
+    it('should keep the removed --auto-record out of the help', () => {
+      registerChannelCommands(program);
+      
+      const channelCommand = program.commands.find(cmd => cmd.name() === 'channel');
+      const createCommand = channelCommand?.commands.find(cmd => cmd.name() === 'create');
+      const removed = createCommand?.options.find(opt => opt.long === '--auto-record');
+
+      // Still parsed, so the command can explain what to use instead of "unknown option"
+      expect(removed).toBeDefined();
+      expect(removed?.hidden).toBe(true);
     });
 
     it('should set correct default values', () => {
@@ -451,9 +465,9 @@ describe('Channel Commands', () => {
           '--name', 'Test Channel',
           '--description', 'Test description',
           '--max-viewers', '1000',
-          '--auto-record',
-          '--scene', 'topclass',
-          '--template', 'ppt',
+          '--scene', 'seminar',
+          '--template', 'seminar',
+          '--record-mode', 'manual',
           '--password', 'test123',
           '--output', 'table'
         ]);
@@ -472,12 +486,31 @@ describe('Channel Commands', () => {
         name: 'Test Channel',
         description: 'Test description',
         maxViewers: 1000,
-        autoRecord: true,
-        scene: 'topclass',
-        template: 'ppt',
+        scene: 'seminar',
+        template: 'seminar',
+        recordMode: 'manual',
         password: 'test123',
         output: 'table'
       });
+    });
+
+    it('should pass the removed --auto-record on to the handler, which rejects it', async () => {
+      registerChannelCommands(program);
+      program.opts = jest.fn().mockReturnValue({});
+
+      try {
+        await program.parseAsync([
+          'node', 'test', 'channel', 'create',
+          '--name', 'Test Channel',
+          '--auto-record'
+        ]);
+      } catch (error) {
+        // parseAsync might throw when process.exit is called
+      }
+
+      expect(mockChannelHandler.create).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Test Channel', autoRecord: true })
+      );
     });
 
     it('should handle configuration loading errors', async () => {
@@ -540,7 +573,7 @@ describe('Channel Commands', () => {
       expect(exitSpy).toHaveBeenCalledWith(1);
     });
 
-    it('should set default values for autoRecord when not provided', async () => {
+    it('should set default values for scene, template and output when not provided', async () => {
       registerChannelCommands(program);
       program.opts = jest.fn().mockReturnValue({});
 
@@ -557,11 +590,14 @@ describe('Channel Commands', () => {
         name: 'Test Channel',
         description: undefined,
         maxViewers: undefined,
-        autoRecord: false, // Should default to false
         scene: 'topclass', // Default value
         template: 'ppt', // Default value
+        recordMode: undefined,
+        smallClassSizeLimit: undefined,
+        isRecord: undefined,
         password: undefined,
-        output: 'table' // Default value
+        output: 'table', // Default value
+        autoRecord: undefined // Nothing was asked for
       });
     });
 
