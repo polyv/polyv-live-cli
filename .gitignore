@@ -142,3 +142,6 @@ skills-lock.json
 
 # verify-polyv-live-cli 技能的验证证据（每次运行一个目录，清理不会删除它）
 .verify/
+
+# 直播 SDK 的文档类型生成器输出（pnpm --filter polyv-live-api-sdk types:generate），没有代码引用它
+packages/sdk/src/types/generated/

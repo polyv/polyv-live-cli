@@ -79,6 +79,8 @@ pnpm --filter polyv-live-cli test:unit
 | `types/v4-platform.ts` | Coupon types |
 | `types/auth.ts` | Authentication types |
 
+The live SDK's types are hand-written. `pnpm --filter polyv-live-api-sdk types:generate` writes types from the API docs into `packages/sdk/src/types/generated/`. Nothing imports that directory and `tsconfig.json` excludes it, so the build does not run the generator and its output is not committed. The VOD SDK is different: its generated types are used. See "VOD packages".
+
 ### Usage Example
 
 ```typescript
