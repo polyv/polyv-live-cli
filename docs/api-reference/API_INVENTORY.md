@@ -1,6 +1,6 @@
 # PolyV Live API Inventory
 
-生成时间：2026-06-23T09:40:27.478Z
+生成时间：2026-11-30T21:30:16.287Z
 
 ## 来源与规则
 
@@ -20,26 +20,26 @@
 | 可解析 API 数 | 590 |
 | 去重后最新 API 数 | 578 |
 | 被旧版去重的 API 数 | 12 |
-| SDK 源码 API 路径数 | 693 |
-| SDK 已实现最新 API 数 | 578 |
-| SDK 未实现最新 API 数 | 0 |
-| SDK 覆盖率 | 100% |
+| SDK 源码 API 路径数 | 696 |
+| SDK 已实现最新 API 数 | 576 |
+| SDK 未实现最新 API 数 | 2 |
+| SDK 覆盖率 | 99.7% |
 
 ## 模块覆盖率
 
 | 模块 | 名称 | 最新 API | SDK 已实现 | 待补齐 | 覆盖率 |
 | --- | --- | ---: | ---: | ---: | ---: |
+| `chat` | 聊天 | 45 | 44 | 1 | 97.8% |
+| `player` | 播放器 | 7 | 6 | 1 | 85.7% |
 | `account` | 账号与财务 | 22 | 22 | 0 | 100% |
 | `ai` | AI 与数字人 | 13 | 13 | 0 | 100% |
 | `channel` | 频道 | 283 | 283 | 0 | 100% |
-| `chat` | 聊天 | 45 | 45 | 0 | 100% |
 | `finance` | 财务与审核 | 7 | 7 | 0 | 100% |
 | `global` | 全局设置 | 4 | 4 | 0 | 100% |
 | `group` | 组织与套餐 | 11 | 11 | 0 | 100% |
 | `live_interaction` | 直播互动 | 30 | 30 | 0 | 100% |
 | `material` | 素材库 | 7 | 7 | 0 | 100% |
 | `platform` | 开放平台 | 14 | 14 | 0 | 100% |
-| `player` | 播放器 | 7 | 7 | 0 | 100% |
 | `robot` | 数字人与机器人 | 3 | 3 | 0 | 100% |
 | `root` | 根目录 | 2 | 2 | 0 | 100% |
 | `statistics` | 数据统计 | 1 | 1 | 0 | 100% |
@@ -50,7 +50,10 @@
 
 ## SDK 补齐建议
 
-- 当前清单中的最新 API 已全部在 SDK 源码中找到对应路径。
+- 优先补齐缺口最大的模块：`chat` 1 个、`player` 1 个。
+- 每个缺口应以本清单的 Method、Path、请求形态和业务必填参数为入口，再回到源文档核对完整请求/响应表，避免只按路径补空方法。
+- v4/v5 接口大多需要 JSON body；v2/v3 历史接口多为 query/form 风格。新增 SDK 方法时应把签名公共参数留给 `PolyVClient` 拦截器处理。
+- 对列表、导出、批量创建、异步任务类接口，建议先抽通用分页/任务状态类型，再补服务方法，减少后续 CLI 命令重复定义。
 
 ## 完整 API 清单
 
@@ -92,8 +95,8 @@
 | 查询数字人组织<br><sub>1、查询数字人关联的组织，最多支持100个数字人ID</sub> | GET | `/live/v4/ai/digital-human/list-organization` | `../document-center/docs/live/api/v4/ai/digital-human/list-organization.md` | query | aiDigitalHumanIds | yes: V4AiService#listOrganizations (packages/sdk/src/services/v4/ai.service.ts) | - |
 | 查询用于视频创作的ppt<br><sub>1、根据ppt文件id查询用于视频创作的ppt信息</sub> | GET | `/live/v4/ai/video-produce/ppt/get` | `../document-center/docs/live/api/v4/ai/video-produce/video-produce-ppt-get.md` | query | fileId | yes: V4AiService#getVideoProducePpt (packages/sdk/src/services/v4/ai.service.ts) | - |
 | 查询用于视频创作的ppt列表<br><sub>1、查询用于视频创作的ppt列表</sub> | GET | `/live/v4/ai/video-produce/ppt/list` | `../document-center/docs/live/api/v4/ai/video-produce/video-produce-ppt-list.md` | query | pageNumber, pageSize | yes: V4AiService#listVideoProducePpts (packages/sdk/src/services/v4/ai.service.ts) | - |
-| 创建视频创作任务<br><sub>1、创建视频创作任务, 接口支持批量创建任务, 单次最多支持20个</sub> | POST | `/live/v4/ai/video-produce/create-batch` | `../document-center/docs/live/api/v4/ai/video-produce/video-produce-batch-create-new.md` | json-body | backgroundImage, enableSubtitle, hasDigitalHuman, rate, subtitleInfo, ttsVoiceId, +2 | yes: V4AiService#batchCreateVideoProduces (packages/sdk/src/services/v4/ai.service.ts) | - |
-| 创建视频创作任务<br><sub>1、创建视频创作任务, 接口支持批量创建任务, 单次最多支持20个</sub> | POST | `/live/v4/ai/video-produce/create-batch` | `../document-center/docs/live/api/v4/ai/video-produce/video-produce-batch-create.md` | json-body | backgroundImage, enableSubtitle, hasDigitalHuman, rate, subtitleInfo, ttsVoiceId, +2 | yes: V4AiService#batchCreateVideoProduces (packages/sdk/src/services/v4/ai.service.ts) | - |
+| 创建视频创作任务<br><sub>1、创建视频创作任务, 接口支持批量创建任务, 单次最多支持20个</sub> | POST | `/live/v4/ai/video-produce/create-batch` | `../document-center/docs/live/api/v4/ai/video-produce/video-produce-batch-create-new.md` | json-body | hasDigitalHuman, subtitleInfo, ttsVoiceInfo, videoName | yes: V4AiService#batchCreateVideoProduces (packages/sdk/src/services/v4/ai.service.ts) | - |
+| 创建视频创作任务<br><sub>1、创建视频创作任务, 接口支持批量创建任务, 单次最多支持20个</sub> | POST | `/live/v4/ai/video-produce/create-batch` | `../document-center/docs/live/api/v4/ai/video-produce/video-produce-batch-create.md` | json-body | hasDigitalHuman, subtitleInfo, ttsVoiceInfo, videoName | yes: V4AiService#batchCreateVideoProduces (packages/sdk/src/services/v4/ai.service.ts) | - |
 | 关联数字人组织<br><sub>1、将数字人和组织架构关联，单次请求最多100个数字人，对应子账号</sub> | POST | `/live/v4/ai/digital-human/set-organizations` | `../document-center/docs/live/api/v4/ai/digital-human/set-organizations.md` | json-body | aiDigitalHumanId, organizationIds | yes: V4AiService#setOrganizations (packages/sdk/src/services/v4/ai.service.ts) | - |
 | 删除视频创作任务<br><sub>1、接口支持https协议</sub> | POST | `/live/v4/ai/video-produce/delete` | `../document-center/docs/live/api/v4/ai/video-produce/video-produce-delete.md` | json-body | aiPPTVideoId | yes: V4AiService#deleteVideoProduce (packages/sdk/src/services/v4/ai.service.ts) | - |
 | 上传用于视频创作的ppt<br><sub>1、上传用于视频创作的ppt, 等待ppt转码解析完成后, 即可将该ppt用于视频创作</sub> | POST | `/live/v4/ai/video-produce/ppt/upload` | `../document-center/docs/live/api/v4/ai/video-produce/video-produce-ppt-upload.md` | query/form | url | yes: V4AiService#uploadVideoProducePpt (packages/sdk/src/services/v4/ai.service.ts) | - |
@@ -103,7 +106,7 @@
 
 | 功能/用途 | Method | Path | 源文档 | 请求形态 | 业务必填参数 | SDK 实现 | 替代旧版 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 裁剪录制文件<br><sub>1、裁剪直播录制视频文件，裁剪文件过程为异步处理过程</sub> | POST | `/live/v3/channel/record/clip` | `../document-center/docs/live/api/channel/playback/clip_record_file.md` | query/form | channelId, fileId | yes: ChannelService#clipRecordFile (packages/sdk/src/services/channel.service.ts) | - |
+| 裁剪录制文件<br><sub>1、裁剪直播录制视频文件，裁剪文件过程为异步处理过程</sub> | POST | `/live/v3/channel/record/clip` | `../document-center/docs/live/api/channel/playback/clip_record_file.md` | query/form | channelId, deleteTimeFrame, fileId | yes: ChannelService#clipRecordFile (packages/sdk/src/services/channel.service.ts) | - |
 | 查询抽奖活动<br><sub>1、查询抽奖活动</sub> | GET | `/live/v4/channel/lottery-activity/get` | `../document-center/docs/live/api/v4/channel/lottery_activity/lottery_activity_get.md` | query | channelId, id | yes: V4ChannelService#lotteryActivityGet (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 查询抽奖活动列表<br><sub>1、查询抽奖活动列表</sub> | GET | `/live/v4/channel/lottery-activity/list` | `../document-center/docs/live/api/v4/channel/lottery_activity/lottery_activity_list.md` | query | channelId | yes: V4ChannelService#lotteryActivityList (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 查询单个角色信息<br><sub>1、查询频道内某个助教或嘉宾的具体信息</sub> | GET | `/live/v2/channelAccount/{param}/account` | `../document-center/docs/live/api/channel/operate/get_account.md` | query | account | yes: ChannelService#getAccount (packages/sdk/src/services/channel.service.ts) | - |
@@ -125,7 +128,7 @@
 | 查询频道场次信息<br><sub>1、查询频道直播场次信息</sub> | GET | `/live/v3/channel/session/list` | `../document-center/docs/live/api/channel/playback/get_channel_sessions.md` | query | channelId | yes: ChannelService#listChannelSessions (packages/sdk/src/services/channel.service.ts) | - |
 | 查询频道抽奖记录<br><sub>1、查询频道发起抽奖记录</sub> | GET | `/live/v4/channel/lottery/list` | `../document-center/docs/live/api/v4/channel/statistics/lottery_list.md` | query | channelId | yes: V4ChannelService#listChannelLotteryRecords (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 查询频道打赏设置(新版后台)<br><sub>1、查询频道打赏设置，包括现金打赏、礼物打赏，礼物打赏又分为现金支付和积分支付</sub> | GET | `/live/v4/channel/donate/get` | `../document-center/docs/live/api/v4/channel/donate/get.md` | query | channelId | yes: V4ChannelService#getDonate (packages/sdk/src/services/v4/channel.service.ts) | - |
-| 查询频道单个直播暂存信息<br><sub>1、通过文件ID查询频道内录制视频文件信息</sub> | GET | `/live/v3/channel/record/get` | `../document-center/docs/live/api/channel/playback/get_record_file.md` | query | channelId | yes: ChannelService#getRecordFile (packages/sdk/src/services/channel.service.ts) | - |
+| 查询频道单个直播暂存信息<br><sub>1、通过文件ID查询频道内录制视频文件信息</sub> | GET | `/live/v3/channel/record/get` | `../document-center/docs/live/api/channel/playback/get_record_file.md` | query | channelId, fileId | yes: ChannelService#getRecordFile (packages/sdk/src/services/channel.service.ts) | - |
 | 查询频道地域分布数据统计<br><sub>1、查询频道观看地域分布统计信息</sub> | GET | `/live/v4/channel/statistics/geo-summary-mc` | `../document-center/docs/live/api/v4/channel/statistics/geo_summary_mc.md` | query | channelId, endTime, startTime | yes: StatisticsService#getRegionDistribution (packages/sdk/src/services/statistics.service.ts) | - |
 | 查询频道的关联音视频文件<br><sub>1、查询频道的关联音视频文件</sub> | GET | `/live/v4/channel/multimedia/resource/list-vids` | `../document-center/docs/live/api/channel/doc/get_channel_multimedia_resource.md` | query | channelId | yes: ChannelService#getChannelMultimediaResourceList (packages/sdk/src/services/channel.service.ts) | - |
 | 查询频道的关联音视频文件详情<br><sub>1、查询频道的关联音视频文件详情</sub> | GET | `/live/v4/channel/multimedia/resource/list` | `../document-center/docs/live/api/channel/doc/get_channel_multimedia_resource_detail.md` | query | channelId | yes: ChannelService#getChannelMultimediaResourceDetail (packages/sdk/src/services/channel.service.ts) | - |
@@ -160,9 +163,9 @@
 | 查询频道直播截图<br><sub>1、截图功能，查询当前频道正在直播的截图（截图五分钟更新一次）</sub> | POST | `/live/v2/stream/{param}/capture` | `../document-center/docs/live/api/channel/operate/get_capture_image.md` | query/form | - | yes: ChannelService#getCaptureImage (packages/sdk/src/services/channel.service.ts) | - |
 | 查询频道直播数据<br><sub>1、查询频道直播数据</sub> | GET | `/live/v4/channel/statistics/live-data` | `../document-center/docs/live/api/v4/channel/statistics/live_summary.md` | query | channelId | yes: V4ChannelService#getLiveData (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 查询频道直播推流信息<br><sub>1、获取频道直播的实时推流信息</sub> | GET | `/live/v3/channel/monitor/get-stream-info` | `../document-center/docs/live/api/channel/state/get_stream_info.md` | query | channelId | yes: ChannelService#getStreamInfo (packages/sdk/src/services/channel.service.ts) | - |
-| 查询频道直播暂存列表<br><sub>1、管理系统频道录制视频信息入口：云直播-我的直播-频道设置-回放管理-视频库-直播暂存</sub> | GET | `/live/v2/channels/{param}/recordFiles` | `../document-center/docs/live/api/channel/playback/get_record_info.md` | query | - | yes: ChannelService#listRecordFiles (packages/sdk/src/services/channel.service.ts) | - |
+| 查询频道直播暂存列表<br><sub>1、管理系统频道录制视频信息入口：云直播-我的直播-频道设置-回放管理-视频库-直播暂存</sub> | GET | `/live/v2/channels/{param}/recordFiles` | `../document-center/docs/live/api/channel/playback/get_record_info.md` | query | userId | yes: ChannelService#listRecordFiles (packages/sdk/src/services/channel.service.ts) | - |
 | 查询频道终端分布数据统计<br><sub>1、查询频道观看终端分布统计信息</sub> | GET | `/live/v4/channel/statistics/browser-summary` | `../document-center/docs/live/api/v4/channel/statistics/browsers_summary.md` | query | channelId, endTime, startTime | yes: StatisticsService#getDeviceDistribution (packages/sdk/src/services/statistics.service.ts) | - |
-| 查询频道重制课件配置信息<br><sub>1、查询频道重制课件参数设置信息</sub> | GET | `/live/v3/channel/pptRecord/get-setting` | `../document-center/docs/live/api/channel/operate/ppt_get_setting.md` | query | - | yes: ChannelService#getPptRecordSetting (packages/sdk/src/services/channel.service.ts) | - |
+| 查询频道重制课件配置信息<br><sub>1、查询频道重制课件参数设置信息</sub> | GET | `/live/v3/channel/pptRecord/get-setting` | `../document-center/docs/live/api/channel/operate/ppt_get_setting.md` | query | channelId | yes: ChannelService#getPptRecordSetting (packages/sdk/src/services/channel.service.ts) | - |
 | 查询频道重制课件设置<br><sub>1、查询频道重制课件设置</sub> | GET | `/live/v3/channel/pptRecord/get-setting` | `../document-center/docs/live/api/channel/operate/get_pptrecord_setting.md` | query | channelId | yes: ChannelService#getPptRecordSetting (packages/sdk/src/services/channel.service.ts) | - |
 | 查询频道状态<br><sub>1、查询频道直播状态</sub> | GET | `/live_status/query` | `../document-center/docs/live/api/channel/state/get_live_status.md` | query | stream | yes: ChannelService#getLiveStatus (packages/sdk/src/services/channel.service.ts) | - |
 | 查询频道字幕配置信息<br><sub>1、查询频道字幕配置信息</sub> | GET | `/live/v4/channel/subtitle/config/get` | `../document-center/docs/live/api/v4/channel/subtitle/get_subtitle.md` | query | channelId | yes: V4ChannelService#getSubtitleConfig (packages/sdk/src/services/v4/channel.service.ts) | - |
@@ -260,14 +263,14 @@
 | 批量删除频道多条聊天记录<br><sub>1、根据聊天的id删除对应聊天记录</sub> | POST | `/live/v3/channel/chat/remove-contents` | `../document-center/docs/live/api/channel/operate/remove_chat_contents.md` | query/form | channelId, ids | yes: ChannelService#removeChatContents (packages/sdk/src/services/channel.service.ts) | - |
 | 批量删除频道商品<br><sub>1、批量删除频道商品</sub> | POST | `/live/v3/channel/product/batch-delete` | `../document-center/docs/live/api/channel/operate/batch_delete_channel_product.md` | json-body | channelId, productIds | yes: ChannelService#batchDeleteChannelProducts (packages/sdk/src/services/channel.service.ts) | - |
 | 批量添加分发地址<br><sub>1、批量添加分发地址</sub> | POST | `/live/v4/channel/distribute/create-batch` | `../document-center/docs/live/api/v4/channel/distribute/create_batch.md` | json-body | channelId | yes: V4ChannelService#distributeCreateBatch (packages/sdk/src/services/v4/channel.service.ts) | - |
-| 批量添加频道商品<br><sub>1、批量添加频道商品库商品</sub> | POST | `/live/v3/channel/product/batch-add` | `../document-center/docs/live/api/channel/operate/batch_add_channel_product.md` | json-body | channelId | yes: ChannelService#batchAddChannelProducts (packages/sdk/src/services/channel.service.ts) | - |
+| 批量添加频道商品<br><sub>1、批量添加频道商品库商品</sub> | POST | `/live/v3/channel/product/batch-add` | `../document-center/docs/live/api/channel/operate/batch_add_channel_product.md` | json-body | btnShow, channelId, linkType, name, status | yes: ChannelService#batchAddChannelProducts (packages/sdk/src/services/channel.service.ts) | - |
 | 批量修改分分发地址<br><sub>1、修改分发地址</sub> | POST | `/live/v4/channel/distribute/update-batch` | `../document-center/docs/live/api/v4/channel/distribute/update_batch.md` | json-body | channelId | yes: V4ChannelService#distributeUpdateBatch (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 批量修改频道弹幕开关<br><sub>1、批量修改频道弹幕开关</sub> | POST | `/live/v3/channel/basic/batchUpdateDanmu` | `../document-center/docs/live/api/channel/operate/batch_update_danmu.md` | query/form | channelIds, closeDanmu, showDanmuInfoEnabled | yes: ChannelService#batchUpdateDanmu (packages/sdk/src/services/channel.service.ts) | - |
-| 批量修改频道回放字幕<br><sub>1、批量修改频道回放字幕</sub> | POST | `/live/v4/channel/subtitle/update-batch` | `../document-center/docs/live/api/v4/channel/playback/update_channel_subtitle.md` | json-body | body, channelId | yes: V4ChannelService#updateChannelSubtitleBatch (packages/sdk/src/services/v4/channel.service.ts) | - |
+| 批量修改频道回放字幕<br><sub>1、批量修改频道回放字幕</sub> | POST | `/live/v4/channel/subtitle/update-batch` | `../document-center/docs/live/api/v4/channel/playback/update_channel_subtitle.md` | json-body | body, channelId, id | yes: V4ChannelService#updateChannelSubtitleBatch (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 批量修改频道皮肤<br><sub>1、批量修改频道装修皮肤</sub> | POST | `/live/v4/channel/decorate/skin/update-batch` | `../document-center/docs/live/api/v4/channel/decorate/skin_update.md` | query/form | channelIds, skin | yes: V4ChannelService#updateSkinBatch (packages/sdk/src/services/v4/channel.service.ts) | - |
-| 批量修改频道商品库上下架状态<br><sub>1、批量修改频道商品库商品上下架状态</sub> | POST | `/live/v3/channel/product/batch-shelf` | `../document-center/docs/live/api/channel/operate/batch_shelf_channel_product.md` | json-body | channelId, productIds | yes: ChannelService#batchShelfChannelProducts (packages/sdk/src/services/channel.service.ts) | - |
+| 批量修改频道商品库上下架状态<br><sub>1、批量修改频道商品库商品上下架状态</sub> | POST | `/live/v3/channel/product/batch-shelf` | `../document-center/docs/live/api/channel/operate/batch_shelf_channel_product.md` | json-body | channelId, productIds, shelf | yes: ChannelService#batchShelfChannelProducts (packages/sdk/src/services/channel.service.ts) | - |
 | 批量修改频道云分发开关<br><sub>1、批量修改频道云分发开关，该功能需要超管开通才生效</sub> | POST | `/live/v4/channel/distribute/update-switch` | `../document-center/docs/live/api/v4/channel/distribute/update-switch.md` | query/form | channelId, distributeIds | yes: V4ChannelService#updateSwitch (packages/sdk/src/services/v4/channel.service.ts) | - |
-| 批量转存暂存视频到云点播<br><sub>1、批量转存直播暂存录制视频文件到点播列表，接口转存过程为异步处理过程</sub> | POST | `/live/v3/channel/record/convert` | `../document-center/docs/live/api/channel/playback/record_convert_async.md` | query/form | channelId | yes: ChannelService#recordConvert (packages/sdk/src/services/channel.service.ts) | - |
+| 批量转存暂存视频到云点播<br><sub>1、批量转存直播暂存录制视频文件到点播列表，接口转存过程为异步处理过程</sub> | POST | `/live/v3/channel/record/convert` | `../document-center/docs/live/api/channel/playback/record_convert_async.md` | query/form | channelId, fileIds | yes: ChannelService#recordConvertAsync (packages/sdk/src/services/channel.service.ts) | - |
 | 频道观看页观众退出登录<br><sub>1、频道观看页观众退出登录</sub> | POST | `/live/v4/channel/watch/viewer/logout` | `../document-center/docs/live/api/v4/channel/watch/viewer_logout.md` | json-body | channelId | yes: V4ChannelService#logoutWatchViewer (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 频道所属用户列表接口 - 导出频道所属用户列表<br><sub>导出频道所属用户列表</sub> | GET | `/live-bg/v3/teacher/channel-viewer/list/export` | `../document-center/docs/live/api/channel/viewer/list.md#导出频道所属用户列表` | query | channelId | yes: ChannelService#exportChannelViewers (packages/sdk/src/services/channel.service.ts) | - |
 | 频道所属用户列表接口 - 导出频道所属用户列表<br><sub>导出频道所属用户列表</sub> | GET | `/live-bg/v3/user/channel-viewer/list/export` | `../document-center/docs/live/api/channel/viewer/list.md#导出频道所属用户列表` | query | channelId | yes: ChannelService#exportChannelViewers (packages/sdk/src/services/channel.service.ts) | - |
@@ -311,7 +314,7 @@
 | 删除频道优惠券<br><sub>1、批量删除频道优惠券</sub> | POST | `/live/v4/channel/coupon/delete` | `../document-center/docs/live/api/v4/channel/coupon/delete.md` | json-body | channelId, couponIds | yes: V4ChannelService#deleteChannelCoupons (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 删除任务奖励活动<br><sub>1、删除任务奖励活动</sub> | GET | `/live/v4/channel/task-reward-activity/delete` | `../document-center/docs/live/api/v4/channel/task_reward/delete.md` | query | activityId | yes: V4ChannelService#deleteTaskRewardActivity (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 删除商品标签<br><sub>1、删除商品标签</sub> | POST | `/live/v4/channel/product/tag/delete` | `../document-center/docs/live/api/v4/channel/product_tag/product_tag_delete.md` | json-body | channelId, id | yes: V4ChannelService#productTagDelete (packages/sdk/src/services/v4/channel.service.ts) | - |
-| 删除视频库中的视频<br><sub>1、删除频道回放管理视频库中的某个视频，只是在频道视频库列表删除，点播后台中视频依然存在</sub> | POST | `/live/v2/channel/recordFile/{param}/playback/delete` | `../document-center/docs/live/api/channel/playback/delete_playback.md` | query/form | - | yes: ChannelService#deletePlayback (packages/sdk/src/services/channel.service.ts) | - |
+| 删除视频库中的视频<br><sub>1、删除频道回放管理视频库中的某个视频，只是在频道视频库列表删除，点播后台中视频依然存在</sub> | POST | `/live/v2/channel/recordFile/{param}/playback/delete` | `../document-center/docs/live/api/channel/playback/delete_playback.md` | query/form | videoId | yes: ChannelService#deletePlayback (packages/sdk/src/services/channel.service.ts) | - |
 | 删除伪直播视频<br><sub>1、删除伪直播中的视频，不允许删除正在伪直播中的视频</sub> | POST | `/live/v3/channel/stream/delete-disk-videos` | `../document-center/docs/live/api/channel/operate/delete_disk_videos.md` | query/form | channelId | yes: ChannelService#deleteDiskVideos (packages/sdk/src/services/channel.service.ts) | - |
 | 删除文档<br><sub>1、删除频道文档接口</sub> | POST | `/live/v3/channel/document/delete` | `../document-center/docs/live/api/channel/doc/delete_document.md` | query/form | channelId, fileId, type | yes: ChannelService#deleteDocument (packages/sdk/src/services/channel.service.ts) | - |
 | 删除音视频文件<br><sub>1、删除音视频文件</sub> | POST | `/live/v4/user/multimedia/resource/delete-batch` | `../document-center/docs/live/api/channel/doc/del_user_multimedia_resource.md` | query/form | vids | yes: ChannelService#deleteUserMultimediaResource (packages/sdk/src/services/channel.service.ts) | - |
@@ -324,7 +327,7 @@
 | 设置播放器自定义url跑马灯<br><sub>1、通过接口可以设置播放器内容保护自定义url跑马灯开关，在开启时需提交url参数。</sub> | GET | `/live/v2/channelRestrict/{param}/set-diyurl-marquee` | `../document-center/docs/live/api/channel/marquee/set_diyurl-marquee.md` | query | marqueeRestrict, url | yes: ChannelService#setDiyUrlMarquee (packages/sdk/src/services/channel.service.ts) | - |
 | 设置播放器Logo<br><sub>1、修改播放器logo图片</sub> | POST | `/live/v2/channels/{param}/update` | `../document-center/docs/live/api/channel/player/update_logo.md` | query/form | logoImage, logoOpacity, logoPosition | yes: ChannelService#updatePlayerLogo (packages/sdk/src/services/channel.service.ts) | - |
 | 设置频道单点登录token<br><sub>1、设置频道单点登录的token</sub> | POST | `/live/v2/channels/{param}/set-token` | `../document-center/docs/live/api/channel/operate/set_token_1.md` | query/form | token | yes: ChannelService#setChannelToken (packages/sdk/src/services/channel.service.ts) | - |
-| 设置频道重制课件配置信息<br><sub>1、设置频道重制课件配置信息</sub> | POST | `/live/v3/channel/pptRecord/setting` | `../document-center/docs/live/api/channel/operate/ppt_setting.md` | query/form | - | yes: ChannelService#updatePptRecordSetting (packages/sdk/src/services/channel.service.ts) | - |
+| 设置频道重制课件配置信息<br><sub>1、设置频道重制课件配置信息</sub> | POST | `/live/v3/channel/pptRecord/setting` | `../document-center/docs/live/api/channel/operate/ppt_setting.md` | query/form | channelId, globalSettingEnabled, type | yes: ChannelService#updatePptRecordSetting (packages/sdk/src/services/channel.service.ts) | - |
 | 设置伪直播<br><sub>1、批量添加伪直播的视频，需预先将视频上传至点播系统或者视频来源于直播暂存录制</sub> | POST | `/live/v3/channel/stream/add-disk-videos` | `../document-center/docs/live/api/channel/operate/add_disk_videos-2.md` | query/form | channelId, vids | yes: ChannelService#addDiskVideos (packages/sdk/src/services/channel.service.ts) | - |
 | 设置伪直播<br><sub>1、批量添加伪直播的视频，需预先将视频上传至点播系统</sub> | POST | `/live/v3/channel/stream/add-disk-videos` | `../document-center/docs/live/api/channel/operate/add_disk_videos.md` | query/form | channelId, vids | yes: ChannelService#addDiskVideos (packages/sdk/src/services/channel.service.ts) | - |
 | 设置子频道单点登录token<br><sub>1、设置子频道单点登录的token</sub> | POST | `/live/v2/channels/{param}/set-account-token` | `../document-center/docs/live/api/channel/operate/set_account_token.md` | query/form | token | yes: ChannelService#setAccountToken (packages/sdk/src/services/channel.service.ts) | - |
@@ -336,7 +339,7 @@
 | 通过抽奖活动模板发起定时抽奖抽奖<br><sub>1、通过抽奖活动模板发起定时抽奖抽奖</sub> | POST | `/live/v4/channel/condition-lottery/create-wait-lottery` | `../document-center/docs/live/api/v4/channel/lottery/create_wait_lottery.md` | json-body | channelId, id, lotteryTime | yes: V4ChannelService#createConditionWaitLottery (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 通过上移下移修改频道商品库列表顺序<br><sub>1、修改商品库商品列表顺序</sub> | POST | `/live/v3/channel/product/sort` | `../document-center/docs/live/api/channel/operate/sort_channel_product.md` | query/form | channelId, productId, type | yes: ChannelService#sortChannelProduct (packages/sdk/src/services/channel.service.ts) | - |
 | 通过序号修改频道商品库列表顺序<br><sub>1、设置频道商品排序</sub> | POST | `/live/v4/channel/product/sort-rank` | `../document-center/docs/live/api/v4/channel/product/sort_channel_product.md` | query/form | channelId, productId, rank | yes: V4ChannelService#sortChannelProductRank (packages/sdk/src/services/v4/channel.service.ts) | - |
-| 同步转存录制文件到点播<br><sub>1、将直播录制文件转存至点播后台中</sub> | POST | `/live/v2/channel/recordFile/{param}/convert` | `../document-center/docs/live/api/channel/playback/record_convert.md` | query/form | - | yes: ChannelService#convertRecordFileToVod (packages/sdk/src/services/channel.service.ts) | - |
+| 同步转存录制文件到点播<br><sub>1、将直播录制文件转存至点播后台中</sub> | POST | `/live/v2/channel/recordFile/{param}/convert` | `../document-center/docs/live/api/channel/playback/record_convert.md` | query/form | fileName, userId | yes: ChannelService#convertRecordFileToVod (packages/sdk/src/services/channel.service.ts) | - |
 | 推送频道卡片<br><sub>1、推送频道卡片，对应新版后台的 营销-卡片</sub> | POST | `/live/v4/channel/card-push/push` | `../document-center/docs/live/api/v4/channel/market/cardPush/push.md` | query/form | cardPushId, channelId | yes: V4ChannelService#cardPushPush (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 推送频道商品库商品<br><sub>1、推送频道商品库商品</sub> | POST | `/live/v3/channel/product/push-product` | `../document-center/docs/live/api/channel/operate/push_channel_product.md` | query/form | channelId, productId | yes: ChannelService#pushChannelProduct (packages/sdk/src/services/channel.service.ts) | - |
 | 新建分组<br><sub>1、新建分组</sub> | POST | `/live/v4/channel/lottery-viewer-group/whitelist/create` | `../document-center/docs/live/api/v4/channel/lottery_viewer/group_add.md` | json-body | channelId, title | yes: V4ChannelService#createLotteryViewerGroup (packages/sdk/src/services/v4/channel.service.ts) | - |
@@ -360,25 +363,25 @@
 | 修改频道聊天室发言开关<br><sub>1、修改频道聊天室发言开关</sub> | POST | `/live/v4/channel/chat/update-chatEnabled` | `../document-center/docs/live/api/v4/channel/chat/update_chat_enabled.md` | json-body | channelIds, chatEnabled | yes: V4ChannelService#batchUpdateChatEnabled (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 修改频道密码<br><sub>1、修改单个频道号的密码，或者修改账号下所有频道号的密码</sub> | POST | `/live/v2/channels/{param}/passwdSetting` | `../document-center/docs/live/api/channel/operate/update_password.md` | query/form | passwd | yes: ChannelService#updateChannelPassword (packages/sdk/src/services/channel.service.ts) | - |
 | 修改频道商品库开关状态<br><sub>1、修改频道商品库开关状态，如果没有开启商品库权限请联系客服</sub> | POST | `/live/v3/channel/product/update-enabled` | `../document-center/docs/live/api/channel/operate/update_channel_product_enabled.md` | query/form | channelId, enabled | yes: ChannelService#updateChannelProductEnabled (packages/sdk/src/services/channel.service.ts) | - |
-| 修改频道商品库上下架状态<br><sub>1、修改频道商品库商品上下架状态</sub> | POST | `/live/v3/channel/product/shelf` | `../document-center/docs/live/api/channel/operate/shelf_channel_product.md` | query/form | channelId, productId | yes: ChannelService#shelfChannelProduct (packages/sdk/src/services/channel.service.ts) | - |
+| 修改频道商品库上下架状态<br><sub>1、修改频道商品库商品上下架状态</sub> | POST | `/live/v3/channel/product/shelf` | `../document-center/docs/live/api/channel/operate/shelf_channel_product.md` | query/form | channelId, productId, shelf | yes: ChannelService#shelfChannelProduct (packages/sdk/src/services/channel.service.ts) | - |
 | 修改频道商品配置<br><sub>1、修改频道商品配置</sub> | POST | `/live/v4/channel/product/push/rule` | `../document-center/docs/live/api/v4/channel/product_setting/update_product_setting.md` | json-body | channelId | yes: V4ChannelService#updateProductPushRule (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 修改频道商品信息<br><sub>1、编辑频道商品库商品信息</sub> | POST | `/live/v3/channel/product/update` | `../document-center/docs/live/api/channel/operate/update_channel_product.md` | json-body | channelId, linkType, name, productId, status | yes: ChannelService#updateChannelProduct (packages/sdk/src/services/channel.service.ts) | - |
 | 修改频道设置<br><sub>1、修改频道设置</sub> | POST | `/live/v4/channel/update` | `../document-center/docs/live/api/v4/channel/update.md` | json-body | channelId | yes: V4ChannelService#update (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 修改频道推流方式<br><sub>1、修改频道的直播推流方式</sub> | POST | `/live/v3/channel/stream/update` | `../document-center/docs/live/api/channel/operate/update_stream_type.md` | query/form | channelId, streamType | yes: ChannelService#updateStreamType (packages/sdk/src/services/channel.service.ts) | - |
 | 修改频道微信分享信息(新版)<br><sub>1、修改频道微信分享信息，对应新版后台的 营销-分享设置</sub> | GET | `/live/v4/channel/share/update` | `../document-center/docs/live/api/v4/channel/market/share/update.md` | query | channelId, shareBtnEnable, titleType | yes: V4ChannelService#shareUpdate (packages/sdk/src/services/v4/channel.service.ts) | - |
-| 修改频道信息<br><sub>1、修改频道的相关设置</sub> | POST | `/live/v3/channel/basic/update` | `../document-center/docs/live/api/channel/operate/update_channel_detail_setting.md` | json-body | channelId, enabled, rank | yes: ChannelService#updateChannel (packages/sdk/src/services/channel.service.ts) | - |
+| 修改频道信息<br><sub>1、修改频道的相关设置</sub> | POST | `/live/v3/channel/basic/update` | `../document-center/docs/live/api/channel/operate/update_channel_detail_setting.md` | json-body | channelId | yes: ChannelService#updateChannel (packages/sdk/src/services/channel.service.ts) | - |
 | 修改频道优惠券开关状态<br><sub>1、修改频道优惠券开关状态</sub> | POST | `/live/v4/channel/coupon/update-enabled` | `../document-center/docs/live/api/v4/channel/coupon/update-enabled.md` | json-body | channelId, enabled | yes: V4ChannelService#updateCouponEnabled (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 修改频道直播模版<br><sub>1、修改频道直播模板信息</sub> | POST | `/live/v4/channel/update-template` | `../document-center/docs/live/api/v4/channel/operate/channel_update_template.md` | query/form | channelId, template | yes: V4ChannelService#updateTemplate (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 修改频道装修设置<br><sub>1、修改频道的页面装修设置，建议将 查询频道的页面装修设置 接口的返回值进行修改作为入参调用该接口</sub> | POST | `/live/v4/channel/decorate/update` | `../document-center/docs/live/api/v4/channel/decorate/update.md` | json-body | channelId | yes: PlayerService#updateChannelDecorate (packages/sdk/src/services/player.service.ts) | - |
 | 修改频道状态为禁止直播<br><sub>1、禁止频道的直播推流，禁止有效期为24小时，24小时后会恢复频道推流</sub> | POST | `/live/v2/stream/{param}/cutoff` | `../document-center/docs/live/api/channel/state/live_banpush.md` | query/form | userId | yes: ChannelService#banPush (packages/sdk/src/services/channel.service.ts) | - |
-| 修改频道状态为可直播<br><sub>1、恢复频道的直播推流</sub> | POST | `/live/v2/stream/{param}/resume` | `../document-center/docs/live/api/channel/state/live_resume.md` | query/form | - | yes: ChannelService#resume (packages/sdk/src/services/channel.service.ts) | - |
-| 修改频道状态为无直播<br><sub>1、修改频道直播状态为无直播</sub> | POST | `/live/v2/channels/{param}/end` | `../document-center/docs/live/api/channel/state/set_status_end.md` | query/form | - | yes: ChannelService#setStatusEnd (packages/sdk/src/services/channel.service.ts) | - |
-| 修改频道状态为直播中<br><sub>1、修改频道直播状态为直播中</sub> | POST | `/live/v2/channels/{param}/live` | `../document-center/docs/live/api/channel/state/set_status_start.md` | query/form | - | yes: ChannelService#setStatusStart (packages/sdk/src/services/channel.service.ts) | - |
+| 修改频道状态为可直播<br><sub>1、恢复频道的直播推流</sub> | POST | `/live/v2/stream/{param}/resume` | `../document-center/docs/live/api/channel/state/live_resume.md` | query/form | userId | yes: ChannelService#resume (packages/sdk/src/services/channel.service.ts) | - |
+| 修改频道状态为无直播<br><sub>1、修改频道直播状态为无直播</sub> | POST | `/live/v2/channels/{param}/end` | `../document-center/docs/live/api/channel/state/set_status_end.md` | query/form | userId | yes: ChannelService#setStatusEnd (packages/sdk/src/services/channel.service.ts) | - |
+| 修改频道状态为直播中<br><sub>1、修改频道直播状态为直播中</sub> | POST | `/live/v2/channels/{param}/live` | `../document-center/docs/live/api/channel/state/set_status_start.md` | query/form | userId | yes: ChannelService#setStatusStart (packages/sdk/src/services/channel.service.ts) | - |
 | 修改频道字幕配置信息<br><sub>1、修改频道字幕配置信息</sub> | POST | `/live/v4/channel/subtitle/config/update` | `../document-center/docs/live/api/v4/channel/subtitle/update_subtitle.md` | json-body | channelId | yes: V4ChannelService#updateSubtitleConfig (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 修改任务奖励活动<br><sub>1、修改任务奖励活动</sub> | POST | `/live/v4/channel/task-reward-activity/update` | `../document-center/docs/live/api/v4/channel/task_reward/update.md` | json-body | activityId, channelId, tasks | yes: V4ChannelService#updateTaskRewardActivity (packages/sdk/src/services/v4/channel.service.ts) | - |
-| 修改视频库单个视频的上移、下移（包括点播列表和回放列表）<br><sub>1、修改视频库单个视频的上移、下移（包括点播列表和回放列表）</sub> | POST | `/live/v3/channel/playback/single-sort` | `../document-center/docs/live/api/channel/playback/set_playback_single_sort.md` | query/form | - | yes: ChannelService#movePlaybackVideo (packages/sdk/src/services/channel.service.ts) | - |
-| 修改视频库的默认视频<br><sub>1、将回放列表中的某个视频设置为默认回放视频</sub> | POST | `/live/v2/channel/recordFile/{param}/playback/set-Default` | `../document-center/docs/live/api/channel/playback/set_record_default.md` | query/form | - | yes: ChannelService#setDefaultPlaybackVideo (packages/sdk/src/services/channel.service.ts) | - |
-| 修改视频库的视频排序<br><sub>1、修改视频库回放列表的视频排序</sub> | POST | `/live/v3/channel/playback/sort` | `../document-center/docs/live/api/channel/playback/set_playback_sort.md` | json-body | - | yes: ChannelService#sortPlaybackVideos (packages/sdk/src/services/channel.service.ts) | - |
+| 修改视频库单个视频的上移、下移（包括点播列表和回放列表）<br><sub>1、修改视频库单个视频的上移、下移（包括点播列表和回放列表）</sub> | POST | `/live/v3/channel/playback/single-sort` | `../document-center/docs/live/api/channel/playback/set_playback_single_sort.md` | query/form | channelId, type, videoId | yes: ChannelService#movePlaybackVideo (packages/sdk/src/services/channel.service.ts) | - |
+| 修改视频库的默认视频<br><sub>1、将回放列表中的某个视频设置为默认回放视频</sub> | POST | `/live/v2/channel/recordFile/{param}/playback/set-Default` | `../document-center/docs/live/api/channel/playback/set_record_default.md` | query/form | videoId | yes: ChannelService#setDefaultPlaybackVideo (packages/sdk/src/services/channel.service.ts) | - |
+| 修改视频库的视频排序<br><sub>1、修改视频库回放列表的视频排序</sub> | POST | `/live/v3/channel/playback/sort` | `../document-center/docs/live/api/channel/playback/set_playback_sort.md` | json-body | channelId, videoIds | yes: ChannelService#sortPlaybackVideos (packages/sdk/src/services/channel.service.ts) | - |
 | 修改云分发频道总开关<br><sub>1、修改单个频道云分发总开关，该功能需要超管开通才生效</sub> | POST | `/live/v4/channel/distribute/update-master-switch` | `../document-center/docs/live/api/v4/channel/distribute/update-master-switch.md` | query/form | channelId | yes: V4ChannelService#updateMasterSwitch (packages/sdk/src/services/v4/channel.service.ts) | - |
 | 引用平台商品到频道商品<br><sub>1、将平台商品引用到指定频道（支持是否同步平台商品标签）</sub> | POST | `/live/v3/channel/product/reference` | `../document-center/docs/live/api/channel/operate/reference_product.md` | json-body | channelId, originId, status | yes: ChannelService#referenceProduct (packages/sdk/src/services/channel.service.ts) | - |
 | 暂存视频的字幕文件批量发布<br><sub>1、用于批量设置暂存视频字幕文件的发布状态，控制字幕在观看页是否显示</sub> | POST | `/live/v4/channel/record-file/subtitle/batch-publish` | `../document-center/docs/live/api/v4/channel/recordfile/batch_publish_subtitle.md` | query/form | subtitles, subtitles[].id, subtitles[].status | yes: V4ChannelService#batchPublishRecordFileSubtitles (packages/sdk/src/services/v4/channel.service.ts) | - |
@@ -415,7 +418,7 @@
 | 更新聊天审核开关<br><sub>1、更新聊天审核开关</sub> | POST | `/live/v3/channel/chat/update-censor-enabled` | `../document-center/docs/live/api/chat/censor/update_censor_enabled.md` | query/form | channelId | yes: ChatService#updateCensorEnabled (packages/sdk/src/services/chat.service.ts) | - |
 | 管理员发送聊天信息<br><sub>1、通过HTTP接口发送聊天文本内容，可指定发言者的头像、头衔、昵称，无需连接聊天室</sub> | POST | `/live/v3/channel/chat/send-admin-msg` | `../document-center/docs/live/api/chat/message/send_message.md` | query/form | apiVersion, channelId, nickName, pic | yes: ChatService#sendAdminMsg (packages/sdk/src/services/chat.service.ts) | - |
 | 获取讲师信息<br><sub>1、获取讲师信息</sub> | GET | `/live/v3/channel/account/getTeacher` | `../document-center/docs/live/api/chat/role/get_teacher_info.md` | query | channelId | yes: ChatService#getTeacherInfo (packages/sdk/src/services/chat.service.ts) | - |
-| 获取聊天室在线列表<br><sub>1、通过频道号，获取聊天室在线列表</sub> | GET | `apichat.polyv.net/front/userlistExternal` | `../document-center/docs/live/api/chat/role/get_user_list.md` | query | roomId | yes: ChatService#getUserList (packages/sdk/src/services/chat.service.ts) | - |
+| 获取聊天室在线列表<br><sub>1、通过频道号，获取聊天室在线列表</sub> | GET | `apichat.polyv.net/front/userlistExternal` | `../document-center/docs/live/api/chat/role/get_user_list.md` | query | roomId | no | - |
 | 禁言/解禁用户<br><sub>1、通过登录聊天室的userId，禁言或者解禁用户</sub> | POST | `/live/v3/channel/chat/banned-user` | `../document-center/docs/live/api/chat/banned/update_banned_user.md` | query/form | channelId, userIds | yes: ChatService#updateBannedUser (packages/sdk/src/services/chat.service.ts) | - |
 | 禁言IP<br><sub>1、修改聊天室禁言ip</sub> | POST | `/live/v2/chat/{param}/addBannedIP` | `../document-center/docs/live/api/chat/banned/add_banned_ip.md` | query/form | ip | yes: ChatService#addBannedIp (packages/sdk/src/services/chat.service.ts) | - |
 | 批量导入严禁词<br><sub>1、批量导入频道或者通用的严禁词</sub> | POST | `/live/v2/chat/{param}/addBadWords` | `../document-center/docs/live/api/chat/banned/add_badwords.md` | query/form | words | yes: ChatService#addBadwords (packages/sdk/src/services/chat.service.ts) | - |
@@ -472,7 +475,7 @@
 | 分配分账号流量接口-集团账号1.0<br><sub>1、集团账号给分账号分配或回收流量接口</sub> | POST | `/v2/group/vod/set-flow` | `../document-center/docs/live/api/group/set-flow.md` | query/form | email | yes: GroupService#setFlow (packages/sdk/src/services/group.service.ts) | - |
 | 分配直播并发数接口-集团账号1.0<br><sub>1、接口用于分配直播的并发数</sub> | POST | `/v2/group/live/set-concurrences` | `../document-center/docs/live/api/group/set-concurrences.md` | query/form | email | yes: GroupService#setConcurrences (packages/sdk/src/services/group.service.ts) | - |
 | 分配直播分钟数接口-集团账号1.0<br><sub>1、接口用于分配直播的分钟数</sub> | POST | `/v2/group/live/set-durations` | `../document-center/docs/live/api/group/set-live-durations.md` | query/form | duration, email | yes: GroupService#setLiveDurations (packages/sdk/src/services/group.service.ts) | - |
-| 获取分配记录<br><sub>1、集团账号给分账号分配资源之后，能够通过接口获取分账号的资源</sub> | GET | `/live/v4/group/account/allocation-log/list` | `../document-center/docs/live/api/v4/group/user/allocation-log.md` | json-body | - | yes: V4GroupService#listAllocationLogs (packages/sdk/src/services/v4/group.service.ts) | - |
+| 获取分配记录<br><sub>1、集团账号给分账号分配资源之后，能够通过接口获取分账号的资源</sub> | GET | `/live/v4/group/account/allocation-log/list` | `../document-center/docs/live/api/v4/group/user/allocation-log.md` | json-body | emails, pageNumber, pageSize | yes: V4GroupService#listAllocationLogs (packages/sdk/src/services/v4/group.service.ts) | - |
 
 ### live_interaction - 直播互动
 
@@ -546,11 +549,11 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 查询频道内容保护（防录屏信息）<br><sub>1、通过频道号，查询频道内容保护（防录屏信息）</sub> | GET | `/live/v3/channel/anti/record/get` | `../document-center/docs/live/api/player/get_anti_record.md` | query | - | yes: PlayerService#getAntiRecordSettings (packages/sdk/src/services/player.service.ts) | - |
 | 查询投诉反馈<br><sub>1、查询投诉反馈</sub> | GET | `/live/v4/channel/feedback/list` | `../document-center/docs/live/api/player/watch/get_watch_feedback_list.md` | query | - | yes: PlayerService#getWatchFeedbackList (packages/sdk/src/services/player.service.ts) | - |
-| 内容保护（防录屏）设置<br><sub>1、通过频道号，修改播放器内容保护自定义url跑马灯开关，在开启时需提交url参数</sub> | POST | `/live/v2/channelRestrict/{param}/set-diyurl-marquee` | `../document-center/docs/live/api/player/set_marquee.md` | query/form | - | yes: PlayerService#setMarqueeUrl (packages/sdk/src/services/player.service.ts) | - |
+| 内容保护（防录屏）设置<br><sub>1、通过频道号，修改播放器内容保护自定义url跑马灯开关，在开启时需提交url参数</sub> | POST | `/live/v2/channelRestrict/{param}/set-diyurl-marquee` | `../document-center/docs/live/api/player/set_marquee.md` | query/form | marqueeRestrict | no: path exists as GET in ChannelService#setDiyUrlMarquee | - |
 | 设置频道内容保护（防录屏信息）<br><sub>1、通过频道号，设置频道内容保护（防录屏信息）</sub> | POST | `/live/v3/channel/anti/record/setting` | `../document-center/docs/live/api/player/anti_record_setting.md` | query/form | antiRecordType, channelId, content, fontSize, modelType | yes: PlayerService#setAntiRecordSettings (packages/sdk/src/services/player.service.ts) | - |
 | 修改频道播放器片头广告<br><sub>1、管理系统设置频道播放器的片头广告：频道管理-观看页设置-营销-广告</sub> | POST | `/live/v2/channelAdvert/{param}/updateHead` | `../document-center/docs/live/api/player/update_head.md` | query/form | - | yes: PlayerService#updateHeadAdvert (packages/sdk/src/services/player.service.ts) | - |
 | 修改频道播放器暂停广告<br><sub>1、管理系统修改频道播放器的暂停广告：频道管理-观看页设置-营销-广告</sub> | POST | `/live/v2/channelAdvert/{param}/updateStop` | `../document-center/docs/live/api/player/update_stop.md` | query/form | - | yes: PlayerService#updateStopAdvert (packages/sdk/src/services/player.service.ts) | - |
-| 修改频道播放器中显示的logo<br><sub>1、管理系统修改播放器logo图片：频道管理-播放器管理-播放器-logo设置</sub> | POST | `/live/v2/channels/{param}/update` | `../document-center/docs/live/api/player/update_logo.md` | query/form | - | yes: ChannelService#updatePlayerLogo (packages/sdk/src/services/channel.service.ts) | - |
+| 修改频道播放器中显示的logo<br><sub>1、管理系统修改播放器logo图片：频道管理-播放器管理-播放器-logo设置</sub> | POST | `/live/v2/channels/{param}/update` | `../document-center/docs/live/api/player/update_logo.md` | query/form | logoImage, logoOpacity, logoPosition | yes: ChannelService#updatePlayerLogo (packages/sdk/src/services/channel.service.ts) | - |
 
 ### robot - 数字人与机器人
 
