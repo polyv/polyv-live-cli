@@ -7,6 +7,7 @@
 import { Command } from 'commander';
 import { ChannelHandler } from '../handlers/channel.handler';
 import { ChannelServiceSdk } from '../services/channel.service.sdk';
+import { ViewerHandler } from '../handlers/viewer.handler';
 import { ChannelCreateOptions, ChannelListOptions, ChannelListOrderBy, ChannelListWatchStatus, ChannelGetOptions, ChannelUpdateOptions, ChannelDeleteOptions, ChannelServiceConfig } from '../types/channel';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
@@ -1495,6 +1496,40 @@ Note:
         const params = apiParams(options);
         const result = await new ChannelServiceSdk(authConfig, serviceConfig).resetCcbFocus(params);
         console.log(JSON.stringify({ success: true, result }, null, 2));
+      } catch (error) {
+        logError(error instanceof Error ? error : new Error(String(error)));
+        process.exit(1);
+      }
+    });
+
+  // ========================================
+  // channel label: account labels on channels (alias of viewer label channel-ref)
+  // ========================================
+  const labelCmd = channelCmd.command('label');
+  labelCmd.description('Manage channel account labels');
+
+  labelCmd
+    .command('add')
+    .description('Add account labels to channels (same as `viewer label channel-ref add`; label IDs come from `viewer label list`)')
+    .requiredOption('-c, --channel-ids <ids>', 'comma-separated channel IDs')
+    .requiredOption('-l, --label-ids <ids>', 'comma-separated account label IDs from viewer label list')
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action(async (options) => {
+      try {
+        // Load authentication and service configuration
+        const parentOptions = program.opts();
+        const { authConfig, serviceConfig } = await loadAuthAndServiceConfig(parentOptions);
+
+        // Reuse the viewer handler, which owns the account-label API
+        const viewerHandler = new ViewerHandler(authConfig, serviceConfig);
+
+        await viewerHandler.addChannelLabelRefs({
+          channelIds: options.channelIds,
+          labelIds: options.labelIds,
+          force: options.force,
+          output: options.output,
+        });
       } catch (error) {
         logError(error instanceof Error ? error : new Error(String(error)));
         process.exit(1);

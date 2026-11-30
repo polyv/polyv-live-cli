@@ -7,14 +7,18 @@
 // Mock readline module at the top level
 jest.mock('readline');
 
-import { 
-  isInteractiveEnvironment, 
+import {
+  isInteractiveEnvironment,
   validateConfirmationEnvironment,
   confirmDeletion,
   promptConfirmation,
-  confirmDangerousOperation
+  confirmDangerousOperation,
+  setAssumeYes,
+  isAssumeYes,
+  applyGlobalYes
 } from './confirmation';
 import * as readline from 'readline';
+import { Command } from 'commander';
 
 describe('Confirmation Utilities', () => {
   
@@ -63,7 +67,7 @@ describe('Confirmation Utilities', () => {
       it('should throw when in non-interactive environment without force flag', () => {
         (process.stdin as any).isTTY = false;
         expect(() => validateConfirmationEnvironment(true, false)).toThrow(
-          'Interactive confirmation not available in non-TTY environment. Use --force flag to bypass confirmation.'
+          'Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.'
         );
       });
     });
@@ -83,14 +87,14 @@ describe('Confirmation Utilities', () => {
       it('should use default requireForce=true when no parameters provided', () => {
         (process.stdin as any).isTTY = false;
         expect(() => validateConfirmationEnvironment()).toThrow(
-          'Interactive confirmation not available in non-TTY environment. Use --force flag to bypass confirmation.'
+          'Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.'
         );
       });
 
       it('should use default forceFlag=false when only requireForce provided', () => {
         (process.stdin as any).isTTY = false;
         expect(() => validateConfirmationEnvironment(true)).toThrow(
-          'Interactive confirmation not available in non-TTY environment. Use --force flag to bypass confirmation.'
+          'Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.'
         );
       });
     });
@@ -104,7 +108,7 @@ describe('Confirmation Utilities', () => {
     it('should throw error in non-TTY environment', async () => {
       await expect(confirmDeletion('Test message'))
         .rejects
-        .toThrow('Interactive confirmation not available in non-TTY environment. Use --force flag to bypass confirmation.');
+        .toThrow('Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.');
     });
 
     it('should accept custom expected input and timeout', async () => {
@@ -492,6 +496,133 @@ describe('Confirmation Utilities', () => {
         expect(consoleLogSpy).toHaveBeenCalledWith('1. Warning 1');
         expect(consoleLogSpy).toHaveBeenCalledWith('2. Warning 2');
       });
+    });
+  });
+
+  describe('assume-yes mode (global --yes)', () => {
+    const mockedReadline = readline as jest.Mocked<typeof readline>;
+
+    beforeEach(() => {
+      // Non-TTY proves the answers come from assume-yes mode, not stdin.
+      (process.stdin as any).isTTY = false;
+      jest.clearAllMocks();
+      setAssumeYes(false);
+    });
+
+    afterEach(() => {
+      setAssumeYes(false);
+    });
+
+    it('isAssumeYes reflects setAssumeYes', () => {
+      expect(isAssumeYes()).toBe(false);
+      setAssumeYes(true);
+      expect(isAssumeYes()).toBe(true);
+      setAssumeYes(false);
+      expect(isAssumeYes()).toBe(false);
+    });
+
+    it('confirmDeletion resolves true without prompting in non-TTY', async () => {
+      setAssumeYes(true);
+      await expect(confirmDeletion('Delete this?')).resolves.toBe(true);
+      expect(mockedReadline.createInterface).not.toHaveBeenCalled();
+    });
+
+    it('promptConfirmation resolves confirmed=true with input "yes" in non-TTY', async () => {
+      setAssumeYes(true);
+      await expect(promptConfirmation('Proceed?')).resolves.toEqual({ confirmed: true, input: 'yes' });
+      expect(mockedReadline.createInterface).not.toHaveBeenCalled();
+    });
+
+    it('confirmDangerousOperation resolves true without prompting in non-TTY', async () => {
+      setAssumeYes(true);
+      await expect(confirmDangerousOperation('delete channel', 'ch-1')).resolves.toBe(true);
+      expect(mockedReadline.createInterface).not.toHaveBeenCalled();
+    });
+
+    it('validateConfirmationEnvironment does not throw in non-TTY', () => {
+      setAssumeYes(true);
+      expect(() => validateConfirmationEnvironment(true, false)).not.toThrow();
+    });
+
+    it('setAssumeYes(false) restores prompting', async () => {
+      setAssumeYes(true);
+      setAssumeYes(false);
+      await expect(confirmDeletion('Delete this?'))
+        .rejects
+        .toThrow('Interactive confirmation not available in non-TTY environment.');
+      expect(() => validateConfirmationEnvironment(true, false)).toThrow(
+        'Interactive confirmation not available in non-TTY environment.'
+      );
+    });
+  });
+
+  describe('applyGlobalYes', () => {
+    afterEach(() => {
+      setAssumeYes(false);
+    });
+
+    function buildProgram(): { program: Command; action: Command } {
+      const program = new Command();
+      program.option('--yes', 'answer yes to every confirmation prompt');
+      const group = program.command('group');
+      const action = group
+        .command('do')
+        .option('-f, --force', 'force')
+        .option('--tag <tag>', 'tag')
+        .action(() => {});
+      // Same wiring as the CLI's preAction hook in src/index.ts.
+      program.hook('preAction', (_thisCommand, actionCommand) => {
+        applyGlobalYes(program, actionCommand);
+      });
+      return { program, action };
+    }
+
+    it('sets force on the action options when --yes comes before the subcommand', () => {
+      const { program, action } = buildProgram();
+      program.exitOverride();
+      program.parse(['node', 'test', '--yes', 'group', 'do']);
+      expect(action.getOptionValue('force')).toBe(true);
+      expect(isAssumeYes()).toBe(true);
+    });
+
+    it('sets force on the action options when --yes comes after the subcommand', () => {
+      const { program, action } = buildProgram();
+      program.exitOverride();
+      program.parse(['node', 'test', 'group', 'do', '--yes']);
+      expect(action.getOptionValue('force')).toBe(true);
+      expect(isAssumeYes()).toBe(true);
+    });
+
+    it('leaves force undefined and assume-yes off without --yes', () => {
+      const { program, action } = buildProgram();
+      program.exitOverride();
+      program.parse(['node', 'test', 'group', 'do']);
+      expect(action.getOptionValue('force')).toBeUndefined();
+      expect(isAssumeYes()).toBe(false);
+    });
+
+    it('keeps an explicit --force true instead of overwriting it', () => {
+      const { program, action } = buildProgram();
+      program.exitOverride();
+      program.parse(['node', 'test', '--yes', 'group', 'do', '--force']);
+      expect(action.getOptionValue('force')).toBe(true);
+      expect(isAssumeYes()).toBe(true);
+    });
+
+    it('keeps force true with explicit --force even without --yes', () => {
+      const { program, action } = buildProgram();
+      program.exitOverride();
+      program.parse(['node', 'test', 'group', 'do', '--force']);
+      expect(action.getOptionValue('force')).toBe(true);
+      expect(isAssumeYes()).toBe(false);
+    });
+
+    it('leaves other options untouched', () => {
+      const { program, action } = buildProgram();
+      program.exitOverride();
+      program.parse(['node', 'test', '--yes', 'group', 'do', '--tag', 'abc']);
+      expect(action.getOptionValue('force')).toBe(true);
+      expect(action.getOptionValue('tag')).toBe('abc');
     });
   });
 });

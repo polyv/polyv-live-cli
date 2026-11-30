@@ -5,7 +5,47 @@
  */
 
 import * as readline from 'readline';
+import type { Command } from 'commander';
 import { ConfirmationResponse } from '../types/channel';
+
+/**
+ * Module-level "assume yes" state driven by the global --yes flag.
+ * While true, every confirmation resolves as confirmed without prompting.
+ */
+let assumeYes = false;
+
+/**
+ * Enables or disables the global assume-yes mode
+ * @param value Whether every confirmation should resolve as confirmed
+ */
+export function setAssumeYes(value: boolean): void {
+  assumeYes = value;
+}
+
+/**
+ * Checks whether the global assume-yes mode is active
+ * @returns True when every confirmation resolves as confirmed
+ */
+export function isAssumeYes(): boolean {
+  return assumeYes;
+}
+
+/**
+ * Applies the program-wide --yes flag before an action runs.
+ * Called from the CLI's preAction hook: turns on assume-yes mode and,
+ * unless the command got an explicit --force, sets force on the action's
+ * options so handlers skip their own confirmation gates.
+ * @param program Commander program instance with parsed global options
+ * @param actionCommand Commander command about to execute its action
+ */
+export function applyGlobalYes(program: Command, actionCommand: Command): void {
+  const options = program.opts() as Record<string, unknown>;
+  const yes = options['yes'] === true;
+  setAssumeYes(yes);
+  if (yes && actionCommand.getOptionValue('force') === undefined) {
+    actionCommand.setOptionValue('force', true);
+  }
+}
 
 /**
  * Prompts user for confirmation with timeout support
@@ -33,10 +73,15 @@ export async function confirmDeletion(
   expectedInput: string = 'yes',
   timeoutMs: number = 30000
 ): Promise<boolean> {
+  // Global --yes: confirm without prompting and without touching stdin
+  if (assumeYes) {
+    return true;
+  }
+
   // Check if we're in a TTY environment
   if (!process.stdin.isTTY) {
     throw new Error(
-      'Interactive confirmation not available in non-TTY environment. Use --force flag to bypass confirmation.'
+      'Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.'
     );
   }
 
@@ -123,6 +168,11 @@ export async function promptConfirmation(
     caseSensitive = false
   } = options;
 
+  // Global --yes: confirm without prompting and without touching stdin
+  if (assumeYes) {
+    return { confirmed: true, input: 'yes' };
+  }
+
   // Check if we're in a TTY environment
   if (!process.stdin.isTTY) {
     throw new Error(
@@ -206,9 +256,13 @@ export function isInteractiveEnvironment(): boolean {
  * @throws {Error} When confirmation is not possible and force is not used
  */
 export function validateConfirmationEnvironment(requireForce: boolean = true, forceFlag: boolean = false): void {
+  // Global --yes: confirmation is always considered available
+  if (assumeYes) {
+    return;
+  }
   if (!isInteractiveEnvironment() && requireForce && !forceFlag) {
     throw new Error(
-      'Interactive confirmation not available in non-TTY environment. Use --force flag to bypass confirmation.'
+      'Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.'
     );
   }
 }
@@ -234,6 +288,11 @@ export async function confirmDangerousOperation(
   resourceId: string,
   additionalWarnings: string[] = []
 ): Promise<boolean> {
+  // Global --yes: confirm without prompting and without touching stdin
+  if (assumeYes) {
+    return true;
+  }
+
   console.log('\n' + '='.repeat(60));
   console.log('🚨 DANGEROUS OPERATION WARNING 🚨');
   console.log('='.repeat(60));

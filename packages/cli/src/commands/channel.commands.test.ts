@@ -18,6 +18,7 @@ import {
 
 // Mock dependencies
 jest.mock('../handlers/channel.handler');
+jest.mock('../handlers/viewer.handler');
 jest.mock('../config/manager');
 jest.mock('../config/auth-adapter');
 jest.mock('../utils/errors');
@@ -45,6 +46,10 @@ const mockChannelHandler = {
   listUnrelatedChannelViewers: jest.fn()
 };
 
+const mockViewerHandler = {
+  addChannelLabelRefs: jest.fn()
+};
+
 const mockConfigManager = {
   load: jest.fn()
 };
@@ -58,6 +63,7 @@ const mockLogError = jest.fn();
 
 // Setup mocks
 require('../handlers/channel.handler').ChannelHandler = jest.fn().mockImplementation(() => mockChannelHandler);
+require('../handlers/viewer.handler').ViewerHandler = jest.fn().mockImplementation(() => mockViewerHandler);
 require('../config/manager').configManager = mockConfigManager;
 require('../config/auth-adapter').authAdapter = mockAuthAdapter;
 require('../utils/errors').logError = mockLogError;
@@ -312,6 +318,60 @@ describe('Channel Commands', () => {
         groupId: 10,
         force: true,
         scope: 'user',
+        output: 'json'
+      });
+    });
+  });
+
+  describe('Channel label commands', () => {
+    it('should register channel label group with add subcommand and options', () => {
+      registerChannelCommands(program);
+
+      const channelCommand = program.commands.find(cmd => cmd.name() === 'channel');
+      const labelCommand = channelCommand?.commands.find(cmd => cmd.name() === 'label');
+      expect(labelCommand).toBeDefined();
+
+      const addCommand = labelCommand?.commands.find(cmd => cmd.name() === 'add');
+      expect(addCommand).toBeDefined();
+      expect(addCommand?.description()).toBe(
+        'Add account labels to channels (same as `viewer label channel-ref add`; label IDs come from `viewer label list`)'
+      );
+
+      const options = addCommand?.options || [];
+      const channelIdsOption = options.find(opt => opt.long === '--channel-ids');
+      const labelIdsOption = options.find(opt => opt.long === '--label-ids');
+      expect(channelIdsOption?.required).toBe(true);
+      expect(labelIdsOption?.required).toBe(true);
+      expect(options.find(opt => opt.long === '--force')).toBeDefined();
+      const outputOption = options.find(opt => opt.long === '--output');
+      expect(outputOption).toBeDefined();
+      expect(outputOption?.defaultValue).toBe('table');
+    });
+
+    it('should add channel label refs through the viewer handler', async () => {
+      registerChannelCommands(program);
+      program.opts = jest.fn().mockReturnValue({
+        appId: 'test-app-id',
+        appSecret: 'test-app-secret'
+      });
+
+      try {
+        await program.parseAsync([
+          'node', 'test', 'channel', 'label', 'add',
+          '-c', '1,2',
+          '-l', 'a,b',
+          '--force',
+          '--output', 'json'
+        ]);
+      } catch (error) {
+        // parseAsync might throw when process.exit is called
+      }
+
+      expect(mockViewerHandler.addChannelLabelRefs).toHaveBeenCalledTimes(1);
+      expect(mockViewerHandler.addChannelLabelRefs).toHaveBeenCalledWith({
+        channelIds: '1,2',
+        labelIds: 'a,b',
+        force: true,
         output: 'json'
       });
     });

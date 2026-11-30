@@ -51,6 +51,7 @@ import { registerInviteSalesCommands } from './commands/invite-sales.commands';
 import { registerCustomFieldCommands } from './commands/custom-field.commands';
 import { registerUserCommands } from './commands/user.commands';
 import { resolveSource, setResolvedSource, isExemptInvocation } from './utils/source-context';
+import { applyGlobalYes } from './utils/confirmation';
 
 // Global error handlers
 process.on('uncaughtException', handleUncaughtError);
@@ -171,6 +172,7 @@ async function main(): Promise<void> {
     .option('--userId <id>', 'PolyV user ID (optional)')
     .option('-a, --account <name>', 'use specific account configuration')
     .option('--verbose', 'show authentication source information')
+    .option('--yes', 'answer yes to every confirmation prompt (acts as --force on the command)')
     .option(
       '--source <id>',
       '调用方来源标识（API 命令必填）：官方平台连接器传平台名（如 workbuddy），其它 agent 传自身名称（如 codex）'
@@ -237,6 +239,7 @@ async function main(): Promise<void> {
     '',
     'Global Options:',
     '  --source <id>  调用方来源标识（API 命令必填）：官方平台连接器传平台名（如 workbuddy），其它 agent 传自身名称（如 codex）',
+    '  --yes          answer yes to every confirmation prompt (acts as --force on the command)',
     '',
   ].join('\n');
   const addSourceHelpHint = (cmd: Command): void => {
@@ -396,6 +399,9 @@ Authentication:
     // Per-invocation source declaration: API-bound commands require --source,
     // taught by the error message when missing. Never throws.
     program.hook('preAction', (_thisCommand, actionCommand) => {
+      // Program-wide --yes: enable assume-yes confirmations and set force
+      // on the command about to run, before any handler-level check.
+      applyGlobalYes(program, actionCommand);
       // Walk the invocation path (subcommand → ... → top-level command).
       const names: string[] = [];
       let cmd: Command | undefined = actionCommand;

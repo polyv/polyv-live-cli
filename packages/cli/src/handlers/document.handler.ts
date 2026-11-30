@@ -195,7 +195,7 @@ export class DocumentHandler extends BaseHandler {
         // Check if we're in a TTY environment
         if (!isInteractiveEnvironment()) {
           throw new Error(
-            'Interactive confirmation not available in non-TTY environment. Use --force flag to bypass confirmation.'
+            'Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.'
           );
         }
       }

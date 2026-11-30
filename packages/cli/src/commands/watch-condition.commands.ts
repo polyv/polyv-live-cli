@@ -82,7 +82,7 @@ Output Formats:
     .description('设置观看条件配置')
     .option('--channel-id <id>', '频道ID (可选，不传为全局设置)')
     .option('--rank <number>', '条件级别 (1=主要条件/ 2=次要条件)', parseInt)
-    .option('--auth-type <type>', '认证类型 (none|code|pay|phone|info|custom|external|direct)')
+    .option('--auth-type <type>', '认证类型 (none|code|pay|phone|info|custom|external|direct)；code 为密码观看，配合 --auth-code 使用')
     .option('--enabled <value>', '是否启用 (Y|N)')
     .option('--auth-code <password>', '密码 (authType=code 时使用)')
     .option('--price <amount>', '价格/元 (authType=pay 时使用)', parseFloat)
