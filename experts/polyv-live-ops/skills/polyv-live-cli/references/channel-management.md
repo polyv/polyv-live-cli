@@ -27,9 +27,18 @@
 
 # JSON输出（便于程序化处理）
 <CLI> channel create -n "API频道" -o json
+
+# 创建并初始化（V4）：基础信息用平铺参数，其余配置用 JSON 选项
+<CLI> channel create-init \
+  -n "季度发布会" \
+  -d "面向付费用户" \
+  --scene topclass \
+  --template ppt \
+  --password web123 \
+  --force
 ```
 
-> `channel create-init` 是另一条命令，用于一次写入 basicSetting、masterAuthSetting、playbackSetting、roles 四个 JSON 对象。它没有平铺参数，缺 `newScene`、`template` 时报错一次只暴露一个。没有这些完整配置时用上面的 `channel create`。
+> `channel create-init` 用于创建并初始化 V4 频道。基础信息直接用平铺参数 `-n/--name`、`-d/--description`、`--scene`、`--template`、`-p/--password`；要一次写入观看条件、回放、角色时，再配合 `--basic-setting-json`、`--master-auth-setting-json`、`--playback-setting-json`、`--roles-json`，平铺参数优先于 JSON。名称、场景、模板缺任何一项，命令会一次报出全部缺失项，例如 `channel create-init is missing required settings: --name, --scene, --template.`。它没有 `--max-viewers` 和 `--auto-record`。只需要一个频道、不需要初始化配置时，用上面的 `channel create`。
 
 ### 场景类型 (newScene)
 

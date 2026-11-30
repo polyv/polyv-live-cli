@@ -5,7 +5,8 @@
 ## 频道与直播
 
 - 创建、查询、更新、删除、复制频道：`channel`
-- 用户说“新建频道”“新建直播”：用 `channel create -n <名称>`，场景和模板有平铺参数和默认值。`channel create-init` 只在要一次写入观看条件、回放、角色的完整 JSON 时使用，它的必填项藏在 JSON 里，报错一次只暴露一个。
+- 用户说“新建频道”“新建直播”：用 `channel create -n <名称>`，场景和模板有平铺参数和默认值。要连同观看条件、回放、角色一起初始化时用 `channel create-init`，基础信息同样是平铺参数，其余配置用 JSON 选项。
+- 用户说“场次统计”：`statistics channel-session-stats -c <频道ID>`，默认最近 30 天；指定场次用 `--session-ids`，场次 ID 从 `session list -c <频道ID>` 取。
 - 给频道贴标签：`viewer label channel-ref add`（别名 `channel label add`），标签 ID 来自 `viewer label list`。平台标签 `platform label`、素材标签 `material`、商品标签 `product` 是另外三种标签，不能贴到频道上。
 - 频道状态、开播状态、频道角色、频道广告、频道回调、PPT 设置：`channel`
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
