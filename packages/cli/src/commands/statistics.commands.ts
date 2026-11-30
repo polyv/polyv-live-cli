@@ -160,6 +160,27 @@ export function validateDateRange(startDay: string, endDay: string): void {
 }
 
 /**
+ * Default the channel-session-stats time window. The live API rejects an
+ * empty range unless session IDs are given, so without them a missing end
+ * time defaults to now and a missing start time defaults to 30 days before
+ * the end time. Explicit values pass through unchanged.
+ * @param options Command options with sessionIds, startTime and endTime
+ * @returns Time fields to merge into the API params
+ */
+export function applySessionStatsTimeDefaults(options: {
+  sessionIds?: unknown;
+  startTime?: number;
+  endTime?: number;
+}): { startTime?: number | undefined; endTime?: number | undefined } {
+  if (options.sessionIds !== undefined) {
+    return { startTime: options.startTime, endTime: options.endTime };
+  }
+  const endTime = options.endTime ?? Date.now();
+  const startTime = options.startTime ?? endTime - 30 * 24 * 60 * 60 * 1000;
+  return { startTime, endTime };
+}
+
+/**
  * Registers statistics-related commands with the CLI program
  * @param program Commander.js program instance
  */
@@ -320,12 +341,15 @@ export function registerStatisticsCommands(program: Command): void {
     .description('Get channel session statistics')
     .requiredOption('-c, --channel-id <channelId>', 'channel ID')
     .option('--session-ids <ids>', 'session IDs, comma-separated')
-    .option('--start-time <timestamp>', 'start timestamp', parseInt)
-    .option('--end-time <timestamp>', 'end timestamp', parseInt)
+    .option('--start-time <timestamp>', 'start timestamp (ms); defaults to 30 days before --end-time unless --session-ids is given', parseInt)
+    .option('--end-time <timestamp>', 'end timestamp (ms); defaults to now unless --session-ids is given', parseInt)
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runV4StatisticsCommand(
       options,
-      (service) => service.getSessionStats(apiParams(options))
+      (service) => service.getSessionStats(apiParams({
+        ...options,
+        ...applySessionStatsTimeDefaults(options),
+      }))
     ));
 
   statisticsCmd.command('mic-list')

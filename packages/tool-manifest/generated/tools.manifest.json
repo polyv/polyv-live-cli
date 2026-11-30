@@ -6,7 +6,7 @@
   },
   "cli": {
     "package": "polyv-live-cli",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "commanderVersion": "11.1.0"
   },
   "stats": {
@@ -3427,6 +3427,12 @@
             "origin": "option",
             "description": "basicSetting JSON object"
           },
+          "description": {
+            "type": "string",
+            "flag": "--description",
+            "origin": "option",
+            "description": "channel description (optional, max 500 characters)"
+          },
           "force": {
             "type": "boolean",
             "flag": "--force",
@@ -3438,6 +3444,12 @@
             "flag": "--master-auth-setting-json",
             "origin": "option",
             "description": "masterAuthSetting JSON object"
+          },
+          "name": {
+            "type": "string",
+            "flag": "--name",
+            "origin": "option",
+            "description": "channel name (required, max 100 characters)"
           },
           "output": {
             "type": "string",
@@ -3451,6 +3463,12 @@
             "enumConfidence": "high",
             "default": "table"
           },
+          "password": {
+            "type": "string",
+            "flag": "--password",
+            "origin": "option",
+            "description": "channel password (optional, 6-16 alphanumeric characters)"
+          },
           "playbackSettingJson": {
             "type": "string",
             "flag": "--playback-setting-json",
@@ -3462,11 +3480,40 @@
             "flag": "--roles-json",
             "origin": "option",
             "description": "roles JSON array"
+          },
+          "scene": {
+            "type": "string",
+            "flag": "--scene",
+            "origin": "option",
+            "description": "live scene type (optional)",
+            "enum": [
+              "topclass",
+              "alone",
+              "seminar",
+              "train",
+              "double",
+              "guide"
+            ],
+            "enumConfidence": "high"
+          },
+          "template": {
+            "type": "string",
+            "flag": "--template",
+            "origin": "option",
+            "description": "channel template (optional)",
+            "enum": [
+              "ppt",
+              "portrait_ppt",
+              "alone",
+              "portrait_alone",
+              "topclass",
+              "portrait_topclass",
+              "seminar"
+            ],
+            "enumConfidence": "high"
           }
         },
-        "required": [
-          "basicSettingJson"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
@@ -26462,7 +26509,7 @@
             "type": "integer",
             "flag": "--end-time",
             "origin": "option",
-            "description": "end timestamp"
+            "description": "end timestamp (ms); defaults to now unless --session-ids is given"
           },
           "output": {
             "type": "string",
@@ -26486,7 +26533,7 @@
             "type": "integer",
             "flag": "--start-time",
             "origin": "option",
-            "description": "start timestamp"
+            "description": "start timestamp (ms); defaults to 30 days before --end-time unless --session-ids is given"
           }
         },
         "required": [
@@ -34375,7 +34422,7 @@
       }
     }
   ],
-  "generatedAt": "2026-11-30T13:23:20.355Z",
+  "generatedAt": "2026-11-30T15:12:31.467Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

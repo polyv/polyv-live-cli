@@ -5,6 +5,7 @@
  */
 
 import { execSync } from 'child_process';
+import { TEST_SOURCE_ARG } from '../helpers/cli-runner';
 import { join } from 'path';
 import { writeFileSync, unlinkSync, existsSync } from 'fs';
 import { tmpdir } from 'os';
@@ -52,7 +53,7 @@ POLYV_DEBUG=true
     if (createdChannelIds.length > 0) {
       try {
         const channelIdsParam = createdChannelIds.join(' ');
-        execSync(`node ${cliPath} channel batch-delete --channelIds ${channelIdsParam} --force`, {
+        execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel batch-delete --channelIds ${channelIdsParam} --force`, {
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 30000 // 30 seconds timeout for cleanup
@@ -78,7 +79,7 @@ POLYV_DEBUG=true
       
       try {
         // Create a channel
-        const createOutput = execSync(`node ${cliPath} channel create --name "${channelName}" --output json`, {
+        const createOutput = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "${channelName}" --output json`, {
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 30000
@@ -98,7 +99,7 @@ POLYV_DEBUG=true
           createdChannelIds.push(channelData.channelId);
           
           // Verify the channel appears in the list
-          const listOutput = execSync(`node ${cliPath} channel list --output json`, {
+          const listOutput = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel list --output json`, {
             encoding: 'utf8', stdio: 'pipe',
             env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
             timeout: 30000
@@ -108,7 +109,7 @@ POLYV_DEBUG=true
           expect(listOutput).toContain(channelName);
           
           // Test manual deletion (this will be done again in afterEach, but that's ok)
-          const deleteOutput = execSync(`node ${cliPath} channel delete --channelIds ${channelData.channelId} --force --output json`, {
+          const deleteOutput = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel delete --channelIds ${channelData.channelId} --force --output json`, {
             encoding: 'utf8', stdio: 'pipe',
             env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
             timeout: 30000
@@ -148,7 +149,7 @@ POLYV_DEBUG=true
         
         // Create multiple channels
         for (const channelName of channelNames) {
-          const createOutput = execSync(`node ${cliPath} channel create --name "${channelName}" --output json`, {
+          const createOutput = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "${channelName}" --output json`, {
             encoding: 'utf8', stdio: 'pipe',
             env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
             timeout: 30000
@@ -169,7 +170,7 @@ POLYV_DEBUG=true
         // Test batch deletion
         if (channelIds.length > 0) {
           const channelIdsParam = channelIds.join(' ');
-          const deleteOutput = execSync(`node ${cliPath} channel delete --channelIds ${channelIdsParam} --force --output json`, {
+          const deleteOutput = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel delete --channelIds ${channelIdsParam} --force --output json`, {
             encoding: 'utf8', stdio: 'pipe',
             env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
             timeout: 30000
@@ -205,7 +206,7 @@ POLYV_DEBUG=true
       
       try {
         // Step 1: Create
-        const createOutput = execSync(`node ${cliPath} channel create --name "${channelName}" --scene topclass --template ppt --output json`, {
+        const createOutput = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel create --name "${channelName}" --scene topclass --template ppt --output json`, {
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 30000
@@ -224,7 +225,7 @@ POLYV_DEBUG=true
         
         // Step 2: Update
         const updatedName = `${channelName} (Updated)`;
-        const updateOutput = execSync(`node ${cliPath} channel update --channelId ${channelId} --name "${updatedName}" --publisher "Test Publisher"`, {
+        const updateOutput = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel update --channelId ${channelId} --name "${updatedName}" --publisher "Test Publisher"`, {
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 30000
@@ -234,7 +235,7 @@ POLYV_DEBUG=true
         expect(updateOutput).toContain(updatedName);
         
         // Step 3: Get details
-        const getOutput = execSync(`node ${cliPath} channel get --channelId ${channelId} --output json`, {
+        const getOutput = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel get --channelId ${channelId} --output json`, {
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 30000
@@ -244,7 +245,7 @@ POLYV_DEBUG=true
         expect(getOutput).toContain(updatedName);
         
         // Step 4: List and verify
-        const listOutput = execSync(`node ${cliPath} channel list --output json`, {
+        const listOutput = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel list --output json`, {
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 30000
@@ -254,7 +255,7 @@ POLYV_DEBUG=true
         expect(listOutput).toContain(updatedName);
         
         // Step 5: Delete
-        const deleteOutput = execSync(`node ${cliPath} channel delete --channelIds ${channelId} --force`, {
+        const deleteOutput = execSync(`node ${cliPath} ${TEST_SOURCE_ARG} channel delete --channelIds ${channelId} --force`, {
           encoding: 'utf8', stdio: 'pipe',
           env: { ...process.env, POLYV_CONFIG_PATH: tempEnvFile },
           timeout: 30000

@@ -11,7 +11,7 @@ import { ViewerHandler } from '../handlers/viewer.handler';
 import { ChannelCreateOptions, ChannelListOptions, ChannelListOrderBy, ChannelListWatchStatus, ChannelGetOptions, ChannelUpdateOptions, ChannelDeleteOptions, ChannelServiceConfig } from '../types/channel';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
-import { logError } from '../utils/errors';
+import { logError, PolyVValidationError } from '../utils/errors';
 import { AuthConfig } from '../types/auth';
 import {
   apiParams,
@@ -930,27 +930,40 @@ Note:
 
   channelCmd.command('create-init')
     .description('Create and initialize a V4 channel')
-    .requiredOption('--basic-setting-json <json>', 'basicSetting JSON object', parseJsonObject)
+    .option('--basic-setting-json <json>', 'basicSetting JSON object', parseJsonObject)
+    .option('-n, --name <name>', 'channel name (required, max 100 characters)')
+    .option('-d, --description <description>', 'channel description (optional, max 500 characters)')
+    .option('--scene <scene>', 'live scene type (optional)', validateScene)
+    .option('--template <template>', 'channel template (optional)', validateTemplate)
+    .option('-p, --password <password>', 'channel password (optional, 6-16 alphanumeric characters)')
     .option('--master-auth-setting-json <json>', 'masterAuthSetting JSON object', parseJsonObject)
     .option('--playback-setting-json <json>', 'playbackSetting JSON object', parseJsonObject)
     .option('--roles-json <json>', 'roles JSON array', parseJsonArray)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
-    .action((options) => runChannelApiWriteCommand(
-      options,
-      `Create initialized channel "${options.basicSettingJson?.name || ''}"?`,
-      (service) => service.createInit(apiParams({
-        ...options,
-        basicSetting: options.basicSettingJson,
-        masterAuthSetting: options.masterAuthSettingJson,
-        playbackSetting: options.playbackSettingJson,
-        roles: options.rolesJson,
-        basicSettingJson: undefined,
-        masterAuthSettingJson: undefined,
-        playbackSettingJson: undefined,
-        rolesJson: undefined,
-      }))
-    ));
+    .action(async (options) => {
+      const basicSetting = buildCreateInitBasicSetting(options);
+      return runChannelApiWriteCommand(
+        options,
+        `Create initialized channel "${basicSetting['name']}"?`,
+        (service) => service.createInit(apiParams({
+          ...options,
+          basicSetting,
+          masterAuthSetting: options.masterAuthSettingJson,
+          playbackSetting: options.playbackSettingJson,
+          roles: options.rolesJson,
+          basicSettingJson: undefined,
+          name: undefined,
+          description: undefined,
+          scene: undefined,
+          template: undefined,
+          password: undefined,
+          masterAuthSettingJson: undefined,
+          playbackSettingJson: undefined,
+          rolesJson: undefined,
+        }))
+      );
+    });
 
   channelCmd.command('mr-create')
     .description('Create a V4 MR channel')
@@ -1581,6 +1594,54 @@ function ensureAtLeastOneOption(options: Record<string, unknown>, fields: string
   if (!hasValue) {
     throw new Error(`At least one update option is required: ${fields.join(', ')}`);
   }
+}
+
+/**
+ * Maps the flat channel-create options onto the SDK basic-setting field names
+ * (scene -> newScene, password -> channelPasswd). Only settings the API's
+ * basicSetting carries are offered; it has no field for a viewer limit or
+ * automatic recording, so `create-init` takes no such options.
+ * @param options Flat CLI options
+ * @returns Mapped basic-setting fields
+ */
+export function mapChannelCreateOptionsToBasicSetting(options: Record<string, unknown>): Record<string, unknown> {
+  const setting: Record<string, unknown> = {};
+  if (options['name'] !== undefined) setting['name'] = String(options['name']).trim();
+  if (options['description'] !== undefined) setting['description'] = options['description'];
+  if (options['scene'] !== undefined) setting['newScene'] = options['scene'];
+  if (options['template'] !== undefined) setting['template'] = options['template'];
+  if (options['password'] !== undefined) setting['channelPasswd'] = options['password'];
+  return setting;
+}
+
+/**
+ * Builds the basicSetting for `channel create-init` from --basic-setting-json
+ * with the flat options laid over it (a flat option wins over the JSON), then
+ * checks that the required settings survived the merge.
+ * @param options Command options
+ * @returns Merged basicSetting for the create-init request
+ * @throws PolyVValidationError naming every required setting missing after the merge
+ */
+export function buildCreateInitBasicSetting(options: Record<string, any>): Record<string, unknown> {
+  const basicSetting: Record<string, unknown> = {
+    ...(options.basicSettingJson ?? {}),
+    ...mapChannelCreateOptionsToBasicSetting(options),
+  };
+
+  const missing: string[] = [];
+  if (!basicSetting['name']) missing.push('--name');
+  if (!basicSetting['newScene']) missing.push('--scene');
+  if (!basicSetting['template']) missing.push('--template');
+  if (missing.length > 0) {
+    throw new PolyVValidationError(
+      `channel create-init is missing required settings: ${missing.join(', ')}. Give them as options or inside --basic-setting-json.`,
+      'options',
+      missing,
+      'required'
+    );
+  }
+
+  return basicSetting;
 }
 
 /**

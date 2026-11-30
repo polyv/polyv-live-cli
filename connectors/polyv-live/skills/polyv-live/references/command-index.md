@@ -1,17 +1,16 @@
 # 命令索引
 
-本文件由发布版 CLI help 生成，用于快速定位命令路径。执行前仍必须运行对应 `--help` 校验参数。
+由 `polyv-live-cli@1.7.0` 的命令树生成，不要手工编辑。命令变动后运行 `node scripts/generate-skill-command-index.mjs polyv-live-cli` 重新生成。用于快速定位命令路径。执行前仍必须运行对应 `--help` 校验参数。
 
-CLI 前缀：`<CLI>` = `npx --yes polyv-live-cli@latest`
-
-生成时间：2026-06-23T00:00:00.000Z
+本文档和其它 reference 中的 `<CLI>` 表示 `npx --yes polyv-live-cli@latest`。
 
 ## 一级命令
 
-共 40 个一级命令，不含 Commander 内置 `help`。
+共 41 个一级命令，不含 Commander 内置 `help`。
 
 - `account`: Manage PolyV account configurations
 - `ai`: Manage AI features for live streaming (管理AI功能)
+- `auth`: Show how to connect WorkBuddy to PolyV Live: open the key guide page and copy the setup command
 - `card-push`: Manage card push for live streaming (管理直播卡片推送)
 - `channel`: Manage live streaming channels
 - `chat`: Manage live streaming chat messages
@@ -29,7 +28,7 @@ CLI 前缀：`<CLI>` = `npx --yes polyv-live-cli@latest`
 - `material`: Manage material library
 - `monitor`: Start live streaming monitoring dashboard
 - `partner`: Manage partner account tools
-- `platform`: Platform account info management commands
+- `platform`: Platform account info management commands (平台账号信息管理)
 - `playback`: 回放管理命令
 - `player`: Manage channel player settings
 - `product`: Manage live streaming channel products
@@ -42,9 +41,9 @@ CLI 前缀：`<CLI>` = `npx --yes polyv-live-cli@latest`
 - `setup`: Initialize a scene with predefined resources
 - `statistics`: View live streaming statistics data
 - `stream`: Manage live streaming operations
-- `transmit`: Manage transmit channels for live streaming
+- `transmit`: Manage transmit channels for live streaming (管理直播转播频道)
 - `use`: 管理当前终端会话的账号设置
-- `user`: Manage user account settings, templates,
+- `user`: Manage user account settings, templates, billing, and logs
 - `viewer`: Manage viewer information queries
 - `watch-condition`: 观看条件配置管理
 - `web`: Manage watch page configuration
@@ -71,7 +70,14 @@ Manage PolyV account configurations
 Manage AI features for live streaming (管理AI功能)
 
 - `ai digital-human`: Manage AI Digital Humans (管理AI数字人)
-- `ai video-produce`: Manage AI video production tasks, PPT files, and TTS voices
+- `ai video-produce`: Manage AI video production tasks, PPT files, and TTS voices (管理AI视频制作)
+
+### auth
+
+Show how to connect WorkBuddy to PolyV Live: open the key guide page and copy the setup command
+
+- `auth logout`: Remove the WorkBuddy connector account (workbuddy)
+- `auth status`: Check connector authentication status (exit 0 when logged in)
 
 ### card-push
 
@@ -93,7 +99,8 @@ Manage live streaming channels
 - `channel auth`: Manage channel auth tokens
 - `channel basic-list`: List V4 channel basic information
 - `channel batch-create`: Batch create V4 live channels
-- `channel batch-delete`: Delete multiple live streaming channels at
+- `channel batch-delete`: Delete multiple live streaming channels at once
+- `channel booking`: Manage channel booking and reminder switches
 - `channel callback`: Manage channel callback settings
 - `channel ccb-focus-reset`: Reset CCB focus channels
 - `channel children-list`: List channels owned by a child account
@@ -101,11 +108,12 @@ Manage live streaming channels
 - `channel create`: Create a new live streaming channel
 - `channel create-init`: Create and initialize a V4 channel
 - `channel danmu-batch-update`: Batch update channel danmu settings
-- `channel delete`: Delete a single live streaming channel with
+- `channel delete`: Delete a single live streaming channel with confirmation
 - `channel distribute`: Manage V4 cloud distribution
 - `channel follow`: Manage follow-public-account settings
-- `channel get`: Get detailed information for a specific
-- `channel list`: List live streaming channels with pagination
+- `channel get`: Get detailed information for a specific channel
+- `channel label`: Manage channel account labels
+- `channel list`: List live streaming channels with pagination (sorted by creation time descending by default)
 - `channel live-status-list`: Batch query V4 channel live status
 - `channel marquee-url-set`: Set custom URL marquee protection
 - `channel max-viewer-set`: Set max viewer count
@@ -121,9 +129,9 @@ Manage live streaming channels
 - `channel subtitle`: Manage V4 realtime subtitle settings
 - `channel template-update`: Update V4 channel live template
 - `channel token`: Manage channel historical tokens
-- `channel update`: Update an existing live streaming channel (修改频道信息, v3)
-- `channel update-setting`: Update channel settings (修改频道设置, v4; 旧名 `v4-update` 仍可用)
-- `channel viewer`: Manage channel-owned viewers and viewer
+- `channel update`: Update an existing live streaming channel
+- `channel update-setting`: Update channel settings (修改频道设置; POST /live/v4/channel/update)
+- `channel viewer`: Manage channel-owned viewers and viewer groups
 
 ### chat
 
@@ -154,7 +162,7 @@ Manage live streaming chat messages
 Manage live streaming checkin interactions
 
 - `checkin list`: List checkin records (checked-in users only)
-- `checkin result`: Get checkin result details (including checked and
+- `checkin result`: Get checkin result details (including checked and unchecked users)
 - `checkin session-result`: Get checkin records by live session ID
 - `checkin sessions`: List checkin sessions by time range
 - `checkin start`: Start a checkin session in the channel
@@ -282,7 +290,7 @@ Start live streaming monitoring dashboard
 - `monitor import`: Import monitoring configuration
 - `monitor layouts`: List available dashboard layouts
 - `monitor status`: Show monitoring dashboard status
-- `monitor stream-info-list`: List V4 channel realtime stream
+- `monitor stream-info-list`: List V4 channel realtime stream monitoring info
 - `monitor tencent-stream-info-list`: List Tencent stream monitoring info
 - `monitor test`: Test monitoring dashboard compatibility
 - `monitor themes`: List available themes
@@ -296,7 +304,7 @@ Manage partner account tools
 
 ### platform
 
-Platform account info management commands
+Platform account info management commands (平台账号信息管理)
 
 - `platform anchor`: Anchor management (主播管理)
 - `platform callback`: Callback settings management (回调设置管理)
@@ -354,7 +362,7 @@ Manage live streaming channel products
 - `product push`: Push a channel product to viewers
 - `product push-rule`: Manage channel product push rule
 - `product rank`: Set channel product rank
-- `product reference`: Reference a platform product into a channel product
+- `product reference`: Reference a platform product into a channel product library
 - `product shelf`: Update one channel product shelf status
 - `product sort`: Sort a channel product
 - `product stats`: Query channel product statistics
@@ -405,8 +413,8 @@ Manage live streaming questionnaires
 - `record convert`: 转存录制文件到点播
 - `record file`: 管理历史录制文件
 - `record material-list`: 分页查询素材库频道直播回放列表
-- `record merge-mp4`: 合并直播录制文件并回调 MP4 下载地址
-- `record merge-mp4-start`: 提交异步 MP4 合并任务
+- `record merge-mp4`: 按创建时间区间合并直播录制文件并回调 MP4 下载地址
+- `record merge-mp4-start`: 按创建时间区间提交异步 MP4 合并任务
 - `record outline`: 管理暂存视频大纲
 - `record set-default`: 设置默认回放视频
 - `record setting`: 回放设置管理
@@ -461,7 +469,7 @@ View live streaming statistics data
 - `statistics mic-list`: List channel mic detail statistics
 - `statistics product-click`: List product click statistics
 - `statistics product-list-click`: List product-list click statistics
-- `statistics realtime-v1`: Get realtime viewers using the legacy V1
+- `statistics realtime-v1`: Get realtime viewers using the legacy V1 statistics API
 - `statistics realtime-viewers`: Get realtime viewer counts for channels
 - `statistics redpack-list`: List redpack statistics
 - `statistics session-summary-list`: List V4 session statistics summaries
@@ -480,7 +488,7 @@ Manage live streaming operations
 - `stream get-key`: Get RTMP URL and stream key for a live channel
 - `stream hls-pull-url`: Get the channel monitor HLS pull URL
 - `stream live-status`: Use historical live status APIs
-- `stream monitor`: Monitor stream status in real-time with live
+- `stream monitor`: Monitor stream status in real-time with live dashboard
 - `stream push`: Push a local video file to a live channel
 - `stream resume`: Resume push stream
 - `stream start`: Start live streaming for a channel
@@ -488,13 +496,13 @@ Manage live streaming operations
 - `stream stop`: Stop live streaming for a channel
 - `stream streams`: Get stream monitor info for channel IDs
 - `stream type-update`: Update channel stream type
-- `stream verify`: Verify stream quality and performance for a live
+- `stream verify`: Verify stream quality and performance for a live channel
 
 ### transmit
 
-Manage transmit channels for live streaming
+Manage transmit channels for live streaming (管理直播转播频道)
 
-- `transmit associate`: Add or cancel receive channel transmit associations
+- `transmit associate`: Add or cancel receive channel transmit associations (关联或取消接收转播频道)
 - `transmit create`: Batch create transmit channels (批量创建转播频道)
 - `transmit list`: Get transmit associations (获取转播关联列表)
 
@@ -506,7 +514,7 @@ Manage transmit channels for live streaming
 
 ### user
 
-Manage user account settings, templates,
+Manage user account settings, templates, billing, and logs
 
 - `user bill`: Manage user billing details
 - `user child`: Manage child accounts
@@ -567,3 +575,7 @@ Manage WebApp roles and permissions
 - `whitelist list`: 获取白名单列表
 - `whitelist remove`: 删除白名单项
 - `whitelist update`: 更新白名单项
+
+共 41 个一级命令、317 个直接子命令。更深层的命令用 `<CLI> <command> <subcommand> --help` 查看。
+
+<!-- generated by scripts/generate-skill-command-index.mjs -->

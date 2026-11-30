@@ -1,6 +1,6 @@
 # 命令索引
 
-由 `polyv-vod-cli@0.1.0` 的命令树生成，不要手工编辑。命令或参数变动后运行 `node scripts/generate-skill-command-index.mjs polyv-vod-cli` 重新生成。
+由 `polyv-vod-cli@0.1.1` 的命令树生成，不要手工编辑。命令或参数变动后运行 `node scripts/generate-skill-command-index.mjs polyv-vod-cli` 重新生成。
 
 本文档和其它 reference 中的 `<CLI>` 表示 `polyv-vod-cli`。标 **（必填）** 的选项不给时命令不执行。
 
