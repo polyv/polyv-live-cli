@@ -183,6 +183,10 @@ export type {
   ChannelDetail,
   CreateChannelRequest,
   UpdateChannelRequest,
+  SeminarRecordEnabled,
+  SeminarRecordMode,
+  SetSeminarRecordSettingParams,
+  SeminarRecordSetting,
 } from './channel.js';
 
 // Live Interaction types
@@ -654,6 +658,7 @@ export type {
   PopularizationInfo,
   PopularizationListParams,
   AddChannelCouponParams,
+  CreateChannelSettingParams,
 } from './v4-channel.js';
 
 // V4 Chat types

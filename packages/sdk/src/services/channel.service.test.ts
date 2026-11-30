@@ -402,4 +402,41 @@ describe('ChannelService', () => {
       expect(mockAxiosInstance.get).toHaveBeenCalled()
     })
   })
+
+  describe('Seminar recording setting', () => {
+    it('reads the setting with the channel ID as a query parameter', async () => {
+      const stored = { channelId: 123, enabled: 'Y', mode: 'auto', period: 'hostOnline', resolution: 720 }
+      mockAxiosInstance.get.mockResolvedValueOnce(stored)
+
+      const result = await channelService.getSeminarRecordSetting('123')
+
+      expect(mockAxiosInstance.get).toHaveBeenCalledWith(
+        '/live/v3/channel/seminar/setting/get-record',
+        { params: { channelId: '123' } }
+      )
+      expect(result).toEqual(stored)
+    })
+
+    it('refuses to read without a channel ID', async () => {
+      await expect(channelService.getSeminarRecordSetting('  ')).rejects.toThrow(PolyVValidationError)
+      expect(mockAxiosInstance.get).not.toHaveBeenCalled()
+    })
+
+    it('sends the switch and the mode with the channel ID', async () => {
+      await channelService.setSeminarRecordSetting({ channelId: '123', enabled: 'Y', recordMode: 'manual' })
+
+      expect(mockAxiosInstance.post).toHaveBeenCalledWith(
+        '/live/v3/channel/seminar/setting/set-record',
+        null,
+        { params: { channelId: '123', enabled: 'Y', recordMode: 'manual' } }
+      )
+    })
+
+    it('names every invalid field at once and sends nothing', async () => {
+      await expect(
+        channelService.setSeminarRecordSetting({ channelId: '', enabled: 'yes', recordMode: 'host' } as never)
+      ).rejects.toThrow(PolyVValidationError)
+      expect(mockAxiosInstance.post).not.toHaveBeenCalled()
+    })
+  })
 })

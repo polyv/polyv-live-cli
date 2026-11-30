@@ -16,7 +16,7 @@ export type ChannelScene = 'alone' | 'ppt' | 'topclass' | 'seminar';
  * Channel New Scene Types (V4 API)
  * 直播场景
  */
-export type NewScene = 'topclass' | 'double' | 'train' | 'alone' | 'seminar' | 'guide';
+export type NewScene = 'topclass' | 'double' | 'train' | 'alone' | 'seminar' | 'guide' | 'smallclass';
 
 /**
  * Channel Template Types (V4 API)
@@ -959,6 +959,44 @@ export interface SetPlaybackSettingRequest {
 export interface SetRecordSettingRequest {
   enabled?: boolean;
   type?: string;
+  [key: string]: unknown;
+}
+
+/**
+ * Seminar recording switch of a channel (v3 channel seminar setting)
+ */
+export type SeminarRecordEnabled = 'Y' | 'N';
+
+/**
+ * Seminar recording mode: `auto` records without the host starting it, `manual` leaves it to the host
+ */
+export type SeminarRecordMode = 'auto' | 'manual';
+
+/**
+ * Parameters for setting the seminar recording of a channel
+ */
+export interface SetSeminarRecordSettingParams {
+  channelId: string;
+  enabled: SeminarRecordEnabled;
+  recordMode: SeminarRecordMode;
+}
+
+/**
+ * Seminar recording setting of a channel, as the API returns it
+ */
+export interface SeminarRecordSetting {
+  channelId: number | string;
+  userId?: string;
+  /** Recording switch, Y or N */
+  enabled?: SeminarRecordEnabled;
+  /** Recording mode, auto or manual */
+  mode?: SeminarRecordMode | string;
+  /** When the recording covers, for example hostOnline */
+  period?: string;
+  /** Recording resolution */
+  resolution?: string | number;
+  createdTime?: string;
+  lastModified?: string;
   [key: string]: unknown;
 }
 
