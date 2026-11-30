@@ -6,26 +6,26 @@
   },
   "cli": {
     "package": "polyv-live-cli",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "commanderVersion": "11.1.0"
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 734,
-    "leafTools": 576,
+    "treeNodes": 737,
+    "leafTools": 578,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 258,
-      "write": 284,
+      "read": 259,
+      "write": 285,
       "unknown": 34
     },
     "enumCoverage": {
-      "high": 403,
+      "high": 405,
       "medium": 155,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 530,
+    "sourceInjectedTools": 532,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -3324,23 +3324,23 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "autoRecord": {
-            "type": "boolean",
-            "flag": "--auto-record",
-            "origin": "option",
-            "description": "enable automatic recording (optional)"
-          },
           "description": {
             "type": "string",
             "flag": "--description",
             "origin": "option",
-            "description": "channel description (optional, max 500 characters)"
+            "description": "channel description (optional, max 500 characters), stored as the 直播介绍"
+          },
+          "isRecord": {
+            "type": "string",
+            "flag": "--is-record",
+            "origin": "option",
+            "description": "small-class recording switch (smallclass scene only)"
           },
           "maxViewers": {
             "type": "integer",
             "flag": "--max-viewers",
             "origin": "option",
-            "description": "maximum number of viewers (optional, max 100,000)"
+            "description": "maximum number of viewers, 0 for no limit (optional, max 100,000); set right after the channel is created"
           },
           "name": {
             "type": "string",
@@ -3366,6 +3366,17 @@
             "origin": "option",
             "description": "channel password (optional, 6-16 alphanumeric characters)"
           },
+          "recordMode": {
+            "type": "string",
+            "flag": "--record-mode",
+            "origin": "option",
+            "description": "seminar recording mode: auto|manual (seminar scene only; auto unless given)",
+            "enum": [
+              "auto",
+              "manual"
+            ],
+            "enumConfidence": "high"
+          },
           "scene": {
             "type": "string",
             "flag": "--scene",
@@ -3377,10 +3388,17 @@
               "seminar",
               "train",
               "double",
-              "guide"
+              "guide",
+              "smallclass"
             ],
             "enumConfidence": "high",
             "default": "topclass"
+          },
+          "smallClassSizeLimit": {
+            "type": "integer",
+            "flag": "--small-class-size-limit",
+            "origin": "option",
+            "description": "small-class class size: 1|6|12 (required for --scene smallclass)"
           },
           "template": {
             "type": "string",
@@ -3492,7 +3510,8 @@
               "seminar",
               "train",
               "double",
-              "guide"
+              "guide",
+              "smallclass"
             ],
             "enumConfidence": "high"
           },
@@ -5686,6 +5705,111 @@
             "flag": "--question-student-title-enabled",
             "origin": "option",
             "description": "question student title switch"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_seminar_record_get",
+      "description": "Get the seminar recording setting of a channel",
+      "commandPath": [
+        "channel",
+        "seminar-record",
+        "get"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_seminar_record_update",
+      "description": "Turn the seminar recording on or off and choose its mode",
+      "commandPath": [
+        "channel",
+        "seminar-record",
+        "update"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "enabled": {
+            "type": "string",
+            "flag": "--enabled",
+            "origin": "option",
+            "description": "seminar recording switch"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "recordMode": {
+            "type": "string",
+            "flag": "--record-mode",
+            "origin": "option",
+            "description": "seminar recording mode: auto|manual",
+            "enum": [
+              "auto",
+              "manual"
+            ],
+            "enumConfidence": "high"
           }
         },
         "required": [
@@ -34422,7 +34546,7 @@
       }
     }
   ],
-  "generatedAt": "2026-11-30T15:12:31.467Z",
+  "generatedAt": "2026-11-30T20:33:15.802Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
