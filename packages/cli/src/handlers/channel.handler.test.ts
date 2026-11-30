@@ -89,7 +89,9 @@ describe('ChannelHandler', () => {
       deleteChannelViewers: jest.fn(),
       transferChannelViewers: jest.fn(),
       importChannelViewers: jest.fn(),
-      listUnrelatedChannelViewers: jest.fn()
+      listUnrelatedChannelViewers: jest.fn(),
+      getBookingSetting: jest.fn(),
+      updateBookingSetting: jest.fn()
     } as any;
 
     // Mock the ChannelService constructor
@@ -1402,6 +1404,100 @@ describe('ChannelHandler', () => {
       } finally {
         rmSync(tempDir, { recursive: true, force: true });
       }
+    });
+  });
+
+  describe('booking settings', () => {
+    // What the live API returns for a fresh channel. The update API needs
+    // bookingEnabled and smsRemindEnabled even for a one-field change.
+    const STORED_BOOKING_SETTING = {
+      channelId: 3151318,
+      bookingEnabled: 'Y',
+      smsRemindEnabled: 'N',
+      smsRemindSendTimePoint: 'living',
+      bookingTips: '',
+      displayBookingNumberEnabled: 'Y',
+      customBookingEnabled: 'N',
+      customBookingCallbackUrl: null
+    };
+
+    it('should get booking settings for the channel', async () => {
+      mockChannelService.getBookingSetting.mockResolvedValue({ channelId: 3151318, bookingEnabled: 'Y' });
+
+      await channelHandler.getBookingSetting({ channelId: '3151318', output: 'json' });
+
+      expect(mockChannelService.getBookingSetting).toHaveBeenCalledWith('3151318');
+    });
+
+    it('should strip output and force from the update payload', async () => {
+      mockChannelService.getBookingSetting.mockResolvedValue(STORED_BOOKING_SETTING);
+      mockChannelService.updateBookingSetting.mockResolvedValue(null);
+
+      await channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        bookingEnabled: 'N',
+        smsRemindEnabled: 'Y',
+        force: true,
+        output: 'json'
+      });
+
+      // The stored callback URL is null, so it is left out of what gets sent.
+      expect(mockChannelService.updateBookingSetting).toHaveBeenCalledWith({
+        channelId: '3151318',
+        bookingEnabled: 'N',
+        smsRemindEnabled: 'Y',
+        smsRemindSendTimePoint: 'living',
+        bookingTips: '',
+        displayBookingNumberEnabled: 'Y',
+        customBookingEnabled: 'N'
+      });
+      expect(mockChannelService.updateBookingSetting.mock.calls[0][0]).not.toHaveProperty('output');
+      expect(mockChannelService.updateBookingSetting.mock.calls[0][0]).not.toHaveProperty('force');
+    });
+
+    it('should send the stored value for every switch the caller left out', async () => {
+      mockChannelService.getBookingSetting.mockResolvedValue(STORED_BOOKING_SETTING);
+      mockChannelService.updateBookingSetting.mockResolvedValue(null);
+
+      await channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        bookingTips: '开播前十分钟入场',
+        force: true,
+        output: 'json'
+      });
+
+      expect(mockChannelService.getBookingSetting).toHaveBeenCalledWith('3151318');
+      expect(mockChannelService.updateBookingSetting).toHaveBeenCalledWith({
+        channelId: '3151318',
+        bookingEnabled: 'Y',
+        smsRemindEnabled: 'N',
+        smsRemindSendTimePoint: 'living',
+        bookingTips: '开播前十分钟入场',
+        displayBookingNumberEnabled: 'Y',
+        customBookingEnabled: 'N'
+      });
+    });
+
+    it('should reject an update without any switch before calling the service', async () => {
+      await expect(channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        force: true,
+        output: 'json'
+      })).rejects.toThrow(PolyVValidationError);
+
+      expect(mockChannelService.updateBookingSetting).not.toHaveBeenCalled();
+    });
+
+    it('should honour confirmWrite when force is not set', async () => {
+      mockChannelService.updateBookingSetting.mockResolvedValue(null);
+
+      await expect(channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        bookingEnabled: 'Y',
+        output: 'json'
+      })).rejects.toThrow();
+
+      expect(mockChannelService.updateBookingSetting).not.toHaveBeenCalled();
     });
   });
 });

@@ -43,7 +43,9 @@ const mockChannelHandler = {
   deleteChannelViewers: jest.fn(),
   transferChannelViewers: jest.fn(),
   importChannelViewers: jest.fn(),
-  listUnrelatedChannelViewers: jest.fn()
+  listUnrelatedChannelViewers: jest.fn(),
+  getBookingSetting: jest.fn(),
+  updateBookingSetting: jest.fn()
 };
 
 const mockViewerHandler = {
@@ -1239,6 +1241,132 @@ describe('Channel Commands', () => {
 
         expect(mockLogError).toHaveBeenCalledWith(batchDeleteError);
         expect(exitSpy).toHaveBeenCalledWith(1);
+      });
+    });
+  });
+
+  describe('Channel Booking Commands', () => {
+    beforeEach(() => {
+      mockChannelHandler.getBookingSetting.mockResolvedValue({ channelId: 3151318, bookingEnabled: 'Y' });
+      mockChannelHandler.updateBookingSetting.mockResolvedValue(null);
+    });
+
+    describe('registerChannelCommands for booking', () => {
+      it('should register booking get and update subcommands with correct options', () => {
+        registerChannelCommands(program);
+
+        const channelCommand = program.commands.find(cmd => cmd.name() === 'channel');
+        const bookingCommand = channelCommand?.commands.find(cmd => cmd.name() === 'booking');
+
+        expect(bookingCommand).toBeDefined();
+
+        const getCommand = bookingCommand?.commands.find(cmd => cmd.name() === 'get');
+        expect(getCommand).toBeDefined();
+        expect(getCommand?.options.find(opt => opt.long === '--channel-id')).toBeDefined();
+        expect(getCommand?.options.find(opt => opt.long === '--channel-id')?.required).toBe(true);
+        expect(getCommand?.options.find(opt => opt.long === '--output')).toBeDefined();
+
+        const updateCommand = bookingCommand?.commands.find(cmd => cmd.name() === 'update');
+        expect(updateCommand).toBeDefined();
+
+        const expectedOptions = [
+          '--channel-id', '--booking-enabled', '--sms-remind-enabled', '--sms-remind-send-time-point',
+          '--booking-tips', '--display-booking-number-enabled', '--custom-booking-enabled',
+          '--custom-booking-callback-url', '--force', '--output'
+        ];
+
+        expectedOptions.forEach(optionName => {
+          const option = updateCommand?.options.find(opt => opt.long === optionName);
+          expect(option).toBeDefined();
+        });
+      });
+    });
+
+    describe('Command execution for booking', () => {
+      it('should execute booking get command successfully', async () => {
+        registerChannelCommands(program);
+        program.opts = jest.fn().mockReturnValue({});
+
+        try {
+          await program.parseAsync([
+            'node', 'test', 'channel', 'booking', 'get',
+            '--channel-id', '3151318'
+          ]);
+        } catch (error) {
+          // Expected due to possible process.exit
+        }
+
+        expect(mockChannelHandler.getBookingSetting).toHaveBeenCalledWith({
+          channelId: '3151318',
+          output: 'table'
+        });
+      });
+
+      it('should execute booking update command successfully with force', async () => {
+        registerChannelCommands(program);
+        program.opts = jest.fn().mockReturnValue({});
+
+        try {
+          await program.parseAsync([
+            'node', 'test', 'channel', 'booking', 'update',
+            '--channel-id', '3151318',
+            '--booking-enabled', 'Y',
+            '--sms-remind-send-time-point', '5m',
+            '--force'
+          ]);
+        } catch (error) {
+          // Expected due to possible process.exit
+        }
+
+        expect(mockChannelHandler.updateBookingSetting).toHaveBeenCalledWith({
+          channelId: '3151318',
+          bookingEnabled: 'Y',
+          smsRemindSendTimePoint: '5m',
+          force: true,
+          output: 'table'
+        });
+      });
+
+      it('should reject an invalid Y|N value through the option parser', async () => {
+        registerChannelCommands(program);
+        program.opts = jest.fn().mockReturnValue({});
+
+        let parseError: Error | undefined;
+        try {
+          await program.parseAsync([
+            'node', 'test', 'channel', 'booking', 'update',
+            '--channel-id', '3151318',
+            '--booking-enabled', 'maybe',
+            '--force'
+          ]);
+        } catch (error) {
+          // Commander rethrows option validator errors from parseAsync
+          parseError = error as Error;
+        }
+
+        expect(parseError?.message).toContain('Must be Y or N');
+        expect(mockChannelHandler.updateBookingSetting).not.toHaveBeenCalled();
+      });
+
+      it('should reject an invalid SMS remind send time point through the option parser', async () => {
+        registerChannelCommands(program);
+        program.opts = jest.fn().mockReturnValue({});
+
+        let parseError: Error | undefined;
+        try {
+          await program.parseAsync([
+            'node', 'test', 'channel', 'booking', 'update',
+            '--channel-id', '3151318',
+            '--sms-remind-send-time-point', '10m',
+            '--force'
+          ]);
+        } catch (error) {
+          // Commander rethrows option validator errors from parseAsync
+          parseError = error as Error;
+        }
+
+        expect(parseError?.message).toContain('Invalid SMS remind send time point: 10m');
+        expect(mockChannelHandler.updateBookingSetting).not.toHaveBeenCalled();
       });
     });
   });

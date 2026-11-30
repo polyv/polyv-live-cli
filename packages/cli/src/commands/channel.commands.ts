@@ -1260,6 +1260,26 @@ Note:
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.updateCallbackSetting(options)));
 
+  const bookingCmd = channelCmd.command('booking').description('Manage channel booking and reminder switches');
+  bookingCmd.command('get')
+    .description('Get channel booking/reminder settings')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.getBookingSetting(options)));
+  bookingCmd.command('update')
+    .description('Update channel booking/reminder settings')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('--booking-enabled <Y|N>', 'WeChat booking (WeChat remind) switch', validateYnFlag)
+    .option('--sms-remind-enabled <Y|N>', 'SMS remind switch', validateYnFlag)
+    .option('--sms-remind-send-time-point <point>', 'SMS remind send time point: living|5m|15m|30m|60m|1d', validateSmsRemindSendTimePoint)
+    .option('--booking-tips <text>', 'booking tips text, max 60 characters')
+    .option('--display-booking-number-enabled <Y|N>', 'display booking number switch', validateYnFlag)
+    .option('--custom-booking-enabled <Y|N>', 'custom remind switch', validateYnFlag)
+    .option('--custom-booking-callback-url <url>', 'custom remind callback URL, max 250 characters')
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.updateBookingSetting(options)));
+
   const pptRecordCmd = channelCmd.command('ppt-record').description('Manage PPT record remake tasks and settings');
   const pptRecordSettingCmd = pptRecordCmd.command('setting').description('Manage PPT record setting');
   pptRecordSettingCmd.command('get')
@@ -1657,6 +1677,14 @@ function validateYnFlag(value: string): 'Y' | 'N' {
     throw new Error('Invalid value. Must be Y or N');
   }
   return value;
+}
+
+function validateSmsRemindSendTimePoint(value: string): 'living' | '5m' | '15m' | '30m' | '60m' | '1d' {
+  const validPoints = ['living', '5m', '15m', '30m', '60m', '1d'] as const;
+  if (!validPoints.includes(value as any)) {
+    throw new Error(`Invalid SMS remind send time point: ${value}. Must be one of: ${validPoints.join(', ')}`);
+  }
+  return value as 'living' | '5m' | '15m' | '30m' | '60m' | '1d';
 }
 
 function validateChatTokenRole(value: string): 'teacher' | 'admin' | 'guest' | 'assistant' | 'viewer' {
