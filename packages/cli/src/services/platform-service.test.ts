@@ -249,6 +249,7 @@ describe('PlatformServiceSdk', () => {
         'showCustomMessageEnabled',
         'chatOnlineNumberEnable',
         'pvShowEnabled',
+        'recordAutoConvertEnabled',
         'rtsEnabled',
       ];
 
