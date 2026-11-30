@@ -154,6 +154,12 @@ export class SessionServiceSdk {
     planStartTime?: number;
     planEndTime?: number;
     splashImg?: string;
+    streamType?: 'client' | 'realDiskVideo';
+    videoPoolId?: string;
+    videoSource?: 'Material' | 'VideoPool';
+    playbackEnabled?: 'Y' | 'N';
+    playbackOrigin?: 'record' | 'material' | 'vod';
+    playbackVideoId?: string;
   }): Promise<void> {
     const client = createSdkClient(this.authConfig, this.config.baseUrl);
     await client.v4Channel.sessionUpdate(options);

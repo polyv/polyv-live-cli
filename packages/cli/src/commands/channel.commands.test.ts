@@ -1281,6 +1281,21 @@ describe('Channel Commands', () => {
     });
   });
 
+  describe('Channel Enrollment Record Commands', () => {
+    it('should register enroll-record get with the channel and viewer IDs required', () => {
+      registerChannelCommands(program);
+
+      const channelCommand = program.commands.find(cmd => cmd.name() === 'channel');
+      const enrollRecordCommand = channelCommand?.commands.find(cmd => cmd.name() === 'enroll-record');
+      const getCommand = enrollRecordCommand?.commands.find(cmd => cmd.name() === 'get');
+
+      expect(getCommand).toBeDefined();
+      expect(getCommand?.options.find(opt => opt.long === '--channel-id')?.required).toBe(true);
+      expect(getCommand?.options.find(opt => opt.long === '--viewer-id')?.required).toBe(true);
+      expect(getCommand?.options.find(opt => opt.long === '--output')).toBeDefined();
+    });
+  });
+
   describe('Channel Booking Commands', () => {
     beforeEach(() => {
       mockChannelHandler.getBookingSetting.mockResolvedValue({ channelId: 3151318, bookingEnabled: 'Y' });

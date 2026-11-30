@@ -211,6 +211,7 @@ import type {
   WeixinBookingListResponse,
   BookingSetting,
   UpdateBookingSettingParams,
+  EnrollRecord,
   InviteListParams,
   InviteListResponse,
   DistributeStatisticExactParams,
@@ -2411,6 +2412,22 @@ export class V4ChannelService {
       { params: { channelId } }
     );
     return response as unknown as BookingSetting;
+  }
+
+  /**
+   * Query the enrollment and audit status of one viewer.
+   */
+  async getEnrollRecord(channelId: string, viewerId: string): Promise<EnrollRecord> {
+    this.validateChannelId(channelId);
+    if (!viewerId) {
+      throw PolyVValidationError.required('viewerId');
+    }
+
+    const response = await this.client.httpClient.get<EnrollRecord>(
+      '/live/v4/channel/enroll/record/get',
+      { params: { channelId, viewerId } }
+    );
+    return response as unknown as EnrollRecord;
   }
 
   /**

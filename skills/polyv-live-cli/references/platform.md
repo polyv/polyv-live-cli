@@ -165,6 +165,7 @@
 | `showCustomMessageEnabled` | 自定义消息显示开关 |
 | `chatOnlineNumberEnable` | 聊天在线人数开关 |
 | `pvShowEnabled` | PV 展示开关 |
+| `recordAutoConvertEnabled` | 频道录制完成后自动转存开关 |
 | `rtsEnabled` | RTS 开关 |
 
 ### 示例
@@ -186,7 +187,7 @@
 |----------|----------|
 | 参数为空 | `param (配置项名称) 是必需的` |
 | enabled 值无效 | `enabled 必须是 Y 或 N` |
-| 不支持的参数 | `不支持的配置项: xxx。可用配置项: isClosePreview, mobileWatch, mobileAudio, autoPlay, booking, redPack, shareBtnEnabled, chat, chatPlayBack, closeChaterList, consultingMenu, closeDanmu, praise, welcome, viewerSendImgEnabled, sendFlowersEnabled, pushSharingEnabled, qaMenuEnabled, filterManagerMsgEnabled, showCustomMessageEnabled, chatOnlineNumberEnable, pvShowEnabled, rtsEnabled` |
+| 不支持的参数 | `不支持的配置项: xxx。可用配置项: isClosePreview, mobileWatch, mobileAudio, autoPlay, booking, redPack, shareBtnEnabled, chat, chatPlayBack, closeChaterList, consultingMenu, closeDanmu, praise, welcome, viewerSendImgEnabled, sendFlowersEnabled, pushSharingEnabled, qaMenuEnabled, filterManagerMsgEnabled, showCustomMessageEnabled, chatOnlineNumberEnable, pvShowEnabled, recordAutoConvertEnabled, rtsEnabled` |
 
 ---
 

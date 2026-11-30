@@ -83,6 +83,7 @@ export const VALID_SWITCH_PARAMS = [
   'showCustomMessageEnabled',
   'chatOnlineNumberEnable',
   'pvShowEnabled',
+  'recordAutoConvertEnabled',
   'rtsEnabled',
 ] as const;
 

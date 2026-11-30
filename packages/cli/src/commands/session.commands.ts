@@ -10,7 +10,7 @@ import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
 import { logError } from '../utils/errors';
 import { AuthConfig } from '../types/auth';
-import { parsePositiveInteger, parseTimestamp } from '../utils/api-command';
+import { parsePositiveInteger, parseTimestamp, validateYn } from '../utils/api-command';
 
 /**
  * Load and prepare authentication and service configuration
@@ -99,6 +99,27 @@ export function validateOutputFormat(value: string): 'table' | 'json' {
     throw new Error('Output format must be either "table" or "json"');
   }
   return value as 'table' | 'json';
+}
+
+function validateVideoSource(value: string): 'Material' | 'VideoPool' {
+  if (value !== 'Material' && value !== 'VideoPool') {
+    throw new Error('video source must be Material or VideoPool');
+  }
+  return value;
+}
+
+function validateStreamType(value: string): 'client' | 'realDiskVideo' {
+  if (value !== 'client' && value !== 'realDiskVideo') {
+    throw new Error('stream type must be client or realDiskVideo');
+  }
+  return value;
+}
+
+function validatePlaybackOrigin(value: string): 'record' | 'material' | 'vod' {
+  if (!['record', 'material', 'vod'].includes(value)) {
+    throw new Error('playback origin must be record, material or vod');
+  }
+  return value as 'record' | 'material' | 'vod';
 }
 
 async function runSessionAction(
@@ -331,6 +352,12 @@ Notes:
     .requiredOption('--plan-start-time <timestamp>', '计划开始时间戳', parseTimestamp)
     .requiredOption('--plan-end-time <timestamp>', '计划结束时间戳', parseTimestamp)
     .option('--splash-img <url>', '暖场图 URL')
+    .option('--stream-type <type>', '流类型：client（普通直播）或 realDiskVideo（伪直播）', validateStreamType)
+    .option('--video-pool-id <id>', '伪直播视频ID，streamType 为 realDiskVideo 时必填：素材库传素材ID，点播传点播视频ID（vid）')
+    .option('--video-source <source>', '伪直播视频来源：Material（素材库）或 VideoPool（点播），区分大小写，默认 Material', validateVideoSource)
+    .option('--playback-enabled <Y|N>', '场次回放开关，不传时保持场次原有开关', validateYn)
+    .option('--playback-origin <origin>', '场次回放来源：record（本场直播录制）、material（素材库）或 vod（点播），仅在传了 --playback-enabled 时生效', validatePlaybackOrigin)
+    .option('--playback-video-id <id>', '场次回放视频ID，素材库传素材ID，点播传点播视频ID，不传时保持场次原有回放视频')
     .option('-f, --force', '跳过确认提示')
     .option('-o, --output <format>', '输出格式 (table|json)', validateOutputFormat, 'table')
     .action((options) => runSessionAction(program, (handler) => handler.updateSession(options)));

@@ -94,7 +94,8 @@ describe('ChannelHandler', () => {
       updateBookingSetting: jest.fn(),
       setMaxViewer: jest.fn(),
       getSeminarRecordSetting: jest.fn(),
-      updateSeminarRecordSetting: jest.fn()
+      updateSeminarRecordSetting: jest.fn(),
+      getEnrollRecord: jest.fn()
     } as any;
 
     // Mock the ChannelService constructor
@@ -1613,6 +1614,22 @@ describe('ChannelHandler', () => {
       })).rejects.toThrow();
 
       expect(mockChannelService.updateBookingSetting).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('enrollment record', () => {
+    it('should query the viewer of the channel', async () => {
+      mockChannelService.getEnrollRecord.mockResolvedValue({ hasEnroll: 'Y', auditStatus: 'P' });
+
+      await channelHandler.getEnrollRecord({ channelId: '3151318', viewerId: 'viewer001', output: 'json' });
+
+      expect(mockChannelService.getEnrollRecord).toHaveBeenCalledWith('3151318', 'viewer001');
+    });
+
+    it('should refuse to call the service without a viewer ID', async () => {
+      await expect(channelHandler.getEnrollRecord({ channelId: '3151318', output: 'json' })).rejects.toThrow();
+
+      expect(mockChannelService.getEnrollRecord).not.toHaveBeenCalled();
     });
   });
 
