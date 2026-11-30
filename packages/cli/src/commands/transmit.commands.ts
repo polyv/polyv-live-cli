@@ -100,6 +100,7 @@ export function registerTransmitCommands(program: Command): void {
     .command('create')
     .description('Batch create transmit channels (批量创建转播频道)')
     .requiredOption('--channelId <id>', 'Source channel ID (发起转播的频道号)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .requiredOption('--names <names>', 'Channel names comma-separated (频道名称，逗号分隔)')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -122,6 +123,7 @@ export function registerTransmitCommands(program: Command): void {
     .command('list')
     .description('Get transmit associations (获取转播关联列表)')
     .requiredOption('--channelId <id>', 'Channel ID (频道号)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -141,6 +143,7 @@ export function registerTransmitCommands(program: Command): void {
     .command('associate')
     .description('Add or cancel receive channel transmit associations (关联或取消接收转播频道)')
     .requiredOption('--channelId <id>', 'Source channel ID (发起转播的频道号)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .requiredOption('--receive-channel-ids <ids>', 'Receive channel IDs, comma-separated (接收频道号，逗号分隔)', parseStringList)
     .option('--type <type>', 'Operation type: add|cancel', validateAssociationType, 'add')
     .option('-f, --force', 'Skip confirmation prompt')

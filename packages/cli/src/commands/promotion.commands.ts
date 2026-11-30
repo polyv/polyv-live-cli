@@ -95,6 +95,7 @@ export function registerPromotionCommands(program: Command): void {
     .command('list')
     .description('List all promotion channels (列出所有推广渠道)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -115,6 +116,7 @@ export function registerPromotionCommands(program: Command): void {
     .command('create')
     .description('Batch create promotion channels (批量创建推广渠道)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .requiredOption('--names <names>', 'Comma-separated promotion channel names (推广渠道名称, 用逗分隔)')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')

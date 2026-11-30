@@ -145,6 +145,7 @@ export function registerCardPushCommands(program: Command): void {
     .command('list')
     .description('List all card-pushes (列出所有卡片推送)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -165,6 +166,7 @@ export function registerCardPushCommands(program: Command): void {
     .command('create')
     .description('Create a new card-push (创建新的卡片推送)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .requiredOption('--imageType <type>', 'Image type (giftbox|redpack|custom|weixinWork)', validateImageType)
     .requiredOption('--title <title>', 'Card title (卡片标题，最多16个字符)')
     .requiredOption('--link <url>', 'Card link URL (卡片链接地址)')
@@ -211,6 +213,7 @@ export function registerCardPushCommands(program: Command): void {
     .command('update')
     .description('Update an existing card-push (更新现有卡片推送)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .requiredOption('--cardPushId <id>', 'Card-push ID (卡片推送ID)')
     .option('--cardType <type>', 'Card type (common|qrCode)')
     .option('--imageType <type>', 'Image type (giftbox|redpack|custom|weixinWork)', validateImageType)
@@ -259,6 +262,7 @@ export function registerCardPushCommands(program: Command): void {
     .command('push')
     .description('Push a card to viewers (推送卡片到观众)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .requiredOption('--cardPushId <id>', 'Card-push ID (卡片推送ID)')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -281,6 +285,7 @@ export function registerCardPushCommands(program: Command): void {
     .command('cancel')
     .description('Cancel a pushing card (取消正在推送的卡片)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .requiredOption('--cardPushId <id>', 'Card-push ID (卡片推送ID)')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -303,6 +308,7 @@ export function registerCardPushCommands(program: Command): void {
     .command('delete')
     .description('Delete a card-push (删除卡片推送)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .requiredOption('--cardPushId <id>', 'Card-push ID (卡片推送ID)')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -328,6 +334,7 @@ export function registerCardPushCommands(program: Command): void {
     .command('get')
     .description('Get channel share settings (查询频道分享设置)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -347,6 +354,7 @@ export function registerCardPushCommands(program: Command): void {
     .command('update')
     .description('Update channel share settings (更新频道分享设置)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .requiredOption('--share-btn-enable <yn>', 'Share button enabled (Y|N)', validateYn)
     .requiredOption('--title-type <type>', 'Share title type (follow|custom)')
     .option('--weixin-share-title <title>', 'WeChat share title')

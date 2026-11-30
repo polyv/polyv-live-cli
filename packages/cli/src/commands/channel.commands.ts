@@ -356,6 +356,7 @@ Output Formats:
     .command('get')
     .description('Get detailed information for a specific channel')
     .requiredOption('-c, --channelId <id>', 'channel ID (required)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -420,6 +421,7 @@ Note:
     .command('update')
     .description('Update an existing live streaming channel')
     .requiredOption('-c, --channelId <id>', 'channel ID (required)')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-n, --name <name>', 'channel name (max 100 characters)')
     .option('-d, --description <description>', 'channel description (max 500 characters)')
     .option('--publisher <publisher>', 'publisher/host name')
@@ -512,6 +514,7 @@ Note:
     .command('delete')
     .description('Delete a single live streaming channel with confirmation')
     .requiredOption('-c, --channelId <id>', 'channel ID to delete')
+    .option('--channel-id <id>', 'alias of --channelId')
     .option('-f, --force', 'force delete without confirmation')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
