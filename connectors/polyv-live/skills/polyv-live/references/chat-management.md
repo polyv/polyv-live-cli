@@ -347,6 +347,31 @@
 
 ---
 
+## 严禁词管理
+
+### chat badword - 添加、查看、删除严禁词
+
+```bash
+# 查看账号级严禁词
+<CLI> chat badword list
+
+# 添加账号级严禁词。--user-id 必填，是账号 ID，见 `account current`；多个词用逗号分隔
+<CLI> chat badword add --user-id <账号ID> --words "词一,词二" --force
+
+# 添加频道级严禁词
+<CLI> chat badword add --user-id <账号ID> -c <频道ID> --words "词一" --force
+
+# 删除账号级严禁词，返回删除后的列表
+<CLI> chat badword delete --words "词一,词二" --force
+
+# JSON 格式输出
+<CLI> chat badword list -o json
+```
+
+> `add` 和 `delete` 都会弹确认，非交互环境加 `--force` 或全局 `--yes`。`chat banned list --type badword` 查的是禁言词列表，和这里的严禁词增删不是同一组命令。
+
+---
+
 ## 常见工作流程
 
 ### 1. 发送直播公告
