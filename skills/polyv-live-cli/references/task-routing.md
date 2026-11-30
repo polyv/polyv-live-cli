@@ -4,7 +4,9 @@
 
 ## 频道与直播
 
-- 创建、查询、更新、删除频道：`channel`
+- 创建、查询、更新、删除、复制频道：`channel`
+- 用户说“新建频道”“新建直播”：用 `channel create -n <名称>`，场景和模板有平铺参数和默认值。`channel create-init` 只在要一次写入观看条件、回放、角色的完整 JSON 时使用，它的必填项藏在 JSON 里，报错一次只暴露一个。
+- 给频道贴标签：`viewer label channel-ref add`（别名 `channel label add`），标签 ID 来自 `viewer label list`。平台标签 `platform label`、素材标签 `material`、商品标签 `product` 是另外三种标签，不能贴到频道上。
 - 频道状态、开播状态、频道角色、频道广告、频道回调、PPT 设置：`channel`
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
 - 推流地址、推流密钥、直播状态、断流恢复、推流开关：`stream`
@@ -25,13 +27,14 @@
 - 观看页菜单、分享、退出跳转、页面基础信息：`web`
 - 观看页打赏入口或页面打赏设置：`web` 或 `donate`，先查 help 区分
 - 播放器配置、Logo、水印、暖场、片头、暂停页：`player`
-- 观看条件、鉴权、token、白名单观看模式：`watch-condition`
+- 观看条件、鉴权、token、白名单观看模式：`watch-condition`。密码观看是 `--auth-type code` 加 `--auth-code`，不是单独的认证类型。
 - 白名单成员、全局白名单、频道白名单：`whitelist`
 
 ## 聊天和互动
 
 - 聊天消息、聊天记录、聊天开关、在线人数：`chat`
 - 禁言、解禁、踢人、解踢、清空聊天：`chat`
+- 严禁词的添加、查看、删除：`chat badword`
 - 签到：`checkin`
 - 问答卡：`qa`
 - 问卷：`questionnaire`
@@ -48,13 +51,14 @@
 - 用户说“观看页展示优惠券”“直播间可领券”“打开领券入口”：先用 `coupon channel add` 绑定优惠券到频道，再用 `coupon channel enabled` 查询，必要时用 `coupon channel update-enabled --enabled Y` 打开；不要只创建账号级优惠券。
 - 卡片推送、推送/取消/删除卡片：`card-push`
 - 推广渠道：`promotion`
+- 直播预约开关、短信提醒开关、预约提示文案、显示预约人数：`channel booking`。预约记录的查询是 `statistics weixin-booking-list`。
 - 邀请榜单、邀请销售、关注观众：`invite-sales`
 
 ## 观众、用户和平台账号
 
 - 观众详情、观众列表、观众画像：`viewer`
 - 用户自定义字段、观众字段值：`custom-field`
-- 平台账号信息、平台开关、平台回调、平台标签：`platform`
+- 平台账号信息、平台开关、平台回调、平台标签（账号级的标签定义，不是给频道贴标签）：`platform`
 - 用户全局设置、子账号、组织、模板、账单、观看日志：`user`
 - 全局账号设置、全局页面设置、全局鉴权：`global`
 - 分组账号、资源分配、分组账单：`group`
@@ -62,7 +66,7 @@
 - WebApp 角色和权限：`webapp`
 - 全局机器人：`robot`
 - 财务、账单、音视频审核：`finance`
-- AI 数字人、AI 功能：`ai`
+- AI 数字人、AI 视频制作任务、下载视频成品和字幕：`ai`
 
 ## 统计和报表
 
@@ -77,4 +81,6 @@
 - 用户说“回放文件”时，优先考虑 `record`；如果是观众可见回放列表或回放开关，切到 `playback`。
 - 用户说“展示商品/优惠券”时，区分创建资源和观看页开关：商品走 `product update-enabled`，优惠券走 `coupon channel add` 加 `coupon channel update-enabled`。
 - 用户说“用户”时，区分观众用户用 `viewer`，账号/子账号/组织用 `user`，平台账号信息用 `platform`。
+- 用户说“标签”时，先分清对象：给频道贴标签用 `viewer label channel-ref add`，素材标签用 `material`，商品标签用 `product`，平台标签用 `platform`。
+- 用户说“密码观看”时，是 `watch-condition set --auth-type code --auth-code <密码>`，配合 `--rank 1 --enabled Y`。
 - 用户说“删除、停止、关闭、推送、导入、合并、转码”时，先判断风险并确认，再执行。
