@@ -105,6 +105,38 @@ describe('Session Commands (Story 9.6 - ATDD RED Phase)', () => {
     });
   });
 
+  describe('session update command options', () => {
+    const updateCommand = () =>
+      program.commands.find(cmd => cmd.name() === 'session')?.commands.find(cmd => cmd.name() === 'update');
+
+    it('offers the pseudo-live source and the playback settings', () => {
+      registerSessionCommands(program);
+
+      const longFlags = (updateCommand()?.options || []).map(opt => opt.long);
+
+      expect(longFlags).toEqual(
+        expect.arrayContaining([
+          '--stream-type',
+          '--video-pool-id',
+          '--video-source',
+          '--playback-enabled',
+          '--playback-origin',
+          '--playback-video-id'
+        ])
+      );
+    });
+
+    it('rejects a stream type, a video source or a playback origin outside the documented values', () => {
+      registerSessionCommands(program);
+
+      expect(() => updateCommand()?.parse(['--stream-type', 'live'], { from: 'user' })).toThrow(/client or realDiskVideo/);
+      expect(() => updateCommand()?.parse(['--video-source', 'vod'], { from: 'user' })).toThrow(/Material or VideoPool/);
+      expect(() => updateCommand()?.parse(['--playback-origin', 'live'], { from: 'user' })).toThrow(
+        /record, material or vod/
+      );
+    });
+  });
+
   describe('session list command options', () => {
     it('AC1: should have --channel-id option', () => {
       registerSessionCommands(program);

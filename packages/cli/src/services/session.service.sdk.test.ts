@@ -107,6 +107,7 @@ describe('SessionServiceSdk (Story 9.6 - ATDD RED Phase)', () => {
     mockV4Channel = {
       sessionList: jest.fn(),
       sessionGet: jest.fn(),
+      sessionUpdate: jest.fn(),
     };
 
     mockClient = {
@@ -117,6 +118,25 @@ describe('SessionServiceSdk (Story 9.6 - ATDD RED Phase)', () => {
     (createSdkClient as jest.Mock).mockReturnValue(mockClient);
 
     service = new SessionServiceSdk(mockAuthConfig, mockServiceConfig);
+  });
+
+  describe('updateSession', () => {
+    it('passes the pseudo-live source and the playback settings to the SDK', async () => {
+      const options = {
+        channelId: '123',
+        sessionId: 'session123',
+        streamType: 'realDiskVideo' as const,
+        videoPoolId: 'v0123456789',
+        videoSource: 'VideoPool' as const,
+        playbackEnabled: 'Y' as const,
+        playbackOrigin: 'vod' as const,
+        playbackVideoId: 'v0123456789'
+      };
+
+      await service.updateSession(options);
+
+      expect(mockV4Channel.sessionUpdate).toHaveBeenCalledWith(options);
+    });
   });
 
   describe('constructor', () => {

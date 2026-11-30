@@ -257,6 +257,34 @@ describe('V4ChannelService', () => {
 
       expect(mockHttpClient.post).toHaveBeenCalled();
     });
+
+    it('sends the pseudo-live source and the playback settings in the body', async () => {
+      mockHttpClient.post.mockResolvedValueOnce(undefined);
+
+      await service.sessionUpdate({
+        channelId: '12345678',
+        sessionId: 'session123',
+        streamType: 'realDiskVideo',
+        videoPoolId: 'v0123456789',
+        videoSource: 'VideoPool',
+        playbackEnabled: 'Y',
+        playbackOrigin: 'vod',
+        playbackVideoId: 'v0123456789'
+      });
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/session/new/update',
+        expect.objectContaining({
+          streamType: 'realDiskVideo',
+          videoPoolId: 'v0123456789',
+          videoSource: 'VideoPool',
+          playbackEnabled: 'Y',
+          playbackOrigin: 'vod',
+          playbackVideoId: 'v0123456789'
+        }),
+        { params: { channelId: '12345678', sessionId: 'session123' } }
+      );
+    });
   });
 
   // ============================================

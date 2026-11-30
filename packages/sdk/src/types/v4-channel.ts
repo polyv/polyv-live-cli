@@ -863,6 +863,18 @@ export interface UpdateSessionParams {
   planEndTime?: number;
   /** Splash image */
   splashImg?: string;
+  /** Stream type: `client` for an ordinary live stream, `realDiskVideo` for a pseudo-live stream */
+  streamType?: 'client' | 'realDiskVideo';
+  /** Pseudo-live video ID: a material ID, or a VOD video ID when `videoSource` is `VideoPool`; required for `realDiskVideo` */
+  videoPoolId?: string;
+  /** Pseudo-live video source: `Material` (material library) or `VideoPool` (VOD), case-sensitive; `Material` when omitted */
+  videoSource?: 'Material' | 'VideoPool';
+  /** Session playback switch; the session keeps its switch when omitted */
+  playbackEnabled?: YNFlag;
+  /** Session playback source: `record`, `material` or `vod`; the session keeps its source when omitted. It takes effect only together with `playbackEnabled` */
+  playbackOrigin?: 'record' | 'material' | 'vod';
+  /** Session playback video ID: a material ID for `material`, a VOD video ID for `vod`; the session keeps its video when omitted */
+  playbackVideoId?: string;
 }
 
 /**
