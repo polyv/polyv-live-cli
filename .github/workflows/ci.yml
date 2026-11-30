@@ -70,6 +70,9 @@ jobs:
       - name: Run VOD SDK tests with coverage
         run: pnpm --filter polyv-vod-api-sdk test:coverage
 
+      - name: Run tool manifest tests
+        run: pnpm --filter @polyv/tool-manifest test
+
       - name: Update coverage badge
         run: pnpm coverage:badge
 
