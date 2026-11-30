@@ -9,6 +9,7 @@ import { PolyVValidationError } from '../utils/errors';
 import { confirmDeletion } from '../utils/confirmation';
 import { downloadFile } from '../utils/download-file';
 import { AIVideoProduceServiceSdk, ListVideoProducesServiceParams } from '../services/ai-video-produce-service';
+import { toLocalDateString } from '../utils/local-date';
 import {
   AITtsVoiceListOptions,
   AIVideoProduceCreateOptions,
@@ -336,6 +337,6 @@ export class AIVideoProduceHandler extends BaseHandler {
 
   private formatTimestamp(timestamp: number): string {
     if (!timestamp) return '-';
-    return new Date(timestamp).toISOString().split('T')[0] || '-';
+    return toLocalDateString(new Date(timestamp));
   }
 }

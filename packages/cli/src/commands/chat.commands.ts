@@ -10,6 +10,7 @@ import { ChatServiceConfig } from '../types/chat';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
 import { logError } from '../utils/errors';
+import { toLocalDateString } from '../utils/local-date';
 import { AuthConfig } from '../types/auth';
 
 /**
@@ -180,8 +181,9 @@ Output Formats:
 
         const chatHandler = new ChatHandler(authConfig, serviceConfig);
 
-        // Default to today if not specified
-        const today = new Date().toISOString().split('T')[0];
+        // Default to today in the local calendar: the API matches days on the server's
+        // calendar, and a UTC date would name the day before between midnight and 08:00
+        const today = toLocalDateString();
         const startDay = options.startDay || today;
         const endDay = options.endDay || today;
 

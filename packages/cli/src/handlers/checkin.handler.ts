@@ -16,6 +16,7 @@ import {
 } from '../types/checkin';
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError } from '../utils/errors';
+import { localDateDaysAgo, toLocalDateString } from '../utils/local-date';
 
 /**
  * Handler for checkin-related CLI commands
@@ -176,11 +177,12 @@ export class CheckinHandler extends BaseHandler {
       // Validate input options
       this.validateSessionsOptions(options);
 
-      // Call SDK service
+      // Call SDK service. The defaults are local calendar days: the API matches days on
+      // the server's calendar, and a UTC date would name the day before in the early morning.
       const result = await this.checkinService.listSessions({
         channelId: options.channelId,
-        startDate: options.startDate || this.getDefaultStartDate(),
-        endDate: options.endDate || this.getDefaultEndDate(),
+        startDate: options.startDate || localDateDaysAgo(7),
+        endDate: options.endDate || toLocalDateString(),
       });
 
       // Display results
@@ -490,13 +492,4 @@ export class CheckinHandler extends BaseHandler {
 
   // ===== Private Helper Methods =====
 
-  private getDefaultStartDate(): string {
-    const date = new Date();
-    date.setDate(date.getDate() - 7);
-    return date.toISOString().split('T')[0] ?? '';
-  }
-
-  private getDefaultEndDate(): string {
-    return new Date().toISOString().split('T')[0] ?? '';
-  }
 }
