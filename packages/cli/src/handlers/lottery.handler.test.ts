@@ -346,6 +346,63 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       });
     });
 
+    it('should create a lottery whose winners claim through a link or not at all', async () => {
+      const base: LotteryCreateOptions = {
+        channelId: '3151318',
+        name: 'Comment Lottery',
+        type: 'comment',
+        amount: 3,
+        prizeName: 'Test Prize',
+        duration: 60,
+        comment: '参与抽奖',
+        force: true,
+        output: 'json',
+      };
+      mockLotteryService.createLotteryActivity.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { id: '20523' },
+      });
+
+      await lotteryHandler.createLottery({ ...base, acceptType: 'none' });
+      await lotteryHandler.createLottery({ ...base, acceptType: 'link', prizeUrl: 'https://example.com/prize' });
+
+      expect(mockLotteryService.createLotteryActivity).toHaveBeenNthCalledWith(1, expect.objectContaining({ acceptType: 'none' }));
+      expect(mockLotteryService.createLotteryActivity).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ acceptType: 'link', prizeUrl: 'https://example.com/prize' })
+      );
+    });
+
+    it('should reject claim settings that do not go together', async () => {
+      const base: LotteryCreateOptions = {
+        channelId: '3151318',
+        name: 'Comment Lottery',
+        type: 'comment',
+        amount: 3,
+        prizeName: 'Test Prize',
+        duration: 60,
+        comment: '参与抽奖',
+        force: true,
+        output: 'json',
+      };
+
+      await expect(lotteryHandler.createLottery({ ...base, type: 'none', acceptType: 'none' })).rejects.toThrow(
+        '--accept-type applies only to a --type other than none'
+      );
+      await expect(lotteryHandler.createLottery({ ...base, acceptType: 'link' })).rejects.toThrow(
+        '--prize-url is required with --accept-type link'
+      );
+      await expect(lotteryHandler.createLottery({ ...base, prizeUrl: 'https://example.com/prize' })).rejects.toThrow(
+        '--prize-url is only valid with --accept-type link'
+      );
+      await expect(lotteryHandler.createLottery({ ...base, acceptType: 'cash' as 'form' })).rejects.toThrow(
+        'acceptType must be one of: none, form, link, qrCode'
+      );
+
+      expect(mockLotteryService.createLotteryActivity).not.toHaveBeenCalled();
+    });
+
     it('should create lottery that draws a set number of winners from each custom group', async () => {
       const options: LotteryCreateOptions = {
         channelId: '3151318',

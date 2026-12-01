@@ -1264,7 +1264,7 @@ export interface LotteryActivity {
   inviteNum?: number | null;
   duration?: number | null;
   comment?: string | null;
-  acceptType?: 'form' | 'link' | 'qrCode' | string | null;
+  acceptType?: 'none' | 'form' | 'link' | 'qrCode' | string | null;
   formInfo?: LotteryReceiveInfo[] | null;
   prizeUrl?: string | null;
   qrCode?: string | null;
@@ -1317,7 +1317,7 @@ export interface LotteryActivityCreateParams {
   inviteNum?: number;
   duration?: number;
   comment?: string;
-  acceptType?: 'form' | 'link' | 'qrCode' | string;
+  acceptType?: 'none' | 'form' | 'link' | 'qrCode' | string;
   formInfo?: LotteryReceiveInfo[];
   prizeUrl?: string;
   qrCode?: string;
@@ -1411,7 +1411,7 @@ export interface LotteryActivityUpdateParams {
   inviteNum?: number;
   duration?: number;
   comment?: string;
-  acceptType?: 'form' | 'link' | 'qrCode' | string;
+  acceptType?: 'none' | 'form' | 'link' | 'qrCode' | string;
   formInfo?: LotteryReceiveInfo[];
   prizeUrl?: string;
   qrCode?: string;

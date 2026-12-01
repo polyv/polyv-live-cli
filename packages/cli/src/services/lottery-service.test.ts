@@ -118,6 +118,35 @@ describe('LotteryServiceSdk', () => {
       expect(result.data.id).toBe('20521');
     });
 
+    it('should send a claim step that was given as it is, without the default form', async () => {
+      mockV4ChannelService.lotteryActivityCreate.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { id: '20521' },
+      });
+      const conditional: CreateLotteryActivityParams = {
+        channelId: '3151318',
+        activityName: 'Comment Lottery',
+        lotteryCondition: 'comment',
+        amount: 3,
+        prizeName: 'Test Prize',
+        comment: '参与抽奖',
+      };
+
+      await lotteryService.createLotteryActivity({ ...conditional, acceptType: 'none' });
+      await lotteryService.createLotteryActivity({ ...conditional, acceptType: 'form' });
+
+      const [withoutClaim, withForm] = mockV4ChannelService.lotteryActivityCreate.mock.calls.map(call => call[0]);
+      expect(withoutClaim).toEqual(expect.objectContaining({ acceptType: 'none' }));
+      expect(withoutClaim).not.toHaveProperty('formInfo');
+      expect(withForm).toEqual(
+        expect.objectContaining({
+          acceptType: 'form',
+          formInfo: [{ type: 'userName', field: 'Name', tips: 'Please enter name', required: true }],
+        })
+      );
+    });
+
     it('11.5-SVC-003: should create lottery activity with receiveInfo', async () => {
       const params: CreateLotteryActivityParams = {
         channelId: '3151318',
@@ -447,6 +476,44 @@ describe('LotteryServiceSdk', () => {
       const sent = mockV4ChannelService.lotteryActivityUpdate.mock.calls[0][0];
       expect(sent).toEqual(expect.objectContaining({ lotteryRange: 'notWinning' }));
       expect(sent).not.toHaveProperty('userLabels');
+    });
+
+    it('should replace the claim settings as a whole instead of keeping the fields of the old one', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Comment Lottery',
+        lotteryCondition: 'comment',
+        amount: 3,
+        prizeName: 'Prize',
+        acceptType: 'form',
+        formInfo: [{ type: 'userName', field: 'Name', tips: 'Please enter name', required: true }],
+        prizeUrl: 'https://old.example.com/prize',
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', acceptType: 'none' });
+
+      const sent = mockV4ChannelService.lotteryActivityUpdate.mock.calls[0][0];
+      expect(sent).toEqual(expect.objectContaining({ acceptType: 'none' }));
+      expect(sent).not.toHaveProperty('formInfo');
+      expect(sent).not.toHaveProperty('prizeUrl');
+    });
+
+    it('should refuse a claim step on an unconditional lottery', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Lottery',
+        lotteryCondition: 'none',
+        amount: 3,
+        prizeName: 'Prize',
+      });
+
+      await expect(
+        lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', acceptType: 'none' })
+      ).rejects.toThrow('--accept-type applies only to a --type other than none');
+      expect(mockV4ChannelService.lotteryActivityUpdate).not.toHaveBeenCalled();
     });
   });
 

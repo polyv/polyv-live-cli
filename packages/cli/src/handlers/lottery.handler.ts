@@ -27,6 +27,7 @@ import { AuthConfig } from '../types/auth';
 import { PolyVValidationError } from '../utils/errors';
 import { apiParams, confirmWrite } from '../utils/api-command';
 import { lotteryRangeErrors, pickRangeParams } from '../utils/lottery-range';
+import { lotteryAcceptErrors, pickAcceptParams } from '../utils/lottery-accept';
 
 /**
  * Valid lottery condition types
@@ -74,6 +75,7 @@ export class LotteryHandler extends BaseHandler {
         amount: options.amount,
         prizeName: options.prizeName,
         ...pickRangeParams(options),
+        ...pickAcceptParams(options),
       };
 
       // Add receive info if provided
@@ -193,6 +195,7 @@ export class LotteryHandler extends BaseHandler {
         ...(options.amount !== undefined ? { amount: options.amount } : {}),
         ...(options.prizeName !== undefined ? { prizeName: options.prizeName } : {}),
         ...pickRangeParams(options),
+        ...pickAcceptParams(options),
       };
 
       await confirmWrite(options.force, `Update lottery activity ${options.id} on channel ${options.channelId}?`);
@@ -556,6 +559,7 @@ export class LotteryHandler extends BaseHandler {
     }
 
     errors.push(...lotteryRangeErrors(options));
+    errors.push(...lotteryAcceptErrors(options, options.type));
 
     if (errors.length > 0) {
       throw new PolyVValidationError(
@@ -641,6 +645,8 @@ export class LotteryHandler extends BaseHandler {
     }
 
     errors.push(...lotteryRangeErrors(options));
+    // The condition is read with the activity in the service, which checks --accept-type against it
+    errors.push(...lotteryAcceptErrors(options));
 
     if (errors.length > 0) {
       throw new PolyVValidationError(
