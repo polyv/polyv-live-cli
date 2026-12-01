@@ -12,6 +12,44 @@ import { OutputFormat } from '../handlers/base.handler';
 export type LotteryCondition = 'none' | 'invite' | 'duration' | 'comment' | 'question';
 
 /**
+ * Who may enter a lottery (the API's lotteryRange)
+ */
+export type LotteryRange = 'all' | 'notWinning' | 'customGroup' | 'userLabel';
+
+/**
+ * How winners are spread over the custom groups
+ */
+export type CustomGroupLotteryType = 'average' | 'random' | 'specified';
+
+/**
+ * Winners drawn from one custom group when the draw type is specified
+ */
+export interface CustomGroupLotterySpecified {
+  /** Custom group ID, one of customGroupIds */
+  customGroupId: number;
+  /** Winners drawn from this group, 1-10000 */
+  amount: number;
+}
+
+/**
+ * The lotteryRange settings of an activity; create and update both take them
+ */
+export interface LotteryRangeOptions {
+  /** Who may enter (the API's lotteryRange) */
+  lotteryRange?: LotteryRange;
+  /** Numeric user label IDs (the ones `platform label list` prints), required with lotteryRange userLabel (up to 10) */
+  userLabels?: number[];
+  /** Custom group IDs, required with lotteryRange customGroup (up to 10) */
+  customGroupIds?: number[];
+  /** How winners are spread over the custom groups */
+  customGroupLotteryType?: CustomGroupLotteryType;
+  /** Winners per group, required with customGroupLotteryType average */
+  customGroupLotteryAmount?: number;
+  /** Winners per group, required with customGroupLotteryType specified */
+  customGroupLotterySpecified?: CustomGroupLotterySpecified[];
+}
+
+/**
  * Receive info item for prize collection
  */
 export interface ReceiveInfoItem {
@@ -28,7 +66,7 @@ export interface ReceiveInfoItem {
 /**
  * Options for creating a lottery activity
  */
-export interface LotteryCreateOptions {
+export interface LotteryCreateOptions extends LotteryRangeOptions {
   /** Channel ID (required) */
   channelId: string;
   /** Lottery activity name (required) */
@@ -82,7 +120,7 @@ export interface LotteryGetOptions {
 /**
  * Options for updating lottery activity
  */
-export interface LotteryUpdateOptions {
+export interface LotteryUpdateOptions extends LotteryRangeOptions {
   /** Channel ID (required) */
   channelId: string;
   /** Lottery activity ID (required) */
@@ -238,7 +276,7 @@ export interface LotteryServiceConfig {
 /**
  * Parameters for creating lottery activity via SDK (V4 API)
  */
-export interface CreateLotteryActivityParams {
+export interface CreateLotteryActivityParams extends LotteryRangeOptions {
   channelId: string;
   activityName: string;
   lotteryCondition: LotteryCondition;
@@ -271,7 +309,7 @@ export interface GetLotteryActivityParams {
 /**
  * Parameters for updating lottery activity via SDK (V4 API)
  */
-export interface UpdateLotteryActivityParams {
+export interface UpdateLotteryActivityParams extends LotteryRangeOptions {
   channelId: string;
   id: string;
   activityName?: string;

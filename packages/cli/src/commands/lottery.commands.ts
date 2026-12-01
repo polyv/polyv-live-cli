@@ -6,7 +6,7 @@
 
 import { Command } from 'commander';
 import { LotteryHandler } from '../handlers/lottery.handler';
-import { LotteryServiceConfig } from '../types/lottery';
+import { LotteryServiceConfig, LotteryRange, CustomGroupLotteryType, CustomGroupLotterySpecified } from '../types/lottery';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
 import { logError } from '../utils/errors';
@@ -50,6 +50,41 @@ export function parseStringList(value: string): string[] {
   return list;
 }
 
+const LOTTERY_RANGES = ['all', 'notWinning', 'customGroup', 'userLabel'];
+const CUSTOM_GROUP_LOTTERY_TYPES = ['average', 'random', 'specified'];
+
+export function validateLotteryRange(value: string): LotteryRange {
+  if (!LOTTERY_RANGES.includes(value)) {
+    throw new Error(`Lottery range must be one of: ${LOTTERY_RANGES.join(', ')}`);
+  }
+  return value as LotteryRange;
+}
+
+export function validateCustomGroupLotteryType(value: string): CustomGroupLotteryType {
+  if (!CUSTOM_GROUP_LOTTERY_TYPES.includes(value)) {
+    throw new Error(`Custom group lottery type must be one of: ${CUSTOM_GROUP_LOTTERY_TYPES.join(', ')}`);
+  }
+  return value as CustomGroupLotteryType;
+}
+
+/**
+ * Parses --custom-group-lottery-specified: a JSON array of { customGroupId, amount }
+ * @param value The JSON text
+ * @returns The parsed entries
+ */
+export function parseCustomGroupSpecified(value: string): CustomGroupLotterySpecified[] {
+  const parsed = parseJsonArray(value);
+  return parsed.map((item, index) => {
+    const entry = item as Partial<Record<string, unknown>> | null;
+    const customGroupId = Number(entry?.customGroupId);
+    const amount = Number(entry?.amount);
+    if (!entry || typeof entry !== 'object' || !Number.isInteger(customGroupId) || !Number.isInteger(amount)) {
+      throw new Error(`entry ${index + 1} must be an object with integer customGroupId and amount`);
+    }
+    return { customGroupId, amount };
+  });
+}
+
 /**
  * Registers lottery-related commands with the CLI program
  * @param program Commander.js program instance
@@ -84,6 +119,12 @@ export function registerLotteryCommands(program: Command): void {
     .option('--duration <seconds>', 'duration in seconds (for conditional lottery types)', parseInt)
     .option('--invite-num <number>', 'number of invites required (for invite type)', parseInt)
     .option('--comment <text>', 'comment content required for comment type')
+    .option('--lottery-range <range>', 'who may enter: all | notWinning | customGroup | userLabel', validateLotteryRange)
+    .option('--user-labels <ids>', 'user label IDs as listed by platform label list, comma-separated, up to 10 (requires --lottery-range userLabel)', parseNumberList)
+    .option('--custom-group-ids <ids>', 'custom group IDs, comma-separated, up to 10 (requires --lottery-range customGroup)', parseNumberList)
+    .option('--custom-group-lottery-type <type>', 'how winners are spread over the groups: average | random | specified', validateCustomGroupLotteryType)
+    .option('--custom-group-lottery-amount <number>', 'winners per group (requires --custom-group-lottery-type average)', parsePositiveInteger)
+    .option('--custom-group-lottery-specified <json>', 'winners per group as JSON, e.g. [{"customGroupId":10001,"amount":10}] (requires --custom-group-lottery-type specified)', parseCustomGroupSpecified)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -103,6 +144,12 @@ export function registerLotteryCommands(program: Command): void {
           duration: options.duration,
           inviteNum: options.inviteNum,
           comment: options.comment,
+          lotteryRange: options.lotteryRange,
+          userLabels: options.userLabels,
+          customGroupIds: options.customGroupIds,
+          customGroupLotteryType: options.customGroupLotteryType,
+          customGroupLotteryAmount: options.customGroupLotteryAmount,
+          customGroupLotterySpecified: options.customGroupLotterySpecified,
           force: options.force,
           output: options.output,
         });
@@ -125,6 +172,12 @@ Examples:
 
   # Create comment lottery
   $ polyv-live-cli lottery create -c "3151318" --name "Comment Lottery" --type comment --amount 3 --prize-name "Gift Pack" --duration 60 --comment "参与抽奖"
+
+  # Only viewers carrying certain labels may enter
+  $ polyv-live-cli lottery create -c "3151318" --name "Label Lottery" --type none --amount 3 --prize-name "Gift Pack" --lottery-range userLabel --user-labels 1049,1408
+
+  # Draw a set number of winners from each custom group
+  $ polyv-live-cli lottery create -c "3151318" --name "Group Lottery" --type none --amount 30 --prize-name "Gift Pack" --lottery-range customGroup --custom-group-ids 10001,10002 --custom-group-lottery-type specified --custom-group-lottery-specified '[{"customGroupId":10001,"amount":10},{"customGroupId":10002,"amount":20}]'
 
 Output Formats:
   table       - Formatted table output (default)

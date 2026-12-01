@@ -378,6 +378,8 @@ export class LotteryServiceSdk {
       'customGroupIds',
       'customGroupLotteryType',
       'customGroupLotteryAmount',
+      'customGroupLotterySpecified',
+      'userLabels',
       'hiddenAttendeeNumber',
       'repeatWinEnabled',
       'receiveEnabled',

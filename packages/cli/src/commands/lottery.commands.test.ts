@@ -5,7 +5,13 @@
  */
 
 import { Command } from 'commander';
-import { registerLotteryCommands, validateOutputFormat } from './lottery.commands';
+import {
+  registerLotteryCommands,
+  validateOutputFormat,
+  validateLotteryRange,
+  validateCustomGroupLotteryType,
+  parseCustomGroupSpecified,
+} from './lottery.commands';
 import { authAdapter } from '../config/auth-adapter';
 import { configManager } from '../config/manager';
 import {
@@ -137,6 +143,52 @@ describe('Lottery Commands', () => {
       const command = prog.commands.find(cmd => cmd.name() === 'lottery');
       const createSubcommand = command?.commands.find(cmd => cmd.name() === 'create');
       expect(createSubcommand?.description().toLowerCase()).toContain('create');
+    });
+
+    it('should register the lotteryRange options', () => {
+      const prog = createTestProgram();
+      registerLotteryCommands(prog);
+
+      const command = prog.commands.find(cmd => cmd.name() === 'lottery');
+      const createSubcommand = command?.commands.find(cmd => cmd.name() === 'create');
+
+      const longs = (createSubcommand?.options || []).map(opt => opt.long);
+      expect(longs).toEqual(expect.arrayContaining([
+        '--lottery-range',
+        '--user-labels',
+        '--custom-group-ids',
+        '--custom-group-lottery-type',
+        '--custom-group-lottery-amount',
+        '--custom-group-lottery-specified',
+      ]));
+    });
+  });
+
+  describe('lotteryRange option parsers', () => {
+    it('should accept the four documented ranges and reject another', () => {
+      expect(validateLotteryRange('all')).toBe('all');
+      expect(validateLotteryRange('notWinning')).toBe('notWinning');
+      expect(validateLotteryRange('customGroup')).toBe('customGroup');
+      expect(validateLotteryRange('userLabel')).toBe('userLabel');
+      expect(() => validateLotteryRange('everyone')).toThrow('Lottery range must be one of: all, notWinning, customGroup, userLabel');
+    });
+
+    it('should accept the three draw types and reject another', () => {
+      expect(validateCustomGroupLotteryType('average')).toBe('average');
+      expect(validateCustomGroupLotteryType('random')).toBe('random');
+      expect(validateCustomGroupLotteryType('specified')).toBe('specified');
+      expect(() => validateCustomGroupLotteryType('even')).toThrow('Custom group lottery type must be one of: average, random, specified');
+    });
+
+    it('should parse the per-group winner counts', () => {
+      expect(parseCustomGroupSpecified('[{"customGroupId":10001,"amount":10},{"customGroupId":"10002","amount":"20"}]'))
+        .toEqual([{ customGroupId: 10001, amount: 10 }, { customGroupId: 10002, amount: 20 }]);
+    });
+
+    it('should reject an entry without integer customGroupId and amount', () => {
+      expect(() => parseCustomGroupSpecified('[{"customGroupId":10001}]')).toThrow('entry 1 must be an object');
+      expect(() => parseCustomGroupSpecified('[{"customGroupId":10001,"amount":1.5}]')).toThrow('entry 1 must be an object');
+      expect(() => parseCustomGroupSpecified('{"customGroupId":10001,"amount":1}')).toThrow('value must be a JSON array');
     });
   });
 

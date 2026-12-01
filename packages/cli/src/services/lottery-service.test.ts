@@ -382,6 +382,46 @@ describe('LotteryServiceSdk', () => {
         })
       );
     });
+
+    it('should keep the labels and the per-group counts of the activity it updates', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Label Lottery',
+        lotteryCondition: 'none',
+        amount: 30,
+        prizeName: 'Prize',
+        lotteryRange: 'customGroup',
+        customGroupIds: [10001, 10002],
+        customGroupLotteryType: 'specified',
+        customGroupLotterySpecified: [
+          { customGroupId: 10001, amount: 10 },
+          { customGroupId: 10002, amount: 20 },
+        ],
+        userLabels: [1049, 1408],
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await lotteryService.updateLotteryActivity({
+        channelId: '3151318',
+        id: '20521',
+        activityName: 'Renamed',
+      });
+
+      expect(mockV4ChannelService.lotteryActivityUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          activityName: 'Renamed',
+          lotteryRange: 'customGroup',
+          customGroupLotterySpecified: [
+            { customGroupId: 10001, amount: 10 },
+            { customGroupId: 10002, amount: 20 },
+          ],
+          userLabels: [1049, 1408],
+        })
+      );
+    });
   });
 
   // ============================================================

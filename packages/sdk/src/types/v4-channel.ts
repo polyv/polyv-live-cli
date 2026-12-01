@@ -1208,11 +1208,13 @@ export interface LotteryActivity {
   /** Prize name */
   prizeName: string;
   hiddenWinnerAmount?: YNFlag;
-  lotteryRange?: 'all' | 'customGroup' | string;
+  lotteryRange?: 'all' | 'notWinning' | 'customGroup' | 'userLabel' | string;
   customGroup?: Array<Record<string, unknown>>;
   customGroupIds?: Array<string | number>;
-  customGroupLotteryType?: 'average' | 'random' | string;
+  customGroupLotteryType?: 'average' | 'random' | 'specified' | string;
   customGroupLotteryAmount?: number | null;
+  customGroupLotterySpecified?: LotteryCustomGroupSpecified[] | null;
+  userLabels?: number[];
   hiddenAttendeeNumber?: YNFlag;
   repeatWinEnabled?: YNFlag;
   receiveEnabled?: YNFlag;
@@ -1258,10 +1260,14 @@ export interface LotteryActivityCreateParams {
   /** Prize name */
   prizeName: string;
   hiddenWinnerAmount?: YNFlag;
-  lotteryRange?: 'all' | 'customGroup' | string;
+  lotteryRange?: 'all' | 'notWinning' | 'customGroup' | 'userLabel' | string;
   customGroupIds?: Array<string | number>;
-  customGroupLotteryType?: 'average' | 'random' | string;
+  customGroupLotteryType?: 'average' | 'random' | 'specified' | string;
   customGroupLotteryAmount?: number;
+  /** Winners per group, required when customGroupLotteryType is `specified`; one entry for every ID in customGroupIds */
+  customGroupLotterySpecified?: LotteryCustomGroupSpecified[];
+/** Numeric user label IDs, valid when lotteryRange is `userLabel` (up to 10) */
+  userLabels?: number[];
   hiddenAttendeeNumber?: YNFlag;
   repeatWinEnabled?: YNFlag;
   receiveEnabled?: YNFlag;
@@ -1348,10 +1354,14 @@ export interface LotteryActivityUpdateParams {
   /** Prize name */
   prizeName: string;
   hiddenWinnerAmount?: YNFlag;
-  lotteryRange?: 'all' | 'customGroup' | string;
+  lotteryRange?: 'all' | 'notWinning' | 'customGroup' | 'userLabel' | string;
   customGroupIds?: Array<string | number>;
-  customGroupLotteryType?: 'average' | 'random' | string;
+  customGroupLotteryType?: 'average' | 'random' | 'specified' | string;
   customGroupLotteryAmount?: number;
+  /** Winners per group, required when customGroupLotteryType is `specified`; one entry for every ID in customGroupIds */
+  customGroupLotterySpecified?: LotteryCustomGroupSpecified[];
+/** Numeric user label IDs, valid when lotteryRange is `userLabel` (up to 10) */
+  userLabels?: number[];
   hiddenAttendeeNumber?: YNFlag;
   repeatWinEnabled?: YNFlag;
   receiveEnabled?: YNFlag;
@@ -3273,6 +3283,14 @@ export interface LotteryReceiveInfo {
   field: string;
   tips: string;
   required?: boolean;
+}
+
+/** Winners drawn from one custom viewer group when customGroupLotteryType is `specified` */
+export interface LotteryCustomGroupSpecified {
+  /** Custom group ID; must be one of customGroupIds */
+  customGroupId: number | string;
+  /** Winners drawn from this group, 1-10000 */
+  amount: number;
 }
 
 export interface LotteryPrizeInfo {
