@@ -212,6 +212,7 @@ import type {
   BookingSetting,
   UpdateBookingSettingParams,
   EnrollRecord,
+  EnrollSetting,
   InviteListParams,
   InviteListResponse,
   DistributeStatisticExactParams,
@@ -2428,6 +2429,20 @@ export class V4ChannelService {
       { params: { channelId, viewerId } }
     );
     return response as unknown as EnrollRecord;
+  }
+
+  /**
+   * Query the enrollment-for-watching configuration of a channel: its switches
+   * and the form fields. `enabled` is N, not an error, when the channel does not enroll.
+   */
+  async getEnrollSetting(channelId: string): Promise<EnrollSetting> {
+    this.validateChannelId(channelId);
+
+    const response = await this.client.httpClient.get<EnrollSetting>(
+      '/live/v4/channel/enroll/setting/get',
+      { params: { channelId } }
+    );
+    return response as unknown as EnrollSetting;
   }
 
   /**

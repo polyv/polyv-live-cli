@@ -1340,6 +1340,13 @@ Note:
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.getEnrollRecord(options)));
 
+  channelCmd.command('enroll-setting').description('Read the enrollment-for-watching configuration of a channel')
+    .command('get')
+    .description('Get the enrollment switches and form fields of a channel')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.getEnrollSetting(options)));
+
   const pptRecordCmd = channelCmd.command('ppt-record').description('Manage PPT record remake tasks and settings');
   const pptRecordSettingCmd = pptRecordCmd.command('setting').description('Manage PPT record setting');
   pptRecordSettingCmd.command('get')

@@ -620,6 +620,8 @@ export type {
   BookingSetting,
   UpdateBookingSettingParams,
   EnrollRecord,
+  EnrollSetting,
+  EnrollSettingField,
   InviteListParams,
   InviteListItem,
   InviteListResponse,

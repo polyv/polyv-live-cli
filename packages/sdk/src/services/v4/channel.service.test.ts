@@ -546,4 +546,39 @@ describe('V4ChannelService', () => {
       expect(mockHttpClient.get).not.toHaveBeenCalled();
     });
   });
+
+  // ============================================
+  // getEnrollSetting Tests
+  // ============================================
+
+  describe('getEnrollSetting', () => {
+    it('reads the enrollment form of the channel', async () => {
+      const setting = {
+        enabled: 'Y',
+        auditEnabled: 'N',
+        smsRemindEnabled: 'N',
+        smsEnabled: 'N',
+        title: '填表报名',
+        entranceText: '报名观看',
+        banner: null,
+        fillTime: 'beforeEnter',
+        fields: [{ id: 4085178, name: '手机号码', rank: 0, tips: '请填写手机号码', required: 'Y', type: 'mobile', options: '[]', authType: 'mobile' }],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(setting);
+
+      const result = await service.getEnrollSetting('12345678');
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/enroll/setting/get',
+        { params: { channelId: '12345678' } }
+      );
+      expect(result).toEqual(setting);
+    });
+
+    it('rejects an empty channel ID before it calls the API', async () => {
+      await expect(service.getEnrollSetting('')).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
 });

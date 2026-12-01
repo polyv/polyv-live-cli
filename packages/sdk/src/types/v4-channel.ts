@@ -2995,6 +2995,58 @@ export interface EnrollRecord {
 }
 
 /**
+ * One field of a channel's enrollment form.
+ */
+export interface EnrollSettingField {
+  /** Field ID; an enrollment sends the field's content under this key */
+  id: number;
+  /** Field label (the question) */
+  name: string;
+  /** Display order; larger comes first */
+  rank: number;
+  /** Input hint */
+  tips?: string;
+  /** Whether the field is required */
+  required: YNFlag;
+  /** Field type: mobile, name, text, radio, checkbox, email, area, upload, tips, privacy */
+  type: 'mobile' | 'name' | 'text' | 'radio' | 'checkbox' | 'email' | 'area' | 'upload' | 'tips' | 'privacy' | string;
+  /** Options as a JSON array string; set for radio and checkbox only */
+  options?: string;
+  /** SMS verification switch; applies to the PolyV watch page only */
+  smsCheck?: YNFlag;
+  /** Verification method when type is mobile: mobile or email */
+  authType?: 'mobile' | 'email' | null;
+  /** Whether the area code is shown */
+  showAreaCodeEnabled?: YNFlag;
+  /** Whether the field feeds the chat nickname; PolyV watch page only */
+  chatNicknameEnabled?: YNFlag;
+}
+
+/**
+ * The enrollment-for-watching configuration of a channel, as the console shows it.
+ */
+export interface EnrollSetting {
+  /** Channel enrollment switch */
+  enabled: YNFlag;
+  /** Enrollment audit switch */
+  auditEnabled: YNFlag;
+  /** SMS reminder switch of the enrollment */
+  smsRemindEnabled: YNFlag;
+  /** SMS switch of the channel's enrollment */
+  smsEnabled: YNFlag;
+  /** Form title */
+  title?: string;
+  /** Text of the enrollment entry */
+  entranceText?: string;
+  /** Banner image of the form; empty when none is set */
+  banner?: string | null;
+  /** When the form is filled: beforeEnter on entering the live room, beforeChat before interacting */
+  fillTime?: 'beforeEnter' | 'beforeChat' | string;
+  /** Form fields in display order */
+  fields?: EnrollSettingField[];
+}
+
+/**
  * The API doc calls this update partial. The live API still answers
  * "开播短信提醒开关不能为空" unless both bookingEnabled and smsRemindEnabled are
  * present, so a caller that changes one switch sends the stored value for the rest.

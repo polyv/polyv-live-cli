@@ -518,6 +518,14 @@ export class ChannelHandler extends BaseHandler {
     }, 'channel.enroll-record.get');
   }
 
+  async getEnrollSetting(options: any): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.requireFields(options, ['channelId']);
+      const result = await this.channelService.getEnrollSetting(options.channelId);
+      this.displayHistoricalResult(result, options.output);
+    }, 'channel.enroll-setting.get');
+  }
+
   async updateBookingSetting(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId']);

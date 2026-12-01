@@ -471,6 +471,15 @@ export class ChannelServiceSdk {
     }
   }
 
+  async getEnrollSetting(channelId: string): Promise<any> {
+    try {
+      const client = createSdkClient(this.authConfig, this.config.baseUrl);
+      return await client.v4Channel.getEnrollSetting(channelId);
+    } catch (error) {
+      throw this.handleError(error, 'getEnrollSetting');
+    }
+  }
+
   async updateBookingSetting(params: any): Promise<any> {
     try {
       const client = createSdkClient(this.authConfig, this.config.baseUrl);

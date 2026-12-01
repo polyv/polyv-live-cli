@@ -223,6 +223,15 @@
 
 > `auditStatus` 为 `W` 待审核、`P` 已通过、`F` 已拒绝，未报名时为空。频道没开审核时报名成功即满足观看条件。
 
+### 报名观看配置
+
+```bash
+# 查询频道报名观看的开关、审核开关和报名表单字段，结果与保利威后台一致（接口有约 1 分钟缓存）
+<CLI> channel enroll-setting get --channel-id <频道ID>
+```
+
+> 频道没开报名观看时 `enabled` 返回 `N`，不算调用失败。`fields` 按展示顺序（`rank` 降序）排列，`type` 为 `mobile`、`name`、`text`、`radio`、`checkbox`、`email`、`area`、`upload`、`tips`、`privacy` 之一，单选/多选的 `options` 是 JSON 数组字符串。供接入方在自有页面渲染与后台一致的报名表单。
+
 ## 频道配置
 
 ### 密码保护
