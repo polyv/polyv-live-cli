@@ -126,6 +126,15 @@
   -n "重命名频道" \
   --max-viewers 5000 \
   --publisher "主持人姓名"
+
+# 清空直播结束时间（Y 时不能再传 --end-time）
+<CLI> channel update -c <频道ID> --reset-end-time Y
+
+# 同时设置观看条件：按 API 的 authSettings 字段名写 JSON 数组，每个 rank 一项。
+# 外部授权（authType=external）可以带试看：extTrialWatchEnabled 开启时
+# extTrialWatchTime（分钟）和 extTrialRedirectUrl 必填，extTrialWatchEndTime 可选。
+# 试看字段只在 authType=external 的 rank 上生效，挂在其它类型上会被服务端忽略。
+<CLI> channel update -c <频道ID> --auth-settings-json '[{"rank":1,"enabled":"Y","authType":"external","externalKey":"<SecretKey>","externalUri":"https://example.com/auth","extTrialWatchEnabled":"Y","extTrialWatchTime":10,"extTrialRedirectUrl":"https://example.com/over"}]'
 ```
 
 ### 复制频道
@@ -201,9 +210,12 @@
 
 # 开启微信预约，短信提醒在开播前 30 分钟发送
 <CLI> channel booking update --channel-id <频道ID> --booking-enabled Y --sms-remind-enabled Y --sms-remind-send-time-point 30m --force
+
+# 查询预约统计：预约总人数、真实预约人数、虚拟预约人数
+<CLI> channel booking stats --channel-id <频道ID>
 ```
 
-> 接口要求 `bookingEnabled` 和 `smsRemindEnabled` 同时存在，缺一个就报“开播短信提醒开关不能为空”。`update` 会先读取当前设置、再合并你给的字段，所以只传一个开关也可以。可选开关还有 `--display-booking-number-enabled`、`--custom-booking-enabled`、`--custom-booking-callback-url`。记录查询仍是 `statistics weixin-booking-list`。
+> 接口要求 `bookingEnabled` 和 `smsRemindEnabled` 同时存在，缺一个就报“开播短信提醒开关不能为空”。`update` 会先读取当前设置、再合并你给的字段，所以只传一个开关也可以。可选开关还有 `--display-booking-number-enabled`、`--custom-booking-enabled`、`--custom-booking-callback-url`。记录查询仍是 `statistics weixin-booking-list`。`stats` 返回 `total`、`realCount`、`virtualCount`（total = realCount + virtualCount），结果按频道缓存 1 分钟。
 
 ### 观众报名状态
 
@@ -213,6 +225,37 @@
 ```
 
 > `auditStatus` 为 `W` 待审核、`P` 已通过、`F` 已拒绝，未报名时为空。频道没开审核时报名成功即满足观看条件。
+
+### 报名观看配置
+
+```bash
+# 查询频道报名观看的开关、审核开关和报名表单字段，结果与保利威后台一致（接口有约 1 分钟缓存）
+<CLI> channel enroll-setting get --channel-id <频道ID>
+```
+
+> 频道没开报名观看时 `enabled` 返回 `N`，不算调用失败。`fields` 按展示顺序（`rank` 降序）排列，`type` 为 `mobile`、`name`、`text`、`radio`、`checkbox`、`email`、`area`、`upload`、`tips`、`privacy` 之一，单选/多选的 `options` 是 JSON 数组字符串。供接入方在自有页面渲染与后台一致的报名表单。
+
+### 直播暂存
+
+```bash
+# 分页查询频道的直播暂存文件；--page 从 1 开始，--page-size 1-1000
+<CLI> channel record-file list --channel-id <频道ID>
+<CLI> channel record-file list --channel-id <频道ID> --page 2 --page-size 20
+```
+
+> 只返回当前账号有权限访问、且尚未到期的暂存文件。`contents` 里每项的 `origin` 表示来源（`manual` 手动录制、`complete` 自动完整回放、`part` 自动片段、`merge` 合并、`clip` 裁剪、`smart-clip` 智能裁剪、`material` 素材库视频），`startTime`/`endTime` 为 `yyyyMMddHHmmss`，`duration` 单位秒，`filesize` 单位字节。临时文件的剩余天数以 `daysLeft` 为准（按账号当前生效的暂存保留配置计算），不要按固定天数自行推算；`permanentStorage=Y` 表示永久保存。
+
+### 暂存视频大纲
+
+```bash
+# 分页查询频道下已创建的大纲（AI 看）任务；不传 --file-id 时查整个频道
+<CLI> channel record-file outline list --channel-id <频道ID>
+
+# 只看某一个暂存文件
+<CLI> channel record-file outline list --channel-id <频道ID> --file-id <暂存文件ID>
+```
+
+> 只读已有结果，不会触发大纲生成；从未发起过大纲任务的暂存文件不会出现在结果里。`status` 为 `init` 初始化、`srt_processing` 字幕生成中、`outline_processing` 大纲生成中、`audit` 待审核、`success` 完成、`fail` 生成失败（此时看 `failReason`）。大纲和答题内容不在返回值里，`outlineUrl`、`questionUrl` 是 JSON 地址，需要自己请求这两个地址取内容。
 
 ## 频道配置
 
