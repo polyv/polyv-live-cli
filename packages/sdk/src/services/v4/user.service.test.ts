@@ -1712,4 +1712,26 @@ describe('V4UserService', () => {
       ).rejects.toThrow('API error: Update failed');
     });
   });
+
+  describe('getViewerLevels', () => {
+    it('[P0] should get viewer level list', async () => {
+      const levels = [
+        {
+          levelId: 'bronze',
+          levelName: '青铜',
+          levelIcon: 'https://s1.videocc.net/default-img/level-icon/v1/bronze.png',
+          levelBgColor: '#FF6456',
+          description: null,
+          requiredPoints: 1,
+          sortOrder: 1,
+        },
+      ];
+      mockHttpClient.get.mockResolvedValueOnce(levels);
+
+      const result = await service.getViewerLevels();
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith('/live/v4/user/viewer-level/get');
+      expect(result).toEqual(levels);
+    });
+  });
 });

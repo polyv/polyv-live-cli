@@ -22,6 +22,7 @@ help 描述：Manage user account settings, templates, billing, and logs
 - `user setting`: Manage user global settings
 - `user sms-send`: Send SMS notification
 - `user template`: Manage default user templates
+- `user viewer-level`: Manage account viewer levels (`get`)
 - `user viewlog`: Manage user watch logs
 
 ## 使用规则

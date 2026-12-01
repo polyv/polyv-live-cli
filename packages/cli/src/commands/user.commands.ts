@@ -151,6 +151,10 @@ export function registerUserCommands(program: Command): void {
   addOutput(addPaging(viewlogCmd.command('detail').description('Get watch log detail')
     .requiredOption('--viewer-id <id>', 'viewer ID')))
     .action((options) => withUserHandler(program, handler => handler.getWatchLogDetail(options)));
+
+  const viewerLevelCmd = userCmd.command('viewer-level').description('Manage account viewer levels');
+  addOutput(viewerLevelCmd.command('get').description('Get account viewer level list'))
+    .action((options) => withUserHandler(program, handler => handler.getViewerLevels(options)));
 }
 
 function registerTemplateCommands(program: Command, templateCmd: Command): void {

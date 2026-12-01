@@ -207,4 +207,23 @@ describe('user settings commands', () => {
     restoreConsole();
     restoreExit();
   });
+
+  it('dispatches user viewer-level get with output format', async () => {
+    const restoreConsole = suppressConsole();
+    const restoreExit = mockProcessExit();
+    const MockHandler = require('../handlers/user-settings.handler').UserSettingsHandler;
+    const mockHandler = { getViewerLevels: jest.fn().mockResolvedValue(undefined) };
+    MockHandler.mockImplementation(() => mockHandler);
+    mockAuthSuccess(authAdapter as jest.Mocked<typeof authAdapter>, configManager as jest.Mocked<typeof configManager>);
+
+    registerUserCommands(program);
+    await program.parseAsync(['node', 'test', 'user', 'viewer-level', 'get', '--output', 'json']);
+
+    expect(mockHandler.getViewerLevels).toHaveBeenCalledWith(expect.objectContaining({
+      output: 'json',
+    }));
+
+    restoreConsole();
+    restoreExit();
+  });
 });

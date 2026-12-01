@@ -1856,3 +1856,23 @@ export interface WatchLogItem {
  * Response for getting watch log list
  */
 export interface GetWatchLogListResponse extends UserPaginatedResponse<WatchLogItem> {}
+
+/**
+ * Viewer level item
+ */
+export interface ViewerLevelItem {
+  /** Level identifier, unique within account */
+  levelId: string;
+  /** Level name */
+  levelName: string;
+  /** Level icon URL (null when unset) */
+  levelIcon: string | null;
+  /** Level background color in #RGB or #RRGGBB format (null when unset) */
+  levelBgColor: string | null;
+  /** Level description for admin reference only (null when unset) */
+  description: string | null;
+  /** Minimum cumulative points required for this level */
+  requiredPoints: number;
+  /** Sort order starting from 1 */
+  sortOrder: number;
+}

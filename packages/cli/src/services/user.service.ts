@@ -135,4 +135,8 @@ export class UserSettingsServiceSdk {
   getWatchLogDetail(params: Record<string, unknown>) {
     return this.client.v4User.getWatchLogDetail(params as any);
   }
+
+  getViewerLevels() {
+    return this.client.v4User.getViewerLevels();
+  }
 }

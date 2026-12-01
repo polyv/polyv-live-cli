@@ -883,6 +883,7 @@ export type {
   GetWatchLogListParams,
   WatchLogItem,
   GetWatchLogListResponse,
+  ViewerLevelItem,
 } from './v4-user.js';
 
 // V4 User types - Common
