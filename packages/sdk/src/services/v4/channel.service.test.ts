@@ -247,6 +247,50 @@ describe('V4ChannelService', () => {
   });
 
   // ============================================
+  // sessionInteractSubscribe Tests
+  // ============================================
+
+  describe('sessionInteractSubscribe', () => {
+    it('posts the subscription as the body', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ code: 200, status: 'success', data: { subscribeId: 'sub-1' } });
+      const subscription = { roomId: '12345678', taskList: [{ type: 'loginCount' }], userDoneCallback: 'https://example.com/callback' };
+
+      const result = await service.sessionInteractSubscribeSave(subscription);
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v5/chat/redirect/channel/session_interact_subscribe/save',
+        subscription
+      );
+      expect(result.data.subscribeId).toBe('sub-1');
+    });
+
+    it('refuses an empty task list and an empty callback', async () => {
+      await expect(
+        service.sessionInteractSubscribeSave({ taskList: [], userDoneCallback: 'https://example.com/callback' })
+      ).rejects.toThrow('taskList must hold at least one task');
+      await expect(
+        service.sessionInteractSubscribeSave({ taskList: [{ type: 'loginCount' }], userDoneCallback: '' })
+      ).rejects.toThrow();
+      expect(mockHttpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('lists with the room as a query parameter, or without one for the account level', async () => {
+      mockHttpClient.get.mockResolvedValue({ code: 200, status: 'success', data: { list: [] } });
+
+      const result = await service.listSessionInteractSubscribe({ roomId: '12345678' });
+      await service.listSessionInteractSubscribe();
+
+      expect(mockHttpClient.get).toHaveBeenNthCalledWith(1, '/live/v5/chat/redirect/channel/session_interact_subscribe/list', {
+        params: { roomId: '12345678' },
+      });
+      expect(mockHttpClient.get).toHaveBeenNthCalledWith(2, '/live/v5/chat/redirect/channel/session_interact_subscribe/list', {
+        params: {},
+      });
+      expect(result.data.list).toEqual([]);
+    });
+  });
+
+  // ============================================
   // sessionList Tests
   // ============================================
 

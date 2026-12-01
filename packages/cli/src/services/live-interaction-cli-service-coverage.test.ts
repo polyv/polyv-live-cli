@@ -47,6 +47,8 @@ describe('live_interaction CLI service wrappers', () => {
       listInteractionEvents: jest.fn().mockResolvedValue({ code: 200 }),
       interactionEventSave: jest.fn().mockResolvedValue(undefined),
       interactionEventDelete: jest.fn().mockResolvedValue(undefined),
+      sessionInteractSubscribeSave: jest.fn().mockResolvedValue({ code: 200, data: { subscribeId: 'sub-1' } }),
+      listSessionInteractSubscribe: jest.fn().mockResolvedValue({ code: 200, data: { list: [] } }),
       createInvitePoster: jest.fn().mockResolvedValue({ code: 200 }),
       queryDiskVideoCustomScript: jest.fn().mockResolvedValue({ code: 200 }),
       uploadDiskVideoCustomScript: jest.fn().mockResolvedValue({ id: 1 }),
@@ -159,6 +161,19 @@ describe('live_interaction CLI service wrappers', () => {
     expect(liveInteraction.setStudentQuestionWebhook).toHaveBeenCalledWith({ roomId: 'room-1', callbackUrl: 'https://example.com/callback' });
     expect(liveInteraction.deleteStudentQuestionWebhook).toHaveBeenCalledWith({ roomId: 'room-1' });
     expect(liveInteraction.sendTeacherAnswer).toHaveBeenCalledWith(expect.objectContaining({ viewerUserId: 'viewer-1' }));
+  });
+
+  it('maps the session interaction subscription methods to V4ChannelService', async () => {
+    const service = new InteractionServiceSdk(authConfig);
+    const subscription = { roomId: '3151318', taskList: [{ type: 'loginCount' }], userDoneCallback: 'https://example.com/callback' };
+
+    await service.saveInteractionSubscribe(subscription);
+    await service.listInteractionSubscribes({ roomId: '3151318' });
+    await service.listInteractionSubscribes({});
+
+    expect(v4Channel.sessionInteractSubscribeSave).toHaveBeenCalledWith(subscription);
+    expect(v4Channel.listSessionInteractSubscribe).toHaveBeenNthCalledWith(1, { roomId: '3151318' });
+    expect(v4Channel.listSessionInteractSubscribe).toHaveBeenNthCalledWith(2, {});
   });
 
   it('maps v4 channel interaction event and script methods to V4ChannelService', async () => {

@@ -134,6 +134,22 @@ export class InteractionServiceSdk {
     }
   }
 
+  async saveInteractionSubscribe(params: Record<string, unknown>): Promise<any> {
+    try {
+      return await this.v4Channel.sessionInteractSubscribeSave(params as any);
+    } catch (error) {
+      throw this.wrapError(error, 'saveInteractionSubscribe');
+    }
+  }
+
+  async listInteractionSubscribes(params: Record<string, unknown>): Promise<any> {
+    try {
+      return await this.v4Channel.listSessionInteractSubscribe(params as any);
+    } catch (error) {
+      throw this.wrapError(error, 'listInteractionSubscribes');
+    }
+  }
+
   async createInvitePoster(params: Record<string, unknown>): Promise<any> {
     try {
       return await this.v4Channel.createInvitePoster(params as any);

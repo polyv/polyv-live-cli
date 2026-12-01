@@ -149,6 +149,28 @@ export class InteractionHandler extends BaseHandler {
     }, 'interaction.event.delete');
   }
 
+  async saveInteractionSubscribe(options: Record<string, any>): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.validateRequiredOptions(options, ['taskList', 'userDoneCallback']);
+
+      // Without a room the subscription is account-level: every channel of the account mounts it
+      const scope = options.roomId
+        ? `for channel ${options.roomId}`
+        : 'for the account, which mounts it on every channel';
+      await confirmWrite(options.force, `Save interaction subscription ${scope}?`);
+      const result = await this.service.saveInteractionSubscribe(this.toV4Params(options));
+
+      this.displayGenericResult(result, options.output, 'Interaction subscription saved successfully');
+    }, 'interaction.subscribe.save');
+  }
+
+  async listInteractionSubscribes(options: Record<string, any>): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      const result = await this.service.listInteractionSubscribes(this.toV4Params(options));
+      this.displayGenericResult(result, options.output);
+    }, 'interaction.subscribe.list');
+  }
+
   async createInvitePoster(options: Record<string, any>): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateRequiredOptions(options, ['channelId', 'openId', 'nickname']);

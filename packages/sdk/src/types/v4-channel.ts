@@ -1692,6 +1692,101 @@ export interface InteractionEventSaveResponse {
 }
 
 /**
+ * One task of a session interaction subscription. The fields that matter
+ * depend on `type`; the docs list them per type
+ */
+export interface SessionInteractSubscribeTask {
+  /** Task type: onlineTime, signCount, likesCount, speakCount, customCount, loginDays, loginCount, loginPv, loginList, parent or taskEndTimeOnline */
+  type: string;
+  /** Only viewers carrying these user tag IDs are counted */
+  userTags?: string[];
+  /** Task payload, up to 500 characters; the server adds the subscribeId when it mounts the task */
+  payload?: string;
+  /** AND or OR, only for a `parent` task */
+  logicType?: 'AND' | 'OR';
+  /** Sub-tasks, required for a `parent` task */
+  taskList?: SessionInteractSubscribeTask[];
+  /** Online time in milliseconds, required for `onlineTime` */
+  onlineTime?: number;
+  /** Check-in count, required for `signCount` */
+  signCount?: number;
+  /** Speak count, required for `speakCount` */
+  speakCount?: number;
+  /** Speak content to match, optional for `speakCount`, up to 200 characters */
+  speakContent?: string;
+  /** Custom event count, required for `customCount` */
+  customCount?: number;
+  /** Custom event type, required for `customCount` */
+  eventType?: string;
+  /** Login days, required for `loginDays` */
+  loginDays?: number;
+  /** Minimum online time per day in milliseconds (1-86400000), required for `loginDays` */
+  minOnlineTimePerDay?: number;
+  /** Likes count, required for `likesCount` */
+  likesCount?: number;
+}
+
+/** Parameters for saving a session interaction subscription */
+export interface SessionInteractSubscribeSaveParams {
+  /** Channel ID: a channel-level subscription that mounts when this channel goes live. Omit for an account-level subscription */
+  roomId?: string;
+  /** Subscription ID to update; a new subscription is created when omitted */
+  subscribeId?: string;
+  /** Task list, at most 100 entries */
+  taskList: SessionInteractSubscribeTask[];
+  /** Callback URL (http or https) the server posts the results to */
+  userDoneCallback: string;
+  /** Whether all sub-tasks must complete before the task counts as done */
+  allDone?: YNFlag;
+  /** Subscription payload, up to 500 characters */
+  payload?: string;
+  /** Whether it is an unlock task */
+  isUnlock?: YNFlag;
+  /** AND or OR for the top-level task list */
+  logicType?: 'AND' | 'OR';
+}
+
+/** Response of saving a session interaction subscription */
+export interface SessionInteractSubscribeSaveResponse {
+  code: number;
+  status: string;
+  message?: string;
+  /** Holds the subscription ID; the current session is not being listened to yet */
+  data: { subscribeId: string };
+}
+
+/** Parameters for listing session interaction subscriptions */
+export interface ListSessionInteractSubscribeParams {
+  /** Channel ID: returns the channel-level subscriptions of this channel plus the account-level ones. Omit to return the account-level ones only */
+  roomId?: string;
+}
+
+/** One session interaction subscription */
+export interface SessionInteractSubscribeItem {
+  /** Subscription ID */
+  subscribeId: string;
+  /** channel for a channel-level subscription, account for an account-level one */
+  scope: 'channel' | 'account' | string;
+  /** Callback URL */
+  userDoneCallback?: string;
+  /** Task list template */
+  taskList?: SessionInteractSubscribeTask[];
+  allDone?: YNFlag;
+  payload?: string;
+  isUnlock?: YNFlag;
+  logicType?: 'AND' | 'OR' | string;
+}
+
+/** Response of listing session interaction subscriptions */
+export interface ListSessionInteractSubscribeResponse {
+  code: number;
+  status: string;
+  message?: string;
+  /** The saved subscriptions, an empty array when there are none */
+  data: { list: SessionInteractSubscribeItem[] };
+}
+
+/**
  * Parameters for deleting interaction event
  */
 export interface InteractionEventDeleteParams {

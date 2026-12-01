@@ -102,6 +102,10 @@ import type {
   GroupViewerInfo,
   InteractionEventSaveParams,
   InteractionEventSaveResponse,
+  SessionInteractSubscribeSaveParams,
+  SessionInteractSubscribeSaveResponse,
+  ListSessionInteractSubscribeParams,
+  ListSessionInteractSubscribeResponse,
   InteractionEventDeleteParams,
   InviterCreateParams,
   DiskVideoScriptUploadParams,
@@ -1440,6 +1444,46 @@ export class V4ChannelService {
       body
     );
     return response as unknown as boolean;
+  }
+
+  /**
+   * Save a session interaction subscription (create one, or update the one
+   * `subscribeId` names). It is long-lived: it mounts on every session of the
+   * channel (or of the account when `roomId` is omitted) from the next live
+   * start. Only appId/timestamp are signed (query); the body is not.
+   *
+   * @param params - Subscription to save
+   */
+  async sessionInteractSubscribeSave(
+    params: SessionInteractSubscribeSaveParams
+  ): Promise<SessionInteractSubscribeSaveResponse> {
+    if (!Array.isArray(params.taskList) || params.taskList.length === 0) {
+      throw new PolyVValidationError('taskList must hold at least one task', 'taskList');
+    }
+    this.validateRequiredString(params.userDoneCallback, 'userDoneCallback');
+
+    const response = await this.client.httpClient.post<SessionInteractSubscribeSaveResponse>(
+      '/live/v5/chat/redirect/channel/session_interact_subscribe/save',
+      params
+    );
+    return response as unknown as SessionInteractSubscribeSaveResponse;
+  }
+
+  /**
+   * List the saved session interaction subscriptions. With `roomId` the
+   * channel-level subscriptions of that channel and the account-level ones;
+   * without it the account-level ones only.
+   *
+   * @param params - Listing parameters
+   */
+  async listSessionInteractSubscribe(
+    params: ListSessionInteractSubscribeParams = {}
+  ): Promise<ListSessionInteractSubscribeResponse> {
+    const response = await this.client.httpClient.get<ListSessionInteractSubscribeResponse>(
+      '/live/v5/chat/redirect/channel/session_interact_subscribe/list',
+      { params }
+    );
+    return response as unknown as ListSessionInteractSubscribeResponse;
   }
 
   /**

@@ -33,6 +33,13 @@ export function validateYn(value: string): 'Y' | 'N' {
   return value;
 }
 
+export function validateLogicType(value: string): 'AND' | 'OR' {
+  if (value !== 'AND' && value !== 'OR') {
+    throw new Error('Value must be AND or OR');
+  }
+  return value;
+}
+
 export function registerInteractionCommands(program: Command): void {
   const interactionCmd = program.command('interaction');
   interactionCmd.description('Manage cross-cutting live interaction APIs');
@@ -207,6 +214,46 @@ export function registerInteractionCommands(program: Command): void {
   const invitePosterCmd = interactionCmd
     .command('invite-poster')
     .description('Manage invite poster interaction helpers');
+
+  const subscribeCmd = interactionCmd
+    .command('subscribe')
+    .description('Manage session interaction subscriptions');
+
+  subscribeCmd
+    .command('save')
+    .description('Save a session interaction subscription (create one, or update the one --subscribe-id names)')
+    .option('--room-id <id>', 'channel ID for a channel-level subscription; omit it for an account-level subscription that mounts on every channel')
+    .option('--subscribe-id <id>', 'subscription ID to update; a new subscription is created when omitted')
+    .requiredOption('--task-list <json>', 'task list JSON array (each item: type and the fields of that type, e.g. [{"type":"loginCount"}])', parseJsonArray)
+    .requiredOption('--user-done-callback <url>', 'callback URL (http or https) the server posts the results to')
+    .option('--all-done <Y|N>', 'whether every sub-task must complete before the task counts as done', validateYn)
+    .option('--payload <payload>', 'subscription payload string')
+    .option('--is-unlock <Y|N>', 'whether it is an unlock task', validateYn)
+    .option('--logic-type <type>', 'sub-task logic: AND or OR', validateLogicType)
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => withInteractionHandler((handler) => handler.saveInteractionSubscribe({
+      roomId: options.roomId,
+      subscribeId: options.subscribeId,
+      taskList: options.taskList,
+      userDoneCallback: options.userDoneCallback,
+      allDone: options.allDone,
+      payload: options.payload,
+      isUnlock: options.isUnlock,
+      logicType: options.logicType,
+      force: options.force,
+      output: options.output,
+    })));
+
+  subscribeCmd
+    .command('list')
+    .description('List session interaction subscriptions')
+    .option('--room-id <id>', 'channel ID: its channel-level subscriptions plus the account-level ones; omit it to list the account-level ones only')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => withInteractionHandler((handler) => handler.listInteractionSubscribes({
+      roomId: options.roomId,
+      output: options.output,
+    })));
 
   invitePosterCmd
     .command('create')
