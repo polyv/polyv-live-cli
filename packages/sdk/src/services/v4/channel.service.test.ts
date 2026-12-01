@@ -288,6 +288,30 @@ describe('V4ChannelService', () => {
       });
       expect(result.data.list).toEqual([]);
     });
+
+    it('gets running subscriptions with roomId and optional sessionId', async () => {
+      mockHttpClient.get.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { sessionId: 'sess-1', list: [] },
+      });
+
+      const result = await service.getRunningSessionInteractSubscribe({ roomId: '12345678' });
+      await service.getRunningSessionInteractSubscribe({ roomId: '12345678', sessionId: 'sess-1' });
+
+      expect(mockHttpClient.get).toHaveBeenNthCalledWith(1, '/live/v5/chat/redirect/channel/session_interact_subscribe/running', {
+        params: { roomId: '12345678' },
+      });
+      expect(mockHttpClient.get).toHaveBeenNthCalledWith(2, '/live/v5/chat/redirect/channel/session_interact_subscribe/running', {
+        params: { roomId: '12345678', sessionId: 'sess-1' },
+      });
+      expect(result.data.list).toEqual([]);
+    });
+
+    it('refuses an empty roomId when getting running subscriptions', async () => {
+      await expect(service.getRunningSessionInteractSubscribe({ roomId: '' })).rejects.toThrow();
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
   });
 
   // ============================================

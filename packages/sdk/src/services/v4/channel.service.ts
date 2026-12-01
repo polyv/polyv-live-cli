@@ -106,6 +106,8 @@ import type {
   SessionInteractSubscribeSaveResponse,
   ListSessionInteractSubscribeParams,
   ListSessionInteractSubscribeResponse,
+  GetRunningSessionInteractSubscribeParams,
+  GetRunningSessionInteractSubscribeResponse,
   InteractionEventDeleteParams,
   InviterCreateParams,
   DiskVideoScriptUploadParams,
@@ -1484,6 +1486,30 @@ export class V4ChannelService {
       { params }
     );
     return response as unknown as ListSessionInteractSubscribeResponse;
+  }
+
+  /**
+   * Get running session interaction subscriptions mounted on a channel session.
+   * `roomId` is required; omit `sessionId` to query the live session currently
+   * in progress.
+   *
+   * @param params - Query parameters
+   */
+  async getRunningSessionInteractSubscribe(
+    params: GetRunningSessionInteractSubscribeParams
+  ): Promise<GetRunningSessionInteractSubscribeResponse> {
+    this.validateRequiredString(params.roomId, 'roomId');
+
+    const queryParams: Record<string, string> = { roomId: params.roomId };
+    if (params.sessionId !== undefined && params.sessionId !== '') {
+      queryParams.sessionId = params.sessionId;
+    }
+
+    const response = await this.client.httpClient.get<GetRunningSessionInteractSubscribeResponse>(
+      '/live/v5/chat/redirect/channel/session_interact_subscribe/running',
+      { params: queryParams }
+    );
+    return response as unknown as GetRunningSessionInteractSubscribeResponse;
   }
 
   /**

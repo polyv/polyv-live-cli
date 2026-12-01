@@ -150,6 +150,14 @@ export class InteractionServiceSdk {
     }
   }
 
+  async getRunningInteractionSubscribes(params: Record<string, unknown>): Promise<any> {
+    try {
+      return await this.v4Channel.getRunningSessionInteractSubscribe(params as any);
+    } catch (error) {
+      throw this.wrapError(error, 'getRunningInteractionSubscribes');
+    }
+  }
+
   async createInvitePoster(params: Record<string, unknown>): Promise<any> {
     try {
       return await this.v4Channel.createInvitePoster(params as any);

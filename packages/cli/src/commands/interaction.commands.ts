@@ -255,6 +255,18 @@ export function registerInteractionCommands(program: Command): void {
       output: options.output,
     })));
 
+  subscribeCmd
+    .command('running')
+    .description('Get running session interaction subscriptions for a channel session')
+    .requiredOption('--room-id <id>', 'channel ID')
+    .option('--session-id <id>', 'session ID; defaults to the live session currently in progress when omitted')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => withInteractionHandler((handler) => handler.getRunningInteractionSubscribes({
+      roomId: options.roomId,
+      sessionId: options.sessionId,
+      output: options.output,
+    })));
+
   invitePosterCmd
     .command('create')
     .description('Create an invite poster inviter')

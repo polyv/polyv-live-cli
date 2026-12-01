@@ -41,6 +41,10 @@ help 描述：Manage cross-cutting live interaction APIs
 # 查询：带 --room-id 返回该频道的频道级订阅加账号级订阅（每条带 scope），不带只返回账号级
 <CLI> interaction subscribe list --room-id <频道ID> -o json
 <CLI> interaction subscribe list -o json
+
+# 查询进行中的监听：--room-id 必填，不带 --session-id 默认查当前上课场次
+<CLI> interaction subscribe running --room-id <频道ID> -o json
+<CLI> interaction subscribe running --room-id <频道ID> --session-id <场次ID> -o json
 ```
 
 - `--user-done-callback` 必填，须为 http 或 https 地址，服务端以 form-data 向它 POST 结果。

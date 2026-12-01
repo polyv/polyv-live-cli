@@ -1786,6 +1786,44 @@ export interface ListSessionInteractSubscribeResponse {
   data: { list: SessionInteractSubscribeItem[] };
 }
 
+/** Parameters for getting running session interaction subscriptions */
+export interface GetRunningSessionInteractSubscribeParams {
+  /** Channel ID (required) */
+  roomId: string;
+  /** Session ID; defaults to the live session currently in progress when omitted */
+  sessionId?: string;
+}
+
+/** One running session interaction subscription mounted on a session */
+export interface RunningSessionInteractSubscribeItem {
+  /** Subscription ID */
+  subscribeId: string;
+  /** Actual listen task IDs generated for this session */
+  listenTaskIds: string[];
+  /** Parent task ID when tasks are grouped */
+  parentTaskId?: string;
+  /** Session-scoped activity ID generated on mount (not a subscribeId) */
+  activityId?: string;
+  /** channel for a channel-level subscription, account for an account-level one */
+  scope: 'channel' | 'account' | string;
+  /** Account ID, returned when an account-level subscription mounted on this channel */
+  accountId?: string;
+  /** Session ID */
+  sessionId?: string;
+}
+
+/** Response of getting running session interaction subscriptions */
+export interface GetRunningSessionInteractSubscribeResponse {
+  code: number;
+  status: string;
+  message?: string;
+  /** Running subscriptions mounted on the session, empty list when none */
+  data: {
+    sessionId?: string;
+    list: RunningSessionInteractSubscribeItem[];
+  };
+}
+
 /**
  * Parameters for deleting interaction event
  */

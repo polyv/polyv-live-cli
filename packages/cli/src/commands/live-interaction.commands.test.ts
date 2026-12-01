@@ -49,6 +49,7 @@ describe('live interaction command registration', () => {
       findCommand(program, ['interaction', 'event', 'list']),
       findCommand(program, ['interaction', 'subscribe', 'save']),
       findCommand(program, ['interaction', 'subscribe', 'list']),
+      findCommand(program, ['interaction', 'subscribe', 'running']),
       findCommand(program, ['interaction', 'script', 'query']),
       findCommand(program, ['interaction', 'task-reward', 'list']),
       findCommand(program, ['interaction', 'task-reward', 'stats']),

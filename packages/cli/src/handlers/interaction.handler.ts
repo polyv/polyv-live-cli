@@ -171,6 +171,14 @@ export class InteractionHandler extends BaseHandler {
     }, 'interaction.subscribe.list');
   }
 
+  async getRunningInteractionSubscribes(options: Record<string, any>): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.validateRequiredOptions(options, ['roomId']);
+      const result = await this.service.getRunningInteractionSubscribes(this.toV4Params(options));
+      this.displayGenericResult(result, options.output);
+    }, 'interaction.subscribe.running');
+  }
+
   async createInvitePoster(options: Record<string, any>): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateRequiredOptions(options, ['channelId', 'openId', 'nickname']);
