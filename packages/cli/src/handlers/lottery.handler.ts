@@ -20,10 +20,13 @@ import {
   LotteryDownloadWinnersOptions,
   LotteryReceiveInfoOptions,
   LotteryCondition,
+  CreateLotteryActivityParams,
+  UpdateLotteryActivityParams,
 } from '../types/lottery';
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError } from '../utils/errors';
 import { apiParams, confirmWrite } from '../utils/api-command';
+import { lotteryRangeErrors, pickRangeParams } from '../utils/lottery-range';
 
 /**
  * Valid lottery condition types
@@ -64,12 +67,13 @@ export class LotteryHandler extends BaseHandler {
       this.validateCreateOptions(options);
 
       // Build params
-      const params: any = {
+      const params: CreateLotteryActivityParams = {
         channelId: options.channelId,
         activityName: options.name,
         lotteryCondition: options.type,
         amount: options.amount,
         prizeName: options.prizeName,
+        ...pickRangeParams(options),
       };
 
       // Add receive info if provided
@@ -182,13 +186,14 @@ export class LotteryHandler extends BaseHandler {
       this.validateUpdateOptions(options);
 
       // Build params
-      const params: any = {
+      const params: UpdateLotteryActivityParams = {
         channelId: options.channelId,
         id: options.id,
+        ...(options.name !== undefined ? { activityName: options.name } : {}),
+        ...(options.amount !== undefined ? { amount: options.amount } : {}),
+        ...(options.prizeName !== undefined ? { prizeName: options.prizeName } : {}),
+        ...pickRangeParams(options),
       };
-      if (options.name !== undefined) params.activityName = options.name;
-      if (options.amount !== undefined) params.amount = options.amount;
-      if (options.prizeName !== undefined) params.prizeName = options.prizeName;
 
       await confirmWrite(options.force, `Update lottery activity ${options.id} on channel ${options.channelId}?`);
 
@@ -550,6 +555,8 @@ export class LotteryHandler extends BaseHandler {
       errors.push('output must be either "table" or "json"');
     }
 
+    errors.push(...lotteryRangeErrors(options));
+
     if (errors.length > 0) {
       throw new PolyVValidationError(
         `Lottery create options validation failed: ${errors.join(', ')}`,
@@ -632,6 +639,8 @@ export class LotteryHandler extends BaseHandler {
     if (options.output && !['table', 'json'].includes(options.output)) {
       errors.push('output must be either "table" or "json"');
     }
+
+    errors.push(...lotteryRangeErrors(options));
 
     if (errors.length > 0) {
       throw new PolyVValidationError(
@@ -949,6 +958,9 @@ export class LotteryHandler extends BaseHandler {
       console.log(`Type: ${options.type}`);
       console.log(`Amount: ${options.amount}`);
       console.log(`Prize: ${options.prizeName}`);
+      if (options.lotteryRange !== undefined) {
+        console.log(`Range: ${options.lotteryRange}`);
+      }
     }
   }
 

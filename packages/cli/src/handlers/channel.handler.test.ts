@@ -95,7 +95,11 @@ describe('ChannelHandler', () => {
       setMaxViewer: jest.fn(),
       getSeminarRecordSetting: jest.fn(),
       updateSeminarRecordSetting: jest.fn(),
-      getEnrollRecord: jest.fn()
+      getEnrollRecord: jest.fn(),
+      getEnrollSetting: jest.fn(),
+      getBookingStats: jest.fn(),
+      listRecordFiles: jest.fn(),
+      listRecordFileOutlines: jest.fn()
     } as any;
 
     // Mock the ChannelService constructor
@@ -1029,6 +1033,33 @@ describe('ChannelHandler', () => {
       });
     });
 
+    it('should send the end-time reset inside basicSetting', async () => {
+      await channelHandler.updateChannel({ channelId: '3151318', resetEndTime: 'Y', output: 'table' });
+
+      expect(mockChannelService.updateChannel).toHaveBeenCalledWith({
+        channelId: '3151318',
+        basicSetting: { resetEndTime: 'Y' }
+      });
+    });
+
+    it('should send watch conditions next to the basic settings', async () => {
+      const authSettings = [
+        { rank: 1, enabled: 'Y', authType: 'external', externalKey: 'k', externalUri: 'https://example.com/auth', extTrialWatchEnabled: 'Y', extTrialWatchTime: 10, extTrialRedirectUrl: 'https://example.com/over' },
+      ];
+      await channelHandler.updateChannel({ channelId: '3151318', name: 'Renamed', authSettings, output: 'table' });
+
+      expect(mockChannelService.updateChannel).toHaveBeenCalledWith({
+        channelId: '3151318',
+        basicSetting: { name: 'Renamed' },
+        authSettings,
+      });
+    });
+
+    it('should refuse to clear and set the end time at once', async () => {
+      await expect(channelHandler.updateChannel({ channelId: '3151318', resetEndTime: 'Y', endTime: 1761201943000, output: 'table' }))
+        .rejects.toThrow('--reset-end-time Y clears the end time, so --end-time must be left out');
+    });
+
     describe('validation', () => {
       it('should throw validation error for missing channelId', async () => {
         const invalidOptions = {
@@ -1630,6 +1661,70 @@ describe('ChannelHandler', () => {
       await expect(channelHandler.getEnrollRecord({ channelId: '3151318', output: 'json' })).rejects.toThrow();
 
       expect(mockChannelService.getEnrollRecord).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('enrollment setting', () => {
+    it('should read the enrollment form of the channel', async () => {
+      mockChannelService.getEnrollSetting.mockResolvedValue({ enabled: 'N', auditEnabled: 'N', fields: [] });
+
+      await channelHandler.getEnrollSetting({ channelId: '3151318', output: 'json' });
+
+      expect(mockChannelService.getEnrollSetting).toHaveBeenCalledWith('3151318');
+    });
+
+    it('should refuse to call the service without a channel ID', async () => {
+      await expect(channelHandler.getEnrollSetting({ output: 'json' })).rejects.toThrow();
+
+      expect(mockChannelService.getEnrollSetting).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('booking stats', () => {
+    it('should read the booking counts of the channel', async () => {
+      mockChannelService.getBookingStats.mockResolvedValue({ total: 3, realCount: 1, virtualCount: 2 });
+
+      await channelHandler.getBookingStats({ channelId: '3151318', output: 'json' });
+
+      expect(mockChannelService.getBookingStats).toHaveBeenCalledWith('3151318');
+    });
+
+    it('should refuse to call the service without a channel ID', async () => {
+      await expect(channelHandler.getBookingStats({ output: 'json' })).rejects.toThrow();
+
+      expect(mockChannelService.getBookingStats).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('record files', () => {
+    it('should list the recordings of the channel with the page asked for', async () => {
+      mockChannelService.listRecordFiles.mockResolvedValue({ pageNumber: 2, pageSize: 5, totalItems: 0, contents: [] });
+
+      await channelHandler.listRecordFiles({ channelId: '3151318', page: 2, pageSize: 5, output: 'json' });
+
+      expect(mockChannelService.listRecordFiles).toHaveBeenCalledWith({ channelId: '3151318', page: 2, pageSize: 5 });
+    });
+
+    it('should refuse to call the service without a channel ID', async () => {
+      await expect(channelHandler.listRecordFiles({ output: 'json' })).rejects.toThrow();
+
+      expect(mockChannelService.listRecordFiles).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('record file outlines', () => {
+    it('should list the outline tasks of the channel, narrowed to a file when one is given', async () => {
+      mockChannelService.listRecordFileOutlines.mockResolvedValue({ pageNumber: 1, pageSize: 10, totalItems: 0, contents: [] });
+
+      await channelHandler.listRecordFileOutlines({ channelId: '3151318', fileId: 'f1', page: 1, pageSize: 10, output: 'json' });
+
+      expect(mockChannelService.listRecordFileOutlines).toHaveBeenCalledWith({ channelId: '3151318', fileId: 'f1', page: 1, pageSize: 10 });
+    });
+
+    it('should refuse to call the service without a channel ID', async () => {
+      await expect(channelHandler.listRecordFileOutlines({ output: 'json' })).rejects.toThrow();
+
+      expect(mockChannelService.listRecordFileOutlines).not.toHaveBeenCalled();
     });
   });
 

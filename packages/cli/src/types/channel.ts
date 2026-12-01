@@ -462,6 +462,8 @@ export interface BasicSetting {
   startTime?: number;
   /** Live end time (optional, 13-digit timestamp) */
   endTime?: number;
+  /** Clear the end time (optional, Y/N); with Y the end time must be left out */
+  resetEndTime?: 'Y' | 'N';
   /** Accumulated view count (optional, non-negative integer) */
   pageView?: number;
   /** Like count (optional, non-negative integer) */
@@ -486,8 +488,8 @@ export interface ChannelUpdateRequest {
   channelId: string;
   /** Basic settings (optional) */
   basicSetting?: BasicSetting;
-  /** Authentication settings (optional) */
-  authSettings?: AuthSettings[];
+  /** Watch conditions, one entry per rank, as the API's authSettings takes them (optional) */
+  authSettings?: Array<Record<string, unknown>>;
 }
 
 /**
@@ -510,6 +512,10 @@ export interface ChannelUpdateOptions {
   startTime?: number;
   /** End time (optional, timestamp) */
   endTime?: number;
+  /** Clear the end time (optional, Y/N); with Y the end time must be left out */
+  resetEndTime?: 'Y' | 'N';
+  /** Watch conditions as given to --auth-settings-json, one entry per rank (optional) */
+  authSettings?: Array<Record<string, unknown>>;
   /** Page view count (optional, non-negative integer) */
   pageView?: number;
   /** Likes count (optional, non-negative integer) */

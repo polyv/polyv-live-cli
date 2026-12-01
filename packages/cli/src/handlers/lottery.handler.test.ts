@@ -314,6 +314,144 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       );
     });
 
+    it('should create lottery for the viewers of given labels', async () => {
+      const options: LotteryCreateOptions = {
+        channelId: '3151318',
+        name: 'Label Lottery',
+        type: 'none',
+        amount: 3,
+        prizeName: 'Test Prize',
+        lotteryRange: 'userLabel',
+        userLabels: [1049, 1408],
+        force: true,
+        output: 'json',
+      };
+
+      mockLotteryService.createLotteryActivity.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { id: '20521' },
+      });
+
+      await lotteryHandler.createLottery(options);
+
+      expect(mockLotteryService.createLotteryActivity).toHaveBeenCalledWith({
+        channelId: '3151318',
+        activityName: 'Label Lottery',
+        lotteryCondition: 'none',
+        amount: 3,
+        prizeName: 'Test Prize',
+        lotteryRange: 'userLabel',
+        userLabels: [1049, 1408],
+      });
+    });
+
+    it('should create lottery that draws a set number of winners from each custom group', async () => {
+      const options: LotteryCreateOptions = {
+        channelId: '3151318',
+        name: 'Group Lottery',
+        type: 'none',
+        amount: 30,
+        prizeName: 'Test Prize',
+        lotteryRange: 'customGroup',
+        customGroupIds: [10001, 10002],
+        customGroupLotteryType: 'specified',
+        customGroupLotterySpecified: [
+          { customGroupId: 10001, amount: 10 },
+          { customGroupId: 10002, amount: 20 },
+        ],
+        force: true,
+        output: 'table',
+      };
+
+      mockLotteryService.createLotteryActivity.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { id: '20522' },
+      });
+
+      await lotteryHandler.createLottery(options);
+
+      expect(mockLotteryService.createLotteryActivity).toHaveBeenCalledWith(
+        expect.objectContaining({
+          lotteryRange: 'customGroup',
+          customGroupIds: [10001, 10002],
+          customGroupLotteryType: 'specified',
+          customGroupLotterySpecified: [
+            { customGroupId: 10001, amount: 10 },
+            { customGroupId: 10002, amount: 20 },
+          ],
+        })
+      );
+      expect(mockConsoleLog).toHaveBeenCalledWith('Range: customGroup');
+    });
+
+    it('should reject user labels without the userLabel range', async () => {
+      const options = {
+        channelId: '3151318',
+        name: 'Test Lottery',
+        type: 'none' as const,
+        amount: 3,
+        prizeName: 'Test Prize',
+        userLabels: [1049],
+        force: true,
+        output: 'table' as const,
+      };
+
+      await expect(lotteryHandler.createLottery(options)).rejects.toThrow(
+        '--user-labels is only valid with --lottery-range userLabel'
+      );
+      expect(mockLotteryService.createLotteryActivity).not.toHaveBeenCalled();
+    });
+
+    it('should require user labels with the userLabel range', async () => {
+      const options = {
+        channelId: '3151318',
+        name: 'Test Lottery',
+        type: 'none' as const,
+        amount: 3,
+        prizeName: 'Test Prize',
+        lotteryRange: 'userLabel' as const,
+        force: true,
+        output: 'table' as const,
+      };
+
+      await expect(lotteryHandler.createLottery(options)).rejects.toThrow(
+        '--user-labels is required with --lottery-range userLabel'
+      );
+    });
+
+    it('should require a specified draw to name every custom group exactly once', async () => {
+      const base = {
+        channelId: '3151318',
+        name: 'Group Lottery',
+        type: 'none' as const,
+        amount: 30,
+        prizeName: 'Test Prize',
+        lotteryRange: 'customGroup' as const,
+        customGroupIds: [10001, 10002],
+        force: true,
+        output: 'table' as const,
+      };
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        customGroupLotteryType: 'specified',
+        customGroupLotterySpecified: [{ customGroupId: 10001, amount: 10 }],
+      })).rejects.toThrow('--custom-group-lottery-specified must name every ID of --custom-group-ids exactly once');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        customGroupLotteryType: 'specified',
+      })).rejects.toThrow('--custom-group-lottery-specified is required with --custom-group-lottery-type specified');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        customGroupLotteryType: 'random',
+        customGroupLotteryAmount: 5,
+      })).rejects.toThrow('--custom-group-lottery-amount is only valid with --custom-group-lottery-type average');
+    });
+
     it('11.5-UNIT-008: should validate channelId is required', async () => {
       const options = {
         channelId: '',
@@ -722,6 +860,40 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
           prizeName: 'Updated Prize',
         })
       );
+    });
+
+    it('should change who may enter an activity', async () => {
+      const options: LotteryUpdateOptions = {
+        channelId: '3151318',
+        id: '20521',
+        lotteryRange: 'all',
+        force: true,
+        output: 'table',
+      };
+
+      mockLotteryService.updateLotteryActivity.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await lotteryHandler.updateLottery(options);
+
+      expect(mockLotteryService.updateLotteryActivity).toHaveBeenCalledWith({
+        channelId: '3151318',
+        id: '20521',
+        lotteryRange: 'all',
+      });
+    });
+
+    it('should reject a new label range without labels', async () => {
+      await expect(lotteryHandler.updateLottery({
+        channelId: '3151318',
+        id: '20521',
+        lotteryRange: 'userLabel',
+        force: true,
+      })).rejects.toThrow('--user-labels is required with --lottery-range userLabel');
+      expect(mockLotteryService.updateLotteryActivity).not.toHaveBeenCalled();
     });
 
     it('11.5-UNIT-027: should validate id is required', async () => {

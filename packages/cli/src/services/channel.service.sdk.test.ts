@@ -636,6 +636,19 @@ describe('ChannelServiceSdk', () => {
       expect(result.success).toBe(true);
     });
 
+    it('should hand authSettings and the end-time reset to the SDK', async () => {
+      mockSdkClient.channel.updateChannel.mockResolvedValueOnce({});
+      const authSettings = [{ rank: 1, enabled: 'Y', authType: 'external', extTrialWatchEnabled: 'Y' }];
+
+      await service.updateChannel({ channelId: '3151318', basicSetting: { resetEndTime: 'Y' }, authSettings });
+
+      expect(mockSdkClient.channel.updateChannel).toHaveBeenCalledWith(
+        '3151318',
+        { resetEndTime: 'Y' },
+        authSettings
+      );
+    });
+
     it('should map basicSetting fields correctly', async () => {
       mockSdkClient.channel.updateChannel.mockResolvedValueOnce({});
 

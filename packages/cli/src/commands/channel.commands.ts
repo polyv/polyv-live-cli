@@ -445,6 +445,8 @@ Note:
     .option('--max-viewers <number>', 'maximum number of viewers', parseInteger)
     .option('--start-time <timestamp>', 'live start time (timestamp)', parseInteger)
     .option('--end-time <timestamp>', 'live end time (timestamp)', parseInteger)
+    .option('--reset-end-time <Y|N>', 'clear the end time (Y) or keep it (N); leave --end-time out with Y', validateYnFlag)
+    .option('--auth-settings-json <json>', 'watch conditions as a JSON array, one entry per rank, in the field names of the API\'s authSettings (e.g. external authorization with a trial: [{"rank":1,"enabled":"Y","authType":"external","externalKey":"...","externalUri":"https://...","extTrialWatchEnabled":"Y","extTrialWatchTime":10,"extTrialRedirectUrl":"https://..."}])', parseJsonArray)
     .option('--page-views <number>', 'page view count', parseInteger)
     .option('--likes <number>', 'likes count', parseInteger)
     .option('--cover-img <url>', 'live room icon URL (not player cover image)')
@@ -469,6 +471,10 @@ Note:
           maxViewers: options.maxViewers,
           startTime: options.startTime,
           endTime: options.endTime,
+          resetEndTime: options.resetEndTime,
+          ...(options.authSettingsJson !== undefined
+            ? { authSettings: options.authSettingsJson as Array<Record<string, unknown>> }
+            : {}),
           pageView: options.pageViews,
           likes: options.likes,
           coverImg: options.coverImg,
@@ -493,6 +499,8 @@ Examples:
   $ polyv-live-cli channel update --channelId 3151318 --password "newpass123" --max-viewers 1000
   $ polyv-live-cli channel update --channelId 3151318 --description "Updated description" --output json
   $ polyv-live-cli channel update --channelId 3151318 --cover-img "https://example.com/cover.jpg"
+  $ polyv-live-cli channel update --channelId 3151318 --reset-end-time Y
+  $ polyv-live-cli channel update --channelId 3151318 --auth-settings-json '[{"rank":1,"enabled":"Y","authType":"external","externalKey":"key","externalUri":"https://example.com/auth","extTrialWatchEnabled":"Y","extTrialWatchTime":10,"extTrialRedirectUrl":"https://example.com/over"}]'
 
 Required Parameter:
   --channelId     Channel ID to update (required)
@@ -505,6 +513,10 @@ Update Parameters (at least one required):
   --max-viewers   Maximum number of viewers (positive integer)
   --start-time    Live start time (13-digit timestamp)
   --end-time      Live end time (13-digit timestamp)
+  --reset-end-time  Clear the end time (Y) instead of setting one
+  --auth-settings-json  Watch conditions in the API's own field names; a rank
+                  whose authType is external may carry extTrialWatchEnabled,
+                  extTrialWatchTime, extTrialWatchEndTime and extTrialRedirectUrl
   --page-views    Page view count (non-negative integer)
   --likes         Likes count (non-negative integer)
   --cover-img     Live room icon URL (not the live cover)
@@ -908,19 +920,14 @@ Scope:
     .option('--channel-passwd <password>', 'channel password')
     .option('--start-time <timestamp>', 'start timestamp', parseInteger)
     .option('--end-time <timestamp>', 'end timestamp', parseInteger)
+    .option('--reset-end-time <Y|N>', 'clear the end time (Y) or keep it (N); leave --end-time out with Y', validateYnFlag)
+    .option('--h5-low-latency-flv-enabled <Y|N>', 'low latency switch of the mobile H5 watch page', validateYnFlag)
     .option('--splash-img <url>', 'live cover image URL (直播封面; shown on guide page)')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
-        ensureAtLeastOneOption(options, [
-          'name',
-          'publisher',
-          'channelPasswd',
-          'startTime',
-          'endTime',
-          'splashImg',
-        ]);
+        validateUpdateSettingOptions(options);
         await runChannelApiWriteCommand(
           options,
           `Update V4 channel ${options.channelId}?`,
@@ -936,6 +943,8 @@ Scope:
 Examples:
   $ polyv-live-cli channel update-setting --channel-id 3151318 --name "New Name"
   $ polyv-live-cli channel update-setting --channel-id 3151318 --splash-img "https://example.com/splash.jpg"
+  $ polyv-live-cli channel update-setting --channel-id 3151318 --end-time 1761201943000
+  $ polyv-live-cli channel update-setting --channel-id 3151318 --reset-end-time Y
 
 Note:
   Maps to POST /live/v4/channel/update (修改频道设置).
@@ -1307,6 +1316,30 @@ Note:
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.updateBookingSetting(options)));
+  bookingCmd.command('stats')
+    .description('Get the booking counts of a channel (total, real and virtual; cached for a minute)')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.getBookingStats(options)));
+
+  const recordFileCmd = channelCmd.command('record-file').description('Read the recordings a channel keeps in its temporary storage');
+  recordFileCmd.command('list')
+    .description('List the recordings of a channel page by page')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('--page <page>', 'page number, 1-based', parseInteger)
+    .option('--page-size <size>', 'items per page (1-1000)', parseInteger)
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.listRecordFiles(options)));
+
+  const outlineCmd = recordFileCmd.command('outline').description('Read the outlines (AI summaries) made for those recordings');
+  outlineCmd.command('list')
+    .description('List the outline tasks of a channel, or of one recording with --file-id')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('--file-id <id>', 'temporary file ID; without it the tasks of the whole channel are listed')
+    .option('--page <page>', 'page number, 1-based', parseInteger)
+    .option('--page-size <size>', 'items per page (1-1000)', parseInteger)
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.listRecordFileOutlines(options)));
 
   const seminarRecordCmd = channelCmd.command('seminar-record').description('Read and change the seminar recording of a channel');
   seminarRecordCmd.command('get')
@@ -1330,6 +1363,13 @@ Note:
     .requiredOption('--viewer-id <id>', 'viewer ID the enrolling party sent')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.getEnrollRecord(options)));
+
+  channelCmd.command('enroll-setting').description('Read the enrollment-for-watching configuration of a channel')
+    .command('get')
+    .description('Get the enrollment switches and form fields of a channel')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.getEnrollSetting(options)));
 
   const pptRecordCmd = channelCmd.command('ppt-record').description('Manage PPT record remake tasks and settings');
   const pptRecordSettingCmd = pptRecordCmd.command('setting').description('Manage PPT record setting');
@@ -1631,6 +1671,29 @@ function ensureAtLeastOneOption(options: Record<string, unknown>, fields: string
   const hasValue = fields.some((field) => options[field] !== undefined && options[field] !== null && options[field] !== '');
   if (!hasValue) {
     throw new Error(`At least one update option is required: ${fields.join(', ')}`);
+  }
+}
+
+const UPDATE_SETTING_OPTIONS = [
+  'name',
+  'publisher',
+  'channelPasswd',
+  'startTime',
+  'endTime',
+  'resetEndTime',
+  'h5LowLatencyFlvEnabled',
+  'splashImg',
+];
+
+/**
+ * Checks the options of `channel update-setting`: at least one setting, and a
+ * reset of the end time without a new end time (the API rejects both together)
+ * @param options The command options
+ */
+export function validateUpdateSettingOptions(options: Record<string, unknown>): void {
+  ensureAtLeastOneOption(options, UPDATE_SETTING_OPTIONS);
+  if (options['resetEndTime'] === 'Y' && options['endTime'] !== undefined) {
+    throw new Error('--reset-end-time Y clears the end time, so --end-time must be left out');
   }
 }
 

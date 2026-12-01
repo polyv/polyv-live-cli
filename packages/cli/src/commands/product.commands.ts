@@ -175,9 +175,9 @@ export function validateProductSortType(value: string): 10 | 20 | 50 {
   return parsed as 10 | 20 | 50;
 }
 
-export function validatePushCardType(value: string): 'smallCard' | 'bigCard' {
-  if (value !== 'smallCard' && value !== 'bigCard') {
-    throw new Error('Push card type must be smallCard or bigCard');
+export function validatePushCardType(value: string): 'smallCard' | 'bigCard' | 'bottomCard' {
+  if (value !== 'smallCard' && value !== 'bigCard' && value !== 'bottomCard') {
+    throw new Error('Push card type must be smallCard, bigCard or bottomCard');
   }
   return value;
 }
@@ -711,7 +711,7 @@ Note:
     .description('Push a channel product to viewers')
     .requiredOption('-c, --channel-id <channelId>', 'channel ID')
     .requiredOption('-p, --product-id <productId>', 'product ID', parseInteger)
-    .option('--push-card-type <type>', 'push card type: smallCard | bigCard', validatePushCardType)
+    .option('--push-card-type <type>', 'push card type: smallCard | bigCard | bottomCard', validatePushCardType)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => withProductHandler(program, handler => handler.pushChannelProduct(options)));

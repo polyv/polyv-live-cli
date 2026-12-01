@@ -212,6 +212,12 @@ import type {
   BookingSetting,
   UpdateBookingSettingParams,
   EnrollRecord,
+  EnrollSetting,
+  BookingStats,
+  RecordFileListParams,
+  RecordFileListResponse,
+  RecordFileOutlineListParams,
+  RecordFileOutlineListResponse,
   InviteListParams,
   InviteListResponse,
   DistributeStatisticExactParams,
@@ -2428,6 +2434,77 @@ export class V4ChannelService {
       { params: { channelId, viewerId } }
     );
     return response as unknown as EnrollRecord;
+  }
+
+  /**
+   * Query the enrollment-for-watching configuration of a channel: its switches
+   * and the form fields. `enabled` is N, not an error, when the channel does not enroll.
+   */
+  async getEnrollSetting(channelId: string): Promise<EnrollSetting> {
+    this.validateChannelId(channelId);
+
+    const response = await this.client.httpClient.get<EnrollSetting>(
+      '/live/v4/channel/enroll/setting/get',
+      { params: { channelId } }
+    );
+    return response as unknown as EnrollSetting;
+  }
+
+  /**
+   * Query the booking counts of a channel: total, real and virtual. The API
+   * caches the result for a minute per channel.
+   */
+  async getBookingStats(channelId: string): Promise<BookingStats> {
+    this.validateChannelId(channelId);
+
+    const response = await this.client.httpClient.get<BookingStats>(
+      '/live/v4/channel/booking/stats',
+      { params: { channelId } }
+    );
+    return response as unknown as BookingStats;
+  }
+
+  /**
+   * List the recordings a channel keeps in its temporary storage, page by page.
+   * `page` is accepted as an alias of `pageNumber`.
+   */
+  async listRecordFiles(params: RecordFileListParams): Promise<RecordFileListResponse> {
+    const { channelId, page, ...query } = params;
+    this.validateChannelId(channelId);
+    this.validateOptionalPaginationParams(params);
+
+    const response = await this.client.httpClient.get<RecordFileListResponse>(
+      '/live/v4/channel/record-file/list',
+      { params: { channelId, pageNumber: query.pageNumber ?? page, pageSize: query.pageSize } }
+    );
+    return response as unknown as RecordFileListResponse;
+  }
+
+  /**
+   * List the outline (AI summary) tasks that were created for a channel's
+   * temporary recordings, or for one recording when fileId is given. Only
+   * reads what exists; it does not start an outline.
+   */
+  async listRecordFileOutlines(params: RecordFileOutlineListParams): Promise<RecordFileOutlineListResponse> {
+    const { channelId, page, fileId, ...query } = params;
+    this.validateChannelId(channelId);
+    if (fileId !== undefined && !fileId) {
+      throw PolyVValidationError.required('fileId');
+    }
+    this.validateOptionalPaginationParams(params);
+
+    const response = await this.client.httpClient.get<RecordFileOutlineListResponse>(
+      '/live/v4/channel/record-file/subtitle/outline/list',
+      {
+        params: {
+          channelId,
+          ...(fileId !== undefined ? { fileId } : {}),
+          pageNumber: query.pageNumber ?? page,
+          pageSize: query.pageSize,
+        },
+      }
+    );
+    return response as unknown as RecordFileOutlineListResponse;
   }
 
   /**

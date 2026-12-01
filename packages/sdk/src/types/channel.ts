@@ -246,6 +246,14 @@ export interface AuthSetting {
   externalUri?: string;
   /** 外部授权 - 跳转地址 */
   externalRedirectUri?: string;
+  /** 外部授权 - 试看开关 Y/N；修改时必须同时传 authType=external */
+  extTrialWatchEnabled?: YNFlag;
+  /** 外部授权 - 试看时长（分钟），试看开启时必填且大于 0 */
+  extTrialWatchTime?: number;
+  /** 外部授权 - 试看有效截止时间 yyyy-MM-dd HH:mm，不传为永久有效 */
+  extTrialWatchEndTime?: string;
+  /** 外部授权 - 试看耗尽后的跳转地址，http 或 https，试看开启时必填 */
+  extTrialRedirectUrl?: string;
   /** 自定义授权 - SecretKey */
   customKey?: string;
   /** 自定义授权 - 自定义URL */
@@ -296,6 +304,8 @@ export interface UpdateChannelRequest {
   logoOpacity?: number;
   /** Logo position */
   logoPosition?: string;
+  /** Clear the end time, Y or N; with Y endTime must be left out */
+  resetEndTime?: YNFlag;
 }
 
 // ============================================
@@ -2991,8 +3001,8 @@ export interface ShelfChannelProductParams extends ProductIdParams {
 }
 
 export interface PushChannelProductParams extends ProductIdParams {
-  /** Push card type */
-  pushCardType?: 'smallCard' | 'bigCard';
+  /** Push card type: smallCard, bigCard or bottomCard */
+  pushCardType?: 'smallCard' | 'bigCard' | 'bottomCard';
 }
 
 export interface SortChannelProductOrderParams extends ProductIdParams {

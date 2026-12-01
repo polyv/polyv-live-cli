@@ -197,6 +197,10 @@ export interface UpdateChannelParams {
   startTime?: number;
   /** End time */
   endTime?: number;
+  /** Clear the end time, Y or N; with Y the endTime must be left out */
+  resetEndTime?: YNFlag;
+  /** Low latency switch of the mobile H5 watch page, Y or N */
+  h5LowLatencyFlvEnabled?: YNFlag;
   /** Cover image URL (not documented by v4 update API; server may ignore it - prefer v3 updateChannel) */
   coverImg?: string;
   /** Live cover image URL (直播封面, shown on guide page; API doc labels it 引导页图片) */
@@ -1208,11 +1212,13 @@ export interface LotteryActivity {
   /** Prize name */
   prizeName: string;
   hiddenWinnerAmount?: YNFlag;
-  lotteryRange?: 'all' | 'customGroup' | string;
+  lotteryRange?: 'all' | 'notWinning' | 'customGroup' | 'userLabel' | string;
   customGroup?: Array<Record<string, unknown>>;
   customGroupIds?: Array<string | number>;
-  customGroupLotteryType?: 'average' | 'random' | string;
+  customGroupLotteryType?: 'average' | 'random' | 'specified' | string;
   customGroupLotteryAmount?: number | null;
+  customGroupLotterySpecified?: LotteryCustomGroupSpecified[] | null;
+  userLabels?: number[];
   hiddenAttendeeNumber?: YNFlag;
   repeatWinEnabled?: YNFlag;
   receiveEnabled?: YNFlag;
@@ -1258,10 +1264,14 @@ export interface LotteryActivityCreateParams {
   /** Prize name */
   prizeName: string;
   hiddenWinnerAmount?: YNFlag;
-  lotteryRange?: 'all' | 'customGroup' | string;
+  lotteryRange?: 'all' | 'notWinning' | 'customGroup' | 'userLabel' | string;
   customGroupIds?: Array<string | number>;
-  customGroupLotteryType?: 'average' | 'random' | string;
+  customGroupLotteryType?: 'average' | 'random' | 'specified' | string;
   customGroupLotteryAmount?: number;
+  /** Winners per group, required when customGroupLotteryType is `specified`; one entry for every ID in customGroupIds */
+  customGroupLotterySpecified?: LotteryCustomGroupSpecified[];
+/** Numeric user label IDs, valid when lotteryRange is `userLabel` (up to 10) */
+  userLabels?: number[];
   hiddenAttendeeNumber?: YNFlag;
   repeatWinEnabled?: YNFlag;
   receiveEnabled?: YNFlag;
@@ -1348,10 +1358,14 @@ export interface LotteryActivityUpdateParams {
   /** Prize name */
   prizeName: string;
   hiddenWinnerAmount?: YNFlag;
-  lotteryRange?: 'all' | 'customGroup' | string;
+  lotteryRange?: 'all' | 'notWinning' | 'customGroup' | 'userLabel' | string;
   customGroupIds?: Array<string | number>;
-  customGroupLotteryType?: 'average' | 'random' | string;
+  customGroupLotteryType?: 'average' | 'random' | 'specified' | string;
   customGroupLotteryAmount?: number;
+  /** Winners per group, required when customGroupLotteryType is `specified`; one entry for every ID in customGroupIds */
+  customGroupLotterySpecified?: LotteryCustomGroupSpecified[];
+/** Numeric user label IDs, valid when lotteryRange is `userLabel` (up to 10) */
+  userLabels?: number[];
   hiddenAttendeeNumber?: YNFlag;
   repeatWinEnabled?: YNFlag;
   receiveEnabled?: YNFlag;
@@ -2967,6 +2981,110 @@ export interface BookingSetting {
 }
 
 /**
+ * Booking counts of a channel. The API caches them for a minute.
+ */
+export interface BookingStats {
+  /** Bookings in total: real and virtual */
+  total: number;
+  /** Real bookings, without the virtual ones */
+  realCount: number;
+  /** Virtual bookings */
+  virtualCount: number;
+}
+
+/**
+ * One recording kept in a channel's temporary storage.
+ */
+export interface RecordFileItem {
+  /** Temporary file ID */
+  fileId: string;
+  channelId: number;
+  name: string;
+  /** Recording start, yyyyMMddHHmmss */
+  startTime: string;
+  /** Recording end, yyyyMMddHHmmss */
+  endTime: string;
+  /** Video length in seconds */
+  duration: number;
+  /** File size in bytes */
+  filesize: number;
+  /** Address of the raw recording */
+  fileUrl?: string;
+  /** MP4 play address; empty until generated */
+  mp4?: string;
+  /** M3U8 play address; empty until generated */
+  m3u8?: string;
+  channelSessionId?: string;
+  /** Session the file was recorded in; a clipped or merged file may differ from channelSessionId */
+  originSessionId?: string;
+  /** Where the file comes from: manual, complete, part, merge, clip, smart-clip, material */
+  origin: 'manual' | 'complete' | 'part' | 'merge' | 'clip' | 'smart-clip' | 'material' | string;
+  /** Whether the file is kept for good */
+  permanentStorage: YNFlag;
+  /** Days a temporary file stays available, by the account's current retention setting */
+  daysLeft?: number;
+  watchUrl?: string;
+  /** First frame of the video; empty for some files */
+  firstImage?: string;
+}
+
+/**
+ * Parameters for listing the temporary recordings of a channel.
+ */
+export interface RecordFileListParams extends V4PaginationParams {
+  channelId: string | number;
+}
+
+/**
+ * One page of temporary recordings.
+ */
+export interface RecordFileListResponse {
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+  totalItems: number;
+  contents: RecordFileItem[];
+}
+
+/**
+ * The outline (AI summary) task of one temporary recording. The outline and
+ * the questions are JSON documents at the addresses given here; the caller
+ * fetches them.
+ */
+export interface RecordFileOutlineItem {
+  /** Temporary file ID, the same ID as the record file list */
+  fileId: string;
+  /** Task state: init, srt_processing (subtitles), outline_processing, audit, success, fail */
+  status: 'init' | 'srt_processing' | 'outline_processing' | 'audit' | 'success' | 'fail' | string;
+  /** Address of the outline JSON; empty until the task succeeds */
+  outlineUrl?: string;
+  /** Address of the questions JSON; empty when there is none */
+  questionUrl?: string;
+  /** Why the task failed; empty unless status is fail */
+  failReason?: string;
+}
+
+/**
+ * Parameters for listing the outline tasks of a channel.
+ */
+export interface RecordFileOutlineListParams extends V4PaginationParams {
+  channelId: string | number;
+  /** One temporary file ID; without it the channel's tasks are listed */
+  fileId?: string;
+}
+
+/**
+ * One page of outline tasks.
+ */
+export interface RecordFileOutlineListResponse {
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+  totalItems: number;
+  contents: RecordFileOutlineItem[];
+}
+
+/**
  * Enrollment and audit status of one viewer of a channel.
  */
 export interface EnrollRecord {
@@ -2978,6 +3096,58 @@ export interface EnrollRecord {
   hasEnroll: YNFlag;
   /** Audit status: `W` pending, `P` passed, `F` rejected; empty when the viewer has not enrolled */
   auditStatus: 'W' | 'P' | 'F' | '';
+}
+
+/**
+ * One field of a channel's enrollment form.
+ */
+export interface EnrollSettingField {
+  /** Field ID; an enrollment sends the field's content under this key */
+  id: number;
+  /** Field label (the question) */
+  name: string;
+  /** Display order; larger comes first */
+  rank: number;
+  /** Input hint */
+  tips?: string;
+  /** Whether the field is required */
+  required: YNFlag;
+  /** Field type: mobile, name, text, radio, checkbox, email, area, upload, tips, privacy */
+  type: 'mobile' | 'name' | 'text' | 'radio' | 'checkbox' | 'email' | 'area' | 'upload' | 'tips' | 'privacy' | string;
+  /** Options as a JSON array string; set for radio and checkbox only */
+  options?: string;
+  /** SMS verification switch; applies to the PolyV watch page only */
+  smsCheck?: YNFlag;
+  /** Verification method when type is mobile: mobile or email */
+  authType?: 'mobile' | 'email' | null;
+  /** Whether the area code is shown */
+  showAreaCodeEnabled?: YNFlag;
+  /** Whether the field feeds the chat nickname; PolyV watch page only */
+  chatNicknameEnabled?: YNFlag;
+}
+
+/**
+ * The enrollment-for-watching configuration of a channel, as the console shows it.
+ */
+export interface EnrollSetting {
+  /** Channel enrollment switch */
+  enabled: YNFlag;
+  /** Enrollment audit switch */
+  auditEnabled: YNFlag;
+  /** SMS reminder switch of the enrollment */
+  smsRemindEnabled: YNFlag;
+  /** SMS switch of the channel's enrollment */
+  smsEnabled: YNFlag;
+  /** Form title */
+  title?: string;
+  /** Text of the enrollment entry */
+  entranceText?: string;
+  /** Banner image of the form; empty when none is set */
+  banner?: string | null;
+  /** When the form is filled: beforeEnter on entering the live room, beforeChat before interacting */
+  fillTime?: 'beforeEnter' | 'beforeChat' | string;
+  /** Form fields in display order */
+  fields?: EnrollSettingField[];
 }
 
 /**
@@ -3273,6 +3443,14 @@ export interface LotteryReceiveInfo {
   field: string;
   tips: string;
   required?: boolean;
+}
+
+/** Winners drawn from one custom viewer group when customGroupLotteryType is `specified` */
+export interface LotteryCustomGroupSpecified {
+  /** Custom group ID; must be one of customGroupIds */
+  customGroupId: number | string;
+  /** Winners drawn from this group, 1-10000 */
+  amount: number;
 }
 
 export interface LotteryPrizeInfo {

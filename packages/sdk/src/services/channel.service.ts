@@ -15,6 +15,7 @@ import type {
   CreateChannelRequest,
   CreateChannelV4Request,
   CreateChannelV4Response,
+  AuthSetting,
   UpdateChannelRequest,
   UpdateWatchConditionRequest,
   ChannelApiTokenResponse,
@@ -700,6 +701,7 @@ export class ChannelService {
    *
    * @param channelId - The channel ID to update
    * @param request - Partial update parameters
+   * @param authSettings - Watch conditions to set in the same call; each entry is one rank
    * @returns Updated channel details
    * @throws PolyVValidationError if request parameters are invalid
    *
@@ -713,7 +715,8 @@ export class ChannelService {
    */
   async updateChannel(
     channelId: string,
-    request: UpdateChannelRequest
+    request: UpdateChannelRequest,
+    authSettings?: AuthSetting[]
   ): Promise<ChannelDetail> {
     // Validate channelId
     if (!channelId || channelId.trim() === '') {
@@ -723,9 +726,12 @@ export class ChannelService {
     // The API expects the request body to be wrapped in basicSetting
     // Endpoint: /live/v3/channel/basic/update
     // channelId is passed as a query parameter (signing parameter)
-    const body = {
+    const body: Record<string, unknown> = {
       basicSetting: request,
     };
+    if (authSettings !== undefined) {
+      body.authSettings = authSettings;
+    }
 
     // Note: The response interceptor extracts data.data from the API response
     await this.client.httpClient.post(
@@ -6076,13 +6082,14 @@ export class ChannelService {
     if (
       params.pushCardType !== undefined &&
       params.pushCardType !== 'smallCard' &&
-      params.pushCardType !== 'bigCard'
+      params.pushCardType !== 'bigCard' &&
+      params.pushCardType !== 'bottomCard'
     ) {
       throw new PolyVValidationError(
-        'pushCardType must be smallCard or bigCard',
+        'pushCardType must be smallCard, bigCard or bottomCard',
         'pushCardType',
         params.pushCardType,
-        { allowedValues: ['smallCard', 'bigCard'] }
+        { allowedValues: ['smallCard', 'bigCard', 'bottomCard'] }
       );
     }
 

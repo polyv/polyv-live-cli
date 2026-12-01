@@ -546,4 +546,161 @@ describe('V4ChannelService', () => {
       expect(mockHttpClient.get).not.toHaveBeenCalled();
     });
   });
+
+  // ============================================
+  // getEnrollSetting Tests
+  // ============================================
+
+  describe('getEnrollSetting', () => {
+    it('reads the enrollment form of the channel', async () => {
+      const setting = {
+        enabled: 'Y',
+        auditEnabled: 'N',
+        smsRemindEnabled: 'N',
+        smsEnabled: 'N',
+        title: '填表报名',
+        entranceText: '报名观看',
+        banner: null,
+        fillTime: 'beforeEnter',
+        fields: [{ id: 4085178, name: '手机号码', rank: 0, tips: '请填写手机号码', required: 'Y', type: 'mobile', options: '[]', authType: 'mobile' }],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(setting);
+
+      const result = await service.getEnrollSetting('12345678');
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/enroll/setting/get',
+        { params: { channelId: '12345678' } }
+      );
+      expect(result).toEqual(setting);
+    });
+
+    it('rejects an empty channel ID before it calls the API', async () => {
+      await expect(service.getEnrollSetting('')).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
+
+  // ============================================
+  // getBookingStats Tests
+  // ============================================
+
+  describe('getBookingStats', () => {
+    it('reads the booking counts of the channel', async () => {
+      const stats = { total: 1280, realCount: 280, virtualCount: 1000 };
+      mockHttpClient.get.mockResolvedValueOnce(stats);
+
+      const result = await service.getBookingStats('12345678');
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/booking/stats',
+        { params: { channelId: '12345678' } }
+      );
+      expect(result).toEqual(stats);
+    });
+
+    it('rejects an empty channel ID before it calls the API', async () => {
+      await expect(service.getBookingStats('')).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
+
+  // ============================================
+  // listRecordFiles Tests
+  // ============================================
+
+  describe('listRecordFiles', () => {
+    const page = {
+      pageNumber: 1,
+      pageSize: 10,
+      totalPages: 1,
+      totalItems: 1,
+      contents: [
+        { fileId: 'f1', channelId: 12345678, name: '直播录制文件', startTime: '20260724074050', endTime: '20260724142655', duration: 24465, filesize: 0, origin: 'complete', permanentStorage: 'N', daysLeft: 53 },
+      ],
+    };
+
+    it('lists the recordings of the channel', async () => {
+      mockHttpClient.get.mockResolvedValueOnce(page);
+
+      const result = await service.listRecordFiles({ channelId: '12345678' });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/record-file/list',
+        { params: { channelId: '12345678', pageNumber: undefined, pageSize: undefined } }
+      );
+      expect(result).toEqual(page);
+    });
+
+    it('sends page as pageNumber and keeps the page size', async () => {
+      mockHttpClient.get.mockResolvedValueOnce(page);
+
+      await service.listRecordFiles({ channelId: '12345678', page: 2, pageSize: 5 });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/record-file/list',
+        { params: { channelId: '12345678', pageNumber: 2, pageSize: 5 } }
+      );
+    });
+
+    it('rejects a page number below 1 before it calls the API', async () => {
+      await expect(service.listRecordFiles({ channelId: '12345678', page: 0 })).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
+
+  // ============================================
+  // listRecordFileOutlines Tests
+  // ============================================
+
+  describe('listRecordFileOutlines', () => {
+    const page = {
+      pageNumber: 1,
+      pageSize: 10,
+      totalPages: 1,
+      totalItems: 2,
+      contents: [
+        { fileId: 'f1', status: 'success', outlineUrl: 'https://example.com/outline.json', questionUrl: 'https://example.com/questions.json', failReason: '' },
+        { fileId: 'f2', status: 'fail', outlineUrl: '', questionUrl: '', failReason: '字幕为空' },
+      ],
+    };
+
+    it('lists the outline tasks of the channel without sending a file ID', async () => {
+      mockHttpClient.get.mockResolvedValueOnce(page);
+
+      const result = await service.listRecordFileOutlines({ channelId: '12345678', page: 2, pageSize: 5 });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/record-file/subtitle/outline/list',
+        { params: { channelId: '12345678', pageNumber: 2, pageSize: 5 } }
+      );
+      expect(result).toEqual(page);
+    });
+
+    it('narrows the list to one file when a file ID is given', async () => {
+      mockHttpClient.get.mockResolvedValueOnce(page);
+
+      await service.listRecordFileOutlines({ channelId: '12345678', fileId: 'f1' });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/record-file/subtitle/outline/list',
+        { params: { channelId: '12345678', fileId: 'f1', pageNumber: undefined, pageSize: undefined } }
+      );
+    });
+
+    it('rejects an empty file ID before it calls the API', async () => {
+      await expect(service.listRecordFileOutlines({ channelId: '12345678', fileId: '' })).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+
+    it('rejects an empty channel ID before it calls the API', async () => {
+      await expect(service.listRecordFileOutlines({ channelId: '' })).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
 });

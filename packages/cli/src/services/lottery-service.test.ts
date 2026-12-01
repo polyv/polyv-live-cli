@@ -382,6 +382,72 @@ describe('LotteryServiceSdk', () => {
         })
       );
     });
+
+    it('should keep the labels and the per-group counts of the activity it updates', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Label Lottery',
+        lotteryCondition: 'none',
+        amount: 30,
+        prizeName: 'Prize',
+        lotteryRange: 'customGroup',
+        customGroupIds: [10001, 10002],
+        customGroupLotteryType: 'specified',
+        customGroupLotterySpecified: [
+          { customGroupId: 10001, amount: 10 },
+          { customGroupId: 10002, amount: 20 },
+        ],
+        userLabels: [1049, 1408],
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await lotteryService.updateLotteryActivity({
+        channelId: '3151318',
+        id: '20521',
+        activityName: 'Renamed',
+      });
+
+      expect(mockV4ChannelService.lotteryActivityUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          activityName: 'Renamed',
+          lotteryRange: 'customGroup',
+          customGroupLotterySpecified: [
+            { customGroupId: 10001, amount: 10 },
+            { customGroupId: 10002, amount: 20 },
+          ],
+          userLabels: [1049, 1408],
+        })
+      );
+    });
+
+    it('should replace the range as a whole instead of keeping the fields of the old one', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Label Lottery',
+        lotteryCondition: 'none',
+        amount: 3,
+        prizeName: 'Prize',
+        lotteryRange: 'userLabel',
+        userLabels: [1049, 1408],
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await lotteryService.updateLotteryActivity({
+        channelId: '3151318',
+        id: '20521',
+        lotteryRange: 'notWinning',
+      });
+
+      const sent = mockV4ChannelService.lotteryActivityUpdate.mock.calls[0][0];
+      expect(sent).toEqual(expect.objectContaining({ lotteryRange: 'notWinning' }));
+      expect(sent).not.toHaveProperty('userLabels');
+    });
   });
 
   // ============================================================

@@ -581,7 +581,7 @@ export class ProductHandler extends BaseHandler {
     }, 'product.sort');
   }
 
-  async pushChannelProduct(options: { channelId: string; productId: number; pushCardType?: 'smallCard' | 'bigCard'; force?: boolean; output?: OutputFormat }): Promise<void> {
+  async pushChannelProduct(options: { channelId: string; productId: number; pushCardType?: 'smallCard' | 'bigCard' | 'bottomCard'; force?: boolean; output?: OutputFormat }): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId', 'productId']);
       await confirmWrite(options.force, `Push product ${options.productId} to viewers?`);
