@@ -884,6 +884,10 @@ export type {
   WatchLogItem,
   GetWatchLogListResponse,
   ViewerLevelItem,
+  PackageResourceCloudLive,
+  PackageResourceCloudVod,
+  PackageResourceAccretionItem,
+  PackageResourceInfo,
 } from './v4-user.js';
 
 // V4 User types - Common

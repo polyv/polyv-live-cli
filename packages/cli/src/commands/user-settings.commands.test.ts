@@ -226,4 +226,23 @@ describe('user settings commands', () => {
     restoreConsole();
     restoreExit();
   });
+
+  it('dispatches user package-resource get with output format', async () => {
+    const restoreConsole = suppressConsole();
+    const restoreExit = mockProcessExit();
+    const MockHandler = require('../handlers/user-settings.handler').UserSettingsHandler;
+    const mockHandler = { getPackageResource: jest.fn().mockResolvedValue(undefined) };
+    MockHandler.mockImplementation(() => mockHandler);
+    mockAuthSuccess(authAdapter as jest.Mocked<typeof authAdapter>, configManager as jest.Mocked<typeof configManager>);
+
+    registerUserCommands(program);
+    await program.parseAsync(['node', 'test', 'user', 'package-resource', 'get', '--output', 'json']);
+
+    expect(mockHandler.getPackageResource).toHaveBeenCalledWith(expect.objectContaining({
+      output: 'json',
+    }));
+
+    restoreConsole();
+    restoreExit();
+  });
 });

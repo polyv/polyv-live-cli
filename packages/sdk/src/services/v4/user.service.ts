@@ -130,6 +130,7 @@ import type {
   GlobalChannelSettings,
   UpdateGlobalChannelSettingsParams,
   ViewerLevelItem,
+  PackageResourceInfo,
 } from '../../types/v4-user.js';
 import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 
@@ -2193,5 +2194,15 @@ export class V4UserService {
       '/live/v4/user/viewer-level/get'
     );
     return response as unknown as ViewerLevelItem[];
+  }
+
+  /**
+   * Get account live/VOD package and value-added resource info.
+   */
+  async getPackageResource(): Promise<PackageResourceInfo> {
+    const response = await this.client.httpClient.get<PackageResourceInfo>(
+      '/live/v4/user/package-resource/get'
+    );
+    return response as unknown as PackageResourceInfo;
   }
 }

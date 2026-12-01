@@ -139,4 +139,8 @@ export class UserSettingsServiceSdk {
   getViewerLevels() {
     return this.client.v4User.getViewerLevels();
   }
+
+  getPackageResource() {
+    return this.client.v4User.getPackageResource();
+  }
 }

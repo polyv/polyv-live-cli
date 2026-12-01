@@ -1734,4 +1734,22 @@ describe('V4UserService', () => {
       expect(result).toEqual(levels);
     });
   });
+
+  describe('getPackageResource', () => {
+    it('[P0] should get account package and resource info', async () => {
+      const info = {
+        resourcePointSettlement: 'Y',
+        balance: 100,
+        products: {
+          cloudLive: { name: '企业直播专业版', billingPlan: 'duration', availableResource: 1200 },
+        },
+      };
+      mockHttpClient.get.mockResolvedValueOnce(info);
+
+      const result = await service.getPackageResource();
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith('/live/v4/user/package-resource/get');
+      expect(result).toEqual(info);
+    });
+  });
 });
