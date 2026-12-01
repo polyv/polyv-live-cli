@@ -13,7 +13,8 @@ import {
   validateProductType,
   validateProductStatus,
   validateLinkType,
-  validatePrice
+  validatePrice,
+  validatePushCardType
 } from './product.commands';
 import { authAdapter } from '../config/auth-adapter';
 import { configManager } from '../config/manager';
@@ -391,6 +392,18 @@ describe('Product Commands', () => {
       expect(() => validateProductStatus('active')).toThrow(
         'Product status must be 1 (上架) or 2 (下架)'
       );
+    });
+  });
+
+  describe('validatePushCardType', () => {
+    it('should accept the three documented card types', () => {
+      expect(validatePushCardType('smallCard')).toBe('smallCard');
+      expect(validatePushCardType('bigCard')).toBe('bigCard');
+      expect(validatePushCardType('bottomCard')).toBe('bottomCard');
+    });
+
+    it('should reject another card type', () => {
+      expect(() => validatePushCardType('topCard')).toThrow('Push card type must be smallCard, bigCard or bottomCard');
     });
   });
 

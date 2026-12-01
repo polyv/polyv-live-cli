@@ -3001,8 +3001,8 @@ export interface ShelfChannelProductParams extends ProductIdParams {
 }
 
 export interface PushChannelProductParams extends ProductIdParams {
-  /** Push card type */
-  pushCardType?: 'smallCard' | 'bigCard';
+  /** Push card type: smallCard, bigCard or bottomCard */
+  pushCardType?: 'smallCard' | 'bigCard' | 'bottomCard';
 }
 
 export interface SortChannelProductOrderParams extends ProductIdParams {

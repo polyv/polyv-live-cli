@@ -6082,13 +6082,14 @@ export class ChannelService {
     if (
       params.pushCardType !== undefined &&
       params.pushCardType !== 'smallCard' &&
-      params.pushCardType !== 'bigCard'
+      params.pushCardType !== 'bigCard' &&
+      params.pushCardType !== 'bottomCard'
     ) {
       throw new PolyVValidationError(
-        'pushCardType must be smallCard or bigCard',
+        'pushCardType must be smallCard, bigCard or bottomCard',
         'pushCardType',
         params.pushCardType,
-        { allowedValues: ['smallCard', 'bigCard'] }
+        { allowedValues: ['smallCard', 'bigCard', 'bottomCard'] }
       );
     }
 

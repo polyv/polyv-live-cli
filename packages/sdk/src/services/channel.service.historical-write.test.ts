@@ -265,6 +265,21 @@ describe('ChannelService historical write APIs', () => {
     );
   });
 
+  it('pushes a product with the bottom card and refuses an unknown card type', async () => {
+    mockHttpClient.post.mockResolvedValue('success');
+
+    await service.pushChannelProduct({ channelId: '123456', productId: 2, pushCardType: 'bottomCard' });
+
+    expect(mockHttpClient.post).toHaveBeenCalledWith(
+      '/live/v3/channel/product/push-product',
+      null,
+      { params: { channelId: '123456', productId: 2, pushCardType: 'bottomCard' } }
+    );
+    await expect(
+      service.pushChannelProduct({ channelId: '123456', productId: 2, pushCardType: 'topCard' as never })
+    ).rejects.toThrow('pushCardType must be smallCard, bigCard or bottomCard');
+  });
+
   it('calls disk video, token, questionnaire, danmu, follow, and stream endpoints', async () => {
     mockHttpClient.post.mockResolvedValue('success');
 
