@@ -80,7 +80,10 @@ describe('ChatServiceSdk', () => {
         sendCustomMessage: jest.fn(),
         sendCustomMessageEncode: jest.fn(),
         getRobotSetting: jest.fn(),
-        updateRobotListSetting: jest.fn()
+        updateRobotListSetting: jest.fn(),
+        getSessionSpeakSummary: jest.fn(),
+        getSessionSpeakTimes: jest.fn(),
+        getDisplayOnlineUserCount: jest.fn()
       },
       v4Robot: {
         getRobotStats: jest.fn(),
@@ -514,6 +517,38 @@ describe('ChatServiceSdk', () => {
         userIds: ['user-1'],
         payload: 'hello'
       });
+    });
+  });
+
+  describe('getSessionSpeakSummary', () => {
+    it('asks the SDK for the room, and for the session when one is given', async () => {
+      mockClient.v4Chat.getSessionSpeakSummary.mockResolvedValue({ uv: 0, pv: 0 });
+
+      await chatService.getSessionSpeakSummary({ roomId: '3151318', sessionId: 's-1' });
+      await chatService.getSessionSpeakSummary({ roomId: '3151318' });
+
+      expect(mockClient.v4Chat.getSessionSpeakSummary).toHaveBeenNthCalledWith(1, { roomId: '3151318', sessionId: 's-1' });
+      expect(mockClient.v4Chat.getSessionSpeakSummary).toHaveBeenNthCalledWith(2, { roomId: '3151318' });
+    });
+  });
+
+  describe('getSessionSpeakTimes', () => {
+    it('asks the SDK for the channel and the session', async () => {
+      mockClient.v4Chat.getSessionSpeakTimes.mockResolvedValue({ channelId: 3151318, sessionId: 's-1', speakTimes: 0 });
+
+      await chatService.getSessionSpeakTimes({ channelId: '3151318', sessionId: 's-1' });
+
+      expect(mockClient.v4Chat.getSessionSpeakTimes).toHaveBeenCalledWith({ channelId: '3151318', sessionId: 's-1' });
+    });
+  });
+
+  describe('getDisplayOnlineUserCount', () => {
+    it('asks the SDK for the channel display online user count', async () => {
+      mockClient.v4Chat.getDisplayOnlineUserCount.mockResolvedValue({ displayCount: 0, dummyCount: 0, realCount: 0 });
+
+      await chatService.getDisplayOnlineUserCount({ roomId: '3151318' });
+
+      expect(mockClient.v4Chat.getDisplayOnlineUserCount).toHaveBeenCalledWith({ roomId: '3151318' });
     });
   });
 });

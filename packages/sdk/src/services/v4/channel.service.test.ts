@@ -209,10 +209,139 @@ describe('V4ChannelService', () => {
       expect(result).toEqual(mockResponse);
     });
 
+    it('sends the pseudo-live source and the playback settings in the body', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ sessionId: 'session123' });
+
+      await service.sessionCreate({
+        channelId: '12345678',
+        name: 'Session 1',
+        planStartTime: 1761201943000,
+        planEndTime: 1761201953000,
+        streamType: 'realDiskVideo',
+        videoPoolId: 'v0123456789',
+        videoSource: 'VideoPool',
+        playbackEnabled: 'Y',
+        playbackOrigin: 'vod',
+        playbackVideoId: 'v0123456789'
+      });
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/session/new/create',
+        expect.objectContaining({
+          streamType: 'realDiskVideo',
+          videoPoolId: 'v0123456789',
+          videoSource: 'VideoPool',
+          playbackEnabled: 'Y',
+          playbackOrigin: 'vod',
+          playbackVideoId: 'v0123456789'
+        }),
+        { params: { channelId: '12345678' } }
+      );
+    });
+
     it('[P1] should throw error when channelId is empty', async () => {
       await expect(
         service.sessionCreate({ channelId: '', name: 'Test' })
       ).rejects.toThrow('channelId is required');
+    });
+  });
+
+  // ============================================
+  // sessionInteractSubscribe Tests
+  // ============================================
+
+  describe('sessionInteractSubscribe', () => {
+    it('posts the subscription as the body', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ code: 200, status: 'success', data: { subscribeId: 'sub-1' } });
+      const subscription = { roomId: '12345678', taskList: [{ type: 'loginCount' }], userDoneCallback: 'https://example.com/callback' };
+
+      const result = await service.sessionInteractSubscribeSave(subscription);
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v5/chat/redirect/channel/session_interact_subscribe/save',
+        subscription
+      );
+      expect(result.data.subscribeId).toBe('sub-1');
+    });
+
+    it('refuses an empty task list and an empty callback', async () => {
+      await expect(
+        service.sessionInteractSubscribeSave({ taskList: [], userDoneCallback: 'https://example.com/callback' })
+      ).rejects.toThrow('taskList must hold at least one task');
+      await expect(
+        service.sessionInteractSubscribeSave({ taskList: [{ type: 'loginCount' }], userDoneCallback: '' })
+      ).rejects.toThrow();
+      expect(mockHttpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('lists with the room as a query parameter, or without one for the account level', async () => {
+      mockHttpClient.get.mockResolvedValue({ code: 200, status: 'success', data: { list: [] } });
+
+      const result = await service.listSessionInteractSubscribe({ roomId: '12345678' });
+      await service.listSessionInteractSubscribe();
+
+      expect(mockHttpClient.get).toHaveBeenNthCalledWith(1, '/live/v5/chat/redirect/channel/session_interact_subscribe/list', {
+        params: { roomId: '12345678' },
+      });
+      expect(mockHttpClient.get).toHaveBeenNthCalledWith(2, '/live/v5/chat/redirect/channel/session_interact_subscribe/list', {
+        params: {},
+      });
+      expect(result.data.list).toEqual([]);
+    });
+
+    it('gets running subscriptions with roomId and optional sessionId', async () => {
+      mockHttpClient.get.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { sessionId: 'sess-1', list: [] },
+      });
+
+      const result = await service.getRunningSessionInteractSubscribe({ roomId: '12345678' });
+      await service.getRunningSessionInteractSubscribe({ roomId: '12345678', sessionId: 'sess-1' });
+
+      expect(mockHttpClient.get).toHaveBeenNthCalledWith(1, '/live/v5/chat/redirect/channel/session_interact_subscribe/running', {
+        params: { roomId: '12345678' },
+      });
+      expect(mockHttpClient.get).toHaveBeenNthCalledWith(2, '/live/v5/chat/redirect/channel/session_interact_subscribe/running', {
+        params: { roomId: '12345678', sessionId: 'sess-1' },
+      });
+      expect(result.data.list).toEqual([]);
+    });
+
+    it('refuses an empty roomId when getting running subscriptions', async () => {
+      await expect(service.getRunningSessionInteractSubscribe({ roomId: '' })).rejects.toThrow();
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+
+    it('removes channel-level or account-level subscriptions', async () => {
+      mockHttpClient.post.mockResolvedValue({ code: 200, status: 'success', data: '' });
+
+      await service.sessionInteractSubscribeRemove({ roomId: '12345678', subscribeIds: ['sub-1'] });
+      await service.sessionInteractSubscribeRemove({ subscribeIds: ['sub-2', 'sub-3'] });
+
+      expect(mockHttpClient.post).toHaveBeenNthCalledWith(
+        1,
+        '/live/v5/chat/redirect/channel/session_interact_subscribe/remove',
+        { roomId: '12345678', subscribeIds: ['sub-1'] }
+      );
+      expect(mockHttpClient.post).toHaveBeenNthCalledWith(
+        2,
+        '/live/v5/chat/redirect/channel/session_interact_subscribe/remove',
+        { subscribeIds: ['sub-2', 'sub-3'] }
+      );
+    });
+
+    it('refuses empty subscribeIds or blank roomId when removing subscriptions', async () => {
+      await expect(service.sessionInteractSubscribeRemove({ subscribeIds: [] })).rejects.toThrow(
+        'subscribeIds must hold at least one non-empty subscription ID'
+      );
+      await expect(service.sessionInteractSubscribeRemove({ subscribeIds: [' '] })).rejects.toThrow(
+        'subscribeIds must hold at least one non-empty subscription ID'
+      );
+      await expect(service.sessionInteractSubscribeRemove({ roomId: ' ', subscribeIds: ['sub-1'] })).rejects.toThrow(
+        'roomId must not be empty when provided'
+      );
+      expect(mockHttpClient.post).not.toHaveBeenCalled();
     });
   });
 

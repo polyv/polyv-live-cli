@@ -202,6 +202,19 @@ describe('ChannelServiceSdk', () => {
       });
     });
 
+    it('should send the series live switch as it is', async () => {
+      mockSdkClient.v4Channel.create.mockResolvedValue({ channelId: '3151322' });
+
+      await service.createChannel({ ...validRequest, newSessionEnabled: 'Y' });
+
+      expect(mockSdkClient.v4Channel.create).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt',
+        newSessionEnabled: 'Y',
+      });
+    });
+
     it('should throw PolyVValidationError for empty name', async () => {
       const invalidRequest = { ...validRequest, name: '' };
 

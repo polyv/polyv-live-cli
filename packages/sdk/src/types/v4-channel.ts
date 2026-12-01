@@ -71,6 +71,8 @@ export interface CreateChannelParams {
   smallClassSizeLimit?: 1 | 6 | 12;
   /** Small-class recording switch, only for the smallclass scene (default N) */
   isRecord?: YNFlag;
+  /** 系列直播开关，Y：系列直播，N：普通直播 (default N) */
+  newSessionEnabled?: YNFlag;
   /** Settings applied while the channel is created */
   createSetting?: CreateChannelSettingParams;
   /** Pure RTC enabled */
@@ -346,6 +348,8 @@ export interface ChannelDetailInfo extends ChannelBasicInfo {
   userCategory: ChannelCategory;
   /** Auth settings */
   authSettings: ChannelAuthSetting[];
+  /** 系列直播开关，Y：系列直播，N：普通直播 */
+  newSessionEnabled?: YNFlag;
 }
 
 /**
@@ -765,6 +769,22 @@ export interface SessionInfo {
   watchUrl?: string;
   /** User ID */
   userId?: string;
+  /** Session playback switch */
+  playbackEnabled?: YNFlag;
+  /** Session playback configuration */
+  playbackConfig?: SessionPlaybackConfig;
+}
+
+/**
+ * Session playback configuration, as the session endpoints return it
+ */
+export interface SessionPlaybackConfig {
+  /** Playback switch */
+  playbackEnabled?: YNFlag;
+  /** Playback source: `record`, `material` or `vod` */
+  playbackOrigin?: string;
+  /** Playback video ID, when the source is `material` or `vod` */
+  videoId?: string | null;
 }
 
 /**
@@ -803,6 +823,18 @@ export interface CreateSessionParams {
   planEndTime?: number;
   /** Splash image */
   splashImg?: string;
+  /** Stream type: `client` for an ordinary live stream, `realDiskVideo` for a pseudo-live stream */
+  streamType?: 'client' | 'realDiskVideo';
+  /** Pseudo-live video ID: a material ID, or a VOD video ID when `videoSource` is `VideoPool`; required for `realDiskVideo` */
+  videoPoolId?: string;
+  /** Pseudo-live video source: `Material` (material library) or `VideoPool` (VOD), case-sensitive; `Material` when omitted */
+  videoSource?: 'Material' | 'VideoPool';
+  /** Session playback switch; it follows the channel playback switch when omitted */
+  playbackEnabled?: YNFlag;
+  /** Session playback source: `record`, `material` or `vod`; `record` when omitted */
+  playbackOrigin?: 'record' | 'material' | 'vod';
+  /** Session playback video ID: required for `material` and `vod`, a material ID for `material`, a VOD video ID for `vod` */
+  playbackVideoId?: string;
 }
 
 /**
@@ -1232,7 +1264,7 @@ export interface LotteryActivity {
   inviteNum?: number | null;
   duration?: number | null;
   comment?: string | null;
-  acceptType?: 'form' | 'link' | 'qrCode' | string | null;
+  acceptType?: 'none' | 'form' | 'link' | 'qrCode' | string | null;
   formInfo?: LotteryReceiveInfo[] | null;
   prizeUrl?: string | null;
   qrCode?: string | null;
@@ -1285,7 +1317,7 @@ export interface LotteryActivityCreateParams {
   inviteNum?: number;
   duration?: number;
   comment?: string;
-  acceptType?: 'form' | 'link' | 'qrCode' | string;
+  acceptType?: 'none' | 'form' | 'link' | 'qrCode' | string;
   formInfo?: LotteryReceiveInfo[];
   prizeUrl?: string;
   qrCode?: string;
@@ -1379,7 +1411,7 @@ export interface LotteryActivityUpdateParams {
   inviteNum?: number;
   duration?: number;
   comment?: string;
-  acceptType?: 'form' | 'link' | 'qrCode' | string;
+  acceptType?: 'none' | 'form' | 'link' | 'qrCode' | string;
   formInfo?: LotteryReceiveInfo[];
   prizeUrl?: string;
   qrCode?: string;
@@ -1657,6 +1689,155 @@ export interface InteractionEventSaveResponse {
       data: unknown;
     };
   }>;
+}
+
+/**
+ * One task of a session interaction subscription. The fields that matter
+ * depend on `type`; the docs list them per type
+ */
+export interface SessionInteractSubscribeTask {
+  /** Task type: onlineTime, signCount, likesCount, speakCount, customCount, loginDays, loginCount, loginPv, loginList, parent or taskEndTimeOnline */
+  type: string;
+  /** Only viewers carrying these user tag IDs are counted */
+  userTags?: string[];
+  /** Task payload, up to 500 characters; the server adds the subscribeId when it mounts the task */
+  payload?: string;
+  /** AND or OR, only for a `parent` task */
+  logicType?: 'AND' | 'OR';
+  /** Sub-tasks, required for a `parent` task */
+  taskList?: SessionInteractSubscribeTask[];
+  /** Online time in milliseconds, required for `onlineTime` */
+  onlineTime?: number;
+  /** Check-in count, required for `signCount` */
+  signCount?: number;
+  /** Speak count, required for `speakCount` */
+  speakCount?: number;
+  /** Speak content to match, optional for `speakCount`, up to 200 characters */
+  speakContent?: string;
+  /** Custom event count, required for `customCount` */
+  customCount?: number;
+  /** Custom event type, required for `customCount` */
+  eventType?: string;
+  /** Login days, required for `loginDays` */
+  loginDays?: number;
+  /** Minimum online time per day in milliseconds (1-86400000), required for `loginDays` */
+  minOnlineTimePerDay?: number;
+  /** Likes count, required for `likesCount` */
+  likesCount?: number;
+}
+
+/** Parameters for saving a session interaction subscription */
+export interface SessionInteractSubscribeSaveParams {
+  /** Channel ID: a channel-level subscription that mounts when this channel goes live. Omit for an account-level subscription */
+  roomId?: string;
+  /** Subscription ID to update; a new subscription is created when omitted */
+  subscribeId?: string;
+  /** Task list, at most 100 entries */
+  taskList: SessionInteractSubscribeTask[];
+  /** Callback URL (http or https) the server posts the results to */
+  userDoneCallback: string;
+  /** Whether all sub-tasks must complete before the task counts as done */
+  allDone?: YNFlag;
+  /** Subscription payload, up to 500 characters */
+  payload?: string;
+  /** Whether it is an unlock task */
+  isUnlock?: YNFlag;
+  /** AND or OR for the top-level task list */
+  logicType?: 'AND' | 'OR';
+}
+
+/** Response of saving a session interaction subscription */
+export interface SessionInteractSubscribeSaveResponse {
+  code: number;
+  status: string;
+  message?: string;
+  /** Holds the subscription ID; the current session is not being listened to yet */
+  data: { subscribeId: string };
+}
+
+/** Parameters for listing session interaction subscriptions */
+export interface ListSessionInteractSubscribeParams {
+  /** Channel ID: returns the channel-level subscriptions of this channel plus the account-level ones. Omit to return the account-level ones only */
+  roomId?: string;
+}
+
+/** One session interaction subscription */
+export interface SessionInteractSubscribeItem {
+  /** Subscription ID */
+  subscribeId: string;
+  /** channel for a channel-level subscription, account for an account-level one */
+  scope: 'channel' | 'account' | string;
+  /** Callback URL */
+  userDoneCallback?: string;
+  /** Task list template */
+  taskList?: SessionInteractSubscribeTask[];
+  allDone?: YNFlag;
+  payload?: string;
+  isUnlock?: YNFlag;
+  logicType?: 'AND' | 'OR' | string;
+}
+
+/** Response of listing session interaction subscriptions */
+export interface ListSessionInteractSubscribeResponse {
+  code: number;
+  status: string;
+  message?: string;
+  /** The saved subscriptions, an empty array when there are none */
+  data: { list: SessionInteractSubscribeItem[] };
+}
+
+/** Parameters for getting running session interaction subscriptions */
+export interface GetRunningSessionInteractSubscribeParams {
+  /** Channel ID (required) */
+  roomId: string;
+  /** Session ID; defaults to the live session currently in progress when omitted */
+  sessionId?: string;
+}
+
+/** One running session interaction subscription mounted on a session */
+export interface RunningSessionInteractSubscribeItem {
+  /** Subscription ID */
+  subscribeId: string;
+  /** Actual listen task IDs generated for this session */
+  listenTaskIds: string[];
+  /** Parent task ID when tasks are grouped */
+  parentTaskId?: string;
+  /** Session-scoped activity ID generated on mount (not a subscribeId) */
+  activityId?: string;
+  /** channel for a channel-level subscription, account for an account-level one */
+  scope: 'channel' | 'account' | string;
+  /** Account ID, returned when an account-level subscription mounted on this channel */
+  accountId?: string;
+  /** Session ID */
+  sessionId?: string;
+}
+
+/** Response of getting running session interaction subscriptions */
+export interface GetRunningSessionInteractSubscribeResponse {
+  code: number;
+  status: string;
+  message?: string;
+  /** Running subscriptions mounted on the session, empty list when none */
+  data: {
+    sessionId?: string;
+    list: RunningSessionInteractSubscribeItem[];
+  };
+}
+
+/** Parameters for removing session interaction subscriptions */
+export interface SessionInteractSubscribeRemoveParams {
+  /** Channel ID to remove channel-level subscriptions; omit to remove account-level subscriptions. Empty string is invalid */
+  roomId?: string;
+  /** Subscription IDs to remove (at least one non-empty ID) */
+  subscribeIds: string[];
+}
+
+/** Response of removing session interaction subscriptions */
+export interface SessionInteractSubscribeRemoveResponse {
+  code: number;
+  status: string;
+  message?: string;
+  data: string;
 }
 
 /**

@@ -63,6 +63,10 @@ export interface SessionDisplayItem {
   userId?: string;
   splashImg?: string;
   splashLargeImg?: string;
+  /** Session playback switch, when the API returns it */
+  playbackEnabled?: 'Y' | 'N';
+  /** Session playback configuration, when the API returns it */
+  playbackConfig?: { playbackEnabled?: 'Y' | 'N'; playbackOrigin?: string; videoId?: string | null };
 }
 
 /**

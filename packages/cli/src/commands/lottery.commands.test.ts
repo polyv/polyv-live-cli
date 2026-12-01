@@ -9,6 +9,7 @@ import {
   registerLotteryCommands,
   validateOutputFormat,
   validateLotteryRange,
+  validateLotteryAcceptType,
   validateCustomGroupLotteryType,
   parseCustomGroupSpecified,
 } from './lottery.commands';
@@ -160,6 +161,10 @@ describe('Lottery Commands', () => {
         '--custom-group-lottery-type',
         '--custom-group-lottery-amount',
         '--custom-group-lottery-specified',
+        '--accept-type',
+        '--prize-url',
+        '--qr-code',
+        '--qr-code-tips',
       ]));
     });
   });
@@ -171,6 +176,14 @@ describe('Lottery Commands', () => {
       expect(validateLotteryRange('customGroup')).toBe('customGroup');
       expect(validateLotteryRange('userLabel')).toBe('userLabel');
       expect(() => validateLotteryRange('everyone')).toThrow('Lottery range must be one of: all, notWinning, customGroup, userLabel');
+    });
+
+    it('should accept the four claim steps and reject another', () => {
+      expect(validateLotteryAcceptType('none')).toBe('none');
+      expect(validateLotteryAcceptType('form')).toBe('form');
+      expect(validateLotteryAcceptType('link')).toBe('link');
+      expect(validateLotteryAcceptType('qrCode')).toBe('qrCode');
+      expect(() => validateLotteryAcceptType('cash')).toThrow('Accept type must be one of: none, form, link, qrCode');
     });
 
     it('should accept the three draw types and reject another', () => {

@@ -403,6 +403,29 @@ describe('ChannelService', () => {
       expect(result).toBe(newChannelId)
     })
 
+    it('should copy channel with the start and end time in the format of the docs', async () => {
+      const newChannelId = 999999
+      mockAxiosInstance.post.mockResolvedValueOnce(newChannelId)
+
+      const result = await channelService.copyChannel('ch123456', {
+        startTime: '2026-12-01 18:00:00',
+        endTime: '2026-12-02 12:00:00'
+      })
+
+      expect(mockAxiosInstance.post).toHaveBeenCalledWith(
+        '/live/v3/channel/basic/copy',
+        null,
+        {
+          params: {
+            channelId: 'ch123456',
+            startTime: '2026-12-01 18:00:00',
+            endTime: '2026-12-02 12:00:00'
+          }
+        }
+      )
+      expect(result).toBe(newChannelId)
+    })
+
     it('should throw PolyVValidationError if channelId is empty', async () => {
       await expect(channelService.copyChannel('')).rejects.toThrow(PolyVValidationError)
     })

@@ -9,7 +9,7 @@ import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
 import { logError } from '../utils/errors';
 import { AuthConfig } from '../types/auth';
-import { parseJsonArray, parseTimestamp } from '../utils/api-command';
+import { parseJsonArray, parseStringList, parseTimestamp } from '../utils/api-command';
 
 export function validateOutputFormat(value: string): 'table' | 'json' {
   if (!['table', 'json'].includes(value)) {
@@ -29,6 +29,13 @@ export function parsePositiveInteger(value: string): number {
 export function validateYn(value: string): 'Y' | 'N' {
   if (value !== 'Y' && value !== 'N') {
     throw new Error('Value must be Y or N');
+  }
+  return value;
+}
+
+export function validateLogicType(value: string): 'AND' | 'OR' {
+  if (value !== 'AND' && value !== 'OR') {
+    throw new Error('Value must be AND or OR');
   }
   return value;
 }
@@ -207,6 +214,72 @@ export function registerInteractionCommands(program: Command): void {
   const invitePosterCmd = interactionCmd
     .command('invite-poster')
     .description('Manage invite poster interaction helpers');
+
+  const subscribeCmd = interactionCmd
+    .command('subscribe')
+    .description('Manage session interaction subscriptions');
+
+  subscribeCmd
+    .command('save')
+    .description('Save a session interaction subscription (create one, or update the one --subscribe-id names)')
+    .option('--room-id <id>', 'channel ID for a channel-level subscription; omit it for an account-level subscription that mounts on every channel')
+    .option('--subscribe-id <id>', 'subscription ID to update; a new subscription is created when omitted')
+    .requiredOption('--task-list <json>', 'task list JSON array (each item: type and the fields of that type, e.g. [{"type":"loginCount"}])', parseJsonArray)
+    .requiredOption('--user-done-callback <url>', 'callback URL (http or https) the server posts the results to')
+    .option('--all-done <Y|N>', 'whether every sub-task must complete before the task counts as done', validateYn)
+    .option('--payload <payload>', 'subscription payload string')
+    .option('--is-unlock <Y|N>', 'whether it is an unlock task', validateYn)
+    .option('--logic-type <type>', 'sub-task logic: AND or OR', validateLogicType)
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => withInteractionHandler((handler) => handler.saveInteractionSubscribe({
+      roomId: options.roomId,
+      subscribeId: options.subscribeId,
+      taskList: options.taskList,
+      userDoneCallback: options.userDoneCallback,
+      allDone: options.allDone,
+      payload: options.payload,
+      isUnlock: options.isUnlock,
+      logicType: options.logicType,
+      force: options.force,
+      output: options.output,
+    })));
+
+  subscribeCmd
+    .command('list')
+    .description('List session interaction subscriptions')
+    .option('--room-id <id>', 'channel ID: its channel-level subscriptions plus the account-level ones; omit it to list the account-level ones only')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => withInteractionHandler((handler) => handler.listInteractionSubscribes({
+      roomId: options.roomId,
+      output: options.output,
+    })));
+
+  subscribeCmd
+    .command('running')
+    .description('Get running session interaction subscriptions for a channel session')
+    .requiredOption('--room-id <id>', 'channel ID')
+    .option('--session-id <id>', 'session ID; defaults to the live session currently in progress when omitted')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => withInteractionHandler((handler) => handler.getRunningInteractionSubscribes({
+      roomId: options.roomId,
+      sessionId: options.sessionId,
+      output: options.output,
+    })));
+
+  subscribeCmd
+    .command('remove')
+    .description('Remove session interaction subscriptions by ID')
+    .option('--room-id <id>', 'channel ID to remove channel-level subscriptions; omit it to remove account-level subscriptions')
+    .requiredOption('--subscribe-ids <ids>', 'subscription IDs to remove, comma-separated', parseStringList)
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => withInteractionHandler((handler) => handler.removeInteractionSubscribe({
+      roomId: options.roomId,
+      subscribeIds: options.subscribeIds,
+      force: options.force,
+      output: options.output,
+    })));
 
   invitePosterCmd
     .command('create')

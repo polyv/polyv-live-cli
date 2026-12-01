@@ -47,6 +47,32 @@ describe('Chat Commands', () => {
       expect(deleteCmd).toBeDefined();
       expect(deleteCmd?.description()).toBe('Delete a chat message or clear all messages');
     });
+
+    it('should register chat speak-summary with the room required and the session optional', () => {
+      const chatCmd = program.commands.find(cmd => cmd.name() === 'chat');
+      const summaryCmd = chatCmd?.commands.find(cmd => cmd.name() === 'speak-summary');
+
+      expect(summaryCmd).toBeDefined();
+      expect(summaryCmd?.options.find(opt => opt.long === '--room-id')?.mandatory).toBe(true);
+      expect(summaryCmd?.options.find(opt => opt.long === '--session-id')?.mandatory).toBeFalsy();
+    });
+
+    it('should register chat speak-times with the channel and the session required', () => {
+      const chatCmd = program.commands.find(cmd => cmd.name() === 'chat');
+      const timesCmd = chatCmd?.commands.find(cmd => cmd.name() === 'speak-times');
+
+      expect(timesCmd).toBeDefined();
+      expect(timesCmd?.options.find(opt => opt.long === '--channel-id')?.mandatory).toBe(true);
+      expect(timesCmd?.options.find(opt => opt.long === '--session-id')?.mandatory).toBe(true);
+    });
+
+    it('should register chat online-user-count with the room required', () => {
+      const chatCmd = program.commands.find(cmd => cmd.name() === 'chat');
+      const onlineCmd = chatCmd?.commands.find(cmd => cmd.name() === 'online-user-count');
+
+      expect(onlineCmd).toBeDefined();
+      expect(onlineCmd?.options.find(opt => opt.long === '--room-id')?.mandatory).toBe(true);
+    });
   });
 
   describe('options', () => {

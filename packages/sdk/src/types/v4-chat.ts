@@ -232,3 +232,65 @@ export interface BatchCheckinParams {
   /** Check-in items (max 1000) */
   items: BatchCheckinItem[];
 }
+
+/**
+ * Parameters for the speakers and the messages of one session
+ */
+export interface GetSessionSpeakSummaryParams {
+  /** Channel ID */
+  roomId: string;
+  /** Session ID; the session going on now when omitted */
+  sessionId?: string;
+}
+
+/**
+ * Speakers and messages of one session; the chat front keeps them for 24 hours
+ */
+export interface SessionSpeakSummary {
+  /** Viewers who spoke, counted once each */
+  uv: number;
+  /** Messages spoken */
+  pv: number;
+}
+
+/**
+ * Parameters for the true speak count of one session
+ */
+export interface GetSessionSpeakTimesParams {
+  /** Channel ID */
+  channelId: string;
+  /** Session ID */
+  sessionId: string;
+}
+
+/**
+ * True speak count of one session
+ */
+export interface SessionSpeakTimes {
+  /** Channel ID */
+  channelId: number;
+  /** Session ID */
+  sessionId: string;
+  /** True messages spoken so far */
+  speakTimes: number;
+}
+
+/**
+ * Parameters for getting display online user count of a channel
+ */
+export interface GetDisplayOnlineUserCountParams {
+  /** Channel ID */
+  roomId: string;
+}
+
+/**
+ * Display online user count breakdown (consistent with monitor and watch page)
+ */
+export interface DisplayOnlineUserCount {
+  /** Display online user count (list users + virtual factor) */
+  displayCount: number;
+  /** Virtual users in the online list */
+  dummyCount: number;
+  /** Real online users */
+  realCount: number;
+}

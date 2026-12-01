@@ -28,6 +28,12 @@
 # 按自定义分组抽奖，每个分组各抽指定人数
 <CLI> lottery create -c <频道ID> --name "分组抽奖" --type none --amount 30 --prize-name "礼品" --lottery-range customGroup --custom-group-ids 10001,10002 --custom-group-lottery-type specified --custom-group-lottery-specified '[{"customGroupId":10001,"amount":10},{"customGroupId":10002,"amount":20}]' --force
 
+# 有条件的抽奖默认让中奖者填表单领奖；改成不需要领取
+<CLI> lottery create -c <频道ID> --name "评论抽奖" --type comment --amount 3 --prize-name "积分" --duration 60 --comment "参与抽奖" --accept-type none --force
+
+# 中奖者通过外链领奖
+<CLI> lottery create -c <频道ID> --name "评论抽奖" --type comment --amount 3 --prize-name "积分" --duration 60 --comment "参与抽奖" --accept-type link --prize-url https://example.com/prize --force
+
 # JSON输出
 <CLI> lottery create -c <频道ID> --name "测试抽奖" --type none --amount 3 --prize-name "奖品" --force -o json
 ```
@@ -130,7 +136,7 @@
 | 选项 | 说明 | 格式 |
 |------|------|------|
 | `-c, --channel-id` | 频道ID（必填） | - |
-| `--name` | 抽奖活动名称（必填） | - |
+| `--name` | 抽奖活动名称（必填）。接口限制最长 20 个字符，超长返回 `活动名称最长20个字符`，文档里没有写 | - |
 | `--type` | 抽奖条件类型（必填） | none/invite/duration/comment/question |
 | `--amount` | 中奖人数（必填） | 数字 |
 | `--prize-name` | 奖品名称（必填） | - |
@@ -144,6 +150,10 @@
 | `--custom-group-lottery-type` | 分组抽取方式：average（等额）、random（随机）、specified（每组指定人数） | - |
 | `--custom-group-lottery-amount` | 每组抽取数量；需要 `--custom-group-lottery-type average` | 数字 |
 | `--custom-group-lottery-specified` | 每组抽取数量；需要 `--custom-group-lottery-type specified`，且每个分组都要出现一次 | JSON数组 |
+| `--accept-type` | 领奖方式：none（不需要领取）、form（表单，默认）、link（外链）、qrCode（识别二维码）；只对 `--type` 不是 none 的抽奖有效 | - |
+| `--prize-url` | 领奖外链；需要 `--accept-type link` | URL |
+| `--qr-code` | 领奖二维码图片地址；需要 `--accept-type qrCode`。图片要在保利威允许的图片域名上（如 `s2.videocc.net`），否则接口返回 `非法图片域名` | URL |
+| `--qr-code-tips` | 二维码旁的提示文字；需要 `--accept-type qrCode` | 字符串 |
 | `-f, --force` | 跳过确认提示 | - |
 | `-o, --output` | 输出格式 | table（默认）/ json |
 
@@ -179,6 +189,10 @@
 | `--custom-group-lottery-type` | 分组抽取方式；需要 `--lottery-range customGroup` | average / random / specified |
 | `--custom-group-lottery-amount` | 每组抽取数量；需要 `--custom-group-lottery-type average` | 数字 |
 | `--custom-group-lottery-specified` | 每组抽取数量；需要 `--custom-group-lottery-type specified` | JSON数组 |
+| `--accept-type` | 新的领奖方式，同 `lottery create`；整体替换原领奖设置，不传时保留原来的 | - |
+| `--prize-url` | 领奖外链；需要 `--accept-type link` | URL |
+| `--qr-code` | 领奖二维码图片地址；需要 `--accept-type qrCode`。图片要在保利威允许的图片域名上（如 `s2.videocc.net`），否则接口返回 `非法图片域名` | URL |
+| `--qr-code-tips` | 二维码旁的提示文字；需要 `--accept-type qrCode` | 字符串 |
 | `-f, --force` | 跳过确认提示 | - |
 | `-o, --output` | 输出格式 | table（默认）/ json |
 

@@ -134,6 +134,38 @@ export class InteractionServiceSdk {
     }
   }
 
+  async saveInteractionSubscribe(params: Record<string, unknown>): Promise<any> {
+    try {
+      return await this.v4Channel.sessionInteractSubscribeSave(params as any);
+    } catch (error) {
+      throw this.wrapError(error, 'saveInteractionSubscribe');
+    }
+  }
+
+  async listInteractionSubscribes(params: Record<string, unknown>): Promise<any> {
+    try {
+      return await this.v4Channel.listSessionInteractSubscribe(params as any);
+    } catch (error) {
+      throw this.wrapError(error, 'listInteractionSubscribes');
+    }
+  }
+
+  async getRunningInteractionSubscribes(params: Record<string, unknown>): Promise<any> {
+    try {
+      return await this.v4Channel.getRunningSessionInteractSubscribe(params as any);
+    } catch (error) {
+      throw this.wrapError(error, 'getRunningInteractionSubscribes');
+    }
+  }
+
+  async removeInteractionSubscribe(params: Record<string, unknown>): Promise<any> {
+    try {
+      return await this.v4Channel.sessionInteractSubscribeRemove(params as any);
+    } catch (error) {
+      throw this.wrapError(error, 'removeInteractionSubscribe');
+    }
+  }
+
   async createInvitePoster(params: Record<string, unknown>): Promise<any> {
     try {
       return await this.v4Channel.createInvitePoster(params as any);

@@ -18,6 +18,12 @@ import type {
   ListQaParams,
   ListQaResponse,
   BatchCheckinParams,
+  GetSessionSpeakSummaryParams,
+  SessionSpeakSummary,
+  GetSessionSpeakTimesParams,
+  SessionSpeakTimes,
+  GetDisplayOnlineUserCountParams,
+  DisplayOnlineUserCount,
 } from '../../types/v4-chat.js';
 import type {
   GetRobotSettingParams,
@@ -31,6 +37,12 @@ import type {
 import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 
 const VALID_ROBOT_MODELS = ['timely', 'fixed_time'] as const;
+
+/**
+ * The chat front host. Its /front endpoints take no signature and are not
+ * reached through the API base URL
+ */
+const CHAT_FRONT_ORIGIN = 'https://apichat.polyv.net';
 
 /**
  * V4ChatService
@@ -336,6 +348,48 @@ export class V4ChatService {
       { params }
     );
     return response as unknown as RobotStats;
+  }
+
+  /**
+   * Speakers (uv) and messages (pv) of one session, or of the session going
+   * on now when no sessionId is given. The endpoint lives on the chat front
+   * host and takes no signature; the numbers are kept for 24 hours. Without a
+   * sessionId the API refuses the request when no session is going on.
+   */
+  async getSessionSpeakSummary(params: GetSessionSpeakSummaryParams): Promise<SessionSpeakSummary> {
+    this.validateChannelId(params.roomId);
+
+    const response = await this.client.httpClient.get<SessionSpeakSummary>(
+      `${CHAT_FRONT_ORIGIN}/front/speak-uv-pv-session-id/get`,
+      { params, headers: { 'X-Skip-Auth': 'true' } }
+    );
+    return response as unknown as SessionSpeakSummary;
+  }
+
+  /**
+   * True speak count of one session so far.
+   */
+  async getSessionSpeakTimes(params: GetSessionSpeakTimesParams): Promise<SessionSpeakTimes> {
+    this.validateChannelId(params.channelId);
+
+    const response = await this.client.httpClient.get<SessionSpeakTimes>(
+      '/live/v4/chat/get-session-speak-times',
+      { params }
+    );
+    return response as unknown as SessionSpeakTimes;
+  }
+
+  /**
+   * Display online user count of a channel (displayCount, dummyCount, realCount).
+   */
+  async getDisplayOnlineUserCount(params: GetDisplayOnlineUserCountParams): Promise<DisplayOnlineUserCount> {
+    this.validateChannelId(params.roomId);
+
+    const response = await this.client.httpClient.get<DisplayOnlineUserCount>(
+      '/live/v5/chat/redirect/channel/online-user-count/get',
+      { params: { roomId: params.roomId } }
+    );
+    return response as unknown as DisplayOnlineUserCount;
   }
 
   /**

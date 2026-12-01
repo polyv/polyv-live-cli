@@ -1495,6 +1495,9 @@ export class ChannelService {
     if (options?.startTime !== undefined) {
       params.startTime = options.startTime;
     }
+    if (options?.endTime !== undefined) {
+      params.endTime = options.endTime;
+    }
     if (options?.subAccount) {
       params.subAccount = options.subAccount;
     }

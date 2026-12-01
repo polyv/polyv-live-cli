@@ -311,6 +311,59 @@ describe('V4ChatService', () => {
     });
   });
 
+  describe('getSessionSpeakSummary', () => {
+    it('calls the unsigned chat front endpoint with the room and the session', async () => {
+      mockHttpClient.get.mockResolvedValueOnce({ uv: 2, pv: 6 });
+
+      const result = await service.getSessionSpeakSummary({ roomId: '123456', sessionId: 's-1' });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        'https://apichat.polyv.net/front/speak-uv-pv-session-id/get',
+        { params: { roomId: '123456', sessionId: 's-1' }, headers: { 'X-Skip-Auth': 'true' } }
+      );
+      expect(result).toEqual({ uv: 2, pv: 6 });
+    });
+
+    it('refuses an empty room', async () => {
+      await expect(service.getSessionSpeakSummary({ roomId: '' })).rejects.toThrow();
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getSessionSpeakTimes', () => {
+    it('asks the signed API for the channel and the session', async () => {
+      mockHttpClient.get.mockResolvedValueOnce({ channelId: 123456, sessionId: 's-1', speakTimes: 6 });
+
+      const result = await service.getSessionSpeakTimes({ channelId: '123456', sessionId: 's-1' });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/chat/get-session-speak-times',
+        { params: { channelId: '123456', sessionId: 's-1' } }
+      );
+      expect(result.speakTimes).toBe(6);
+    });
+  });
+
+  describe('getDisplayOnlineUserCount', () => {
+    it('asks the signed API for the display, dummy and real online counts', async () => {
+      mockHttpClient.get.mockResolvedValueOnce({ displayCount: 100, dummyCount: 30, realCount: 1 });
+
+      const result = await service.getDisplayOnlineUserCount({ roomId: '123456' });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v5/chat/redirect/channel/online-user-count/get',
+        { params: { roomId: '123456' } }
+      );
+      expect(result).toEqual({ displayCount: 100, dummyCount: 30, realCount: 1 });
+    });
+
+    it('refuses an empty room', async () => {
+      await expect(service.getDisplayOnlineUserCount({ roomId: '' })).rejects.toThrow();
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
+
   // ============================================
   // pauseRobot Tests
   // ============================================

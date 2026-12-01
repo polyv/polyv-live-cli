@@ -252,6 +252,29 @@ export class ChatServiceSdk {
     });
   }
 
+  async getSessionSpeakSummary(options: { roomId: string; sessionId?: string }): Promise<any> {
+    const client = createSdkClient(this.authConfig, this.config.baseUrl);
+    return await client.v4Chat.getSessionSpeakSummary({
+      roomId: options.roomId,
+      ...(options.sessionId !== undefined ? { sessionId: options.sessionId } : {}),
+    });
+  }
+
+  async getSessionSpeakTimes(options: { channelId: string; sessionId: string }): Promise<any> {
+    const client = createSdkClient(this.authConfig, this.config.baseUrl);
+    return await client.v4Chat.getSessionSpeakTimes({
+      channelId: options.channelId,
+      sessionId: options.sessionId,
+    });
+  }
+
+  async getDisplayOnlineUserCount(options: { roomId: string }): Promise<any> {
+    const client = createSdkClient(this.authConfig, this.config.baseUrl);
+    return await client.v4Chat.getDisplayOnlineUserCount({
+      roomId: options.roomId,
+    });
+  }
+
   async sendChat(options: { channelId: string; userId: string; content?: string; imgUrl?: string }): Promise<any> {
     const client = createSdkClient(this.authConfig, this.config.baseUrl);
     return await client.chat.sendChat(compactParams({

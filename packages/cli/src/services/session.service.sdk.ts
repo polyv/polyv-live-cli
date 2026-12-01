@@ -142,6 +142,12 @@ export class SessionServiceSdk {
     planStartTime?: number;
     planEndTime?: number;
     splashImg?: string;
+    streamType?: 'client' | 'realDiskVideo';
+    videoPoolId?: string;
+    videoSource?: 'Material' | 'VideoPool';
+    playbackEnabled?: 'Y' | 'N';
+    playbackOrigin?: 'record' | 'material' | 'vod';
+    playbackVideoId?: string;
   }): Promise<any> {
     const client = createSdkClient(this.authConfig, this.config.baseUrl);
     return client.v4Channel.sessionCreate(options);
@@ -210,6 +216,8 @@ export class SessionServiceSdk {
     if (item.userId !== undefined) displayItem.userId = item.userId;
     if (item.splashImg !== undefined) displayItem.splashImg = item.splashImg;
     if (item.splashLargeImg !== undefined) displayItem.splashLargeImg = item.splashLargeImg;
+    if (item.playbackEnabled !== undefined) displayItem.playbackEnabled = item.playbackEnabled;
+    if (item.playbackConfig !== undefined) displayItem.playbackConfig = item.playbackConfig;
 
     return displayItem;
   }

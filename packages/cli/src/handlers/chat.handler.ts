@@ -192,6 +192,52 @@ export class ChatHandler extends BaseHandler {
     }, 'chat.group-login-times.get');
   }
 
+  async getSessionSpeakSummary(options: { roomId: string; sessionId?: string; output?: OutputFormat }): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      if (!options.roomId || options.roomId.trim() === '') {
+        throw new PolyVValidationError(
+          'roomId is required',
+          'roomId',
+          options.roomId,
+          'validation_failed'
+        );
+      }
+      this.displayData(
+        await this.chatService.getSessionSpeakSummary({
+          roomId: options.roomId,
+          ...(options.sessionId !== undefined ? { sessionId: options.sessionId } : {}),
+        }),
+        options.output || 'table'
+      );
+    }, 'chat.speak-summary');
+  }
+
+  async getSessionSpeakTimes(options: { channelId: string; sessionId: string; output?: OutputFormat }): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      for (const field of ['channelId', 'sessionId'] as const) {
+        if (!options[field] || options[field].trim() === '') {
+          throw new PolyVValidationError(`${field} is required`, field, options[field], 'validation_failed');
+        }
+      }
+      this.displayData(
+        await this.chatService.getSessionSpeakTimes({ channelId: options.channelId, sessionId: options.sessionId }),
+        options.output || 'table'
+      );
+    }, 'chat.speak-times');
+  }
+
+  async getDisplayOnlineUserCount(options: { roomId: string; output?: OutputFormat }): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      if (!options.roomId || options.roomId.trim() === '') {
+        throw new PolyVValidationError('roomId is required', 'roomId', options.roomId, 'validation_failed');
+      }
+      this.displayData(
+        await this.chatService.getDisplayOnlineUserCount({ roomId: options.roomId }),
+        options.output || 'table'
+      );
+    }, 'chat.online-user-count');
+  }
+
   async sendHiddenMessage(options: {
     channelId: string;
     userId: string;

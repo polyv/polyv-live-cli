@@ -6,8 +6,9 @@
 
 import { PolyVClient } from 'polyv-live-api-sdk';
 import { AuthConfig } from '../types/auth';
-import { PolyVError } from '../utils/errors';
+import { PolyVError, PolyVValidationError } from '../utils/errors';
 import { RANGE_KEYS, pickRangeParams } from '../utils/lottery-range';
+import { DEFAULT_ACCEPT_FORM_INFO, lotteryAcceptErrors, pickAcceptParams } from '../utils/lottery-accept';
 import {
   LotteryServiceConfig,
   CreateLotteryActivityParams,
@@ -98,6 +99,16 @@ export class LotteryServiceSdk {
         id: params.id,
       });
       const current = this.unwrapData<Record<string, unknown>>(currentResponse) ?? {};
+      // `lottery update` does not take the condition: it is the one the activity was created with
+      const acceptErrors = lotteryAcceptErrors(params, String(current['lotteryCondition']));
+      if (acceptErrors.length > 0) {
+        throw new PolyVValidationError(
+          `Lottery update options validation failed: ${acceptErrors.join(', ')}`,
+          'options',
+          params,
+          'validation_failed'
+        );
+      }
       const result = await this.v4Channel.lotteryActivityUpdate(
         this.buildLotteryActivityUpdate(params, current)
       );
@@ -409,7 +420,14 @@ export class LotteryServiceSdk {
     const lotteryCondition = updateParams['lotteryCondition'];
     if (lotteryCondition !== 'none') {
       this.copyDefined(current, updateParams, ['activityDuration', 'activityDurationType']);
-      if (current['acceptType']) {
+      if (params.acceptType !== undefined) {
+        // The claim settings are replaced as a whole, so a step left behind by
+        // the old one (a form, a link, a QR code) is not sent with the new one
+        Object.assign(updateParams, pickAcceptParams(params));
+        if (params.acceptType === 'form') {
+          updateParams['formInfo'] = current['formInfo'] ?? DEFAULT_ACCEPT_FORM_INFO;
+        }
+      } else if (current['acceptType']) {
         this.copyDefined(current, updateParams, ['acceptType', 'formInfo', 'prizeUrl', 'qrCode', 'qrCodeTips']);
       }
     }
@@ -442,16 +460,12 @@ export class LotteryServiceSdk {
       createParams['inviteType'] = 'poster';
     }
 
-    if (params.lotteryCondition !== 'none' && createParams['acceptType'] === undefined) {
+    // The docs require acceptType for every condition but none; form is the
+    // step the CLI has always sent, with the name field as its form
+    if (params.lotteryCondition !== 'none'
+      && (createParams['acceptType'] === undefined || createParams['acceptType'] === 'form')) {
       createParams['acceptType'] = 'form';
-      createParams['formInfo'] = [
-        {
-          type: 'userName',
-          field: 'Name',
-          tips: 'Please enter name',
-          required: true,
-        },
-      ];
+      createParams['formInfo'] = DEFAULT_ACCEPT_FORM_INFO;
     }
 
     return createParams;

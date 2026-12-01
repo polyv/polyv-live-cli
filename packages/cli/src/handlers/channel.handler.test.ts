@@ -244,6 +244,27 @@ describe('ChannelHandler', () => {
       });
     });
 
+    it('should send the series live switch with the create request', async () => {
+      mockChannelService.createChannel.mockResolvedValue(mockChannel);
+
+      await channelHandler.create({ ...validOptions, newSessionEnabled: 'Y' });
+
+      expect(mockChannelService.createChannel).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt',
+        newSessionEnabled: 'Y'
+      });
+    });
+
+    it('should reject a series live switch other than Y or N', async () => {
+      await expect(channelHandler.create({ ...validOptions, newSessionEnabled: 'yes' as 'Y' }))
+        .rejects
+        .toThrow(/New-session-enabled must be Y or N/);
+
+      expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+    });
+
     it('should create channel with password', async () => {
       const optionsWithPassword: ChannelCreateOptions = {
         ...validOptions,
@@ -803,6 +824,14 @@ describe('ChannelHandler', () => {
         expect(mockChannelService.getChannelDetail).toHaveBeenCalledWith({
           channelId: '3151318'
         });
+      });
+
+      it('should print the series live switch the API returned', async () => {
+        mockChannelService.getChannelDetail.mockResolvedValue({ ...mockChannelDetail, newSessionEnabled: 'Y' });
+
+        await channelHandler.getChannelDetail({ channelId: '3151318', output: 'json' });
+
+        expect(consoleSpy.log).toHaveBeenCalledWith(expect.stringContaining('"newSessionEnabled": "Y"'));
       });
 
       it('should trim channelId whitespace', async () => {

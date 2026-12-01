@@ -29,6 +29,8 @@ export interface ChannelCreateRequest {
   smallClassSizeLimit?: 1 | 6 | 12;
   /** Small-class recording switch (optional, smallclass scene only) */
   isRecord?: 'Y' | 'N';
+  /** Series live switch (optional, default N): Y turns the channel into a series live that holds sessions */
+  newSessionEnabled?: 'Y' | 'N';
   /** Enable pure RTC (optional) */
   pureRtcEnabled?: boolean;
   /** Link mic limit (optional) */
@@ -116,6 +118,8 @@ export interface ChannelCreateOptions {
   smallClassSizeLimit?: 1 | 6 | 12;
   /** Small-class recording switch (optional, smallclass scene only) */
   isRecord?: 'Y' | 'N';
+  /** Series live switch (optional, default N) */
+  newSessionEnabled?: 'Y' | 'N';
   /** The removed `--auto-record` flag. The command still parses it so that it can explain why it has no effect */
   autoRecord?: boolean;
 }
@@ -411,6 +415,8 @@ export interface ChannelDetailModel {
   streamType?: string;
   /** Only out enabled */
   onlyOutEnabled?: 'Y' | 'N';
+  /** Series live switch: Y for a channel that holds sessions */
+  newSessionEnabled?: 'Y' | 'N';
 }
 
 /**

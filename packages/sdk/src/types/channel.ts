@@ -643,7 +643,10 @@ export interface CreateChannelV3Response {
 export interface CopyChannelOptions {
   name?: string;
   categoryId?: number;
-  startTime?: number;
+  /** Channel start time, `yyyy-MM-dd HH:mm:ss`. The API answers an undefined error to a timestamp */
+  startTime?: string | number;
+  /** Channel end time, `yyyy-MM-dd HH:mm:ss`; it must be later than the start time (the copied channel's time when omitted) */
+  endTime?: string;
   subAccount?: string;
 }
 

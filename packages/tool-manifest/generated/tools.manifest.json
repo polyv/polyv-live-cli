@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 746,
-    "leafTools": 583,
+    "treeNodes": 754,
+    "leafTools": 590,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 263,
-      "write": 285,
-      "unknown": 35
+      "read": 268,
+      "write": 286,
+      "unknown": 36
     },
     "enumCoverage": {
-      "high": 410,
+      "high": 417,
       "medium": 155,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 537,
+    "sourceInjectedTools": 544,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -3307,6 +3307,12 @@
             "origin": "option",
             "description": "source channel ID"
           },
+          "endTime": {
+            "type": "string",
+            "flag": "--end-time",
+            "origin": "option",
+            "description": "end time, yyyy-MM-dd HH:mm:ss (default: the end time of the copied channel; later than the start time)"
+          },
           "force": {
             "type": "boolean",
             "flag": "--force",
@@ -3332,10 +3338,10 @@
             "default": "table"
           },
           "startTime": {
-            "type": "integer",
+            "type": "string",
             "flag": "--start-time",
             "origin": "option",
-            "description": "start time timestamp"
+            "description": "start time, yyyy-MM-dd HH:mm:ss (default: the start time of the copied channel)"
           },
           "subAccount": {
             "type": "string",
@@ -3388,6 +3394,12 @@
             "flag": "--name",
             "origin": "option",
             "description": "channel name (required, max 100 characters)"
+          },
+          "newSessionEnabled": {
+            "type": "string",
+            "flag": "--new-session-enabled",
+            "origin": "option",
+            "description": "series live switch: Y creates a channel that holds sessions, N an ordinary channel (default N)"
           },
           "output": {
             "type": "string",
@@ -9731,6 +9743,46 @@
       }
     },
     {
+      "name": "mcp_polyv_chat_online_user_count",
+      "description": "Get channel display online user count (displayCount, dummyCount, realCount)",
+      "commandPath": [
+        "chat",
+        "online-user-count"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "roomId": {
+            "type": "string",
+            "flag": "--room-id",
+            "origin": "option",
+            "description": "channel ID"
+          }
+        },
+        "required": [
+          "roomId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_chat_qa_list",
       "description": "List channel Q&A records",
       "commandPath": [
@@ -10442,6 +10494,99 @@
         },
         "required": [
           "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_chat_speak_summary",
+      "description": "Get the viewer count (uv) and the message count (pv) of a session",
+      "commandPath": [
+        "chat",
+        "speak-summary"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "roomId": {
+            "type": "string",
+            "flag": "--room-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "sessionId": {
+            "type": "string",
+            "flag": "--session-id",
+            "origin": "option",
+            "description": "session ID; the session going on now when omitted"
+          }
+        },
+        "required": [
+          "roomId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_chat_speak_times",
+      "description": "Get the true speak count of a session so far",
+      "commandPath": [
+        "chat",
+        "speak-times"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "sessionId": {
+            "type": "string",
+            "flag": "--session-id",
+            "origin": "option",
+            "description": "session ID"
+          }
+        },
+        "required": [
+          "channelId",
+          "sessionId"
         ],
         "additionalProperties": false
       }
@@ -14869,6 +15014,235 @@
       }
     },
     {
+      "name": "mcp_polyv_interaction_subscribe_list",
+      "description": "List session interaction subscriptions",
+      "commandPath": [
+        "interaction",
+        "subscribe",
+        "list"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "roomId": {
+            "type": "string",
+            "flag": "--room-id",
+            "origin": "option",
+            "description": "channel ID: its channel-level subscriptions plus the account-level ones; omit it to list the account-level ones only"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_interaction_subscribe_remove",
+      "description": "Remove session interaction subscriptions by ID",
+      "commandPath": [
+        "interaction",
+        "subscribe",
+        "remove"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "roomId": {
+            "type": "string",
+            "flag": "--room-id",
+            "origin": "option",
+            "description": "channel ID to remove channel-level subscriptions; omit it to remove account-level subscriptions"
+          },
+          "subscribeIds": {
+            "type": "string",
+            "flag": "--subscribe-ids",
+            "origin": "option",
+            "description": "subscription IDs to remove, comma-separated"
+          }
+        },
+        "required": [
+          "subscribeIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_interaction_subscribe_running",
+      "description": "Get running session interaction subscriptions for a channel session",
+      "commandPath": [
+        "interaction",
+        "subscribe",
+        "running"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "roomId": {
+            "type": "string",
+            "flag": "--room-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "sessionId": {
+            "type": "string",
+            "flag": "--session-id",
+            "origin": "option",
+            "description": "session ID; defaults to the live session currently in progress when omitted"
+          }
+        },
+        "required": [
+          "roomId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_interaction_subscribe_save",
+      "description": "Save a session interaction subscription (create one, or update the one --subscribe-id names)",
+      "commandPath": [
+        "interaction",
+        "subscribe",
+        "save"
+      ],
+      "verbClass": "unknown",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "allDone": {
+            "type": "string",
+            "flag": "--all-done",
+            "origin": "option",
+            "description": "whether every sub-task must complete before the task counts as done"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "isUnlock": {
+            "type": "string",
+            "flag": "--is-unlock",
+            "origin": "option",
+            "description": "whether it is an unlock task"
+          },
+          "logicType": {
+            "type": "string",
+            "flag": "--logic-type",
+            "origin": "option",
+            "description": "sub-task logic: AND or OR"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "payload": {
+            "type": "string",
+            "flag": "--payload",
+            "origin": "option",
+            "description": "subscription payload string"
+          },
+          "roomId": {
+            "type": "string",
+            "flag": "--room-id",
+            "origin": "option",
+            "description": "channel ID for a channel-level subscription; omit it for an account-level subscription that mounts on every channel"
+          },
+          "subscribeId": {
+            "type": "string",
+            "flag": "--subscribe-id",
+            "origin": "option",
+            "description": "subscription ID to update; a new subscription is created when omitted"
+          },
+          "taskList": {
+            "type": "string",
+            "flag": "--task-list",
+            "origin": "option",
+            "description": "task list JSON array (each item: type and the fields of that type, e.g. [{\"type\":\"loginCount\"}])"
+          },
+          "userDoneCallback": {
+            "type": "string",
+            "flag": "--user-done-callback",
+            "origin": "option",
+            "description": "callback URL (http or https) the server posts the results to"
+          }
+        },
+        "required": [
+          "taskList",
+          "userDoneCallback"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_interaction_task_reward_create",
       "description": "Create a task reward activity",
       "commandPath": [
@@ -16187,6 +16561,13 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "acceptType": {
+            "type": "string",
+            "flag": "--accept-type",
+            "origin": "option",
+            "description": "how winners claim the prize: none (no claim step) | form | link | qrCode; form for every --type but none when omitted",
+            "enumConfidence": "low"
+          },
           "amount": {
             "type": "integer",
             "flag": "--amount",
@@ -16278,6 +16659,24 @@
             "flag": "--prize-name",
             "origin": "option",
             "description": "prize name"
+          },
+          "prizeUrl": {
+            "type": "string",
+            "flag": "--prize-url",
+            "origin": "option",
+            "description": "claim link (requires --accept-type link)"
+          },
+          "qrCode": {
+            "type": "string",
+            "flag": "--qr-code",
+            "origin": "option",
+            "description": "claim QR code image URL (requires --accept-type qrCode)"
+          },
+          "qrCodeTips": {
+            "type": "string",
+            "flag": "--qr-code-tips",
+            "origin": "option",
+            "description": "text shown next to the QR code (requires --accept-type qrCode)"
           },
           "receiveInfo": {
             "type": "string",
@@ -17271,6 +17670,13 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "acceptType": {
+            "type": "string",
+            "flag": "--accept-type",
+            "origin": "option",
+            "description": "how winners claim the prize: none (no claim step) | form | link | qrCode; form for every --type but none when omitted",
+            "enumConfidence": "low"
+          },
           "amount": {
             "type": "integer",
             "flag": "--amount",
@@ -17350,6 +17756,24 @@
             "flag": "--prize-name",
             "origin": "option",
             "description": "new prize name"
+          },
+          "prizeUrl": {
+            "type": "string",
+            "flag": "--prize-url",
+            "origin": "option",
+            "description": "claim link (requires --accept-type link)"
+          },
+          "qrCode": {
+            "type": "string",
+            "flag": "--qr-code",
+            "origin": "option",
+            "description": "claim QR code image URL (requires --accept-type qrCode)"
+          },
+          "qrCodeTips": {
+            "type": "string",
+            "flag": "--qr-code-tips",
+            "origin": "option",
+            "description": "text shown next to the QR code (requires --accept-type qrCode)"
           },
           "userLabels": {
             "type": "integer",
@@ -26136,11 +26560,53 @@
             "origin": "option",
             "description": "计划开始时间戳"
           },
+          "playbackEnabled": {
+            "type": "string",
+            "flag": "--playback-enabled",
+            "origin": "option",
+            "description": "场次回放开关，不传时跟随频道回放总开关"
+          },
+          "playbackOrigin": {
+            "type": "string",
+            "flag": "--playback-origin",
+            "origin": "option",
+            "description": "场次回放来源：record（本场直播录制）、material（素材库）或 vod（点播），不传时为本场直播录制",
+            "enum": [
+              "record",
+              "material",
+              "vod"
+            ],
+            "enumConfidence": "high"
+          },
+          "playbackVideoId": {
+            "type": "string",
+            "flag": "--playback-video-id",
+            "origin": "option",
+            "description": "场次回放视频ID，回放来源为 material 或 vod 时必传，素材库传素材ID，点播传点播视频ID"
+          },
           "splashImg": {
             "type": "string",
             "flag": "--splash-img",
             "origin": "option",
             "description": "暖场图 URL"
+          },
+          "streamType": {
+            "type": "string",
+            "flag": "--stream-type",
+            "origin": "option",
+            "description": "流类型：client（普通直播）或 realDiskVideo（伪直播）"
+          },
+          "videoPoolId": {
+            "type": "string",
+            "flag": "--video-pool-id",
+            "origin": "option",
+            "description": "伪直播视频ID，streamType 为 realDiskVideo 时必填：素材库传素材ID，点播传点播视频ID（vid）"
+          },
+          "videoSource": {
+            "type": "string",
+            "flag": "--video-source",
+            "origin": "option",
+            "description": "伪直播视频来源：Material（素材库）或 VideoPool（点播），区分大小写，默认 Material"
           }
         },
         "required": [
@@ -34932,7 +35398,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-01T06:08:07.612Z",
+  "generatedAt": "2026-12-01T13:03:24.550Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
