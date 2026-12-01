@@ -1322,6 +1322,15 @@ Note:
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.getBookingStats(options)));
 
+  const recordFileCmd = channelCmd.command('record-file').description('Read the recordings a channel keeps in its temporary storage');
+  recordFileCmd.command('list')
+    .description('List the recordings of a channel page by page')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('--page <page>', 'page number, 1-based', parseInteger)
+    .option('--page-size <size>', 'items per page (1-1000)', parseInteger)
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.listRecordFiles(options)));
+
   const seminarRecordCmd = channelCmd.command('seminar-record').description('Read and change the seminar recording of a channel');
   seminarRecordCmd.command('get')
     .description('Get the seminar recording setting of a channel')

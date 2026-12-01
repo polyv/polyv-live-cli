@@ -235,6 +235,16 @@
 
 > 频道没开报名观看时 `enabled` 返回 `N`，不算调用失败。`fields` 按展示顺序（`rank` 降序）排列，`type` 为 `mobile`、`name`、`text`、`radio`、`checkbox`、`email`、`area`、`upload`、`tips`、`privacy` 之一，单选/多选的 `options` 是 JSON 数组字符串。供接入方在自有页面渲染与后台一致的报名表单。
 
+### 直播暂存
+
+```bash
+# 分页查询频道的直播暂存文件；--page 从 1 开始，--page-size 1-1000
+<CLI> channel record-file list --channel-id <频道ID>
+<CLI> channel record-file list --channel-id <频道ID> --page 2 --page-size 20
+```
+
+> 只返回当前账号有权限访问、且尚未到期的暂存文件。`contents` 里每项的 `origin` 表示来源（`manual` 手动录制、`complete` 自动完整回放、`part` 自动片段、`merge` 合并、`clip` 裁剪、`smart-clip` 智能裁剪、`material` 素材库视频），`startTime`/`endTime` 为 `yyyyMMddHHmmss`，`duration` 单位秒，`filesize` 单位字节。临时文件的剩余天数以 `daysLeft` 为准（按账号当前生效的暂存保留配置计算），不要按固定天数自行推算；`permanentStorage=Y` 表示永久保存。
+
 ## 频道配置
 
 ### 密码保护

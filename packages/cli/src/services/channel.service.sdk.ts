@@ -489,6 +489,19 @@ export class ChannelServiceSdk {
     }
   }
 
+  async listRecordFiles(params: {
+    channelId: string;
+    page?: number;
+    pageSize?: number;
+  }): Promise<any> {
+    try {
+      const client = createSdkClient(this.authConfig, this.config.baseUrl);
+      return await client.v4Channel.listRecordFiles(params);
+    } catch (error) {
+      throw this.handleError(error, 'listRecordFiles');
+    }
+  }
+
   async updateBookingSetting(params: any): Promise<any> {
     try {
       const client = createSdkClient(this.authConfig, this.config.baseUrl);

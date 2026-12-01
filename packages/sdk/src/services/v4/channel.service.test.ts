@@ -606,4 +606,49 @@ describe('V4ChannelService', () => {
       expect(mockHttpClient.get).not.toHaveBeenCalled();
     });
   });
+
+  // ============================================
+  // listRecordFiles Tests
+  // ============================================
+
+  describe('listRecordFiles', () => {
+    const page = {
+      pageNumber: 1,
+      pageSize: 10,
+      totalPages: 1,
+      totalItems: 1,
+      contents: [
+        { fileId: 'f1', channelId: 12345678, name: '直播录制文件', startTime: '20260724074050', endTime: '20260724142655', duration: 24465, filesize: 0, origin: 'complete', permanentStorage: 'N', daysLeft: 53 },
+      ],
+    };
+
+    it('lists the recordings of the channel', async () => {
+      mockHttpClient.get.mockResolvedValueOnce(page);
+
+      const result = await service.listRecordFiles({ channelId: '12345678' });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/record-file/list',
+        { params: { channelId: '12345678', pageNumber: undefined, pageSize: undefined } }
+      );
+      expect(result).toEqual(page);
+    });
+
+    it('sends page as pageNumber and keeps the page size', async () => {
+      mockHttpClient.get.mockResolvedValueOnce(page);
+
+      await service.listRecordFiles({ channelId: '12345678', page: 2, pageSize: 5 });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/record-file/list',
+        { params: { channelId: '12345678', pageNumber: 2, pageSize: 5 } }
+      );
+    });
+
+    it('rejects a page number below 1 before it calls the API', async () => {
+      await expect(service.listRecordFiles({ channelId: '12345678', page: 0 })).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
 });

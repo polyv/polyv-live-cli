@@ -1324,6 +1324,23 @@ describe('Channel Commands', () => {
     });
   });
 
+  describe('Channel Record File Commands', () => {
+    it('should register record-file list with the channel ID required and page options optional', () => {
+      registerChannelCommands(program);
+
+      const channelCommand = program.commands.find(cmd => cmd.name() === 'channel');
+      const recordFileCommand = channelCommand?.commands.find(cmd => cmd.name() === 'record-file');
+      const listCommand = recordFileCommand?.commands.find(cmd => cmd.name() === 'list');
+
+      expect(listCommand).toBeDefined();
+      // `mandatory` says whether the option must be given; `required` only says it takes a value
+      expect(listCommand?.options.find(opt => opt.long === '--channel-id')?.mandatory).toBe(true);
+      expect(listCommand?.options.find(opt => opt.long === '--page')?.mandatory).toBe(false);
+      expect(listCommand?.options.find(opt => opt.long === '--page-size')?.mandatory).toBe(false);
+      expect(listCommand?.options.find(opt => opt.long === '--output')).toBeDefined();
+    });
+  });
+
   describe('Channel Booking Commands', () => {
     beforeEach(() => {
       mockChannelHandler.getBookingSetting.mockResolvedValue({ channelId: 3151318, bookingEnabled: 'Y' });

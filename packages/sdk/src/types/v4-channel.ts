@@ -2993,6 +2993,60 @@ export interface BookingStats {
 }
 
 /**
+ * One recording kept in a channel's temporary storage.
+ */
+export interface RecordFileItem {
+  /** Temporary file ID */
+  fileId: string;
+  channelId: number;
+  name: string;
+  /** Recording start, yyyyMMddHHmmss */
+  startTime: string;
+  /** Recording end, yyyyMMddHHmmss */
+  endTime: string;
+  /** Video length in seconds */
+  duration: number;
+  /** File size in bytes */
+  filesize: number;
+  /** Address of the raw recording */
+  fileUrl?: string;
+  /** MP4 play address; empty until generated */
+  mp4?: string;
+  /** M3U8 play address; empty until generated */
+  m3u8?: string;
+  channelSessionId?: string;
+  /** Session the file was recorded in; a clipped or merged file may differ from channelSessionId */
+  originSessionId?: string;
+  /** Where the file comes from: manual, complete, part, merge, clip, smart-clip, material */
+  origin: 'manual' | 'complete' | 'part' | 'merge' | 'clip' | 'smart-clip' | 'material' | string;
+  /** Whether the file is kept for good */
+  permanentStorage: YNFlag;
+  /** Days a temporary file stays available, by the account's current retention setting */
+  daysLeft?: number;
+  watchUrl?: string;
+  /** First frame of the video; empty for some files */
+  firstImage?: string;
+}
+
+/**
+ * Parameters for listing the temporary recordings of a channel.
+ */
+export interface RecordFileListParams extends V4PaginationParams {
+  channelId: string | number;
+}
+
+/**
+ * One page of temporary recordings.
+ */
+export interface RecordFileListResponse {
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+  totalItems: number;
+  contents: RecordFileItem[];
+}
+
+/**
  * Enrollment and audit status of one viewer of a channel.
  */
 export interface EnrollRecord {

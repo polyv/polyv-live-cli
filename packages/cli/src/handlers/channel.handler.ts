@@ -534,6 +534,18 @@ export class ChannelHandler extends BaseHandler {
     }, 'channel.booking.stats');
   }
 
+  async listRecordFiles(options: any): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.requireFields(options, ['channelId']);
+      const result = await this.channelService.listRecordFiles({
+        channelId: options.channelId,
+        page: options.page,
+        pageSize: options.pageSize,
+      });
+      this.displayHistoricalResult(result, options.output);
+    }, 'channel.record-file.list');
+  }
+
   async updateBookingSetting(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId']);

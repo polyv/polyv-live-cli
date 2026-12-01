@@ -214,6 +214,8 @@ import type {
   EnrollRecord,
   EnrollSetting,
   BookingStats,
+  RecordFileListParams,
+  RecordFileListResponse,
   InviteListParams,
   InviteListResponse,
   DistributeStatisticExactParams,
@@ -2458,6 +2460,22 @@ export class V4ChannelService {
       { params: { channelId } }
     );
     return response as unknown as BookingStats;
+  }
+
+  /**
+   * List the recordings a channel keeps in its temporary storage, page by page.
+   * `page` is accepted as an alias of `pageNumber`.
+   */
+  async listRecordFiles(params: RecordFileListParams): Promise<RecordFileListResponse> {
+    const { channelId, page, ...query } = params;
+    this.validateChannelId(channelId);
+    this.validateOptionalPaginationParams(params);
+
+    const response = await this.client.httpClient.get<RecordFileListResponse>(
+      '/live/v4/channel/record-file/list',
+      { params: { channelId, pageNumber: query.pageNumber ?? page, pageSize: query.pageSize } }
+    );
+    return response as unknown as RecordFileListResponse;
   }
 
   /**

@@ -97,7 +97,8 @@ describe('ChannelHandler', () => {
       updateSeminarRecordSetting: jest.fn(),
       getEnrollRecord: jest.fn(),
       getEnrollSetting: jest.fn(),
-      getBookingStats: jest.fn()
+      getBookingStats: jest.fn(),
+      listRecordFiles: jest.fn()
     } as any;
 
     // Mock the ChannelService constructor
@@ -1691,6 +1692,22 @@ describe('ChannelHandler', () => {
       await expect(channelHandler.getBookingStats({ output: 'json' })).rejects.toThrow();
 
       expect(mockChannelService.getBookingStats).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('record files', () => {
+    it('should list the recordings of the channel with the page asked for', async () => {
+      mockChannelService.listRecordFiles.mockResolvedValue({ pageNumber: 2, pageSize: 5, totalItems: 0, contents: [] });
+
+      await channelHandler.listRecordFiles({ channelId: '3151318', page: 2, pageSize: 5, output: 'json' });
+
+      expect(mockChannelService.listRecordFiles).toHaveBeenCalledWith({ channelId: '3151318', page: 2, pageSize: 5 });
+    });
+
+    it('should refuse to call the service without a channel ID', async () => {
+      await expect(channelHandler.listRecordFiles({ output: 'json' })).rejects.toThrow();
+
+      expect(mockChannelService.listRecordFiles).not.toHaveBeenCalled();
     });
   });
 
