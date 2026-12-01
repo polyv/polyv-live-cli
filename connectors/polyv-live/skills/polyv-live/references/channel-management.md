@@ -146,9 +146,14 @@
 # 指定新频道名称和分类
 <CLI> channel copy --channel-id <源频道ID> --name "周四场" --category-id 340019
 
+# 指定新频道的开始和结束时间，格式 yyyy-MM-dd HH:mm:ss，结束时间要晚于开始时间
+<CLI> channel copy --channel-id <源频道ID> --name "周四场" --start-time "2026-12-01 18:00:00" --end-time "2026-12-02 12:00:00"
+
 # 非交互环境（agent、脚本）无法弹出确认，必须加 --force
 <CLI> channel copy --channel-id <源频道ID> --name "周四场" --force -o json
 ```
+
+`--start-time` 和 `--end-time` 不传时沿用来源频道的时间，两个都只接受 `yyyy-MM-dd HH:mm:ss`，传 13 位时间戳会报错（接口不收时间戳）。
 
 ### 删除频道
 
@@ -303,6 +308,18 @@
 大班课、活动营销、企业培训、双师课、导播没有创建时的录制设置，录制由推流客户端发起。`--record-mode` 只对 `seminar` 生效，`--is-record` 和 `--small-class-size-limit` 只对 `smallclass` 生效，用在别的场景会报错。
 
 小班课的班型和录制开关创建后没有公开接口可以读回：`channel get`、`channel list`、`channel basic-list` 都不返回这两个字段，班型只体现在频道的连麦人数（`linkMicLimit`）上。
+
+### 系列直播
+
+```bash
+# 创建系列直播频道：频道下可以建多个场次，用 session 命令管理。系列直播只支持纯视频的场景和模板
+<CLI> channel create -n "系列课" --scene alone --template alone --new-session-enabled Y
+
+# 创建后读回开关
+<CLI> channel get -c <频道ID> -o json
+```
+
+`--new-session-enabled` 取 `Y`（系列直播）或 `N`（普通直播），不传时为 `N`。`channel get` 返回的 `newSessionEnabled` 是它当前的值。用三分屏模板（如 `ppt`）建系列直播频道时接口会拒绝：`系列直播频道仅支持纯视频，请更换直播模板和场景`。
 
 ### 直播间图标和直播封面
 

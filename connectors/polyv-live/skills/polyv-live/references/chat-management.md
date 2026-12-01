@@ -146,6 +146,26 @@
 
 > 警告：删除操作不可恢复，执行前会有确认提示。
 
+### chat speak-summary - 场次发言人数和条数
+
+```bash
+# 指定场次：返回发言人数（按观众去重）和发言条数
+<CLI> chat speak-summary --room-id <频道ID> --session-id <场次ID> -o json
+
+# 不指定场次：查该频道当前正在进行的场次，没有正在进行的场次时接口报错
+<CLI> chat speak-summary --room-id <频道ID> -o json
+```
+
+输出是 `uv`（发言人数）和 `pv`（发言条数）。本场没有人发言或超过 24 小时，两者都是 0。这条接口不需要签名，也不走 `--baseUrl`。
+
+### chat speak-times - 场次真实发言次数
+
+```bash
+<CLI> chat speak-times -c <频道ID> --session-id <场次ID> -o json
+```
+
+返回场次当前累计的真实发言次数 `speakTimes`。频道和场次都要给，和 `chat speak-summary` 的区别是不查“当前正在进行的场次”。场次 ID 不存在时接口同样返回 `speakTimes: 0`，不报错，先确认场次存在。
+
 ---
 
 ## 禁言踢人管理 (Story 11-2)
