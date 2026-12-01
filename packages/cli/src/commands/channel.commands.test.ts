@@ -168,6 +168,7 @@ describe('Channel Commands', () => {
         '--record-mode',
         '--small-class-size-limit',
         '--is-record',
+        '--new-session-enabled',
         '--password',
         '--output'
       ];
@@ -595,10 +596,29 @@ describe('Channel Commands', () => {
         recordMode: undefined,
         smallClassSizeLimit: undefined,
         isRecord: undefined,
+        newSessionEnabled: undefined,
         password: undefined,
         output: 'table', // Default value
         autoRecord: undefined // Nothing was asked for
       });
+    });
+
+    it('should pass --new-session-enabled to the handler', async () => {
+      registerChannelCommands(program);
+      program.opts = jest.fn().mockReturnValue({});
+
+      try {
+        await program.parseAsync([
+          'node', 'test', 'channel', 'create',
+          '--name', 'Series live', '--new-session-enabled', 'Y'
+        ]);
+      } catch (error) {
+        // Expected due to possible process.exit
+      }
+
+      expect(mockChannelHandler.create).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Series live', newSessionEnabled: 'Y' })
+      );
     });
 
     it('should create ChannelHandler with correct service configuration', async () => {

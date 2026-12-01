@@ -183,6 +183,7 @@ export function registerChannelCommands(program: Command): void {
     .option('--record-mode <mode>', 'seminar recording mode: auto|manual (seminar scene only; auto unless given)', validateRecordMode)
     .option('--small-class-size-limit <size>', 'small-class class size: 1|6|12 (required for --scene smallclass)', parseInteger)
     .option('--is-record <Y|N>', 'small-class recording switch (smallclass scene only)', validateYnFlag)
+    .option('--new-session-enabled <Y|N>', 'series live switch: Y creates a channel that holds sessions, N an ordinary channel (default N)', validateYnFlag)
     .option('-p, --password <password>', 'channel password (optional, 6-16 alphanumeric characters)')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     // Removed: no scene has such a setting when a channel is created. It is still parsed
@@ -207,6 +208,7 @@ export function registerChannelCommands(program: Command): void {
           recordMode: options.recordMode,
           smallClassSizeLimit: options.smallClassSizeLimit,
           isRecord: options.isRecord,
+          newSessionEnabled: options.newSessionEnabled,
           password: options.password,
           output: options.output,
           autoRecord: options.autoRecord

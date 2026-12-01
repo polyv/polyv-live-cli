@@ -304,6 +304,18 @@
 
 小班课的班型和录制开关创建后没有公开接口可以读回：`channel get`、`channel list`、`channel basic-list` 都不返回这两个字段，班型只体现在频道的连麦人数（`linkMicLimit`）上。
 
+### 系列直播
+
+```bash
+# 创建系列直播频道：频道下可以建多个场次，用 session 命令管理。系列直播只支持纯视频的场景和模板
+<CLI> channel create -n "系列课" --scene alone --template alone --new-session-enabled Y
+
+# 创建后读回开关
+<CLI> channel get -c <频道ID> -o json
+```
+
+`--new-session-enabled` 取 `Y`（系列直播）或 `N`（普通直播），不传时为 `N`。`channel get` 返回的 `newSessionEnabled` 是它当前的值。用三分屏模板（如 `ppt`）建系列直播频道时接口会拒绝：`系列直播频道仅支持纯视频，请更换直播模板和场景`。
+
 ### 直播间图标和直播封面
 
 ```bash

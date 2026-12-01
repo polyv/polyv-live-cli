@@ -71,6 +71,8 @@ export interface CreateChannelParams {
   smallClassSizeLimit?: 1 | 6 | 12;
   /** Small-class recording switch, only for the smallclass scene (default N) */
   isRecord?: YNFlag;
+  /** 系列直播开关，Y：系列直播，N：普通直播 (default N) */
+  newSessionEnabled?: YNFlag;
   /** Settings applied while the channel is created */
   createSetting?: CreateChannelSettingParams;
   /** Pure RTC enabled */
@@ -346,6 +348,8 @@ export interface ChannelDetailInfo extends ChannelBasicInfo {
   userCategory: ChannelCategory;
   /** Auth settings */
   authSettings: ChannelAuthSetting[];
+  /** 系列直播开关，Y：系列直播，N：普通直播 */
+  newSessionEnabled?: YNFlag;
 }
 
 /**

@@ -884,6 +884,9 @@ export class ChannelHandler extends BaseHandler {
         errors.push('Is-record must be Y or N');
       }
     }
+    if (options.newSessionEnabled !== undefined && options.newSessionEnabled !== 'Y' && options.newSessionEnabled !== 'N') {
+      errors.push('New-session-enabled must be Y or N');
+    }
 
     if (options.template !== undefined) {
       const validTemplates = ['ppt', 'portrait_ppt', 'alone', 'portrait_alone', 'topclass', 'portrait_topclass', 'seminar'];
@@ -944,6 +947,9 @@ export class ChannelHandler extends BaseHandler {
     if (options.isRecord !== undefined) {
       request.isRecord = options.isRecord;
     }
+    if (options.newSessionEnabled !== undefined) {
+      request.newSessionEnabled = options.newSessionEnabled;
+    }
 
     // maxViewers is not part of the create request: see applyViewerLimit
 
@@ -970,7 +976,8 @@ export class ChannelHandler extends BaseHandler {
       ...(channel.description ? { description: channel.description } : {}),
       ...(options.maxViewers !== undefined ? { maxViewers: options.maxViewers } : {}),
       ...(options.recordMode !== undefined ? { recordMode: options.recordMode } : {}),
-      ...(options.isRecord !== undefined ? { isRecord: options.isRecord } : {})
+      ...(options.isRecord !== undefined ? { isRecord: options.isRecord } : {}),
+      ...(options.newSessionEnabled !== undefined ? { newSessionEnabled: options.newSessionEnabled } : {})
     };
 
     this.displaySuccess('Channel created successfully', displayData, format);
@@ -1603,7 +1610,8 @@ export class ChannelHandler extends BaseHandler {
         pushUrl: channelDetail.pushUrl ? '***masked***' : null,
         pushSecret: channelDetail.pushSecret ? '***masked***' : null,
         streamType: channelDetail.streamType,
-        onlyOutEnabled: channelDetail.onlyOutEnabled
+        onlyOutEnabled: channelDetail.onlyOutEnabled,
+        newSessionEnabled: channelDetail.newSessionEnabled
       };
       this.displayData(jsonData, 'json');
     } else {
@@ -1631,7 +1639,8 @@ export class ChannelHandler extends BaseHandler {
         'Max Viewers': channelDetail.maxViewer > 0 ? channelDetail.maxViewer.toString() : 'Unlimited',
         'Link Mic Limit': channelDetail.linkMicLimit.toString(),
         'Consulting Menu': channelDetail.consultingMenuEnabled === 'Y' ? 'Enabled' : 'Disabled',
-        'Splash Page': channelDetail.splashEnabled === 'Y' ? 'Enabled' : 'Disabled'
+        'Splash Page': channelDetail.splashEnabled === 'Y' ? 'Enabled' : 'Disabled',
+        'Series Live': channelDetail.newSessionEnabled === 'Y' ? 'Enabled' : 'Disabled'
       };
       this.displayInfo('⚙️ Configuration');
       this.displayData(configInfo, 'table');
