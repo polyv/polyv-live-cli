@@ -1029,6 +1029,33 @@ describe('ChannelHandler', () => {
       });
     });
 
+    it('should send the end-time reset inside basicSetting', async () => {
+      await channelHandler.updateChannel({ channelId: '3151318', resetEndTime: 'Y', output: 'table' });
+
+      expect(mockChannelService.updateChannel).toHaveBeenCalledWith({
+        channelId: '3151318',
+        basicSetting: { resetEndTime: 'Y' }
+      });
+    });
+
+    it('should send watch conditions next to the basic settings', async () => {
+      const authSettings = [
+        { rank: 1, enabled: 'Y', authType: 'external', externalKey: 'k', externalUri: 'https://example.com/auth', extTrialWatchEnabled: 'Y', extTrialWatchTime: 10, extTrialRedirectUrl: 'https://example.com/over' },
+      ];
+      await channelHandler.updateChannel({ channelId: '3151318', name: 'Renamed', authSettings, output: 'table' });
+
+      expect(mockChannelService.updateChannel).toHaveBeenCalledWith({
+        channelId: '3151318',
+        basicSetting: { name: 'Renamed' },
+        authSettings,
+      });
+    });
+
+    it('should refuse to clear and set the end time at once', async () => {
+      await expect(channelHandler.updateChannel({ channelId: '3151318', resetEndTime: 'Y', endTime: 1761201943000, output: 'table' }))
+        .rejects.toThrow('--reset-end-time Y clears the end time, so --end-time must be left out');
+    });
+
     describe('validation', () => {
       it('should throw validation error for missing channelId', async () => {
         const invalidOptions = {

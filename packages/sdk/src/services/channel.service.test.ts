@@ -304,6 +304,40 @@ describe('ChannelService', () => {
       expect(result.linkMicLimit).toBe(8)
     })
 
+    it('should send watch conditions next to the basic settings when they are given', async () => {
+      const authSettings: AuthSetting[] = [
+        {
+          rank: 1,
+          enabled: 'Y',
+          authType: 'external',
+          externalKey: 'secret',
+          externalUri: 'https://example.com/auth',
+          extTrialWatchEnabled: 'Y',
+          extTrialWatchTime: 10,
+          extTrialRedirectUrl: 'https://example.com/over',
+        },
+      ]
+      mockAxiosInstance.post.mockResolvedValueOnce(undefined)
+      mockAxiosInstance.get.mockResolvedValueOnce(mockChannelDetail)
+
+      await channelService.updateChannel('ch123456', { resetEndTime: 'Y' }, authSettings)
+
+      expect(mockAxiosInstance.post).toHaveBeenCalledWith(
+        '/live/v3/channel/basic/update',
+        { basicSetting: { resetEndTime: 'Y' }, authSettings },
+        { params: { channelId: 'ch123456' } }
+      )
+    })
+
+    it('should leave authSettings out when none are given', async () => {
+      mockAxiosInstance.post.mockResolvedValueOnce(undefined)
+      mockAxiosInstance.get.mockResolvedValueOnce(mockChannelDetail)
+
+      await channelService.updateChannel('ch123456', { name: 'X' })
+
+      expect(mockAxiosInstance.post.mock.calls[0][1]).toEqual({ basicSetting: { name: 'X' } })
+    })
+
     it('should validate channelId is required', async () => {
       await expect(channelService.updateChannel('', mockUpdateRequest)).rejects.toThrow(PolyVValidationError)
     })

@@ -1054,13 +1054,17 @@ export class ChannelHandler extends BaseHandler {
     // Ensure at least one update field is provided
     const updateFields = [
       'name', 'description', 'publisher', 'password', 'maxViewers',
-      'startTime', 'endTime', 'pageView', 'likes',
+      'startTime', 'endTime', 'resetEndTime', 'authSettings', 'pageView', 'likes',
       'coverImg', 'splashImg'
     ];
     const hasUpdateField = updateFields.some(field => options[field as keyof ChannelUpdateOptions] !== undefined);
     
     if (!hasUpdateField) {
       errors.push('At least one update parameter must be provided');
+    }
+
+    if (options.resetEndTime === 'Y' && options.endTime !== undefined) {
+      errors.push('--reset-end-time Y clears the end time, so --end-time must be left out');
     }
 
     // Validate optional fields
@@ -1206,6 +1210,11 @@ export class ChannelHandler extends BaseHandler {
       hasBasicSetting = true;
     }
 
+    if (options.resetEndTime !== undefined) {
+      basicSetting.resetEndTime = options.resetEndTime;
+      hasBasicSetting = true;
+    }
+
     if (options.pageView !== undefined) {
       basicSetting.pageView = options.pageView;
       hasBasicSetting = true;
@@ -1230,6 +1239,10 @@ export class ChannelHandler extends BaseHandler {
       request.basicSetting = basicSetting;
     }
 
+    if (options.authSettings !== undefined) {
+      request.authSettings = options.authSettings;
+    }
+
     return request;
   }
 
@@ -1247,6 +1260,8 @@ export class ChannelHandler extends BaseHandler {
     if (options.maxViewers !== undefined) updateSummary.push(`Max Viewers: ${options.maxViewers}`);
     if (options.startTime !== undefined) updateSummary.push(`Start Time: ${new Date(options.startTime).toLocaleString()}`);
     if (options.endTime !== undefined) updateSummary.push(`End Time: ${new Date(options.endTime).toLocaleString()}`);
+    if (options.resetEndTime === 'Y') updateSummary.push('End Time: cleared');
+    if (options.authSettings !== undefined) updateSummary.push(`Watch conditions: ${options.authSettings.length} rank(s)`);
     if (options.pageView !== undefined) updateSummary.push(`Page Views: ${options.pageView}`);
     if (options.likes !== undefined) updateSummary.push(`Likes: ${options.likes}`);
     if (options.coverImg !== undefined) updateSummary.push(`Live Room Icon: ${options.coverImg}`);

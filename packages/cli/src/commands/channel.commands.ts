@@ -445,6 +445,8 @@ Note:
     .option('--max-viewers <number>', 'maximum number of viewers', parseInteger)
     .option('--start-time <timestamp>', 'live start time (timestamp)', parseInteger)
     .option('--end-time <timestamp>', 'live end time (timestamp)', parseInteger)
+    .option('--reset-end-time <Y|N>', 'clear the end time (Y) or keep it (N); leave --end-time out with Y', validateYnFlag)
+    .option('--auth-settings-json <json>', 'watch conditions as a JSON array, one entry per rank, in the field names of the API\'s authSettings (e.g. external authorization with a trial: [{"rank":1,"enabled":"Y","authType":"external","externalKey":"...","externalUri":"https://...","extTrialWatchEnabled":"Y","extTrialWatchTime":10,"extTrialRedirectUrl":"https://..."}])', parseJsonArray)
     .option('--page-views <number>', 'page view count', parseInteger)
     .option('--likes <number>', 'likes count', parseInteger)
     .option('--cover-img <url>', 'live room icon URL (not player cover image)')
@@ -469,6 +471,10 @@ Note:
           maxViewers: options.maxViewers,
           startTime: options.startTime,
           endTime: options.endTime,
+          resetEndTime: options.resetEndTime,
+          ...(options.authSettingsJson !== undefined
+            ? { authSettings: options.authSettingsJson as Array<Record<string, unknown>> }
+            : {}),
           pageView: options.pageViews,
           likes: options.likes,
           coverImg: options.coverImg,
@@ -493,6 +499,8 @@ Examples:
   $ polyv-live-cli channel update --channelId 3151318 --password "newpass123" --max-viewers 1000
   $ polyv-live-cli channel update --channelId 3151318 --description "Updated description" --output json
   $ polyv-live-cli channel update --channelId 3151318 --cover-img "https://example.com/cover.jpg"
+  $ polyv-live-cli channel update --channelId 3151318 --reset-end-time Y
+  $ polyv-live-cli channel update --channelId 3151318 --auth-settings-json '[{"rank":1,"enabled":"Y","authType":"external","externalKey":"key","externalUri":"https://example.com/auth","extTrialWatchEnabled":"Y","extTrialWatchTime":10,"extTrialRedirectUrl":"https://example.com/over"}]'
 
 Required Parameter:
   --channelId     Channel ID to update (required)
@@ -505,6 +513,10 @@ Update Parameters (at least one required):
   --max-viewers   Maximum number of viewers (positive integer)
   --start-time    Live start time (13-digit timestamp)
   --end-time      Live end time (13-digit timestamp)
+  --reset-end-time  Clear the end time (Y) instead of setting one
+  --auth-settings-json  Watch conditions in the API's own field names; a rank
+                  whose authType is external may carry extTrialWatchEnabled,
+                  extTrialWatchTime, extTrialWatchEndTime and extTrialRedirectUrl
   --page-views    Page view count (non-negative integer)
   --likes         Likes count (non-negative integer)
   --cover-img     Live room icon URL (not the live cover)

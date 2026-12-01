@@ -26,6 +26,12 @@ import { PolyVError, PolyVAPIError, PolyVValidationError } from '../utils/errors
 import { createSdkClient } from '../sdk';
 import type { CreateChannelParams } from 'polyv-live-api-sdk';
 
+/**
+ * The watch conditions the SDK's updateChannel takes, taken from its signature
+ * because the SDK exports two types named AuthSetting
+ */
+type SdkAuthSettings = Parameters<ReturnType<typeof createSdkClient>['channel']['updateChannel']>[2];
+
 // V4 API 原生场景值（不做映射，直接使用）
 // newScene: topclass(大班课) | alone(活动营销) | seminar(研讨会) | train(企业培训) | double(双师课,需开通) | guide(导播,需开通) | smallclass(小班课,需班型和账号余额)
 // template: ppt(三分屏-横屏) | portrait_ppt(三分屏-竖屏) | alone(纯视频-横屏) | portrait_alone(纯视频-竖屏) | topclass(纯视频极速-横屏) | portrait_topclass(纯视频极速-竖屏) | seminar(研讨会)
@@ -177,12 +183,18 @@ export class ChannelServiceSdk {
 
       const client = createSdkClient(this.authConfig, this.config.baseUrl);
 
-      // Map basicSetting to SDK format
+      // Map basicSetting to SDK format. The entries of authSettings come from
+      // --auth-settings-json in the API's own field names; the API checks them.
+      const authSettings = request.authSettings as unknown as SdkAuthSettings;
       if (request.basicSetting) {
-        await client.channel.updateChannel(
-          request.channelId,
-          this.mapBasicSetting(request.basicSetting)
-        );
+        const basicSetting = this.mapBasicSetting(request.basicSetting);
+        if (authSettings) {
+          await client.channel.updateChannel(request.channelId, basicSetting, authSettings);
+        } else {
+          await client.channel.updateChannel(request.channelId, basicSetting);
+        }
+      } else if (authSettings) {
+        await client.channel.updateChannel(request.channelId, {}, authSettings);
       }
 
       return {
@@ -965,6 +977,7 @@ export class ChannelServiceSdk {
     if ('desc' in setting && setting['desc'] !== undefined) result['desc'] = setting['desc'];
     if ('startTime' in setting && setting['startTime'] !== undefined) result['startTime'] = setting['startTime'];
     if ('endTime' in setting && setting['endTime'] !== undefined) result['endTime'] = setting['endTime'];
+    if ('resetEndTime' in setting && setting['resetEndTime'] !== undefined) result['resetEndTime'] = setting['resetEndTime'];
     if ('pageView' in setting && setting['pageView'] !== undefined) result['pageView'] = setting['pageView'];
     if ('likes' in setting && setting['likes'] !== undefined) result['likes'] = setting['likes'];
     if ('coverImg' in setting && setting['coverImg'] !== undefined) result['coverImg'] = setting['coverImg'];

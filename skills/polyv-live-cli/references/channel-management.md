@@ -126,6 +126,15 @@
   -n "重命名频道" \
   --max-viewers 5000 \
   --publisher "主持人姓名"
+
+# 清空直播结束时间（Y 时不能再传 --end-time）
+<CLI> channel update -c <频道ID> --reset-end-time Y
+
+# 同时设置观看条件：按 API 的 authSettings 字段名写 JSON 数组，每个 rank 一项。
+# 外部授权（authType=external）可以带试看：extTrialWatchEnabled 开启时
+# extTrialWatchTime（分钟）和 extTrialRedirectUrl 必填，extTrialWatchEndTime 可选。
+# 试看字段只在 authType=external 的 rank 上生效，挂在其它类型上会被服务端忽略。
+<CLI> channel update -c <频道ID> --auth-settings-json '[{"rank":1,"enabled":"Y","authType":"external","externalKey":"<SecretKey>","externalUri":"https://example.com/auth","extTrialWatchEnabled":"Y","extTrialWatchTime":10,"extTrialRedirectUrl":"https://example.com/over"}]'
 ```
 
 ### 复制频道
