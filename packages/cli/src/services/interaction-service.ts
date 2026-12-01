@@ -158,6 +158,14 @@ export class InteractionServiceSdk {
     }
   }
 
+  async removeInteractionSubscribe(params: Record<string, unknown>): Promise<any> {
+    try {
+      return await this.v4Channel.sessionInteractSubscribeRemove(params as any);
+    } catch (error) {
+      throw this.wrapError(error, 'removeInteractionSubscribe');
+    }
+  }
+
   async createInvitePoster(params: Record<string, unknown>): Promise<any> {
     try {
       return await this.v4Channel.createInvitePoster(params as any);

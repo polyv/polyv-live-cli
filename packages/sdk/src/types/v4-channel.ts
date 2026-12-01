@@ -1824,6 +1824,22 @@ export interface GetRunningSessionInteractSubscribeResponse {
   };
 }
 
+/** Parameters for removing session interaction subscriptions */
+export interface SessionInteractSubscribeRemoveParams {
+  /** Channel ID to remove channel-level subscriptions; omit to remove account-level subscriptions. Empty string is invalid */
+  roomId?: string;
+  /** Subscription IDs to remove (at least one non-empty ID) */
+  subscribeIds: string[];
+}
+
+/** Response of removing session interaction subscriptions */
+export interface SessionInteractSubscribeRemoveResponse {
+  code: number;
+  status: string;
+  message?: string;
+  data: string;
+}
+
 /**
  * Parameters for deleting interaction event
  */

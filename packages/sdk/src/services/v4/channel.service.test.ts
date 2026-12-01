@@ -312,6 +312,37 @@ describe('V4ChannelService', () => {
       await expect(service.getRunningSessionInteractSubscribe({ roomId: '' })).rejects.toThrow();
       expect(mockHttpClient.get).not.toHaveBeenCalled();
     });
+
+    it('removes channel-level or account-level subscriptions', async () => {
+      mockHttpClient.post.mockResolvedValue({ code: 200, status: 'success', data: '' });
+
+      await service.sessionInteractSubscribeRemove({ roomId: '12345678', subscribeIds: ['sub-1'] });
+      await service.sessionInteractSubscribeRemove({ subscribeIds: ['sub-2', 'sub-3'] });
+
+      expect(mockHttpClient.post).toHaveBeenNthCalledWith(
+        1,
+        '/live/v5/chat/redirect/channel/session_interact_subscribe/remove',
+        { roomId: '12345678', subscribeIds: ['sub-1'] }
+      );
+      expect(mockHttpClient.post).toHaveBeenNthCalledWith(
+        2,
+        '/live/v5/chat/redirect/channel/session_interact_subscribe/remove',
+        { subscribeIds: ['sub-2', 'sub-3'] }
+      );
+    });
+
+    it('refuses empty subscribeIds or blank roomId when removing subscriptions', async () => {
+      await expect(service.sessionInteractSubscribeRemove({ subscribeIds: [] })).rejects.toThrow(
+        'subscribeIds must hold at least one non-empty subscription ID'
+      );
+      await expect(service.sessionInteractSubscribeRemove({ subscribeIds: [' '] })).rejects.toThrow(
+        'subscribeIds must hold at least one non-empty subscription ID'
+      );
+      await expect(service.sessionInteractSubscribeRemove({ roomId: ' ', subscribeIds: ['sub-1'] })).rejects.toThrow(
+        'roomId must not be empty when provided'
+      );
+      expect(mockHttpClient.post).not.toHaveBeenCalled();
+    });
   });
 
   // ============================================

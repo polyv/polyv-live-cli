@@ -108,6 +108,8 @@ import type {
   ListSessionInteractSubscribeResponse,
   GetRunningSessionInteractSubscribeParams,
   GetRunningSessionInteractSubscribeResponse,
+  SessionInteractSubscribeRemoveParams,
+  SessionInteractSubscribeRemoveResponse,
   InteractionEventDeleteParams,
   InviterCreateParams,
   DiskVideoScriptUploadParams,
@@ -1510,6 +1512,42 @@ export class V4ChannelService {
       { params: queryParams }
     );
     return response as unknown as GetRunningSessionInteractSubscribeResponse;
+  }
+
+  /**
+   * Remove session interaction subscriptions by ID. Pass `roomId` to remove
+   * channel-level subscriptions; omit `roomId` to remove account-level
+   * subscriptions. The two scopes are independent.
+   *
+   * @param params - Removal parameters
+   */
+  async sessionInteractSubscribeRemove(
+    params: SessionInteractSubscribeRemoveParams
+  ): Promise<SessionInteractSubscribeRemoveResponse> {
+    if (
+      !Array.isArray(params.subscribeIds) ||
+      params.subscribeIds.length === 0 ||
+      params.subscribeIds.some((id) => typeof id !== 'string' || id.trim() === '')
+    ) {
+      throw new PolyVValidationError(
+        'subscribeIds must hold at least one non-empty subscription ID',
+        'subscribeIds'
+      );
+    }
+    if (params.roomId !== undefined && params.roomId.trim() === '') {
+      throw new PolyVValidationError('roomId must not be empty when provided', 'roomId');
+    }
+
+    const body: SessionInteractSubscribeRemoveParams = {
+      subscribeIds: params.subscribeIds,
+      ...(params.roomId !== undefined ? { roomId: params.roomId } : {}),
+    };
+
+    const response = await this.client.httpClient.post<SessionInteractSubscribeRemoveResponse>(
+      '/live/v5/chat/redirect/channel/session_interact_subscribe/remove',
+      body
+    );
+    return response as unknown as SessionInteractSubscribeRemoveResponse;
   }
 
   /**

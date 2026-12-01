@@ -179,6 +179,36 @@ export class InteractionHandler extends BaseHandler {
     }, 'interaction.subscribe.running');
   }
 
+  async removeInteractionSubscribe(options: Record<string, any>): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.validateRequiredOptions(options, ['subscribeIds']);
+      this.validateArrayOption('subscribeIds', options.subscribeIds);
+      if (options.roomId !== undefined && String(options.roomId).trim() === '') {
+        throw new PolyVValidationError(
+          'roomId cannot be empty when specified',
+          'roomId',
+          options.roomId,
+          'validation_failed'
+        );
+      }
+
+      const scope = options.roomId
+        ? `for channel ${options.roomId}`
+        : 'at the account level';
+      await confirmWrite(
+        options.force,
+        `Remove ${options.subscribeIds.length} interaction subscription(s) ${scope}?`
+      );
+      const result = await this.service.removeInteractionSubscribe(this.toV4Params(options));
+
+      this.displayGenericResult(
+        result === '' ? undefined : result,
+        options.output,
+        'Interaction subscription removed successfully'
+      );
+    }, 'interaction.subscribe.remove');
+  }
+
   async createInvitePoster(options: Record<string, any>): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateRequiredOptions(options, ['channelId', 'openId', 'nickname']);

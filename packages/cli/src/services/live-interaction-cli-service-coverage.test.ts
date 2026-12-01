@@ -50,6 +50,7 @@ describe('live_interaction CLI service wrappers', () => {
       sessionInteractSubscribeSave: jest.fn().mockResolvedValue({ code: 200, data: { subscribeId: 'sub-1' } }),
       listSessionInteractSubscribe: jest.fn().mockResolvedValue({ code: 200, data: { list: [] } }),
       getRunningSessionInteractSubscribe: jest.fn().mockResolvedValue({ code: 200, data: { sessionId: 'sess-1', list: [] } }),
+      sessionInteractSubscribeRemove: jest.fn().mockResolvedValue({ code: 200, data: '' }),
       createInvitePoster: jest.fn().mockResolvedValue({ code: 200 }),
       queryDiskVideoCustomScript: jest.fn().mockResolvedValue({ code: 200 }),
       uploadDiskVideoCustomScript: jest.fn().mockResolvedValue({ id: 1 }),
@@ -172,11 +173,13 @@ describe('live_interaction CLI service wrappers', () => {
     await service.listInteractionSubscribes({ roomId: '3151318' });
     await service.listInteractionSubscribes({});
     await service.getRunningInteractionSubscribes({ roomId: '3151318', sessionId: 'sess-1' });
+    await service.removeInteractionSubscribe({ roomId: '3151318', subscribeIds: ['sub-1'] });
 
     expect(v4Channel.sessionInteractSubscribeSave).toHaveBeenCalledWith(subscription);
     expect(v4Channel.listSessionInteractSubscribe).toHaveBeenNthCalledWith(1, { roomId: '3151318' });
     expect(v4Channel.listSessionInteractSubscribe).toHaveBeenNthCalledWith(2, {});
     expect(v4Channel.getRunningSessionInteractSubscribe).toHaveBeenCalledWith({ roomId: '3151318', sessionId: 'sess-1' });
+    expect(v4Channel.sessionInteractSubscribeRemove).toHaveBeenCalledWith({ roomId: '3151318', subscribeIds: ['sub-1'] });
   });
 
   it('maps v4 channel interaction event and script methods to V4ChannelService', async () => {

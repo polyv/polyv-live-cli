@@ -9,7 +9,7 @@ import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
 import { logError } from '../utils/errors';
 import { AuthConfig } from '../types/auth';
-import { parseJsonArray, parseTimestamp } from '../utils/api-command';
+import { parseJsonArray, parseStringList, parseTimestamp } from '../utils/api-command';
 
 export function validateOutputFormat(value: string): 'table' | 'json' {
   if (!['table', 'json'].includes(value)) {
@@ -264,6 +264,20 @@ export function registerInteractionCommands(program: Command): void {
     .action((options) => withInteractionHandler((handler) => handler.getRunningInteractionSubscribes({
       roomId: options.roomId,
       sessionId: options.sessionId,
+      output: options.output,
+    })));
+
+  subscribeCmd
+    .command('remove')
+    .description('Remove session interaction subscriptions by ID')
+    .option('--room-id <id>', 'channel ID to remove channel-level subscriptions; omit it to remove account-level subscriptions')
+    .requiredOption('--subscribe-ids <ids>', 'subscription IDs to remove, comma-separated', parseStringList)
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => withInteractionHandler((handler) => handler.removeInteractionSubscribe({
+      roomId: options.roomId,
+      subscribeIds: options.subscribeIds,
+      force: options.force,
       output: options.output,
     })));
 
