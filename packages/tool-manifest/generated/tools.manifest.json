@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 739,
-    "leafTools": 579,
+    "treeNodes": 746,
+    "leafTools": 583,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 260,
+      "read": 264,
       "write": 285,
       "unknown": 34
     },
     "enumCoverage": {
-      "high": 406,
+      "high": 410,
       "medium": 155,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 533,
+    "sourceInjectedTools": 537,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -2890,6 +2890,47 @@
       }
     },
     {
+      "name": "mcp_polyv_channel_booking_stats",
+      "description": "Get the booking counts of a channel (total, real and virtual; cached for a minute)",
+      "commandPath": [
+        "channel",
+        "booking",
+        "stats"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_channel_booking_update",
       "description": "Update channel booking/reminder settings",
       "commandPath": [
@@ -4074,6 +4115,47 @@
       }
     },
     {
+      "name": "mcp_polyv_channel_enroll_setting_get",
+      "description": "Get the enrollment switches and form fields of a channel",
+      "commandPath": [
+        "channel",
+        "enroll-setting",
+        "get"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_channel_follow_list",
       "description": "List channel follow settings",
       "commandPath": [
@@ -5076,6 +5158,119 @@
         },
         "required": [
           "channelIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_record_file_list",
+      "description": "List the recordings of a channel page by page",
+      "commandPath": [
+        "channel",
+        "record-file",
+        "list"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "page": {
+            "type": "integer",
+            "flag": "--page",
+            "origin": "option",
+            "description": "page number, 1-based"
+          },
+          "pageSize": {
+            "type": "integer",
+            "flag": "--page-size",
+            "origin": "option",
+            "description": "items per page (1-1000)"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_record_file_outline_list",
+      "description": "List the outline tasks of a channel, or of one recording with --file-id",
+      "commandPath": [
+        "channel",
+        "record-file",
+        "outline",
+        "list"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "fileId": {
+            "type": "string",
+            "flag": "--file-id",
+            "origin": "option",
+            "description": "temporary file ID; without it the tasks of the whole channel are listed"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "page": {
+            "type": "integer",
+            "flag": "--page",
+            "origin": "option",
+            "description": "page number, 1-based"
+          },
+          "pageSize": {
+            "type": "integer",
+            "flag": "--page-size",
+            "origin": "option",
+            "description": "items per page (1-1000)"
+          }
+        },
+        "required": [
+          "channelId"
         ],
         "additionalProperties": false
       }
@@ -6654,6 +6849,12 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "authSettingsJson": {
+            "type": "string",
+            "flag": "--auth-settings-json",
+            "origin": "option",
+            "description": "watch conditions as a JSON array, one entry per rank, in the field names of the API's authSettings (e.g. external authorization with a trial: [{\"rank\":1,\"enabled\":\"Y\",\"authType\":\"external\",\"externalKey\":\"...\",\"externalUri\":\"https://...\",\"extTrialWatchEnabled\":\"Y\",\"extTrialWatchTime\":10,\"extTrialRedirectUrl\":\"https://...\"}])"
+          },
           "channelId": {
             "type": "string",
             "flag": "--channelId",
@@ -6726,6 +6927,12 @@
             "origin": "option",
             "description": "publisher/host name"
           },
+          "resetEndTime": {
+            "type": "string",
+            "flag": "--reset-end-time",
+            "origin": "option",
+            "description": "clear the end time (Y) or keep it (N); leave --end-time out with Y"
+          },
           "splashImg": {
             "type": "string",
             "flag": "--splash-img",
@@ -6784,6 +6991,12 @@
             "origin": "option",
             "description": "skip confirmation prompt"
           },
+          "h5LowLatencyFlvEnabled": {
+            "type": "string",
+            "flag": "--h5-low-latency-flv-enabled",
+            "origin": "option",
+            "description": "low latency switch of the mobile H5 watch page"
+          },
           "name": {
             "type": "string",
             "flag": "--name",
@@ -6807,6 +7020,12 @@
             "flag": "--publisher",
             "origin": "option",
             "description": "publisher name"
+          },
+          "resetEndTime": {
+            "type": "string",
+            "flag": "--reset-end-time",
+            "origin": "option",
+            "description": "clear the end time (Y) or keep it (N); leave --end-time out with Y"
           },
           "splashImg": {
             "type": "string",
@@ -15986,6 +16205,31 @@
             "origin": "option",
             "description": "comment content required for comment type"
           },
+          "customGroupIds": {
+            "type": "integer",
+            "flag": "--custom-group-ids",
+            "origin": "option",
+            "description": "custom group IDs, comma-separated, up to 10 (requires --lottery-range customGroup)"
+          },
+          "customGroupLotteryAmount": {
+            "type": "integer",
+            "flag": "--custom-group-lottery-amount",
+            "origin": "option",
+            "description": "winners per group (requires --custom-group-lottery-type average)"
+          },
+          "customGroupLotterySpecified": {
+            "type": "integer",
+            "flag": "--custom-group-lottery-specified",
+            "origin": "option",
+            "description": "winners per group as JSON, e.g. [{\"customGroupId\":10001,\"amount\":10}] (requires --custom-group-lottery-type specified)"
+          },
+          "customGroupLotteryType": {
+            "type": "string",
+            "flag": "--custom-group-lottery-type",
+            "origin": "option",
+            "description": "how winners are spread over the groups: average | random | specified",
+            "enumConfidence": "low"
+          },
           "duration": {
             "type": "integer",
             "flag": "--duration",
@@ -16003,6 +16247,13 @@
             "flag": "--invite-num",
             "origin": "option",
             "description": "number of invites required (for invite type)"
+          },
+          "lotteryRange": {
+            "type": "string",
+            "flag": "--lottery-range",
+            "origin": "option",
+            "description": "who may enter: all | notWinning | customGroup | userLabel",
+            "enumConfidence": "low"
           },
           "name": {
             "type": "string",
@@ -16047,6 +16298,12 @@
               "question"
             ],
             "enumConfidence": "medium"
+          },
+          "userLabels": {
+            "type": "integer",
+            "flag": "--user-labels",
+            "origin": "option",
+            "description": "user label IDs as listed by platform label list, comma-separated, up to 10 (requires --lottery-range userLabel)"
           }
         },
         "required": [
@@ -17026,6 +17283,31 @@
             "origin": "option",
             "description": "channel ID"
           },
+          "customGroupIds": {
+            "type": "integer",
+            "flag": "--custom-group-ids",
+            "origin": "option",
+            "description": "custom group IDs, comma-separated, up to 10 (requires --lottery-range customGroup)"
+          },
+          "customGroupLotteryAmount": {
+            "type": "integer",
+            "flag": "--custom-group-lottery-amount",
+            "origin": "option",
+            "description": "winners per group (requires --custom-group-lottery-type average)"
+          },
+          "customGroupLotterySpecified": {
+            "type": "integer",
+            "flag": "--custom-group-lottery-specified",
+            "origin": "option",
+            "description": "winners per group as JSON, e.g. [{\"customGroupId\":10001,\"amount\":10}] (requires --custom-group-lottery-type specified)"
+          },
+          "customGroupLotteryType": {
+            "type": "string",
+            "flag": "--custom-group-lottery-type",
+            "origin": "option",
+            "description": "how winners are spread over the groups: average | random | specified",
+            "enumConfidence": "low"
+          },
           "force": {
             "type": "boolean",
             "flag": "--force",
@@ -17037,6 +17319,13 @@
             "flag": "--id",
             "origin": "option",
             "description": "lottery activity ID"
+          },
+          "lotteryRange": {
+            "type": "string",
+            "flag": "--lottery-range",
+            "origin": "option",
+            "description": "who may enter: all | notWinning | customGroup | userLabel",
+            "enumConfidence": "low"
           },
           "name": {
             "type": "string",
@@ -17061,6 +17350,12 @@
             "flag": "--prize-name",
             "origin": "option",
             "description": "new prize name"
+          },
+          "userLabels": {
+            "type": "integer",
+            "flag": "--user-labels",
+            "origin": "option",
+            "description": "user label IDs as listed by platform label list, comma-separated, up to 10 (requires --lottery-range userLabel)"
           }
         },
         "required": [
@@ -22359,7 +22654,7 @@
             "type": "string",
             "flag": "--push-card-type",
             "origin": "option",
-            "description": "push card type: smallCard | bigCard"
+            "description": "push card type: smallCard | bigCard | bottomCard"
           }
         },
         "required": [
@@ -34637,7 +34932,7 @@
       }
     }
   ],
-  "generatedAt": "2026-11-30T23:11:03.225Z",
+  "generatedAt": "2026-12-01T04:48:49.364Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
