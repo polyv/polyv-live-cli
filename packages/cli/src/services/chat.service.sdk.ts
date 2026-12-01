@@ -268,6 +268,13 @@ export class ChatServiceSdk {
     });
   }
 
+  async getDisplayOnlineUserCount(options: { roomId: string }): Promise<any> {
+    const client = createSdkClient(this.authConfig, this.config.baseUrl);
+    return await client.v4Chat.getDisplayOnlineUserCount({
+      roomId: options.roomId,
+    });
+  }
+
   async sendChat(options: { channelId: string; userId: string; content?: string; imgUrl?: string }): Promise<any> {
     const client = createSdkClient(this.authConfig, this.config.baseUrl);
     return await client.chat.sendChat(compactParams({

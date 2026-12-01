@@ -62,7 +62,8 @@ describe('ChatHandler', () => {
       listBulletins: jest.fn(),
       updateTeacherInfo: jest.fn(),
       getSessionSpeakSummary: jest.fn(),
-      getSessionSpeakTimes: jest.fn()
+      getSessionSpeakTimes: jest.fn(),
+      getDisplayOnlineUserCount: jest.fn()
     } as any;
 
     // Mock ChatService constructor
@@ -104,6 +105,18 @@ describe('ChatHandler', () => {
       expect(mockChatService.getSessionSpeakTimes).toHaveBeenCalledWith({ channelId: '3151318', sessionId: 's-1' });
       expect(mockConsoleLog).toHaveBeenCalledWith(expect.stringContaining('"speakTimes": 6'));
       await expect(chatHandler.getSessionSpeakTimes({ channelId: '3151318', sessionId: ' ', output: 'json' })).rejects.toThrow('sessionId is required');
+    });
+  });
+
+  describe('getDisplayOnlineUserCount', () => {
+    it('prints the online count breakdown and refuses an empty room', async () => {
+      mockChatService.getDisplayOnlineUserCount.mockResolvedValue({ displayCount: 100, dummyCount: 30, realCount: 1 });
+
+      await chatHandler.getDisplayOnlineUserCount({ roomId: '3151318', output: 'json' });
+
+      expect(mockChatService.getDisplayOnlineUserCount).toHaveBeenCalledWith({ roomId: '3151318' });
+      expect(mockConsoleLog).toHaveBeenCalledWith(expect.stringContaining('"displayCount": 100'));
+      await expect(chatHandler.getDisplayOnlineUserCount({ roomId: ' ', output: 'json' })).rejects.toThrow('roomId is required');
     });
   });
 

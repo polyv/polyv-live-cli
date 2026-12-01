@@ -319,6 +319,22 @@ Note:
       }
     });
 
+  chatCmd
+    .command('online-user-count')
+    .description('Get channel display online user count (displayCount, dummyCount, realCount)')
+    .requiredOption('--room-id <id>', 'channel ID')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action(async (options) => {
+      try {
+        const parentOptions = program.opts();
+        const { authConfig, serviceConfig } = await loadAuthAndServiceConfig(parentOptions);
+        await new ChatHandler(authConfig, serviceConfig).getDisplayOnlineUserCount(options);
+      } catch (error) {
+        logError(error instanceof Error ? error : new Error(String(error)));
+        process.exit(1);
+      }
+    });
+
   // ========================================
   // chat ban (Story 11-2, AC #1)
   // ========================================

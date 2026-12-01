@@ -274,3 +274,23 @@ export interface SessionSpeakTimes {
   /** True messages spoken so far */
   speakTimes: number;
 }
+
+/**
+ * Parameters for getting display online user count of a channel
+ */
+export interface GetDisplayOnlineUserCountParams {
+  /** Channel ID */
+  roomId: string;
+}
+
+/**
+ * Display online user count breakdown (consistent with monitor and watch page)
+ */
+export interface DisplayOnlineUserCount {
+  /** Display online user count (list users + virtual factor) */
+  displayCount: number;
+  /** Virtual users in the online list */
+  dummyCount: number;
+  /** Real online users */
+  realCount: number;
+}

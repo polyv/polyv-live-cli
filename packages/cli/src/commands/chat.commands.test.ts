@@ -65,6 +65,14 @@ describe('Chat Commands', () => {
       expect(timesCmd?.options.find(opt => opt.long === '--channel-id')?.mandatory).toBe(true);
       expect(timesCmd?.options.find(opt => opt.long === '--session-id')?.mandatory).toBe(true);
     });
+
+    it('should register chat online-user-count with the room required', () => {
+      const chatCmd = program.commands.find(cmd => cmd.name() === 'chat');
+      const onlineCmd = chatCmd?.commands.find(cmd => cmd.name() === 'online-user-count');
+
+      expect(onlineCmd).toBeDefined();
+      expect(onlineCmd?.options.find(opt => opt.long === '--room-id')?.mandatory).toBe(true);
+    });
   });
 
   describe('options', () => {

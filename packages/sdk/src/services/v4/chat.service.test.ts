@@ -345,6 +345,25 @@ describe('V4ChatService', () => {
     });
   });
 
+  describe('getDisplayOnlineUserCount', () => {
+    it('asks the signed API for the display, dummy and real online counts', async () => {
+      mockHttpClient.get.mockResolvedValueOnce({ displayCount: 100, dummyCount: 30, realCount: 1 });
+
+      const result = await service.getDisplayOnlineUserCount({ roomId: '123456' });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v5/chat/redirect/channel/online-user-count/get',
+        { params: { roomId: '123456' } }
+      );
+      expect(result).toEqual({ displayCount: 100, dummyCount: 30, realCount: 1 });
+    });
+
+    it('refuses an empty room', async () => {
+      await expect(service.getDisplayOnlineUserCount({ roomId: '' })).rejects.toThrow();
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
+
   // ============================================
   // pauseRobot Tests
   // ============================================

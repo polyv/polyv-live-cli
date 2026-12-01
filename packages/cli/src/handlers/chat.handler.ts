@@ -226,6 +226,18 @@ export class ChatHandler extends BaseHandler {
     }, 'chat.speak-times');
   }
 
+  async getDisplayOnlineUserCount(options: { roomId: string; output?: OutputFormat }): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      if (!options.roomId || options.roomId.trim() === '') {
+        throw new PolyVValidationError('roomId is required', 'roomId', options.roomId, 'validation_failed');
+      }
+      this.displayData(
+        await this.chatService.getDisplayOnlineUserCount({ roomId: options.roomId }),
+        options.output || 'table'
+      );
+    }, 'chat.online-user-count');
+  }
+
   async sendHiddenMessage(options: {
     channelId: string;
     userId: string;

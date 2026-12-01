@@ -82,7 +82,8 @@ describe('ChatServiceSdk', () => {
         getRobotSetting: jest.fn(),
         updateRobotListSetting: jest.fn(),
         getSessionSpeakSummary: jest.fn(),
-        getSessionSpeakTimes: jest.fn()
+        getSessionSpeakTimes: jest.fn(),
+        getDisplayOnlineUserCount: jest.fn()
       },
       v4Robot: {
         getRobotStats: jest.fn(),
@@ -538,6 +539,16 @@ describe('ChatServiceSdk', () => {
       await chatService.getSessionSpeakTimes({ channelId: '3151318', sessionId: 's-1' });
 
       expect(mockClient.v4Chat.getSessionSpeakTimes).toHaveBeenCalledWith({ channelId: '3151318', sessionId: 's-1' });
+    });
+  });
+
+  describe('getDisplayOnlineUserCount', () => {
+    it('asks the SDK for the channel display online user count', async () => {
+      mockClient.v4Chat.getDisplayOnlineUserCount.mockResolvedValue({ displayCount: 0, dummyCount: 0, realCount: 0 });
+
+      await chatService.getDisplayOnlineUserCount({ roomId: '3151318' });
+
+      expect(mockClient.v4Chat.getDisplayOnlineUserCount).toHaveBeenCalledWith({ roomId: '3151318' });
     });
   });
 });

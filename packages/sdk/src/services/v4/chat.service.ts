@@ -22,6 +22,8 @@ import type {
   SessionSpeakSummary,
   GetSessionSpeakTimesParams,
   SessionSpeakTimes,
+  GetDisplayOnlineUserCountParams,
+  DisplayOnlineUserCount,
 } from '../../types/v4-chat.js';
 import type {
   GetRobotSettingParams,
@@ -375,6 +377,19 @@ export class V4ChatService {
       { params }
     );
     return response as unknown as SessionSpeakTimes;
+  }
+
+  /**
+   * Display online user count of a channel (displayCount, dummyCount, realCount).
+   */
+  async getDisplayOnlineUserCount(params: GetDisplayOnlineUserCountParams): Promise<DisplayOnlineUserCount> {
+    this.validateChannelId(params.roomId);
+
+    const response = await this.client.httpClient.get<DisplayOnlineUserCount>(
+      '/live/v5/chat/redirect/channel/online-user-count/get',
+      { params: { roomId: params.roomId } }
+    );
+    return response as unknown as DisplayOnlineUserCount;
   }
 
   /**
