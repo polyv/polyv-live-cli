@@ -426,6 +426,34 @@
 <CLI> chat delete -c <频道ID> --clear
 ```
 
+## 虚拟预约人数设置
+
+### chat robot virtual-booking-update - 设置频道虚拟预约人数
+
+单独设置频道虚拟预约人数，不影响聊天室虚拟人数。
+
+```bash
+<CLI> chat robot virtual-booking-update -c <频道ID> --virtual-booking-number <人数> --add-robot-model <timely|fixed_time> [选项]
+```
+
+#### 选项
+
+| 选项 | 说明 |
+|------|------|
+| `-c, --channel-id <id>` | 频道 ID（必填） |
+| `--virtual-booking-number <number>` | 虚拟预约人数（必填） |
+| `--add-robot-model <model>` | 生效模式：`timely`（立即生效）或 `fixed_time`（分时生效）（必填） |
+| `--change-time <seconds>` | 生效时间（秒，20-18000，`fixed_time` 模式必填） |
+| `-f, --force` | 跳过确认提示 |
+| `-o, --output <格式>` | 输出格式：table（默认）或 json |
+
+#### 示例
+
+```bash
+# 立即设置虚拟预约人数为 100
+<CLI> chat robot virtual-booking-update -c <频道ID> --virtual-booking-number 100 --add-robot-model timely -f -o json
+```
+
 ## 错误处理
 
 | 错误信息 | 原因 | 解决方案 |

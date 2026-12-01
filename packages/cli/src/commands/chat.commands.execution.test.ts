@@ -103,6 +103,7 @@ describe('Chat Commands - Command Execution', () => {
       getRobotStats: jest.fn(),
       updateRobotSetting: jest.fn(),
       updateRobotListSetting: jest.fn(),
+      updateVirtualBookingNumber: jest.fn(),
       pauseRobot: jest.fn()
     } as any;
 
@@ -689,6 +690,26 @@ describe('Chat Commands - Command Execution', () => {
           robotNumber: 2,
           addRobotModel: 'timely',
           robotList: [{ name: 'Robot', avatar: 'https://example.com/a.png' }],
+          force: true
+        })
+      );
+    });
+
+    it('[P0] should execute robot virtual-booking-update command', async () => {
+      mockChatHandler.updateVirtualBookingNumber.mockResolvedValue(undefined);
+
+      await program.parseAsync(['node', 'test', 'chat', 'robot', 'virtual-booking-update',
+        '--channel-id', '12345678',
+        '--virtual-booking-number', '100',
+        '--add-robot-model', 'timely',
+        '--force'
+      ]);
+
+      expect(mockChatHandler.updateVirtualBookingNumber).toHaveBeenCalledWith(
+        expect.objectContaining({
+          channelId: '12345678',
+          virtualBookingNumber: 100,
+          addRobotModel: 'timely',
           force: true
         })
       );

@@ -574,6 +574,21 @@ export class ChatServiceSdk {
     }));
   }
 
+  async updateVirtualBookingNumber(options: {
+    channelId: string;
+    virtualBookingNumber: number;
+    addRobotModel: 'timely' | 'fixed_time';
+    changeTime?: number;
+  }): Promise<any> {
+    const client = createSdkClient(this.authConfig, this.config.baseUrl);
+    return await client.v4Chat.updateVirtualBookingNumber(compactParams({
+      channelId: options.channelId,
+      virtualBookingNumber: options.virtualBookingNumber,
+      addRobotModel: options.addRobotModel,
+      changeTime: options.changeTime,
+    }));
+  }
+
   async pauseRobot(options: { channelId: string }): Promise<any> {
     const client = createSdkClient(this.authConfig, this.config.baseUrl);
     return await client.v4Robot.pauseRobot(options);

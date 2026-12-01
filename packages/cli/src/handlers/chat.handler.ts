@@ -650,6 +650,22 @@ export class ChatHandler extends BaseHandler {
     }, 'chat.robot.list-update');
   }
 
+  async updateVirtualBookingNumber(options: {
+    channelId: string;
+    virtualBookingNumber: number;
+    addRobotModel: 'timely' | 'fixed_time';
+    changeTime?: number;
+    force?: boolean;
+    output?: OutputFormat;
+  }): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.validateRequiredOptions(options, ['channelId', 'virtualBookingNumber', 'addRobotModel']);
+      if (!(await this.confirmIfNeeded(options.force, `Update virtual booking number for channel ${options.channelId}?`))) return;
+      const result = await this.chatService.updateVirtualBookingNumber(options);
+      this.displayGenericResult(result ?? { success: true }, options.output, 'Virtual booking number updated successfully');
+    }, 'chat.robot.virtual-booking-update');
+  }
+
   async pauseRobot(options: { channelId: string; force?: boolean; output?: OutputFormat }): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateRequiredOptions(options, ['channelId']);

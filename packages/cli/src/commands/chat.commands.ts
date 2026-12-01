@@ -847,6 +847,17 @@ Note:
     .action(async options => withChatHandler(handler => handler.updateRobotListSetting(options)));
 
   robotCmd
+    .command('virtual-booking-update')
+    .description('Update channel virtual booking number independently of chat room robots')
+    .requiredOption('-c, --channel-id <id>', 'channel ID')
+    .requiredOption('--virtual-booking-number <number>', 'virtual booking number', parseNonNegativeInteger)
+    .requiredOption('--add-robot-model <model>', 'display mode (timely|fixed_time)')
+    .option('--change-time <seconds>', 'effective time in seconds (20-18000, required for fixed_time)', parsePositiveInteger)
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action(async options => withChatHandler(handler => handler.updateVirtualBookingNumber(options)));
+
+  robotCmd
     .command('pause')
     .description('Pause channel robot growth')
     .requiredOption('-c, --channel-id <id>', 'channel ID')

@@ -168,6 +168,20 @@ export interface UpdateRobotListSettingParams {
 }
 
 /**
+ * Parameters for updating channel virtual booking number
+ */
+export interface UpdateVirtualBookingNumberParams {
+  /** Channel ID */
+  channelId: string | number;
+  /** Virtual booking number */
+  virtualBookingNumber: number;
+  /** Display mode: timely (immediate) or fixed_time (scheduled) */
+  addRobotModel: AddRobotModel;
+  /** Effective time in seconds (required when addRobotModel='fixed_time', range: 20-18000) */
+  changeTime?: number;
+}
+
+/**
  * Channel robot stats entity
  */
 export interface RobotStats {

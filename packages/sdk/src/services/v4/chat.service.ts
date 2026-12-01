@@ -33,6 +33,7 @@ import type {
   PauseRobotParams,
   UpdateRobotSettingParams,
   UpdateRobotListSettingParams,
+  UpdateVirtualBookingNumberParams,
 } from '../../types/v4-robot.js';
 import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 
@@ -451,6 +452,65 @@ export class V4ChatService {
       '/live/v4/channel/robot/setting-robot-list/update',
       params,
       { params: { channelId: params.channelId } }
+    );
+  }
+
+  /**
+   * Update channel virtual booking number independently of chat room virtual users
+   *
+   * @param params - Virtual booking number parameters
+   */
+  async updateVirtualBookingNumber(params: UpdateVirtualBookingNumberParams): Promise<void> {
+    this.validateChannelId(String(params.channelId));
+    if (
+      params.virtualBookingNumber === undefined ||
+      params.virtualBookingNumber === null ||
+      !Number.isInteger(params.virtualBookingNumber) ||
+      params.virtualBookingNumber < 0
+    ) {
+      throw new PolyVValidationError(
+        'virtualBookingNumber must be a non-negative integer',
+        'virtualBookingNumber',
+        params.virtualBookingNumber
+      );
+    }
+    if (!VALID_ROBOT_MODELS.includes(params.addRobotModel)) {
+      throw new PolyVValidationError(
+        'addRobotModel must be "timely" or "fixed_time"',
+        'addRobotModel',
+        params.addRobotModel
+      );
+    }
+    if (params.addRobotModel === 'fixed_time') {
+      if (
+        params.changeTime === undefined ||
+        params.changeTime === null ||
+        !Number.isInteger(params.changeTime) ||
+        params.changeTime < 20 ||
+        params.changeTime > 18000
+      ) {
+        throw new PolyVValidationError(
+          'changeTime is required for fixed_time model and must be an integer between 20 and 18000',
+          'changeTime',
+          params.changeTime
+        );
+      }
+    }
+
+    const numericChannelId = Number(params.channelId);
+    const body: Record<string, unknown> = {
+      channelId: Number.isNaN(numericChannelId) ? params.channelId : numericChannelId,
+      virtualBookingNumber: params.virtualBookingNumber,
+      addRobotModel: params.addRobotModel,
+    };
+    if (params.changeTime !== undefined) {
+      body.changeTime = params.changeTime;
+    }
+
+    await this.client.httpClient.post(
+      '/live/v4/channel/robot/virtual-booking-number/update',
+      body,
+      { params: { channelId: String(params.channelId) } }
     );
   }
 

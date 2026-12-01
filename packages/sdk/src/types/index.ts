@@ -404,6 +404,7 @@ export type {
   UpdateRobotSettingParams,
   ChannelRobotItem,
   UpdateRobotListSettingParams,
+  UpdateVirtualBookingNumberParams,
   RobotStats,
   GetRobotStatsParams,
   PauseRobotParams,
