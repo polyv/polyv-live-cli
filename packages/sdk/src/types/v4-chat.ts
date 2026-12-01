@@ -232,3 +232,23 @@ export interface BatchCheckinParams {
   /** Check-in items (max 1000) */
   items: BatchCheckinItem[];
 }
+
+/**
+ * Parameters for the speakers and the messages of one session
+ */
+export interface GetSessionSpeakSummaryParams {
+  /** Channel ID */
+  roomId: string;
+  /** Session ID; the session going on now when omitted */
+  sessionId?: string;
+}
+
+/**
+ * Speakers and messages of one session; the chat front keeps them for 24 hours
+ */
+export interface SessionSpeakSummary {
+  /** Viewers who spoke, counted once each */
+  uv: number;
+  /** Messages spoken */
+  pv: number;
+}

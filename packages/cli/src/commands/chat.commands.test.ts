@@ -47,6 +47,15 @@ describe('Chat Commands', () => {
       expect(deleteCmd).toBeDefined();
       expect(deleteCmd?.description()).toBe('Delete a chat message or clear all messages');
     });
+
+    it('should register chat speak-summary with the room required and the session optional', () => {
+      const chatCmd = program.commands.find(cmd => cmd.name() === 'chat');
+      const summaryCmd = chatCmd?.commands.find(cmd => cmd.name() === 'speak-summary');
+
+      expect(summaryCmd).toBeDefined();
+      expect(summaryCmd?.options.find(opt => opt.long === '--room-id')?.mandatory).toBe(true);
+      expect(summaryCmd?.options.find(opt => opt.long === '--session-id')?.mandatory).toBeFalsy();
+    });
   });
 
   describe('options', () => {

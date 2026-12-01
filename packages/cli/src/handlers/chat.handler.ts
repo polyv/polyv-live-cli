@@ -192,6 +192,26 @@ export class ChatHandler extends BaseHandler {
     }, 'chat.group-login-times.get');
   }
 
+  async getSessionSpeakSummary(options: { roomId: string; sessionId?: string; output?: OutputFormat }): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      if (!options.roomId || options.roomId.trim() === '') {
+        throw new PolyVValidationError(
+          'roomId is required',
+          'roomId',
+          options.roomId,
+          'validation_failed'
+        );
+      }
+      this.displayData(
+        await this.chatService.getSessionSpeakSummary({
+          roomId: options.roomId,
+          ...(options.sessionId !== undefined ? { sessionId: options.sessionId } : {}),
+        }),
+        options.output || 'table'
+      );
+    }, 'chat.speak-summary');
+  }
+
   async sendHiddenMessage(options: {
     channelId: string;
     userId: string;

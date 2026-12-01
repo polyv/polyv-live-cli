@@ -311,6 +311,26 @@ describe('V4ChatService', () => {
     });
   });
 
+  describe('getSessionSpeakSummary', () => {
+    it('calls the unsigned chat front endpoint with the room and the session', async () => {
+      mockHttpClient.get.mockResolvedValueOnce({ uv: 2, pv: 6 });
+
+      const result = await service.getSessionSpeakSummary({ roomId: '123456', sessionId: 's-1' });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        'https://apichat.polyv.net/front/speak-uv-pv-session-id/get',
+        { params: { roomId: '123456', sessionId: 's-1' }, headers: { 'X-Skip-Auth': 'true' } }
+      );
+      expect(result).toEqual({ uv: 2, pv: 6 });
+    });
+
+    it('refuses an empty room', async () => {
+      await expect(service.getSessionSpeakSummary({ roomId: '' })).rejects.toThrow();
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
+
   // ============================================
   // pauseRobot Tests
   // ============================================

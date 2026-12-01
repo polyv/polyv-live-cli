@@ -80,7 +80,8 @@ describe('ChatServiceSdk', () => {
         sendCustomMessage: jest.fn(),
         sendCustomMessageEncode: jest.fn(),
         getRobotSetting: jest.fn(),
-        updateRobotListSetting: jest.fn()
+        updateRobotListSetting: jest.fn(),
+        getSessionSpeakSummary: jest.fn()
       },
       v4Robot: {
         getRobotStats: jest.fn(),
@@ -514,6 +515,18 @@ describe('ChatServiceSdk', () => {
         userIds: ['user-1'],
         payload: 'hello'
       });
+    });
+  });
+
+  describe('getSessionSpeakSummary', () => {
+    it('asks the SDK for the room, and for the session when one is given', async () => {
+      mockClient.v4Chat.getSessionSpeakSummary.mockResolvedValue({ uv: 0, pv: 0 });
+
+      await chatService.getSessionSpeakSummary({ roomId: '3151318', sessionId: 's-1' });
+      await chatService.getSessionSpeakSummary({ roomId: '3151318' });
+
+      expect(mockClient.v4Chat.getSessionSpeakSummary).toHaveBeenNthCalledWith(1, { roomId: '3151318', sessionId: 's-1' });
+      expect(mockClient.v4Chat.getSessionSpeakSummary).toHaveBeenNthCalledWith(2, { roomId: '3151318' });
     });
   });
 });

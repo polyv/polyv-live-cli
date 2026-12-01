@@ -60,7 +60,8 @@ describe('ChatHandler', () => {
       getRobotStats: jest.fn(),
       updateRobotSetting: jest.fn(),
       listBulletins: jest.fn(),
-      updateTeacherInfo: jest.fn()
+      updateTeacherInfo: jest.fn(),
+      getSessionSpeakSummary: jest.fn()
     } as any;
 
     // Mock ChatService constructor
@@ -78,6 +79,18 @@ describe('ChatHandler', () => {
   describe('constructor', () => {
     it('should create ChatServiceSdk with correct configuration', () => {
       expect(MockedChatService).toHaveBeenCalledWith(mockAuthConfig, mockServiceConfig);
+    });
+  });
+
+  describe('getSessionSpeakSummary', () => {
+    it('prints the counts the service returned and refuses an empty room', async () => {
+      mockChatService.getSessionSpeakSummary.mockResolvedValue({ uv: 2, pv: 6 });
+
+      await chatHandler.getSessionSpeakSummary({ roomId: '3151318', sessionId: 's-1', output: 'json' });
+
+      expect(mockChatService.getSessionSpeakSummary).toHaveBeenCalledWith({ roomId: '3151318', sessionId: 's-1' });
+      expect(mockConsoleLog).toHaveBeenCalledWith(expect.stringContaining('"uv": 2'));
+      await expect(chatHandler.getSessionSpeakSummary({ roomId: ' ', output: 'json' })).rejects.toThrow('roomId is required');
     });
   });
 
