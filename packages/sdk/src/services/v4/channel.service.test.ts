@@ -651,4 +651,56 @@ describe('V4ChannelService', () => {
       expect(mockHttpClient.get).not.toHaveBeenCalled();
     });
   });
+
+  // ============================================
+  // listRecordFileOutlines Tests
+  // ============================================
+
+  describe('listRecordFileOutlines', () => {
+    const page = {
+      pageNumber: 1,
+      pageSize: 10,
+      totalPages: 1,
+      totalItems: 2,
+      contents: [
+        { fileId: 'f1', status: 'success', outlineUrl: 'https://example.com/outline.json', questionUrl: 'https://example.com/questions.json', failReason: '' },
+        { fileId: 'f2', status: 'fail', outlineUrl: '', questionUrl: '', failReason: '字幕为空' },
+      ],
+    };
+
+    it('lists the outline tasks of the channel without sending a file ID', async () => {
+      mockHttpClient.get.mockResolvedValueOnce(page);
+
+      const result = await service.listRecordFileOutlines({ channelId: '12345678', page: 2, pageSize: 5 });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/record-file/subtitle/outline/list',
+        { params: { channelId: '12345678', pageNumber: 2, pageSize: 5 } }
+      );
+      expect(result).toEqual(page);
+    });
+
+    it('narrows the list to one file when a file ID is given', async () => {
+      mockHttpClient.get.mockResolvedValueOnce(page);
+
+      await service.listRecordFileOutlines({ channelId: '12345678', fileId: 'f1' });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/record-file/subtitle/outline/list',
+        { params: { channelId: '12345678', fileId: 'f1', pageNumber: undefined, pageSize: undefined } }
+      );
+    });
+
+    it('rejects an empty file ID before it calls the API', async () => {
+      await expect(service.listRecordFileOutlines({ channelId: '12345678', fileId: '' })).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+
+    it('rejects an empty channel ID before it calls the API', async () => {
+      await expect(service.listRecordFileOutlines({ channelId: '' })).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
 });

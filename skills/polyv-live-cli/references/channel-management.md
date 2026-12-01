@@ -245,6 +245,18 @@
 
 > 只返回当前账号有权限访问、且尚未到期的暂存文件。`contents` 里每项的 `origin` 表示来源（`manual` 手动录制、`complete` 自动完整回放、`part` 自动片段、`merge` 合并、`clip` 裁剪、`smart-clip` 智能裁剪、`material` 素材库视频），`startTime`/`endTime` 为 `yyyyMMddHHmmss`，`duration` 单位秒，`filesize` 单位字节。临时文件的剩余天数以 `daysLeft` 为准（按账号当前生效的暂存保留配置计算），不要按固定天数自行推算；`permanentStorage=Y` 表示永久保存。
 
+### 暂存视频大纲
+
+```bash
+# 分页查询频道下已创建的大纲（AI 看）任务；不传 --file-id 时查整个频道
+<CLI> channel record-file outline list --channel-id <频道ID>
+
+# 只看某一个暂存文件
+<CLI> channel record-file outline list --channel-id <频道ID> --file-id <暂存文件ID>
+```
+
+> 只读已有结果，不会触发大纲生成；从未发起过大纲任务的暂存文件不会出现在结果里。`status` 为 `init` 初始化、`srt_processing` 字幕生成中、`outline_processing` 大纲生成中、`audit` 待审核、`success` 完成、`fail` 生成失败（此时看 `failReason`）。大纲和答题内容不在返回值里，`outlineUrl`、`questionUrl` 是 JSON 地址，需要自己请求这两个地址取内容。
+
 ## 频道配置
 
 ### 密码保护

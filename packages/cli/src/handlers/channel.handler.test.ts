@@ -98,7 +98,8 @@ describe('ChannelHandler', () => {
       getEnrollRecord: jest.fn(),
       getEnrollSetting: jest.fn(),
       getBookingStats: jest.fn(),
-      listRecordFiles: jest.fn()
+      listRecordFiles: jest.fn(),
+      listRecordFileOutlines: jest.fn()
     } as any;
 
     // Mock the ChannelService constructor
@@ -1708,6 +1709,22 @@ describe('ChannelHandler', () => {
       await expect(channelHandler.listRecordFiles({ output: 'json' })).rejects.toThrow();
 
       expect(mockChannelService.listRecordFiles).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('record file outlines', () => {
+    it('should list the outline tasks of the channel, narrowed to a file when one is given', async () => {
+      mockChannelService.listRecordFileOutlines.mockResolvedValue({ pageNumber: 1, pageSize: 10, totalItems: 0, contents: [] });
+
+      await channelHandler.listRecordFileOutlines({ channelId: '3151318', fileId: 'f1', page: 1, pageSize: 10, output: 'json' });
+
+      expect(mockChannelService.listRecordFileOutlines).toHaveBeenCalledWith({ channelId: '3151318', fileId: 'f1', page: 1, pageSize: 10 });
+    });
+
+    it('should refuse to call the service without a channel ID', async () => {
+      await expect(channelHandler.listRecordFileOutlines({ output: 'json' })).rejects.toThrow();
+
+      expect(mockChannelService.listRecordFileOutlines).not.toHaveBeenCalled();
     });
   });
 

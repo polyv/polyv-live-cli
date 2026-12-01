@@ -1339,6 +1339,22 @@ describe('Channel Commands', () => {
       expect(listCommand?.options.find(opt => opt.long === '--page-size')?.mandatory).toBe(false);
       expect(listCommand?.options.find(opt => opt.long === '--output')).toBeDefined();
     });
+
+    it('should register record-file outline list with the channel ID required and the file ID optional', () => {
+      registerChannelCommands(program);
+
+      const channelCommand = program.commands.find(cmd => cmd.name() === 'channel');
+      const recordFileCommand = channelCommand?.commands.find(cmd => cmd.name() === 'record-file');
+      const outlineCommand = recordFileCommand?.commands.find(cmd => cmd.name() === 'outline');
+      const listCommand = outlineCommand?.commands.find(cmd => cmd.name() === 'list');
+
+      expect(listCommand).toBeDefined();
+      expect(listCommand?.options.find(opt => opt.long === '--channel-id')?.mandatory).toBe(true);
+      expect(listCommand?.options.find(opt => opt.long === '--file-id')?.mandatory).toBe(false);
+      expect(listCommand?.options.find(opt => opt.long === '--page')?.mandatory).toBe(false);
+      expect(listCommand?.options.find(opt => opt.long === '--page-size')?.mandatory).toBe(false);
+      expect(listCommand?.options.find(opt => opt.long === '--output')).toBeDefined();
+    });
   });
 
   describe('Channel Booking Commands', () => {

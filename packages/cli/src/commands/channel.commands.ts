@@ -1331,6 +1331,16 @@ Note:
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.listRecordFiles(options)));
 
+  const outlineCmd = recordFileCmd.command('outline').description('Read the outlines (AI summaries) made for those recordings');
+  outlineCmd.command('list')
+    .description('List the outline tasks of a channel, or of one recording with --file-id')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('--file-id <id>', 'temporary file ID; without it the tasks of the whole channel are listed')
+    .option('--page <page>', 'page number, 1-based', parseInteger)
+    .option('--page-size <size>', 'items per page (1-1000)', parseInteger)
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.listRecordFileOutlines(options)));
+
   const seminarRecordCmd = channelCmd.command('seminar-record').description('Read and change the seminar recording of a channel');
   seminarRecordCmd.command('get')
     .description('Get the seminar recording setting of a channel')

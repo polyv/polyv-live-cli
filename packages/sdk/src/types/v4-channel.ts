@@ -3047,6 +3047,44 @@ export interface RecordFileListResponse {
 }
 
 /**
+ * The outline (AI summary) task of one temporary recording. The outline and
+ * the questions are JSON documents at the addresses given here; the caller
+ * fetches them.
+ */
+export interface RecordFileOutlineItem {
+  /** Temporary file ID, the same ID as the record file list */
+  fileId: string;
+  /** Task state: init, srt_processing (subtitles), outline_processing, audit, success, fail */
+  status: 'init' | 'srt_processing' | 'outline_processing' | 'audit' | 'success' | 'fail' | string;
+  /** Address of the outline JSON; empty until the task succeeds */
+  outlineUrl?: string;
+  /** Address of the questions JSON; empty when there is none */
+  questionUrl?: string;
+  /** Why the task failed; empty unless status is fail */
+  failReason?: string;
+}
+
+/**
+ * Parameters for listing the outline tasks of a channel.
+ */
+export interface RecordFileOutlineListParams extends V4PaginationParams {
+  channelId: string | number;
+  /** One temporary file ID; without it the channel's tasks are listed */
+  fileId?: string;
+}
+
+/**
+ * One page of outline tasks.
+ */
+export interface RecordFileOutlineListResponse {
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+  totalItems: number;
+  contents: RecordFileOutlineItem[];
+}
+
+/**
  * Enrollment and audit status of one viewer of a channel.
  */
 export interface EnrollRecord {

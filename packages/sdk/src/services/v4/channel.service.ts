@@ -216,6 +216,8 @@ import type {
   BookingStats,
   RecordFileListParams,
   RecordFileListResponse,
+  RecordFileOutlineListParams,
+  RecordFileOutlineListResponse,
   InviteListParams,
   InviteListResponse,
   DistributeStatisticExactParams,
@@ -2476,6 +2478,33 @@ export class V4ChannelService {
       { params: { channelId, pageNumber: query.pageNumber ?? page, pageSize: query.pageSize } }
     );
     return response as unknown as RecordFileListResponse;
+  }
+
+  /**
+   * List the outline (AI summary) tasks that were created for a channel's
+   * temporary recordings, or for one recording when fileId is given. Only
+   * reads what exists; it does not start an outline.
+   */
+  async listRecordFileOutlines(params: RecordFileOutlineListParams): Promise<RecordFileOutlineListResponse> {
+    const { channelId, page, fileId, ...query } = params;
+    this.validateChannelId(channelId);
+    if (fileId !== undefined && !fileId) {
+      throw PolyVValidationError.required('fileId');
+    }
+    this.validateOptionalPaginationParams(params);
+
+    const response = await this.client.httpClient.get<RecordFileOutlineListResponse>(
+      '/live/v4/channel/record-file/subtitle/outline/list',
+      {
+        params: {
+          channelId,
+          ...(fileId !== undefined ? { fileId } : {}),
+          pageNumber: query.pageNumber ?? page,
+          pageSize: query.pageSize,
+        },
+      }
+    );
+    return response as unknown as RecordFileOutlineListResponse;
   }
 
   /**
