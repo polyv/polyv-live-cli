@@ -2981,6 +2981,18 @@ export interface BookingSetting {
 }
 
 /**
+ * Booking counts of a channel. The API caches them for a minute.
+ */
+export interface BookingStats {
+  /** Bookings in total: real and virtual */
+  total: number;
+  /** Real bookings, without the virtual ones */
+  realCount: number;
+  /** Virtual bookings */
+  virtualCount: number;
+}
+
+/**
  * Enrollment and audit status of one viewer of a channel.
  */
 export interface EnrollRecord {

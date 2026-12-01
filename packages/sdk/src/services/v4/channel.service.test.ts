@@ -581,4 +581,29 @@ describe('V4ChannelService', () => {
       expect(mockHttpClient.get).not.toHaveBeenCalled();
     });
   });
+
+  // ============================================
+  // getBookingStats Tests
+  // ============================================
+
+  describe('getBookingStats', () => {
+    it('reads the booking counts of the channel', async () => {
+      const stats = { total: 1280, realCount: 280, virtualCount: 1000 };
+      mockHttpClient.get.mockResolvedValueOnce(stats);
+
+      const result = await service.getBookingStats('12345678');
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/booking/stats',
+        { params: { channelId: '12345678' } }
+      );
+      expect(result).toEqual(stats);
+    });
+
+    it('rejects an empty channel ID before it calls the API', async () => {
+      await expect(service.getBookingStats('')).rejects.toThrow(PolyVValidationError);
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+  });
 });

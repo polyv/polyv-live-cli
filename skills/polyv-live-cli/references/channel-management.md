@@ -210,9 +210,12 @@
 
 # 开启微信预约，短信提醒在开播前 30 分钟发送
 <CLI> channel booking update --channel-id <频道ID> --booking-enabled Y --sms-remind-enabled Y --sms-remind-send-time-point 30m --force
+
+# 查询预约统计：预约总人数、真实预约人数、虚拟预约人数
+<CLI> channel booking stats --channel-id <频道ID>
 ```
 
-> 接口要求 `bookingEnabled` 和 `smsRemindEnabled` 同时存在，缺一个就报“开播短信提醒开关不能为空”。`update` 会先读取当前设置、再合并你给的字段，所以只传一个开关也可以。可选开关还有 `--display-booking-number-enabled`、`--custom-booking-enabled`、`--custom-booking-callback-url`。记录查询仍是 `statistics weixin-booking-list`。
+> 接口要求 `bookingEnabled` 和 `smsRemindEnabled` 同时存在，缺一个就报“开播短信提醒开关不能为空”。`update` 会先读取当前设置、再合并你给的字段，所以只传一个开关也可以。可选开关还有 `--display-booking-number-enabled`、`--custom-booking-enabled`、`--custom-booking-callback-url`。记录查询仍是 `statistics weixin-booking-list`。`stats` 返回 `total`、`realCount`、`virtualCount`（total = realCount + virtualCount），结果按频道缓存 1 分钟。
 
 ### 观众报名状态
 

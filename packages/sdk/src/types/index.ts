@@ -622,6 +622,7 @@ export type {
   EnrollRecord,
   EnrollSetting,
   EnrollSettingField,
+  BookingStats,
   InviteListParams,
   InviteListItem,
   InviteListResponse,

@@ -96,7 +96,8 @@ describe('ChannelHandler', () => {
       getSeminarRecordSetting: jest.fn(),
       updateSeminarRecordSetting: jest.fn(),
       getEnrollRecord: jest.fn(),
-      getEnrollSetting: jest.fn()
+      getEnrollSetting: jest.fn(),
+      getBookingStats: jest.fn()
     } as any;
 
     // Mock the ChannelService constructor
@@ -1674,6 +1675,22 @@ describe('ChannelHandler', () => {
       await expect(channelHandler.getEnrollSetting({ output: 'json' })).rejects.toThrow();
 
       expect(mockChannelService.getEnrollSetting).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('booking stats', () => {
+    it('should read the booking counts of the channel', async () => {
+      mockChannelService.getBookingStats.mockResolvedValue({ total: 3, realCount: 1, virtualCount: 2 });
+
+      await channelHandler.getBookingStats({ channelId: '3151318', output: 'json' });
+
+      expect(mockChannelService.getBookingStats).toHaveBeenCalledWith('3151318');
+    });
+
+    it('should refuse to call the service without a channel ID', async () => {
+      await expect(channelHandler.getBookingStats({ output: 'json' })).rejects.toThrow();
+
+      expect(mockChannelService.getBookingStats).not.toHaveBeenCalled();
     });
   });
 

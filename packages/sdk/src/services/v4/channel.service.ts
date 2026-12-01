@@ -213,6 +213,7 @@ import type {
   UpdateBookingSettingParams,
   EnrollRecord,
   EnrollSetting,
+  BookingStats,
   InviteListParams,
   InviteListResponse,
   DistributeStatisticExactParams,
@@ -2443,6 +2444,20 @@ export class V4ChannelService {
       { params: { channelId } }
     );
     return response as unknown as EnrollSetting;
+  }
+
+  /**
+   * Query the booking counts of a channel: total, real and virtual. The API
+   * caches the result for a minute per channel.
+   */
+  async getBookingStats(channelId: string): Promise<BookingStats> {
+    this.validateChannelId(channelId);
+
+    const response = await this.client.httpClient.get<BookingStats>(
+      '/live/v4/channel/booking/stats',
+      { params: { channelId } }
+    );
+    return response as unknown as BookingStats;
   }
 
   /**

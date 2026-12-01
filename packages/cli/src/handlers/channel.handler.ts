@@ -526,6 +526,14 @@ export class ChannelHandler extends BaseHandler {
     }, 'channel.enroll-setting.get');
   }
 
+  async getBookingStats(options: any): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.requireFields(options, ['channelId']);
+      const result = await this.channelService.getBookingStats(options.channelId);
+      this.displayHistoricalResult(result, options.output);
+    }, 'channel.booking.stats');
+  }
+
   async updateBookingSetting(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId']);

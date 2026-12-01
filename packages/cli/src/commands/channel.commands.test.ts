@@ -1310,6 +1310,20 @@ describe('Channel Commands', () => {
     });
   });
 
+  describe('Channel Booking Stats Command', () => {
+    it('should register booking stats with the channel ID required', () => {
+      registerChannelCommands(program);
+
+      const channelCommand = program.commands.find(cmd => cmd.name() === 'channel');
+      const bookingCommand = channelCommand?.commands.find(cmd => cmd.name() === 'booking');
+      const statsCommand = bookingCommand?.commands.find(cmd => cmd.name() === 'stats');
+
+      expect(statsCommand).toBeDefined();
+      expect(statsCommand?.options.find(opt => opt.long === '--channel-id')?.required).toBe(true);
+      expect(statsCommand?.options.find(opt => opt.long === '--output')).toBeDefined();
+    });
+  });
+
   describe('Channel Booking Commands', () => {
     beforeEach(() => {
       mockChannelHandler.getBookingSetting.mockResolvedValue({ channelId: 3151318, bookingEnabled: 'Y' });

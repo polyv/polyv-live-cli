@@ -1316,6 +1316,11 @@ Note:
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.updateBookingSetting(options)));
+  bookingCmd.command('stats')
+    .description('Get the booking counts of a channel (total, real and virtual; cached for a minute)')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.getBookingStats(options)));
 
   const seminarRecordCmd = channelCmd.command('seminar-record').description('Read and change the seminar recording of a channel');
   seminarRecordCmd.command('get')

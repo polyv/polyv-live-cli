@@ -480,6 +480,15 @@ export class ChannelServiceSdk {
     }
   }
 
+  async getBookingStats(channelId: string): Promise<any> {
+    try {
+      const client = createSdkClient(this.authConfig, this.config.baseUrl);
+      return await client.v4Channel.getBookingStats(channelId);
+    } catch (error) {
+      throw this.handleError(error, 'getBookingStats');
+    }
+  }
+
   async updateBookingSetting(params: any): Promise<any> {
     try {
       const client = createSdkClient(this.authConfig, this.config.baseUrl);
