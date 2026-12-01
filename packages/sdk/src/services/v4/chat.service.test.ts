@@ -331,6 +331,20 @@ describe('V4ChatService', () => {
     });
   });
 
+  describe('getSessionSpeakTimes', () => {
+    it('asks the signed API for the channel and the session', async () => {
+      mockHttpClient.get.mockResolvedValueOnce({ channelId: 123456, sessionId: 's-1', speakTimes: 6 });
+
+      const result = await service.getSessionSpeakTimes({ channelId: '123456', sessionId: 's-1' });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/chat/get-session-speak-times',
+        { params: { channelId: '123456', sessionId: 's-1' } }
+      );
+      expect(result.speakTimes).toBe(6);
+    });
+  });
+
   // ============================================
   // pauseRobot Tests
   // ============================================

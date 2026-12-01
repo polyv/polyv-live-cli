@@ -212,6 +212,20 @@ export class ChatHandler extends BaseHandler {
     }, 'chat.speak-summary');
   }
 
+  async getSessionSpeakTimes(options: { channelId: string; sessionId: string; output?: OutputFormat }): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      for (const field of ['channelId', 'sessionId'] as const) {
+        if (!options[field] || options[field].trim() === '') {
+          throw new PolyVValidationError(`${field} is required`, field, options[field], 'validation_failed');
+        }
+      }
+      this.displayData(
+        await this.chatService.getSessionSpeakTimes({ channelId: options.channelId, sessionId: options.sessionId }),
+        options.output || 'table'
+      );
+    }, 'chat.speak-times');
+  }
+
   async sendHiddenMessage(options: {
     channelId: string;
     userId: string;

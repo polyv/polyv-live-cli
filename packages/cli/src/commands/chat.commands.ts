@@ -302,6 +302,23 @@ Note:
       }
     });
 
+  chatCmd
+    .command('speak-times')
+    .description('Get the true speak count of a session so far')
+    .requiredOption('-c, --channel-id <id>', 'channel ID')
+    .requiredOption('--session-id <id>', 'session ID')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action(async (options) => {
+      try {
+        const parentOptions = program.opts();
+        const { authConfig, serviceConfig } = await loadAuthAndServiceConfig(parentOptions);
+        await new ChatHandler(authConfig, serviceConfig).getSessionSpeakTimes(options);
+      } catch (error) {
+        logError(error instanceof Error ? error : new Error(String(error)));
+        process.exit(1);
+      }
+    });
+
   // ========================================
   // chat ban (Story 11-2, AC #1)
   // ========================================

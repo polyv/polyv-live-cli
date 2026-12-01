@@ -252,3 +252,25 @@ export interface SessionSpeakSummary {
   /** Messages spoken */
   pv: number;
 }
+
+/**
+ * Parameters for the true speak count of one session
+ */
+export interface GetSessionSpeakTimesParams {
+  /** Channel ID */
+  channelId: string;
+  /** Session ID */
+  sessionId: string;
+}
+
+/**
+ * True speak count of one session
+ */
+export interface SessionSpeakTimes {
+  /** Channel ID */
+  channelId: number;
+  /** Session ID */
+  sessionId: string;
+  /** True messages spoken so far */
+  speakTimes: number;
+}

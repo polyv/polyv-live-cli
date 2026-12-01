@@ -56,6 +56,15 @@ describe('Chat Commands', () => {
       expect(summaryCmd?.options.find(opt => opt.long === '--room-id')?.mandatory).toBe(true);
       expect(summaryCmd?.options.find(opt => opt.long === '--session-id')?.mandatory).toBeFalsy();
     });
+
+    it('should register chat speak-times with the channel and the session required', () => {
+      const chatCmd = program.commands.find(cmd => cmd.name() === 'chat');
+      const timesCmd = chatCmd?.commands.find(cmd => cmd.name() === 'speak-times');
+
+      expect(timesCmd).toBeDefined();
+      expect(timesCmd?.options.find(opt => opt.long === '--channel-id')?.mandatory).toBe(true);
+      expect(timesCmd?.options.find(opt => opt.long === '--session-id')?.mandatory).toBe(true);
+    });
   });
 
   describe('options', () => {

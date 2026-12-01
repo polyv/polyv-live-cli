@@ -20,6 +20,8 @@ import type {
   BatchCheckinParams,
   GetSessionSpeakSummaryParams,
   SessionSpeakSummary,
+  GetSessionSpeakTimesParams,
+  SessionSpeakTimes,
 } from '../../types/v4-chat.js';
 import type {
   GetRobotSettingParams,
@@ -360,6 +362,19 @@ export class V4ChatService {
       { params, headers: { 'X-Skip-Auth': 'true' } }
     );
     return response as unknown as SessionSpeakSummary;
+  }
+
+  /**
+   * True speak count of one session so far.
+   */
+  async getSessionSpeakTimes(params: GetSessionSpeakTimesParams): Promise<SessionSpeakTimes> {
+    this.validateChannelId(params.channelId);
+
+    const response = await this.client.httpClient.get<SessionSpeakTimes>(
+      '/live/v4/chat/get-session-speak-times',
+      { params }
+    );
+    return response as unknown as SessionSpeakTimes;
   }
 
   /**
