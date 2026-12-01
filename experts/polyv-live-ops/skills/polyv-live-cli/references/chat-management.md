@@ -166,6 +166,14 @@
 
 返回场次当前累计的真实发言次数 `speakTimes`。频道和场次都要给，和 `chat speak-summary` 的区别是不查“当前正在进行的场次”。场次 ID 不存在时接口同样返回 `speakTimes: 0`，不报错，先确认场次存在。
 
+### chat online-user-count - 频道展示在线人数
+
+```bash
+<CLI> chat online-user-count --room-id <频道ID> -o json
+```
+
+返回 `displayCount`（展示在线人数，含列表外虚拟人数加成，与监控页和观看页一致）、`dummyCount`（列表内虚拟人数）和 `realCount`（真实在线人数）。与 `chat message online-count`（只返回旧接口在线总数）不同，本命令区分真实与虚拟人数。
+
 ---
 
 ## 禁言踢人管理 (Story 11-2)

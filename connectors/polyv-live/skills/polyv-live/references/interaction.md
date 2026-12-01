@@ -41,11 +41,19 @@ help 描述：Manage cross-cutting live interaction APIs
 # 查询：带 --room-id 返回该频道的频道级订阅加账号级订阅（每条带 scope），不带只返回账号级
 <CLI> interaction subscribe list --room-id <频道ID> -o json
 <CLI> interaction subscribe list -o json
+
+# 查询进行中的监听：--room-id 必填，不带 --session-id 默认查当前上课场次
+<CLI> interaction subscribe running --room-id <频道ID> -o json
+<CLI> interaction subscribe running --room-id <频道ID> --session-id <场次ID> -o json
+
+# 删除订阅：带 --room-id 只删频道级订阅，不带 --room-id 只删账号级订阅，两者互不影响
+<CLI> interaction subscribe remove --room-id <频道ID> --subscribe-ids <订阅ID1>,<订阅ID2> --force
+<CLI> interaction subscribe remove --subscribe-ids <订阅ID> --force
 ```
 
 - `--user-done-callback` 必填，须为 http 或 https 地址，服务端以 form-data 向它 POST 结果。
 - `--task-list` 是 JSON 数组，每项的 `type` 取：`onlineTime`、`signCount`、`likesCount`、`speakCount`、`customCount`、`loginDays`（观众达标时回调）；`loginCount`、`loginPv`、`loginList`、`taskEndTimeOnline`（本场下课、监听结束时回调）；`parent`（用嵌套的 `taskList` 组合子任务）。每种类型另有必填字段，以接口文档为准。
-- 目前没有删除订阅的命令：频道级订阅随频道删除，账号级订阅要到后台删除。
+- 删除时 `--room-id` 决定删除范围：传入删频道级、不传删账号级；若当前正在上课会先结束本场对应监听再删除订阅配置。
 
 ## 使用规则
 
