@@ -86,6 +86,22 @@ export function parseCustomGroupSpecified(value: string): CustomGroupLotterySpec
 }
 
 /**
+ * Adds the lotteryRange options that `lottery create` and `lottery update`
+ * share. They are checked against each other by the handler, not here.
+ * @param command The command to define them on
+ * @returns The same command, for chaining
+ */
+export function withLotteryRangeOptions<T extends Command>(command: T): T {
+  return command
+    .option('--lottery-range <range>', 'who may enter: all | notWinning | customGroup | userLabel', validateLotteryRange)
+    .option('--user-labels <ids>', 'user label IDs as listed by platform label list, comma-separated, up to 10 (requires --lottery-range userLabel)', parseNumberList)
+    .option('--custom-group-ids <ids>', 'custom group IDs, comma-separated, up to 10 (requires --lottery-range customGroup)', parseNumberList)
+    .option('--custom-group-lottery-type <type>', 'how winners are spread over the groups: average | random | specified', validateCustomGroupLotteryType)
+    .option('--custom-group-lottery-amount <number>', 'winners per group (requires --custom-group-lottery-type average)', parsePositiveInteger)
+    .option('--custom-group-lottery-specified <json>', 'winners per group as JSON, e.g. [{"customGroupId":10001,"amount":10}] (requires --custom-group-lottery-type specified)', parseCustomGroupSpecified) as T;
+}
+
+/**
  * Registers lottery-related commands with the CLI program
  * @param program Commander.js program instance
  */
@@ -107,24 +123,20 @@ export function registerLotteryCommands(program: Command): void {
   // ========================================
   // lottery create (AC #1)
   // ========================================
-  const createCmd = lotteryCmd
-    .command('create')
-    .description('Create a lottery activity')
-    .requiredOption('-c, --channel-id <id>', 'channel ID')
-    .requiredOption('--name <name>', 'lottery activity name')
-    .requiredOption('--type <type>', 'lottery condition type (none|invite|duration|comment|question)')
-    .requiredOption('--amount <number>', 'number of winners', parseInt)
-    .requiredOption('--prize-name <name>', 'prize name')
-    .option('--receive-info <json>', 'receive info JSON string')
-    .option('--duration <seconds>', 'duration in seconds (for conditional lottery types)', parseInt)
-    .option('--invite-num <number>', 'number of invites required (for invite type)', parseInt)
-    .option('--comment <text>', 'comment content required for comment type')
-    .option('--lottery-range <range>', 'who may enter: all | notWinning | customGroup | userLabel', validateLotteryRange)
-    .option('--user-labels <ids>', 'user label IDs as listed by platform label list, comma-separated, up to 10 (requires --lottery-range userLabel)', parseNumberList)
-    .option('--custom-group-ids <ids>', 'custom group IDs, comma-separated, up to 10 (requires --lottery-range customGroup)', parseNumberList)
-    .option('--custom-group-lottery-type <type>', 'how winners are spread over the groups: average | random | specified', validateCustomGroupLotteryType)
-    .option('--custom-group-lottery-amount <number>', 'winners per group (requires --custom-group-lottery-type average)', parsePositiveInteger)
-    .option('--custom-group-lottery-specified <json>', 'winners per group as JSON, e.g. [{"customGroupId":10001,"amount":10}] (requires --custom-group-lottery-type specified)', parseCustomGroupSpecified)
+  const createCmd = withLotteryRangeOptions(
+    lotteryCmd
+      .command('create')
+        .description('Create a lottery activity')
+      .requiredOption('-c, --channel-id <id>', 'channel ID')
+      .requiredOption('--name <name>', 'lottery activity name')
+      .requiredOption('--type <type>', 'lottery condition type (none|invite|duration|comment|question)')
+      .requiredOption('--amount <number>', 'number of winners', parseInt)
+      .requiredOption('--prize-name <name>', 'prize name')
+      .option('--receive-info <json>', 'receive info JSON string')
+      .option('--duration <seconds>', 'duration in seconds (for conditional lottery types)', parseInt)
+      .option('--invite-num <number>', 'number of invites required (for invite type)', parseInt)
+      .option('--comment <text>', 'comment content required for comment type'),
+  )
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -272,14 +284,16 @@ Output Formats:
   // ========================================
   // lottery update (AC #4)
   // ========================================
-  const updateCmd = lotteryCmd
-    .command('update')
-    .description('Update lottery activity')
-    .requiredOption('-c, --channel-id <id>', 'channel ID')
-    .requiredOption('--id <id>', 'lottery activity ID')
-    .option('--name <name>', 'new lottery activity name')
-    .option('--amount <number>', 'new number of winners', parseInt)
-    .option('--prize-name <name>', 'new prize name')
+  const updateCmd = withLotteryRangeOptions(
+    lotteryCmd
+      .command('update')
+      .description('Update lottery activity')
+      .requiredOption('-c, --channel-id <id>', 'channel ID')
+      .requiredOption('--id <id>', 'lottery activity ID')
+      .option('--name <name>', 'new lottery activity name')
+      .option('--amount <number>', 'new number of winners', parseInt)
+      .option('--prize-name <name>', 'new prize name'),
+  )
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -295,6 +309,12 @@ Output Formats:
           name: options.name,
           amount: options.amount,
           prizeName: options.prizeName,
+          lotteryRange: options.lotteryRange,
+          userLabels: options.userLabels,
+          customGroupIds: options.customGroupIds,
+          customGroupLotteryType: options.customGroupLotteryType,
+          customGroupLotteryAmount: options.customGroupLotteryAmount,
+          customGroupLotterySpecified: options.customGroupLotterySpecified,
           force: options.force,
           output: options.output,
         });
@@ -311,6 +331,9 @@ Examples:
 
   # Update with new name and prize
   $ polyv-live-cli lottery update -c "3151318" --id 20521 --name "Updated Lottery" --prize-name "New Prize"
+
+  # Let everybody enter; the range options replace the range as a whole
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --lottery-range all
 
 Output Formats:
   table       - Formatted table output (default)

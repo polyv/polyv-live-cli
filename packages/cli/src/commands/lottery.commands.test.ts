@@ -272,6 +272,12 @@ describe('Lottery Commands', () => {
       expect(options.some(opt => opt.long === '--amount')).toBe(true);
       expect(options.some(opt => opt.long === '--prize-name')).toBe(true);
       expect(options.some(opt => opt.long === '--output')).toBe(true);
+      expect(options.some(opt => opt.long === '--lottery-range')).toBe(true);
+      expect(options.some(opt => opt.long === '--user-labels')).toBe(true);
+      expect(options.some(opt => opt.long === '--custom-group-ids')).toBe(true);
+      expect(options.some(opt => opt.long === '--custom-group-lottery-type')).toBe(true);
+      expect(options.some(opt => opt.long === '--custom-group-lottery-amount')).toBe(true);
+      expect(options.some(opt => opt.long === '--custom-group-lottery-specified')).toBe(true);
     });
   });
 

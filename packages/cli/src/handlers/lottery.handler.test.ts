@@ -862,6 +862,40 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       );
     });
 
+    it('should change who may enter an activity', async () => {
+      const options: LotteryUpdateOptions = {
+        channelId: '3151318',
+        id: '20521',
+        lotteryRange: 'all',
+        force: true,
+        output: 'table',
+      };
+
+      mockLotteryService.updateLotteryActivity.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await lotteryHandler.updateLottery(options);
+
+      expect(mockLotteryService.updateLotteryActivity).toHaveBeenCalledWith({
+        channelId: '3151318',
+        id: '20521',
+        lotteryRange: 'all',
+      });
+    });
+
+    it('should reject a new label range without labels', async () => {
+      await expect(lotteryHandler.updateLottery({
+        channelId: '3151318',
+        id: '20521',
+        lotteryRange: 'userLabel',
+        force: true,
+      })).rejects.toThrow('--user-labels is required with --lottery-range userLabel');
+      expect(mockLotteryService.updateLotteryActivity).not.toHaveBeenCalled();
+    });
+
     it('11.5-UNIT-027: should validate id is required', async () => {
       const options = {
         channelId: '3151318',

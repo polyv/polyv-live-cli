@@ -422,6 +422,32 @@ describe('LotteryServiceSdk', () => {
         })
       );
     });
+
+    it('should replace the range as a whole instead of keeping the fields of the old one', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Label Lottery',
+        lotteryCondition: 'none',
+        amount: 3,
+        prizeName: 'Prize',
+        lotteryRange: 'userLabel',
+        userLabels: [1049, 1408],
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await lotteryService.updateLotteryActivity({
+        channelId: '3151318',
+        id: '20521',
+        lotteryRange: 'notWinning',
+      });
+
+      const sent = mockV4ChannelService.lotteryActivityUpdate.mock.calls[0][0];
+      expect(sent).toEqual(expect.objectContaining({ lotteryRange: 'notWinning' }));
+      expect(sent).not.toHaveProperty('userLabels');
+    });
   });
 
   // ============================================================

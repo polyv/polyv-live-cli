@@ -7,6 +7,7 @@
 import { PolyVClient } from 'polyv-live-api-sdk';
 import { AuthConfig } from '../types/auth';
 import { PolyVError } from '../utils/errors';
+import { RANGE_KEYS, pickRangeParams } from '../utils/lottery-range';
 import {
   LotteryServiceConfig,
   CreateLotteryActivityParams,
@@ -374,12 +375,6 @@ export class LotteryServiceSdk {
 
     [
       'hiddenWinnerAmount',
-      'lotteryRange',
-      'customGroupIds',
-      'customGroupLotteryType',
-      'customGroupLotteryAmount',
-      'customGroupLotterySpecified',
-      'userLabels',
       'hiddenAttendeeNumber',
       'repeatWinEnabled',
       'receiveEnabled',
@@ -402,6 +397,14 @@ export class LotteryServiceSdk {
         updateParams[key] = current[key];
       }
     });
+
+    // The range is replaced as a whole: a new userLabel range must not keep
+    // the custom groups of the old one, and the other way round
+    if (params.lotteryRange !== undefined) {
+      Object.assign(updateParams, pickRangeParams(params));
+    } else {
+      this.copyDefined(current, updateParams, [...RANGE_KEYS]);
+    }
 
     const lotteryCondition = updateParams['lotteryCondition'];
     if (lotteryCondition !== 'none') {

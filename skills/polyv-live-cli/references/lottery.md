@@ -61,6 +61,9 @@
 # 更新抽奖活动配置
 <CLI> lottery update -c <频道ID> --id 20521 --name "更新后的抽奖" --amount 5 --prize-name "新奖品" --force
 
+# 改为所有人可参与（范围整体替换，原来的标签或分组不再带入）
+<CLI> lottery update -c <频道ID> --id 20521 --lottery-range all --force
+
 # JSON输出
 <CLI> lottery update -c <频道ID> --id 20521 --amount 10 --force -o json
 ```
@@ -170,6 +173,12 @@
 | `--name` | 新的抽奖活动名称 | - |
 | `--amount` | 新的中奖人数 | 数字 |
 | `--prize-name` | 新的奖品名称 | - |
+| `--lottery-range` | 新的参与范围：all / notWinning / customGroup / userLabel；整体替换原范围，同 `lottery create` | - |
+| `--user-labels` | 用户标签ID；需要 `--lottery-range userLabel` | 逗号分隔的数字ID |
+| `--custom-group-ids` | 自定义分组ID；需要 `--lottery-range customGroup` | 逗号分隔的ID |
+| `--custom-group-lottery-type` | 分组抽取方式；需要 `--lottery-range customGroup` | average / random / specified |
+| `--custom-group-lottery-amount` | 每组抽取数量；需要 `--custom-group-lottery-type average` | 数字 |
+| `--custom-group-lottery-specified` | 每组抽取数量；需要 `--custom-group-lottery-type specified` | JSON数组 |
 | `-f, --force` | 跳过确认提示 | - |
 | `-o, --output` | 输出格式 | table（默认）/ json |
 
