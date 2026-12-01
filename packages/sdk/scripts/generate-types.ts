@@ -3,7 +3,7 @@
  * Type Generator Script
  *
  * Generates TypeScript types from PolyV API documentation.
- * Run with: npm run prebuild
+ * Run with: pnpm types:generate
  *
  * Story 1.9: implement-type-generator
  */

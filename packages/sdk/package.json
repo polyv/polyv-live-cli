@@ -30,7 +30,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "prebuild": "tsx scripts/generate-types.ts",
+    "types:generate": "tsx scripts/generate-types.ts",
     "build": "tsup && tsc --emitDeclarationOnly --declarationMap",
     "docs": "typedoc",
     "test": "vitest run",
