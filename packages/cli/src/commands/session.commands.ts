@@ -339,6 +339,12 @@ Notes:
     .requiredOption('--plan-start-time <timestamp>', '计划开始时间戳', parseTimestamp)
     .requiredOption('--plan-end-time <timestamp>', '计划结束时间戳', parseTimestamp)
     .option('--splash-img <url>', '暖场图 URL')
+    .option('--stream-type <type>', '流类型：client（普通直播）或 realDiskVideo（伪直播）', validateStreamType)
+    .option('--video-pool-id <id>', '伪直播视频ID，streamType 为 realDiskVideo 时必填：素材库传素材ID，点播传点播视频ID（vid）')
+    .option('--video-source <source>', '伪直播视频来源：Material（素材库）或 VideoPool（点播），区分大小写，默认 Material', validateVideoSource)
+    .option('--playback-enabled <Y|N>', '场次回放开关，不传时跟随频道回放总开关', validateYn)
+    .option('--playback-origin <origin>', '场次回放来源：record（本场直播录制）、material（素材库）或 vod（点播），不传时为本场直播录制', validatePlaybackOrigin)
+    .option('--playback-video-id <id>', '场次回放视频ID，回放来源为 material 或 vod 时必传，素材库传素材ID，点播传点播视频ID')
     .option('-f, --force', '跳过确认提示')
     .option('-o, --output <format>', '输出格式 (table|json)', validateOutputFormat, 'table')
     .action((options) => runSessionAction(program, (handler) => handler.createSession(options)));

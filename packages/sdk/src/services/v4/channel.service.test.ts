@@ -209,6 +209,36 @@ describe('V4ChannelService', () => {
       expect(result).toEqual(mockResponse);
     });
 
+    it('sends the pseudo-live source and the playback settings in the body', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ sessionId: 'session123' });
+
+      await service.sessionCreate({
+        channelId: '12345678',
+        name: 'Session 1',
+        planStartTime: 1761201943000,
+        planEndTime: 1761201953000,
+        streamType: 'realDiskVideo',
+        videoPoolId: 'v0123456789',
+        videoSource: 'VideoPool',
+        playbackEnabled: 'Y',
+        playbackOrigin: 'vod',
+        playbackVideoId: 'v0123456789'
+      });
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/session/new/create',
+        expect.objectContaining({
+          streamType: 'realDiskVideo',
+          videoPoolId: 'v0123456789',
+          videoSource: 'VideoPool',
+          playbackEnabled: 'Y',
+          playbackOrigin: 'vod',
+          playbackVideoId: 'v0123456789'
+        }),
+        { params: { channelId: '12345678' } }
+      );
+    });
+
     it('[P1] should throw error when channelId is empty', async () => {
       await expect(
         service.sessionCreate({ channelId: '', name: 'Test' })

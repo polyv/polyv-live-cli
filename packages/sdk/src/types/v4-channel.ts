@@ -769,6 +769,22 @@ export interface SessionInfo {
   watchUrl?: string;
   /** User ID */
   userId?: string;
+  /** Session playback switch */
+  playbackEnabled?: YNFlag;
+  /** Session playback configuration */
+  playbackConfig?: SessionPlaybackConfig;
+}
+
+/**
+ * Session playback configuration, as the session endpoints return it
+ */
+export interface SessionPlaybackConfig {
+  /** Playback switch */
+  playbackEnabled?: YNFlag;
+  /** Playback source: `record`, `material` or `vod` */
+  playbackOrigin?: string;
+  /** Playback video ID, when the source is `material` or `vod` */
+  videoId?: string | null;
 }
 
 /**
@@ -807,6 +823,18 @@ export interface CreateSessionParams {
   planEndTime?: number;
   /** Splash image */
   splashImg?: string;
+  /** Stream type: `client` for an ordinary live stream, `realDiskVideo` for a pseudo-live stream */
+  streamType?: 'client' | 'realDiskVideo';
+  /** Pseudo-live video ID: a material ID, or a VOD video ID when `videoSource` is `VideoPool`; required for `realDiskVideo` */
+  videoPoolId?: string;
+  /** Pseudo-live video source: `Material` (material library) or `VideoPool` (VOD), case-sensitive; `Material` when omitted */
+  videoSource?: 'Material' | 'VideoPool';
+  /** Session playback switch; it follows the channel playback switch when omitted */
+  playbackEnabled?: YNFlag;
+  /** Session playback source: `record`, `material` or `vod`; `record` when omitted */
+  playbackOrigin?: 'record' | 'material' | 'vod';
+  /** Session playback video ID: required for `material` and `vod`, a material ID for `material`, a VOD video ID for `vod` */
+  playbackVideoId?: string;
 }
 
 /**

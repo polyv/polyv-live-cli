@@ -107,6 +107,7 @@ describe('SessionServiceSdk (Story 9.6 - ATDD RED Phase)', () => {
     mockV4Channel = {
       sessionList: jest.fn(),
       sessionGet: jest.fn(),
+      sessionCreate: jest.fn(),
       sessionUpdate: jest.fn(),
     };
 
@@ -118,6 +119,27 @@ describe('SessionServiceSdk (Story 9.6 - ATDD RED Phase)', () => {
     (createSdkClient as jest.Mock).mockReturnValue(mockClient);
 
     service = new SessionServiceSdk(mockAuthConfig, mockServiceConfig);
+  });
+
+  describe('createSession', () => {
+    it('passes the pseudo-live source and the playback settings to the SDK', async () => {
+      const options = {
+        channelId: '123',
+        name: 'Session 1',
+        planStartTime: 1761201943000,
+        planEndTime: 1761201953000,
+        streamType: 'realDiskVideo' as const,
+        videoPoolId: 'v0123456789',
+        videoSource: 'VideoPool' as const,
+        playbackEnabled: 'Y' as const,
+        playbackOrigin: 'vod' as const,
+        playbackVideoId: 'v0123456789'
+      };
+
+      await service.createSession(options);
+
+      expect(mockV4Channel.sessionCreate).toHaveBeenCalledWith(options);
+    });
   });
 
   describe('updateSession', () => {
@@ -281,6 +303,15 @@ describe('SessionServiceSdk (Story 9.6 - ATDD RED Phase)', () => {
   });
 
   describe('getSession', () => {
+    it('keeps the playback settings the API returns', async () => {
+      const playbackConfig = { playbackEnabled: 'N', playbackOrigin: 'record', videoId: null };
+      mockV4Channel.sessionGet.mockResolvedValue({ ...mockSessionGetResponse, playbackEnabled: 'N', playbackConfig });
+
+      const result = await service.getSession('2588188', 'e9s2h3jd8f');
+
+      expect(result).toMatchObject({ playbackEnabled: 'N', playbackConfig });
+    });
+
     it('AC4: should call SDK sessionGet with channelId and sessionId', async () => {
       mockV4Channel.sessionGet.mockResolvedValue(mockSessionGetResponse);
 
