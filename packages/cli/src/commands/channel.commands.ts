@@ -1422,7 +1422,8 @@ Note:
     .requiredOption('--channel-id <id>', 'source channel ID')
     .option('--name <name>', 'new channel name')
     .option('--category-id <id>', 'category ID', parseInteger)
-    .option('--start-time <timestamp>', 'start time timestamp', parseInteger)
+    .option('--start-time <time>', 'start time, yyyy-MM-dd HH:mm:ss (default: the start time of the copied channel)', parseCopyDateTime)
+    .option('--end-time <time>', 'end time, yyyy-MM-dd HH:mm:ss (default: the end time of the copied channel; later than the start time)', parseCopyDateTime)
     .option('--sub-account <account>', 'sub account')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
@@ -1661,6 +1662,17 @@ function parseInteger(value: string): number {
     throw new Error(`Invalid number: ${value}`);
   }
   return parsed;
+}
+
+/** `yyyy-MM-dd HH:mm:ss`, the time format POST /live/v3/channel/basic/copy takes */
+const COPY_DATE_TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+
+/** The API answers an undefined error to a start time sent as a timestamp, so only the documented format passes */
+function parseCopyDateTime(value: string): string {
+  if (!COPY_DATE_TIME.test(value)) {
+    throw new Error(`Invalid date time: ${value}. Use yyyy-MM-dd HH:mm:ss`);
+  }
+  return value;
 }
 
 function parseBoolean(value: string): boolean {

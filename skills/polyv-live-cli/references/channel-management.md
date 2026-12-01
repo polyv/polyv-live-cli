@@ -146,9 +146,14 @@
 # 指定新频道名称和分类
 <CLI> channel copy --channel-id <源频道ID> --name "周四场" --category-id 340019
 
+# 指定新频道的开始和结束时间，格式 yyyy-MM-dd HH:mm:ss，结束时间要晚于开始时间
+<CLI> channel copy --channel-id <源频道ID> --name "周四场" --start-time "2026-12-01 18:00:00" --end-time "2026-12-02 12:00:00"
+
 # 非交互环境（agent、脚本）无法弹出确认，必须加 --force
 <CLI> channel copy --channel-id <源频道ID> --name "周四场" --force -o json
 ```
+
+`--start-time` 和 `--end-time` 不传时沿用来源频道的时间，两个都只接受 `yyyy-MM-dd HH:mm:ss`，传 13 位时间戳会报错（接口不收时间戳）。
 
 ### 删除频道
 

@@ -45,7 +45,8 @@ const mockChannelHandler = {
   importChannelViewers: jest.fn(),
   listUnrelatedChannelViewers: jest.fn(),
   getBookingSetting: jest.fn(),
-  updateBookingSetting: jest.fn()
+  updateBookingSetting: jest.fn(),
+  copyChannel: jest.fn()
 };
 
 const mockViewerHandler = {
@@ -1204,6 +1205,34 @@ describe('Channel Commands', () => {
         expect(mockLogError).toHaveBeenCalledWith(deleteError);
         expect(exitSpy).toHaveBeenCalledWith(1);
       });
+    });
+  });
+
+  describe('Channel Copy Command', () => {
+    const copyCommand = () =>
+      program.commands.find(cmd => cmd.name() === 'channel')?.commands.find(cmd => cmd.name() === 'copy');
+
+    const copyWith = async (...args: string[]) => {
+      mockAuthAdapter.tryGetAuthConfig.mockReturnValue({ config: { appId: 'a', appSecret: 's' } });
+      registerChannelCommands(program);
+      program.opts = jest.fn().mockReturnValue({});
+      await program.parseAsync(['node', 'test', 'channel', 'copy', '--channel-id', '1', ...args]);
+    };
+
+    it('passes the start and end time in the format of the docs', async () => {
+      await copyWith('--start-time', '2026-12-01 18:00:00', '--end-time', '2026-12-02 12:00:00');
+
+      expect(mockChannelHandler.copyChannel).toHaveBeenCalledWith(
+        expect.objectContaining({ channelId: '1', startTime: '2026-12-01 18:00:00', endTime: '2026-12-02 12:00:00' })
+      );
+    });
+
+    it('refuses a time in another format, a timestamp included', () => {
+      registerChannelCommands(program);
+
+      expect(() => copyCommand()?.parse(['--end-time', '2026/12/02'], { from: 'user' })).toThrow(/Use yyyy-MM-dd HH:mm:ss/);
+      expect(() => copyCommand()?.parse(['--start-time', '1796119200000'], { from: 'user' })).toThrow(/Use yyyy-MM-dd HH:mm:ss/);
+      expect(() => copyCommand()?.parse(['--start-time', '2026-12-01'], { from: 'user' })).toThrow(/Use yyyy-MM-dd HH:mm:ss/);
     });
   });
 
