@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 751,
-    "leafTools": 587,
+    "treeNodes": 754,
+    "leafTools": 590,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 266,
-      "write": 285,
+      "read": 268,
+      "write": 286,
       "unknown": 36
     },
     "enumCoverage": {
-      "high": 414,
+      "high": 417,
       "medium": 155,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 541,
+    "sourceInjectedTools": 544,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -9743,6 +9743,46 @@
       }
     },
     {
+      "name": "mcp_polyv_chat_online_user_count",
+      "description": "Get channel display online user count (displayCount, dummyCount, realCount)",
+      "commandPath": [
+        "chat",
+        "online-user-count"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "roomId": {
+            "type": "string",
+            "flag": "--room-id",
+            "origin": "option",
+            "description": "channel ID"
+          }
+        },
+        "required": [
+          "roomId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_chat_qa_list",
       "description": "List channel Q&A records",
       "commandPath": [
@@ -15009,6 +15049,106 @@
           }
         },
         "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_interaction_subscribe_remove",
+      "description": "Remove session interaction subscriptions by ID",
+      "commandPath": [
+        "interaction",
+        "subscribe",
+        "remove"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "roomId": {
+            "type": "string",
+            "flag": "--room-id",
+            "origin": "option",
+            "description": "channel ID to remove channel-level subscriptions; omit it to remove account-level subscriptions"
+          },
+          "subscribeIds": {
+            "type": "string",
+            "flag": "--subscribe-ids",
+            "origin": "option",
+            "description": "subscription IDs to remove, comma-separated"
+          }
+        },
+        "required": [
+          "subscribeIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_interaction_subscribe_running",
+      "description": "Get running session interaction subscriptions for a channel session",
+      "commandPath": [
+        "interaction",
+        "subscribe",
+        "running"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "roomId": {
+            "type": "string",
+            "flag": "--room-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "sessionId": {
+            "type": "string",
+            "flag": "--session-id",
+            "origin": "option",
+            "description": "session ID; defaults to the live session currently in progress when omitted"
+          }
+        },
+        "required": [
+          "roomId"
+        ],
         "additionalProperties": false
       }
     },
@@ -35258,7 +35398,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-01T07:31:48.254Z",
+  "generatedAt": "2026-12-01T13:03:24.550Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
