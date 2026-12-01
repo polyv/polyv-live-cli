@@ -908,19 +908,14 @@ Scope:
     .option('--channel-passwd <password>', 'channel password')
     .option('--start-time <timestamp>', 'start timestamp', parseInteger)
     .option('--end-time <timestamp>', 'end timestamp', parseInteger)
+    .option('--reset-end-time <Y|N>', 'clear the end time (Y) or keep it (N); leave --end-time out with Y', validateYnFlag)
+    .option('--h5-low-latency-flv-enabled <Y|N>', 'low latency switch of the mobile H5 watch page', validateYnFlag)
     .option('--splash-img <url>', 'live cover image URL (直播封面; shown on guide page)')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
-        ensureAtLeastOneOption(options, [
-          'name',
-          'publisher',
-          'channelPasswd',
-          'startTime',
-          'endTime',
-          'splashImg',
-        ]);
+        validateUpdateSettingOptions(options);
         await runChannelApiWriteCommand(
           options,
           `Update V4 channel ${options.channelId}?`,
@@ -936,6 +931,8 @@ Scope:
 Examples:
   $ polyv-live-cli channel update-setting --channel-id 3151318 --name "New Name"
   $ polyv-live-cli channel update-setting --channel-id 3151318 --splash-img "https://example.com/splash.jpg"
+  $ polyv-live-cli channel update-setting --channel-id 3151318 --end-time 1761201943000
+  $ polyv-live-cli channel update-setting --channel-id 3151318 --reset-end-time Y
 
 Note:
   Maps to POST /live/v4/channel/update (修改频道设置).
@@ -1631,6 +1628,29 @@ function ensureAtLeastOneOption(options: Record<string, unknown>, fields: string
   const hasValue = fields.some((field) => options[field] !== undefined && options[field] !== null && options[field] !== '');
   if (!hasValue) {
     throw new Error(`At least one update option is required: ${fields.join(', ')}`);
+  }
+}
+
+const UPDATE_SETTING_OPTIONS = [
+  'name',
+  'publisher',
+  'channelPasswd',
+  'startTime',
+  'endTime',
+  'resetEndTime',
+  'h5LowLatencyFlvEnabled',
+  'splashImg',
+];
+
+/**
+ * Checks the options of `channel update-setting`: at least one setting, and a
+ * reset of the end time without a new end time (the API rejects both together)
+ * @param options The command options
+ */
+export function validateUpdateSettingOptions(options: Record<string, unknown>): void {
+  ensureAtLeastOneOption(options, UPDATE_SETTING_OPTIONS);
+  if (options['resetEndTime'] === 'Y' && options['endTime'] !== undefined) {
+    throw new Error('--reset-end-time Y clears the end time, so --end-time must be left out');
   }
 }
 

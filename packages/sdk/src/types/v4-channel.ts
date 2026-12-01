@@ -197,6 +197,10 @@ export interface UpdateChannelParams {
   startTime?: number;
   /** End time */
   endTime?: number;
+  /** Clear the end time, Y or N; with Y the endTime must be left out */
+  resetEndTime?: YNFlag;
+  /** Low latency switch of the mobile H5 watch page, Y or N */
+  h5LowLatencyFlvEnabled?: YNFlag;
   /** Cover image URL (not documented by v4 update API; server may ignore it - prefer v3 updateChannel) */
   coverImg?: string;
   /** Live cover image URL (直播封面, shown on guide page; API doc labels it 引导页图片) */
