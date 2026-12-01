@@ -671,7 +671,7 @@ export function registerAccountCommands(program: Command): void {
 
   apiChannelCmd
     .command('basic-list')
-    .description('List account channel basic data')
+    .description('deprecated: use channel basic-list')
     .option('--category-ids <ids>', 'category IDs, comma-separated')
     .option('--page <page>', 'page number', parsePositiveInteger)
     .option('--page-size <size>', 'page size', parsePositiveInteger)

@@ -15,7 +15,7 @@ help 描述：Manage watch page configuration
 ## 直接子命令
 
 - `web auth`: Watch condition and authorization APIs
-- `web donate`: Watch page donate APIs
+- `web donate`: Watch page donate APIs。调用旧版 v3 接口，新版后台的打赏设置用 `donate config get`
 - `web image-upload`: Upload common image assets
 - `web info`: Watch page basic info
 - `web menu`: Watch page menu APIs

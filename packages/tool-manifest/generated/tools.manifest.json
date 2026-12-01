@@ -15,9 +15,9 @@
     "leafTools": 583,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 264,
+      "read": 263,
       "write": 285,
-      "unknown": 34
+      "unknown": 35
     },
     "enumCoverage": {
       "high": 410,
@@ -449,7 +449,7 @@
     },
     {
       "name": "mcp_polyv_account_api_channel_basic_list",
-      "description": "List account channel basic data",
+      "description": "deprecated: use channel basic-list",
       "commandPath": [
         "account",
         "api",
@@ -28242,12 +28242,12 @@
     },
     {
       "name": "mcp_polyv_statistics_viewlog_v1",
-      "description": "Get V1 viewlog records",
+      "description": "deprecated: use statistics viewlog-v2",
       "commandPath": [
         "statistics",
         "viewlog-v1"
       ],
-      "verbClass": "read",
+      "verbClass": "unknown",
       "sourceExempt": false,
       "serverInjected": [
         "source"
@@ -33287,7 +33287,7 @@
     },
     {
       "name": "mcp_polyv_web_donate_get",
-      "description": "Get donate settings",
+      "description": "Get donate settings (V3 API, the old console model; see donate config get)",
       "commandPath": [
         "web",
         "donate",
@@ -34932,7 +34932,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-01T04:48:49.364Z",
+  "generatedAt": "2026-12-01T06:08:07.612Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

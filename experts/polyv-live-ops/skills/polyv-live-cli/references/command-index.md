@@ -478,7 +478,7 @@ View live streaming statistics data
 - `statistics redpack-list`: List redpack statistics
 - `statistics session-summary-list`: List V4 session statistics summaries
 - `statistics view`: View daily statistics for a channel
-- `statistics viewlog-v1`: Get V1 viewlog records
+- `statistics viewlog-v1`: deprecated: use statistics viewlog-v2
 - `statistics viewlog-v2`: Get V2 paged viewlog records
 - `statistics weixin-booking-list`: List V4 WeChat booking records
 
