@@ -245,4 +245,40 @@ describe('user settings commands', () => {
     restoreConsole();
     restoreExit();
   });
+
+  it('dispatches user info-collection list with paging, keyword, and output format', async () => {
+    const restoreConsole = suppressConsole();
+    const restoreExit = mockProcessExit();
+    const MockHandler = require('../handlers/user-settings.handler').UserSettingsHandler;
+    const mockHandler = { listInfoCollectionForms: jest.fn().mockResolvedValue(undefined) };
+    MockHandler.mockImplementation(() => mockHandler);
+    mockAuthSuccess(authAdapter as jest.Mocked<typeof authAdapter>, configManager as jest.Mocked<typeof configManager>);
+
+    registerUserCommands(program);
+    await program.parseAsync([
+      'node',
+      'test',
+      'user',
+      'info-collection',
+      'list',
+      '--page',
+      '2',
+      '--size',
+      '10',
+      '--keyword',
+      '收货',
+      '--output',
+      'json',
+    ]);
+
+    expect(mockHandler.listInfoCollectionForms).toHaveBeenCalledWith(expect.objectContaining({
+      page: 2,
+      size: 10,
+      keyword: '收货',
+      output: 'json',
+    }));
+
+    restoreConsole();
+    restoreExit();
+  });
 });

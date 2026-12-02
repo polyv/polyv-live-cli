@@ -1959,3 +1959,45 @@ export interface PackageResourceInfo {
     items?: PackageResourceAccretionItem[];
   };
 }
+
+/**
+ * Parameters for listing account info collection forms
+ */
+export interface ListInfoCollectionFormsParams {
+  /** Page number, default 1 */
+  pageNumber?: number;
+  /** Page size, default 10 */
+  pageSize?: number;
+  /** Fuzzy search keyword on form name */
+  keyword?: string;
+}
+
+/**
+ * Info collection form summary item
+ */
+export interface InfoCollectionFormSummary {
+  /** Form ID */
+  formId: number;
+  /** Form name */
+  formName: string;
+  /** Whether this is the system default shipping address form (Y/N) */
+  isDefault?: string;
+  /** Creator account ID (empty for system default form) */
+  creatorId?: string | null;
+  /** Creator display name (empty for system default form) */
+  creatorName?: string | null;
+  /** Active business binding count */
+  bindingCount?: number;
+  /** Total submitter count */
+  totalSubmitter?: number;
+  /** Creation time */
+  createdTime?: string | number;
+  /** Last modified time */
+  lastModified?: string | number;
+}
+
+/**
+ * Paginated response for listing info collection forms
+ */
+export interface ListInfoCollectionFormsResponse extends UserPaginatedResponse<InfoCollectionFormSummary> {}
+

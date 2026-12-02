@@ -1752,4 +1752,43 @@ describe('V4UserService', () => {
       expect(result).toEqual(info);
     });
   });
+
+  describe('listInfoCollectionForms', () => {
+    it('[P0] should list info collection forms with optional paging and keyword', async () => {
+      const response = {
+        pageNumber: 1,
+        pageSize: 10,
+        totalItems: 1,
+        totalPages: 1,
+        contents: [
+          {
+            formId: 48,
+            formName: '收货信息',
+            isDefault: 'Y',
+            bindingCount: 0,
+            totalSubmitter: 0,
+          },
+        ],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(response);
+
+      const result = await service.listInfoCollectionForms({
+        pageNumber: 1,
+        pageSize: 10,
+        keyword: '收货',
+      });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/user/info-collection/form/list',
+        { params: { pageNumber: 1, pageSize: 10, keyword: '收货' } }
+      );
+      expect(result).toEqual(response);
+    });
+
+    it('[P1] should reject invalid pageNumber in listInfoCollectionForms', async () => {
+      await expect(service.listInfoCollectionForms({ pageNumber: 0 })).rejects.toThrow(
+        'pageNumber must be >= 1'
+      );
+    });
+  });
 });

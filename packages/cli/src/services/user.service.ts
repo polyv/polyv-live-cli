@@ -143,4 +143,8 @@ export class UserSettingsServiceSdk {
   getPackageResource() {
     return this.client.v4User.getPackageResource();
   }
+
+  listInfoCollectionForms(params: Record<string, unknown>) {
+    return this.client.v4User.listInfoCollectionForms(params as any);
+  }
 }

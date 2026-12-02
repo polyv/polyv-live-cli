@@ -888,6 +888,9 @@ export type {
   PackageResourceCloudVod,
   PackageResourceAccretionItem,
   PackageResourceInfo,
+  ListInfoCollectionFormsParams,
+  InfoCollectionFormSummary,
+  ListInfoCollectionFormsResponse,
 } from './v4-user.js';
 
 // V4 User types - Common

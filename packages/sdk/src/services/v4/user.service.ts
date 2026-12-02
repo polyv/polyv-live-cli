@@ -131,6 +131,8 @@ import type {
   UpdateGlobalChannelSettingsParams,
   ViewerLevelItem,
   PackageResourceInfo,
+  ListInfoCollectionFormsParams,
+  ListInfoCollectionFormsResponse,
 } from '../../types/v4-user.js';
 import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 
@@ -2204,5 +2206,20 @@ export class V4UserService {
       '/live/v4/user/package-resource/get'
     );
     return response as unknown as PackageResourceInfo;
+  }
+
+  /**
+   * List account info collection forms with optional keyword filter.
+   */
+  async listInfoCollectionForms(
+    params: ListInfoCollectionFormsParams = {}
+  ): Promise<ListInfoCollectionFormsResponse> {
+    this.validateOptionalPaginationParams(params);
+
+    const response = await this.client.httpClient.get<ListInfoCollectionFormsResponse>(
+      '/live/v4/user/info-collection/form/list',
+      { params }
+    );
+    return response as unknown as ListInfoCollectionFormsResponse;
   }
 }
