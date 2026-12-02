@@ -135,6 +135,8 @@ import type {
   ListInfoCollectionFormsResponse,
   GetInfoCollectionFormParams,
   InfoCollectionFormDetail,
+  ListInfoCollectionBindingsParams,
+  ListInfoCollectionBindingsResponse,
 } from '../../types/v4-user.js';
 import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 
@@ -2241,5 +2243,24 @@ export class V4UserService {
       { params }
     );
     return response as unknown as InfoCollectionFormDetail;
+  }
+
+  /**
+   * List business bindings for an account info collection form.
+   */
+  async listInfoCollectionBindings(
+    params: ListInfoCollectionBindingsParams
+  ): Promise<ListInfoCollectionBindingsResponse> {
+    this.validateRequiredNumber(params.formId, 'formId');
+    if (params.formId < 1) {
+      throw new PolyVValidationError('formId must be >= 1', 'formId', params.formId);
+    }
+    this.validateOptionalPaginationParams(params);
+
+    const response = await this.client.httpClient.get<ListInfoCollectionBindingsResponse>(
+      '/live/v4/user/info-collection/binding/list',
+      { params }
+    );
+    return response as unknown as ListInfoCollectionBindingsResponse;
   }
 }

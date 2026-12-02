@@ -311,4 +311,40 @@ describe('user settings commands', () => {
     restoreConsole();
     restoreExit();
   });
+
+  it('dispatches user info-collection binding-list with formId, paging, and output format', async () => {
+    const restoreConsole = suppressConsole();
+    const restoreExit = mockProcessExit();
+    const MockHandler = require('../handlers/user-settings.handler').UserSettingsHandler;
+    const mockHandler = { listInfoCollectionBindings: jest.fn().mockResolvedValue(undefined) };
+    MockHandler.mockImplementation(() => mockHandler);
+    mockAuthSuccess(authAdapter as jest.Mocked<typeof authAdapter>, configManager as jest.Mocked<typeof configManager>);
+
+    registerUserCommands(program);
+    await program.parseAsync([
+      'node',
+      'test',
+      'user',
+      'info-collection',
+      'binding-list',
+      '--form-id',
+      '199',
+      '--page',
+      '1',
+      '--size',
+      '10',
+      '--output',
+      'json',
+    ]);
+
+    expect(mockHandler.listInfoCollectionBindings).toHaveBeenCalledWith(expect.objectContaining({
+      formId: 199,
+      page: 1,
+      size: 10,
+      output: 'json',
+    }));
+
+    restoreConsole();
+    restoreExit();
+  });
 });

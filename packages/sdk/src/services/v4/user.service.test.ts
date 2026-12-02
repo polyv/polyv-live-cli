@@ -1821,4 +1821,47 @@ describe('V4UserService', () => {
       );
     });
   });
+
+  describe('listInfoCollectionBindings', () => {
+    it('[P0] should list info collection bindings with paging', async () => {
+      const response = {
+        pageNumber: 1,
+        pageSize: 10,
+        totalItems: 1,
+        totalPages: 1,
+        contents: [
+          {
+            bindingId: 101,
+            formId: 52,
+            channelId: 3151318,
+            businessType: 'ENROLL',
+            status: 'Y',
+            submissionCount: 5,
+          },
+        ],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(response);
+
+      const result = await service.listInfoCollectionBindings({
+        formId: 52,
+        pageNumber: 1,
+        pageSize: 10,
+      });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/user/info-collection/binding/list',
+        { params: { formId: 52, pageNumber: 1, pageSize: 10 } }
+      );
+      expect(result).toEqual(response);
+    });
+
+    it('[P1] should reject invalid formId or pageNumber in listInfoCollectionBindings', async () => {
+      await expect(service.listInfoCollectionBindings({ formId: 0 })).rejects.toThrow(
+        'formId must be >= 1'
+      );
+      await expect(
+        service.listInfoCollectionBindings({ formId: 52, pageNumber: 0 })
+      ).rejects.toThrow('pageNumber must be >= 1');
+    });
+  });
 });

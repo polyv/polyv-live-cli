@@ -279,6 +279,10 @@ export class UserSettingsHandler extends BaseHandler {
     this.show(await this.service.getInfoCollectionForm({ formId: options.formId }), options.output);
   }
 
+  async listInfoCollectionBindings(options: Options): Promise<void> {
+    this.show(await this.service.listInfoCollectionBindings(this.pagingParams(options)), options.output);
+  }
+
   private pagingParams(options: Options): Record<string, unknown> {
     const { page, size, pageNumber, pageSize, output, force, ...rest } = options;
     void output;

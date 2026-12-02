@@ -895,6 +895,9 @@ export type {
   InfoCollectionFormField,
   InfoCollectionPrivacyItem,
   InfoCollectionFormDetail,
+  ListInfoCollectionBindingsParams,
+  InfoCollectionBindingItem,
+  ListInfoCollectionBindingsResponse,
 } from './v4-user.js';
 
 // V4 User types - Common

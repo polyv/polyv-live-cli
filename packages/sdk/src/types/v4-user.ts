@@ -2073,4 +2073,50 @@ export interface InfoCollectionFormDetail {
   privacyList?: InfoCollectionPrivacyItem[];
 }
 
+/**
+ * Parameters for listing info collection form business bindings
+ */
+export interface ListInfoCollectionBindingsParams {
+  /** Form ID */
+  formId: number;
+  /** Page number, default 1 */
+  pageNumber?: number;
+  /** Page size, default 10 */
+  pageSize?: number;
+}
+
+/**
+ * Info collection form business binding item
+ */
+export interface InfoCollectionBindingItem {
+  /** Binding record ID */
+  bindingId: number;
+  /** Form ID */
+  formId: number;
+  /** Channel ID */
+  channelId?: number;
+  /** Associated business type (ENROLL|AUTH|LUCKY_BAG|OTHER) */
+  businessType?: string;
+  /** Chinese description of business type */
+  businessTypeDesc?: string;
+  /** Associated business ID */
+  businessId?: number;
+  /** Associated business name */
+  businessName?: string;
+  /** Binding status (Y: active, N: canceled) */
+  status?: string;
+  /** Collected submission count under this binding */
+  submissionCount?: number;
+  /** Creation time */
+  createdTime?: string | number;
+  /** Last modified time */
+  lastModified?: string | number;
+}
+
+/**
+ * Paginated response for listing info collection form bindings
+ */
+export interface ListInfoCollectionBindingsResponse extends UserPaginatedResponse<InfoCollectionBindingItem> {}
+
+
 

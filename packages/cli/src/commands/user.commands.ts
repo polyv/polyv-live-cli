@@ -167,6 +167,9 @@ export function registerUserCommands(program: Command): void {
   addOutput(infoCollectionCmd.command('get').description('Get account info collection form detail')
     .requiredOption('--form-id <id>', 'info collection form ID', parsePositiveInteger))
     .action((options) => withUserHandler(program, handler => handler.getInfoCollectionForm(options)));
+  addOutput(addPaging(infoCollectionCmd.command('binding-list').description('List business bindings for an info collection form')
+    .requiredOption('--form-id <id>', 'info collection form ID', parsePositiveInteger)))
+    .action((options) => withUserHandler(program, handler => handler.listInfoCollectionBindings(options)));
 }
 
 function registerTemplateCommands(program: Command, templateCmd: Command): void {
