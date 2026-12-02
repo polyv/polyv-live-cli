@@ -454,6 +454,12 @@
 <CLI> chat robot virtual-booking-update -c <频道ID> --virtual-booking-number 100 --add-robot-model timely -f -o json
 ```
 
+写入后用 `chat robot setting-get -c <频道ID> -o json` 读回 `virtualBookingNumber` 确认。接口返回 `success: true` 只说明请求通过了校验，保存出错时服务端只记日志，接口同样返回成功。账号未开通虚拟预约人数时，接口返回成功但不保存。
+
+读回结果里的 `addRobotModel`、`changeTime` 和 `leftTime` 属于聊天室虚拟人数，不属于虚拟预约人数。用 `fixed_time` 写入后读到 `addRobotModel: "timely"` 是正常现象。CLI 读不回虚拟预约人数的生效模式，不要据此判断写入失败而重复写入。
+
+`fixed_time` 让展示的人数在 `--change-time` 秒内从旧值逐渐变到新值，读回的 `virtualBookingNumber` 是目标值。`timely` 模式下服务端忽略 `--change-time`。
+
 ## 错误处理
 
 | 错误信息 | 原因 | 解决方案 |
@@ -461,6 +467,7 @@
 | `channelId is required` | 未指定频道 ID | 使用 `-c` 参数指定频道 |
 | `msg or imgUrl is required` | 发送消息时未提供内容 | 使用 `-m` 或 `-i` 参数 |
 | `messageId is required when --clear is not specified` | 删除时未指定消息 ID | 使用 `-m` 参数或 `--clear` 选项 |
+| `changeTime is required for fixed_time model and must be an integer between 20 and 18000` | `fixed_time` 模式缺少 `--change-time`，或取值不在 20-18000 内 | 补上 `--change-time <seconds>` |
 
 ## API 参考
 
