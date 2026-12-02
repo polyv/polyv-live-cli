@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 759,
-    "leafTools": 593,
+    "treeNodes": 763,
+    "leafTools": 596,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 270,
+      "read": 273,
       "write": 287,
       "unknown": 36
     },
     "enumCoverage": {
       "high": 418,
-      "medium": 157,
+      "medium": 160,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 547,
+    "sourceInjectedTools": 550,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -30536,6 +30536,155 @@
       }
     },
     {
+      "name": "mcp_polyv_user_info_collection_binding_list",
+      "description": "List business bindings for an info collection form",
+      "commandPath": [
+        "user",
+        "info-collection",
+        "binding-list"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "integer",
+            "flag": "--form-id",
+            "origin": "option",
+            "description": "info collection form ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          },
+          "page": {
+            "type": "integer",
+            "flag": "--page",
+            "origin": "option",
+            "description": "page number",
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "flag": "--size",
+            "origin": "option",
+            "description": "page size",
+            "default": 20
+          }
+        },
+        "required": [
+          "formId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_user_info_collection_get",
+      "description": "Get account info collection form detail",
+      "commandPath": [
+        "user",
+        "info-collection",
+        "get"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "integer",
+            "flag": "--form-id",
+            "origin": "option",
+            "description": "info collection form ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          }
+        },
+        "required": [
+          "formId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_user_info_collection_list",
+      "description": "List account info collection forms",
+      "commandPath": [
+        "user",
+        "info-collection",
+        "list"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "flag": "--keyword",
+            "origin": "option",
+            "description": "fuzzy search by form name"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          },
+          "page": {
+            "type": "integer",
+            "flag": "--page",
+            "origin": "option",
+            "description": "page number",
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "flag": "--size",
+            "origin": "option",
+            "description": "page size",
+            "default": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_user_mic_duration",
       "description": "Get user mic duration",
       "commandPath": [
@@ -35536,7 +35685,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-01T15:58:18.006Z",
+  "generatedAt": "2026-12-02T03:59:10.290Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
