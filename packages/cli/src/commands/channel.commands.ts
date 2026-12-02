@@ -453,6 +453,7 @@ Note:
     .option('--likes <number>', 'likes count', parseInteger)
     .option('--cover-img <url>', 'live room icon URL (not player cover image)')
     .option('--splash-img <url>', 'live cover image URL (直播封面; shown on guide page)')
+    .option('--category-id <id>', 'channel category ID')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -481,6 +482,7 @@ Note:
           likes: options.likes,
           coverImg: options.coverImg,
           splashImg: options.splashImg,
+          categoryId: options.categoryId,
           output: options.output
         };
 
@@ -501,6 +503,7 @@ Examples:
   $ polyv-live-cli channel update --channelId 3151318 --password "newpass123" --max-viewers 1000
   $ polyv-live-cli channel update --channelId 3151318 --description "Updated description" --output json
   $ polyv-live-cli channel update --channelId 3151318 --cover-img "https://example.com/cover.jpg"
+  $ polyv-live-cli channel update --channelId 3151318 --category-id 340019
   $ polyv-live-cli channel update --channelId 3151318 --reset-end-time Y
   $ polyv-live-cli channel update --channelId 3151318 --auth-settings-json '[{"rank":1,"enabled":"Y","authType":"external","externalKey":"key","externalUri":"https://example.com/auth","extTrialWatchEnabled":"Y","extTrialWatchTime":10,"extTrialRedirectUrl":"https://example.com/over"}]'
 
@@ -523,6 +526,7 @@ Update Parameters (at least one required):
   --likes         Likes count (non-negative integer)
   --cover-img     Live room icon URL (not the live cover)
   --splash-img    Live cover image URL (直播封面; shown on guide page)
+  --category-id   Channel category ID
 
 Output Formats:
   table           Formatted table output with update summary (default)

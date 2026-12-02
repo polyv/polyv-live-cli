@@ -484,6 +484,8 @@ export interface BasicSetting {
   coverImg?: string;
   /** Live cover image URL (optional, 直播封面, shown on guide page; API doc labels it 引导页图片) */
   splashImg?: string;
+  /** Channel category ID (optional) */
+  categoryId?: string;
 }
 
 /**
@@ -530,6 +532,8 @@ export interface ChannelUpdateOptions {
   coverImg?: string;
   /** Live cover image URL (optional, 直播封面, shown on guide page; API doc labels it 引导页图片) */
   splashImg?: string;
+  /** Channel category ID (optional) */
+  categoryId?: string;
   /** Output format (optional, default 'table') */
   output?: 'table' | 'json';
 }

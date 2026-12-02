@@ -78,7 +78,7 @@
 # 按关键词筛选（服务端模糊查询，跨页生效）
 <CLI> channel list --keyword "研讨会"
 
-# 按分类筛选（分类 ID 为数字，可通过账号分类列表接口查询；传非数字会被服务端拒绝）
+# 按分类筛选（分类 ID 为数字，可通过 <CLI> account api category list 查询；传非数字会被服务端拒绝）
 <CLI> channel list --category-id 340019
 
 # 按观看页状态筛选（live | playback | end | waiting | unStart）
@@ -119,6 +119,9 @@
 
 # 更新密码
 <CLI> channel update -c <频道ID> -p "newpass123"
+
+# 修改频道所属分类（分类 ID 可通过 <CLI> account api category list 查询；修改多个频道时逐个调用）
+<CLI> channel update -c <频道ID> --category-id <分类ID>
 
 # 更新多个字段
 <CLI> channel update \

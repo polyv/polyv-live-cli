@@ -1103,7 +1103,7 @@ export class ChannelHandler extends BaseHandler {
     const updateFields = [
       'name', 'description', 'publisher', 'password', 'maxViewers',
       'startTime', 'endTime', 'resetEndTime', 'authSettings', 'pageView', 'likes',
-      'coverImg', 'splashImg'
+      'coverImg', 'splashImg', 'categoryId'
     ];
     const hasUpdateField = updateFields.some(field => options[field as keyof ChannelUpdateOptions] !== undefined);
     
@@ -1189,6 +1189,14 @@ export class ChannelHandler extends BaseHandler {
 
     if (options.splashImg !== undefined && typeof options.splashImg !== 'string') {
       errors.push('Live cover image URL must be a string');
+    }
+
+    if (options.categoryId !== undefined) {
+      if (typeof options.categoryId !== 'string') {
+        errors.push('Category ID must be a string');
+      } else if (options.categoryId.trim().length === 0) {
+        errors.push('Category ID cannot be empty');
+      }
     }
 
     // Validate output format
@@ -1283,6 +1291,11 @@ export class ChannelHandler extends BaseHandler {
       hasBasicSetting = true;
     }
 
+    if (options.categoryId !== undefined) {
+      basicSetting.categoryId = options.categoryId.trim();
+      hasBasicSetting = true;
+    }
+
     if (hasBasicSetting) {
       request.basicSetting = basicSetting;
     }
@@ -1314,6 +1327,7 @@ export class ChannelHandler extends BaseHandler {
     if (options.likes !== undefined) updateSummary.push(`Likes: ${options.likes}`);
     if (options.coverImg !== undefined) updateSummary.push(`Live Room Icon: ${options.coverImg}`);
     if (options.splashImg !== undefined) updateSummary.push(`Live Cover Image: ${options.splashImg}`);
+    if (options.categoryId !== undefined) updateSummary.push(`Category ID: ${options.categoryId}`);
 
     this.displaySuccess(`Channel ${options.channelId} updated successfully`);
     
