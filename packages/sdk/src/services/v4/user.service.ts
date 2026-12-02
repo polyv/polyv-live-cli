@@ -139,6 +139,8 @@ import type {
   ListInfoCollectionBindingsResponse,
   ListInfoCollectionSubmissionsParams,
   ListInfoCollectionSubmissionsResponse,
+  ListLiveCalendarParams,
+  ListLiveCalendarResponse,
 } from '../../types/v4-user.js';
 import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 
@@ -2283,5 +2285,66 @@ export class V4UserService {
       { params }
     );
     return response as unknown as ListInfoCollectionSubmissionsResponse;
+  }
+
+  /**
+   * List account live calendar schedules by date range (max 35 days).
+   */
+  async listLiveCalendar(
+    params: ListLiveCalendarParams
+  ): Promise<ListLiveCalendarResponse> {
+    this.validateRequiredString(params.startDate, 'startDate');
+    this.validateRequiredString(params.endDate, 'endDate');
+
+    const startMs = this.parseIsoDateUtcMs(params.startDate, 'startDate');
+    const endMs = this.parseIsoDateUtcMs(params.endDate, 'endDate');
+    if (startMs > endMs) {
+      throw new PolyVValidationError(
+        'startDate must not be after endDate',
+        'startDate',
+        params.startDate
+      );
+    }
+    if ((endMs - startMs) / 86_400_000 > 35) {
+      throw new PolyVValidationError(
+        'date range span cannot exceed 35 days',
+        'endDate',
+        params.endDate
+      );
+    }
+
+    const response = await this.client.httpClient.get<ListLiveCalendarResponse>(
+      '/live/v4/user/live-calendar/list',
+      { params: { startDate: params.startDate, endDate: params.endDate } }
+    );
+    return response as unknown as ListLiveCalendarResponse;
+  }
+
+  private parseIsoDateUtcMs(value: string, field: string): number {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) {
+      throw new PolyVValidationError(
+        `${field} must be in yyyy-MM-dd format`,
+        field,
+        value
+      );
+    }
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const ms = Date.UTC(year, month - 1, day);
+    const date = new Date(ms);
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day
+    ) {
+      throw new PolyVValidationError(
+        `${field} is not a valid calendar date`,
+        field,
+        value
+      );
+    }
+    return ms;
   }
 }

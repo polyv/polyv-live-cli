@@ -159,4 +159,8 @@ export class UserSettingsServiceSdk {
   listInfoCollectionSubmissions(params: Record<string, unknown>) {
     return this.client.v4User.listInfoCollectionSubmissions(params as any);
   }
+
+  listLiveCalendar(params: Record<string, unknown>) {
+    return this.client.v4User.listLiveCalendar(params as any);
+  }
 }

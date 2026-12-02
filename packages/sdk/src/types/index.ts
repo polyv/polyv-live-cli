@@ -901,6 +901,11 @@ export type {
   ListInfoCollectionSubmissionsParams,
   InfoCollectionSubmissionItem,
   ListInfoCollectionSubmissionsResponse,
+  LiveCalendarStatus,
+  ListLiveCalendarParams,
+  LiveCalendarLiveItem,
+  LiveCalendarDailySchedule,
+  ListLiveCalendarResponse,
 } from './v4-user.js';
 
 // V4 User types - Common

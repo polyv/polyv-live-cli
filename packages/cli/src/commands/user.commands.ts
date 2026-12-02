@@ -174,6 +174,12 @@ export function registerUserCommands(program: Command): void {
     .requiredOption('--form-id <id>', 'info collection form ID', parsePositiveInteger)
     .option('--keyword <keyword>', 'search by submitted content')))
     .action((options) => withUserHandler(program, handler => handler.listInfoCollectionSubmissions(options)));
+
+  const liveCalendarCmd = userCmd.command('live-calendar').description('Manage account live calendar');
+  addOutput(liveCalendarCmd.command('list').description('List account live schedule by date range (max 35 days)')
+    .requiredOption('--start-date <date>', 'start date, yyyy-MM-dd')
+    .requiredOption('--end-date <date>', 'end date, yyyy-MM-dd'))
+    .action((options) => withUserHandler(program, handler => handler.listLiveCalendar(options)));
 }
 
 function registerTemplateCommands(program: Command, templateCmd: Command): void {

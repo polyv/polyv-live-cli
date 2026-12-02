@@ -2167,5 +2167,73 @@ export interface InfoCollectionSubmissionItem {
  */
 export interface ListInfoCollectionSubmissionsResponse extends UserPaginatedResponse<InfoCollectionSubmissionItem> {}
 
+/**
+ * Live status values returned in live calendar entries
+ */
+export type LiveCalendarStatus =
+  | 'live'
+  | 'pause'
+  | 'playback'
+  | 'waiting'
+  | 'unStart'
+  | 'end'
+  | 'testing'
+  | 'banpush'
+  | 'expired';
+
+/**
+ * Parameters for listing account live calendar schedules
+ */
+export interface ListLiveCalendarParams {
+  /** Start date in yyyy-MM-dd format */
+  startDate: string;
+  /** End date in yyyy-MM-dd format (>= startDate, max 35-day span) */
+  endDate: string;
+}
+
+/**
+ * Single live channel or session entry in a daily live calendar schedule
+ */
+export interface LiveCalendarLiveItem {
+  /** Channel ID */
+  channelId: number;
+  /** Channel name */
+  channelName: string;
+  /** Session ID (only set for series live channels) */
+  sessionId: string | null;
+  /** Session name (only set for series live channels) */
+  sessionName: string | null;
+  /** Live start time (13-digit ms timestamp) */
+  startTime: number;
+  /** Live end time (13-digit ms timestamp), or null if unset */
+  endTime: number | null;
+  /** Host/teacher nickname, or null if unset */
+  teacherName: string | null;
+  /** Host/teacher title, or null if unset */
+  teacherActor: string | null;
+  /** Host/teacher avatar URL, or null if unset */
+  teacherAvatar: string | null;
+  /** Live status */
+  status: LiveCalendarStatus | string;
+}
+
+/**
+ * Daily live schedule bucket in the live calendar response
+ */
+export interface LiveCalendarDailySchedule {
+  /** Date in yyyy-MM-dd format */
+  date: string;
+  /** Lives scheduled on this date, sorted by startTime ascending */
+  lives: LiveCalendarLiveItem[];
+}
+
+/**
+ * Response for listing account live calendar schedules
+ */
+export interface ListLiveCalendarResponse {
+  /** Daily schedules covering every day in the queried date range */
+  dailyLiveSchedules: LiveCalendarDailySchedule[];
+}
+
 
 

@@ -386,4 +386,37 @@ describe('user settings commands', () => {
     restoreConsole();
     restoreExit();
   });
+
+  it('dispatches user live-calendar list with start-date, end-date, and output format', async () => {
+    const restoreConsole = suppressConsole();
+    const restoreExit = mockProcessExit();
+    const MockHandler = require('../handlers/user-settings.handler').UserSettingsHandler;
+    const mockHandler = { listLiveCalendar: jest.fn().mockResolvedValue(undefined) };
+    MockHandler.mockImplementation(() => mockHandler);
+    mockAuthSuccess(authAdapter as jest.Mocked<typeof authAdapter>, configManager as jest.Mocked<typeof configManager>);
+
+    registerUserCommands(program);
+    await program.parseAsync([
+      'node',
+      'test',
+      'user',
+      'live-calendar',
+      'list',
+      '--start-date',
+      '2026-08-01',
+      '--end-date',
+      '2026-08-03',
+      '--output',
+      'json',
+    ]);
+
+    expect(mockHandler.listLiveCalendar).toHaveBeenCalledWith(expect.objectContaining({
+      startDate: '2026-08-01',
+      endDate: '2026-08-03',
+      output: 'json',
+    }));
+
+    restoreConsole();
+    restoreExit();
+  });
 });

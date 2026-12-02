@@ -1911,4 +1911,61 @@ describe('V4UserService', () => {
       ).rejects.toThrow('pageNumber must be >= 1');
     });
   });
+
+  describe('listLiveCalendar', () => {
+    it('[P0] should list account live calendar schedules for a date range', async () => {
+      const response = {
+        dailyLiveSchedules: [
+          {
+            date: '2026-08-01',
+            lives: [
+              {
+                channelId: 1234567,
+                channelName: '8月新品发布会',
+                sessionId: null,
+                sessionName: null,
+                startTime: 1785000000000,
+                endTime: 1785010800000,
+                teacherName: '张三',
+                teacherActor: '讲师',
+                teacherAvatar: '//s1.videocc.net/default-img/avatar/teacher.png',
+                status: 'waiting',
+              },
+            ],
+          },
+          {
+            date: '2026-08-02',
+            lives: [],
+          },
+        ],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(response);
+
+      const result = await service.listLiveCalendar({
+        startDate: '2026-08-01',
+        endDate: '2026-08-02',
+      });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/user/live-calendar/list',
+        { params: { startDate: '2026-08-01', endDate: '2026-08-02' } }
+      );
+      expect(result).toEqual(response);
+    });
+
+    it('[P1] should reject invalid dates, reversed range, or range exceeding 35 days', async () => {
+      await expect(
+        service.listLiveCalendar({ startDate: '2026/08/01', endDate: '2026-08-03' })
+      ).rejects.toThrow('startDate must be in yyyy-MM-dd format');
+      await expect(
+        service.listLiveCalendar({ startDate: '2026-02-30', endDate: '2026-03-01' })
+      ).rejects.toThrow('startDate is not a valid calendar date');
+      await expect(
+        service.listLiveCalendar({ startDate: '2026-08-05', endDate: '2026-08-01' })
+      ).rejects.toThrow('startDate must not be after endDate');
+      await expect(
+        service.listLiveCalendar({ startDate: '2026-08-01', endDate: '2026-09-06' })
+      ).rejects.toThrow('date range span cannot exceed 35 days');
+    });
+  });
 });
