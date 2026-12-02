@@ -151,6 +151,14 @@ export function registerUserCommands(program: Command): void {
   addOutput(addPaging(viewlogCmd.command('detail').description('Get watch log detail')
     .requiredOption('--viewer-id <id>', 'viewer ID')))
     .action((options) => withUserHandler(program, handler => handler.getWatchLogDetail(options)));
+
+  const viewerLevelCmd = userCmd.command('viewer-level').description('Manage account viewer levels');
+  addOutput(viewerLevelCmd.command('get').description('Get account viewer level list'))
+    .action((options) => withUserHandler(program, handler => handler.getViewerLevels(options)));
+
+  const packageResourceCmd = userCmd.command('package-resource').description('Manage account package and resource info');
+  addOutput(packageResourceCmd.command('get').description('Get account live/VOD package and value-added resource info'))
+    .action((options) => withUserHandler(program, handler => handler.getPackageResource(options)));
 }
 
 function registerTemplateCommands(program: Command, templateCmd: Command): void {

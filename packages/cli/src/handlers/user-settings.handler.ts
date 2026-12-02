@@ -263,6 +263,14 @@ export class UserSettingsHandler extends BaseHandler {
     })), options.output);
   }
 
+  async getViewerLevels(options: Options): Promise<void> {
+    this.show(await this.service.getViewerLevels(), options.output);
+  }
+
+  async getPackageResource(options: Options): Promise<void> {
+    this.show(await this.service.getPackageResource(), options.output);
+  }
+
   private pagingParams(options: Options): Record<string, unknown> {
     const { page, size, pageNumber, pageSize, output, force, ...rest } = options;
     void output;

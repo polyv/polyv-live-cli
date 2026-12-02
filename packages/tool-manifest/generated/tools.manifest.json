@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 754,
-    "leafTools": 590,
+    "treeNodes": 759,
+    "leafTools": 593,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 268,
-      "write": 286,
+      "read": 270,
+      "write": 287,
       "unknown": 36
     },
     "enumCoverage": {
-      "high": 417,
-      "medium": 155,
+      "high": 418,
+      "medium": 157,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 544,
+    "sourceInjectedTools": 547,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -10133,6 +10133,78 @@
         },
         "required": [
           "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_chat_robot_virtual_booking_update",
+      "description": "Update channel virtual booking number independently of chat room robots",
+      "commandPath": [
+        "chat",
+        "robot",
+        "virtual-booking-update"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "addRobotModel": {
+            "type": "string",
+            "flag": "--add-robot-model",
+            "origin": "option",
+            "description": "display mode (timely|fixed_time)",
+            "enum": [
+              "timely",
+              "fixed_time"
+            ],
+            "enumConfidence": "medium"
+          },
+          "changeTime": {
+            "type": "integer",
+            "flag": "--change-time",
+            "origin": "option",
+            "description": "effective time in seconds (20-18000, required for fixed_time)"
+          },
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "virtualBookingNumber": {
+            "type": "integer",
+            "flag": "--virtual-booking-number",
+            "origin": "option",
+            "description": "virtual booking number"
+          }
+        },
+        "required": [
+          "addRobotModel",
+          "channelId",
+          "virtualBookingNumber"
         ],
         "additionalProperties": false
       }
@@ -30681,6 +30753,39 @@
       }
     },
     {
+      "name": "mcp_polyv_user_package_resource_get",
+      "description": "Get account live/VOD package and value-added resource info",
+      "commandPath": [
+        "user",
+        "package-resource",
+        "get"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_user_setting_footer_get",
       "description": "Get global footer setting",
       "commandPath": [
@@ -31507,6 +31612,39 @@
           "moderationEnabled",
           "moderationStrategy"
         ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_user_viewer_level_get",
+      "description": "Get account viewer level list",
+      "commandPath": [
+        "user",
+        "viewer-level",
+        "get"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          }
+        },
+        "required": [],
         "additionalProperties": false
       }
     },
@@ -35398,7 +35536,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-01T13:03:24.550Z",
+  "generatedAt": "2026-12-01T15:58:18.006Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

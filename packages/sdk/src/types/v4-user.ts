@@ -1856,3 +1856,106 @@ export interface WatchLogItem {
  * Response for getting watch log list
  */
 export interface GetWatchLogListResponse extends UserPaginatedResponse<WatchLogItem> {}
+
+/**
+ * Viewer level item
+ */
+export interface ViewerLevelItem {
+  /** Level identifier, unique within account */
+  levelId: string;
+  /** Level name */
+  levelName: string;
+  /** Level icon URL (null when unset) */
+  levelIcon: string | null;
+  /** Level background color in #RGB or #RRGGBB format (null when unset) */
+  levelBgColor: string | null;
+  /** Level description for admin reference only (null when unset) */
+  description: string | null;
+  /** Minimum cumulative points required for this level */
+  requiredPoints: number;
+  /** Sort order starting from 1 */
+  sortOrder: number;
+}
+
+/**
+ * Cloud live package info
+ */
+export interface PackageResourceCloudLive {
+  /** Package name */
+  name?: string;
+  /** Start date (yyyy-MM-dd) */
+  startDate?: string;
+  /** End date (yyyy-MM-dd) */
+  endDate?: string;
+  /** Billing plan: duration | concurrent | live_flow */
+  billingPlan?: string;
+  /** Available resource value under billingPlan */
+  availableResource?: number;
+  /** Remaining days */
+  remainingDays?: number;
+  /** Maximum channel count */
+  maxChannelCount?: number;
+  /** Remaining creatable channel count */
+  availableChannelCount?: number;
+}
+
+/**
+ * Cloud VOD package info
+ */
+export interface PackageResourceCloudVod {
+  /** Package name */
+  name?: string;
+  /** Start date (yyyy-MM-dd) */
+  startDate?: string;
+  /** End date (yyyy-MM-dd) */
+  endDate?: string;
+  /** Remaining traffic in GB */
+  validTraffic?: number;
+  /** Remaining storage space in GB */
+  validSpace?: number;
+  /** Remaining days */
+  remainingDays?: number;
+}
+
+/**
+ * Value-added resource item
+ */
+export interface PackageResourceAccretionItem {
+  /** Resource key */
+  key: string;
+  /** Resource display name */
+  desc?: string;
+  /** Whether enabled (Y/N) */
+  enabled?: string;
+  /** Remaining value */
+  value?: number;
+  /** Unit of value */
+  unit?: string;
+}
+
+/**
+ * Account package and resource info
+ */
+export interface PackageResourceInfo {
+  /** Resource point settlement switch (Y/N) */
+  resourcePointSettlement?: string;
+  /** Account balance in CNY */
+  balance?: number;
+  /** Resource point balance */
+  resourcePointBalance?: number;
+  /** Arrearage amount in CNY */
+  arrearage?: number;
+  /** Total credit in CNY */
+  totalCredit?: number;
+  /** Available credit in CNY */
+  validCredit?: number;
+  /** Product service packages */
+  products?: {
+    cloudLive?: PackageResourceCloudLive;
+    cloudVod?: PackageResourceCloudVod;
+  };
+  /** Value-added services (note: API field is spelled accretionts) */
+  accretionts?: {
+    items?: PackageResourceAccretionItem[];
+  };
+}

@@ -404,6 +404,7 @@ export type {
   UpdateRobotSettingParams,
   ChannelRobotItem,
   UpdateRobotListSettingParams,
+  UpdateVirtualBookingNumberParams,
   RobotStats,
   GetRobotStatsParams,
   PauseRobotParams,
@@ -882,6 +883,11 @@ export type {
   GetWatchLogListParams,
   WatchLogItem,
   GetWatchLogListResponse,
+  ViewerLevelItem,
+  PackageResourceCloudLive,
+  PackageResourceCloudVod,
+  PackageResourceAccretionItem,
+  PackageResourceInfo,
 } from './v4-user.js';
 
 // V4 User types - Common

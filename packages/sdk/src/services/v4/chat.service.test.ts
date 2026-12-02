@@ -455,4 +455,68 @@ describe('V4ChatService', () => {
       ).rejects.toThrow('robotList[0].avatar is required');
     });
   });
+
+  describe('updateVirtualBookingNumber', () => {
+    it('[P0] should update virtual booking number with timely model', async () => {
+      mockHttpClient.post.mockResolvedValueOnce(undefined);
+
+      await service.updateVirtualBookingNumber({
+        channelId: '123456',
+        virtualBookingNumber: 100,
+        addRobotModel: 'timely',
+      });
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/robot/virtual-booking-number/update',
+        {
+          channelId: 123456,
+          virtualBookingNumber: 100,
+          addRobotModel: 'timely',
+        },
+        { params: { channelId: '123456' } }
+      );
+    });
+
+    it('[P0] should update virtual booking number with fixed_time model', async () => {
+      mockHttpClient.post.mockResolvedValueOnce(undefined);
+
+      await service.updateVirtualBookingNumber({
+        channelId: '123456',
+        virtualBookingNumber: 50,
+        addRobotModel: 'fixed_time',
+        changeTime: 60,
+      });
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/robot/virtual-booking-number/update',
+        {
+          channelId: 123456,
+          virtualBookingNumber: 50,
+          addRobotModel: 'fixed_time',
+          changeTime: 60,
+        },
+        { params: { channelId: '123456' } }
+      );
+    });
+
+    it('[P1] should throw error when fixed_time has no changeTime', async () => {
+      await expect(
+        service.updateVirtualBookingNumber({
+          channelId: '123456',
+          virtualBookingNumber: 100,
+          addRobotModel: 'fixed_time',
+        })
+      ).rejects.toThrow('changeTime is required for fixed_time model');
+    });
+
+    it('[P1] should throw error when virtualBookingNumber is negative', async () => {
+      await expect(
+        service.updateVirtualBookingNumber({
+          channelId: '123456',
+          virtualBookingNumber: -1,
+          addRobotModel: 'timely',
+        })
+      ).rejects.toThrow('virtualBookingNumber must be a non-negative integer');
+    });
+  });
 });

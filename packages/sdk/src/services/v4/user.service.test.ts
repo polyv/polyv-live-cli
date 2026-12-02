@@ -1712,4 +1712,44 @@ describe('V4UserService', () => {
       ).rejects.toThrow('API error: Update failed');
     });
   });
+
+  describe('getViewerLevels', () => {
+    it('[P0] should get viewer level list', async () => {
+      const levels = [
+        {
+          levelId: 'bronze',
+          levelName: '青铜',
+          levelIcon: 'https://s1.videocc.net/default-img/level-icon/v1/bronze.png',
+          levelBgColor: '#FF6456',
+          description: null,
+          requiredPoints: 1,
+          sortOrder: 1,
+        },
+      ];
+      mockHttpClient.get.mockResolvedValueOnce(levels);
+
+      const result = await service.getViewerLevels();
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith('/live/v4/user/viewer-level/get');
+      expect(result).toEqual(levels);
+    });
+  });
+
+  describe('getPackageResource', () => {
+    it('[P0] should get account package and resource info', async () => {
+      const info = {
+        resourcePointSettlement: 'Y',
+        balance: 100,
+        products: {
+          cloudLive: { name: '企业直播专业版', billingPlan: 'duration', availableResource: 1200 },
+        },
+      };
+      mockHttpClient.get.mockResolvedValueOnce(info);
+
+      const result = await service.getPackageResource();
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith('/live/v4/user/package-resource/get');
+      expect(result).toEqual(info);
+    });
+  });
 });
