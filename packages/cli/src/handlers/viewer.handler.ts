@@ -494,7 +494,6 @@ export class ViewerHandler extends BaseHandler {
   async createLabel(options: ViewerLabelCreateOptions): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateRequiredStringOptions(options, ['labelName']);
-      this.validateAccountLabelName(options.labelName);
       this.validateOutputOption(options.output);
       await confirmWrite(options.force, `Create account label "${options.labelName}"?`);
 
@@ -618,17 +617,6 @@ export class ViewerHandler extends BaseHandler {
         fieldName,
         value,
         'validation_failed'
-      );
-    }
-  }
-
-  private validateAccountLabelName(labelName: string): void {
-    if (Array.from(labelName.trim()).length > 8) {
-      throw new PolyVValidationError(
-        '标签名称最大长度为 8',
-        'labelName',
-        labelName,
-        'length_exceeded'
       );
     }
   }

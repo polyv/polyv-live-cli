@@ -181,16 +181,19 @@
 <CLI> channel batch-delete --channelIds <频道ID> <频道ID2> -f
 ```
 
-### 频道标签
+### 频道标签（直播标签）
 
-标签先建后贴。标签 ID 来自 `viewer label list`，名称最多 8 个字符。
+标签是账号级的，先建后贴。标签 ID 来自 `viewer label list`（默认每页 10 条，可用 `--page`、`--size` 翻页或调大页大小，如 `--size 50`；清单每条包含 `id` 和 `name`，无单独详情命令）。名称最多 30 个字符（按字符数计）。
 
 ```bash
-# 列出账号标签
-<CLI> viewer label list
+# 列出账号标签（默认每页 10 条，建议带 --size 50 取全量）
+<CLI> viewer label list --size 50 -o json
 
-# 新建标签
-<CLI> viewer label create --label-name "重点客" --force
+# 新建标签（名称最多 30 个字符）
+<CLI> viewer label create --label-name "重点客" --force -o json
+
+# 修改标签名
+<CLI> viewer label update --label-id <标签ID> --label-name "新名称" --force -o json
 
 # 给一个或多个频道贴标签，频道 ID 和标签 ID 都是逗号分隔
 <CLI> channel label add -c <频道ID>,<频道ID2> -l <标签ID> --force -o json
@@ -202,7 +205,7 @@
 <CLI> account api channels --label-id <标签ID> -o json
 
 # 删除标签
-<CLI> viewer label delete --label-id <标签ID> --force
+<CLI> viewer label delete --label-id <标签ID> --force -o json
 ```
 
 > `platform label` 管理的是平台标签，不能贴到频道上。

@@ -32432,7 +32432,7 @@
             "type": "string",
             "flag": "--label-name",
             "origin": "option",
-            "description": "account label name (required, max 8 characters)"
+            "description": "account label name (required, max 30 characters)"
           },
           "output": {
             "type": "string",
@@ -32577,7 +32577,7 @@
             "type": "string",
             "flag": "--label-name",
             "origin": "option",
-            "description": "account label name"
+            "description": "account label name (max 30 characters)"
           },
           "output": {
             "type": "string",
@@ -35800,7 +35800,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-02T21:10:17.030Z",
+  "generatedAt": "2026-12-02T21:41:28.732Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

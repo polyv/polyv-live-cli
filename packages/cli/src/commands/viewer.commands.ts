@@ -490,7 +490,7 @@ Examples:
   labelCmd
     .command('create')
     .description('Create an account label')
-    .requiredOption('--label-name <name>', 'account label name (required, max 8 characters)')
+    .requiredOption('--label-name <name>', 'account label name (required, max 30 characters)')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -505,7 +505,7 @@ Examples:
     .command('update')
     .description('Update an account label')
     .requiredOption('--label-id <id>', 'account label ID (string, from `viewer label list`)')
-    .requiredOption('--label-name <name>', 'account label name')
+    .requiredOption('--label-name <name>', 'account label name (max 30 characters)')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {

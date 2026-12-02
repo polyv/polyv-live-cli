@@ -774,7 +774,7 @@ describe('action execution', () => {
       const createSubcommand = labelCommand?.commands.find(cmd => cmd.name() === 'create');
       const labelNameOption = createSubcommand?.options.find(opt => opt.long === '--label-name');
 
-      expect(labelNameOption?.description).toContain('max 8');
+      expect(labelNameOption?.description).toContain('max 30');
     });
 
     it('should describe channel-ref label IDs as account label IDs', () => {

@@ -843,14 +843,21 @@ describe('ViewerHandler (ATDD RED PHASE)', () => {
       expect(mockViewerService.createLabel).toHaveBeenCalledWith({ labelName: 'GNHF分层' });
     });
 
-    it('should reject account label names longer than 8 characters before calling the API', async () => {
-      await expect(viewerHandler.createLabel({
-        labelName: 'GNHF直播分层标签',
+    it('should create an account label with names longer than 8 characters (up to server 30-char limit)', async () => {
+      mockViewerService.createLabel = jest.fn().mockResolvedValue({
+        id: '9zu68aethm9eivf2',
+        name: '审计标签 20261202-141037-cca5',
+      });
+
+      await viewerHandler.createLabel({
+        labelName: '审计标签 20261202-141037-cca5',
         force: true,
         output: 'json',
-      })).rejects.toThrow('标签名称最大长度为 8');
+      });
 
-      expect(mockViewerService.createLabel).not.toHaveBeenCalled();
+      expect(mockViewerService.createLabel).toHaveBeenCalledWith({
+        labelName: '审计标签 20261202-141037-cca5',
+      });
     });
 
     it('should add channel label refs with account label IDs', async () => {
