@@ -281,4 +281,34 @@ describe('user settings commands', () => {
     restoreConsole();
     restoreExit();
   });
+
+  it('dispatches user info-collection get with formId and output format', async () => {
+    const restoreConsole = suppressConsole();
+    const restoreExit = mockProcessExit();
+    const MockHandler = require('../handlers/user-settings.handler').UserSettingsHandler;
+    const mockHandler = { getInfoCollectionForm: jest.fn().mockResolvedValue(undefined) };
+    MockHandler.mockImplementation(() => mockHandler);
+    mockAuthSuccess(authAdapter as jest.Mocked<typeof authAdapter>, configManager as jest.Mocked<typeof configManager>);
+
+    registerUserCommands(program);
+    await program.parseAsync([
+      'node',
+      'test',
+      'user',
+      'info-collection',
+      'get',
+      '--form-id',
+      '199',
+      '--output',
+      'json',
+    ]);
+
+    expect(mockHandler.getInfoCollectionForm).toHaveBeenCalledWith(expect.objectContaining({
+      formId: 199,
+      output: 'json',
+    }));
+
+    restoreConsole();
+    restoreExit();
+  });
 });

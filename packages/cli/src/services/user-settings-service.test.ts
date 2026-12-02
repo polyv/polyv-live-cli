@@ -47,6 +47,7 @@ describe('user settings service wrapper', () => {
         getWatchLogList: jest.fn().mockResolvedValue({ contents: [] }),
         getWatchLogDetail: jest.fn().mockResolvedValue({ contents: [] }),
         listInfoCollectionForms: jest.fn().mockResolvedValue({ contents: [] }),
+        getInfoCollectionForm: jest.fn().mockResolvedValue({ formId: 199, formName: '收货信息' }),
       },
     };
     mockCreateSdkClient.mockReturnValue(mockClient);
@@ -114,6 +115,7 @@ describe('user settings service wrapper', () => {
     await service.getWatchLogList({ pageNumber: 1, pageSize: 20 });
     await service.getWatchLogDetail({ viewerId: 'viewer-1' });
     await service.listInfoCollectionForms({ pageNumber: 1, pageSize: 10, keyword: '收货' });
+    await service.getInfoCollectionForm({ formId: 199 });
 
     expect(mockClient.v4User.sendSms).toHaveBeenCalledWith({ phoneNumbers: ['13800138000'], templateParamNames: ['code'], templateParamValues: ['1234'] });
     expect(mockClient.v4User.getMicDuration).toHaveBeenCalledWith({ startTime: 1, endTime: 2 });
@@ -122,5 +124,6 @@ describe('user settings service wrapper', () => {
     expect(mockClient.v4User.getWatchLogList).toHaveBeenCalledWith({ pageNumber: 1, pageSize: 20 });
     expect(mockClient.v4User.getWatchLogDetail).toHaveBeenCalledWith({ viewerId: 'viewer-1' });
     expect(mockClient.v4User.listInfoCollectionForms).toHaveBeenCalledWith({ pageNumber: 1, pageSize: 10, keyword: '收货' });
+    expect(mockClient.v4User.getInfoCollectionForm).toHaveBeenCalledWith({ formId: 199 });
   });
 });

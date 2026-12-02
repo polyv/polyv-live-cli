@@ -2001,3 +2001,76 @@ export interface InfoCollectionFormSummary {
  */
 export interface ListInfoCollectionFormsResponse extends UserPaginatedResponse<InfoCollectionFormSummary> {}
 
+/**
+ * Parameters for getting info collection form detail
+ */
+export interface GetInfoCollectionFormParams {
+  /** Form ID */
+  formId: number;
+}
+
+/**
+ * Info collection form field definition
+ */
+export interface InfoCollectionFormField {
+  /** Field ID */
+  id?: number;
+  /** Field type (mobile|name|radio|checkbox|textarea|email|text|number|area|upload|tips|privacy) */
+  fieldType: string;
+  /** Unique field key used when submitting collected data */
+  fieldKey?: string;
+  /** Field display name */
+  fieldName?: string;
+  /** Sort rank */
+  rank: number;
+  /** Required switch (Y/N) */
+  required?: string;
+  /** Options value for radio/checkbox fields */
+  options?: string;
+  /** Placeholder text */
+  placeholder?: string;
+  /** SMS verification switch for mobile field (Y/N) */
+  smsCheckEnabled?: string;
+  /** Area code switch for mobile field (Y/N) */
+  areaCodeEnabled?: string;
+  /** Sync to chat nickname switch (Y/N) */
+  chatNicknameEnabled?: string;
+  /** Max image upload count for upload field (1|2|3) */
+  uploadMaxCount?: number;
+}
+
+/**
+ * Info collection privacy statement item
+ */
+export interface InfoCollectionPrivacyItem {
+  /** Privacy statement ID */
+  id?: number;
+  /** Sort rank */
+  rank: number;
+  /** Title */
+  title: string;
+  /** Content */
+  content?: string;
+  /** Link URL */
+  linkUrl?: string;
+}
+
+/**
+ * Info collection form detail
+ */
+export interface InfoCollectionFormDetail {
+  /** Form ID */
+  formId: number;
+  /** Form name */
+  formName: string;
+  /** Force check privacy agreement switch (Y/N) */
+  privacyForceCheckEnabled?: string;
+  /** Active business binding count (must be 0 before deleting) */
+  bindingCount?: number;
+  /** Form field definitions */
+  fields?: InfoCollectionFormField[];
+  /** Privacy statements */
+  privacyList?: InfoCollectionPrivacyItem[];
+}
+
+

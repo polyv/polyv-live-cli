@@ -16,7 +16,7 @@ help 描述：Manage user account settings, templates, billing, and logs
 
 - `user bill`: Manage user billing details
 - `user child`: Manage child accounts
-- `user info-collection`: Manage account info collection forms (`list`)
+- `user info-collection`: Manage account info collection forms (`list`, `get`)
 - `user mic-duration`: Get user mic duration
 - `user mr-concurrency`: Manage MR concurrency
 - `user org`: Manage organizations

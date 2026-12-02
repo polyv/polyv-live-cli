@@ -891,6 +891,10 @@ export type {
   ListInfoCollectionFormsParams,
   InfoCollectionFormSummary,
   ListInfoCollectionFormsResponse,
+  GetInfoCollectionFormParams,
+  InfoCollectionFormField,
+  InfoCollectionPrivacyItem,
+  InfoCollectionFormDetail,
 } from './v4-user.js';
 
 // V4 User types - Common

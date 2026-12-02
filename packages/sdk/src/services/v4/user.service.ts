@@ -133,6 +133,8 @@ import type {
   PackageResourceInfo,
   ListInfoCollectionFormsParams,
   ListInfoCollectionFormsResponse,
+  GetInfoCollectionFormParams,
+  InfoCollectionFormDetail,
 } from '../../types/v4-user.js';
 import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 
@@ -2221,5 +2223,23 @@ export class V4UserService {
       { params }
     );
     return response as unknown as ListInfoCollectionFormsResponse;
+  }
+
+  /**
+   * Get detail of an account info collection form by ID.
+   */
+  async getInfoCollectionForm(
+    params: GetInfoCollectionFormParams
+  ): Promise<InfoCollectionFormDetail> {
+    this.validateRequiredNumber(params.formId, 'formId');
+    if (params.formId < 1) {
+      throw new PolyVValidationError('formId must be >= 1', 'formId', params.formId);
+    }
+
+    const response = await this.client.httpClient.get<InfoCollectionFormDetail>(
+      '/live/v4/user/info-collection/form/get',
+      { params }
+    );
+    return response as unknown as InfoCollectionFormDetail;
   }
 }

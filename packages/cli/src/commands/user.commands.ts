@@ -164,6 +164,9 @@ export function registerUserCommands(program: Command): void {
   addOutput(addPaging(infoCollectionCmd.command('list').description('List account info collection forms')
     .option('--keyword <keyword>', 'fuzzy search by form name')))
     .action((options) => withUserHandler(program, handler => handler.listInfoCollectionForms(options)));
+  addOutput(infoCollectionCmd.command('get').description('Get account info collection form detail')
+    .requiredOption('--form-id <id>', 'info collection form ID', parsePositiveInteger))
+    .action((options) => withUserHandler(program, handler => handler.getInfoCollectionForm(options)));
 }
 
 function registerTemplateCommands(program: Command, templateCmd: Command): void {

@@ -147,4 +147,8 @@ export class UserSettingsServiceSdk {
   listInfoCollectionForms(params: Record<string, unknown>) {
     return this.client.v4User.listInfoCollectionForms(params as any);
   }
+
+  getInfoCollectionForm(params: Record<string, unknown>) {
+    return this.client.v4User.getInfoCollectionForm(params as any);
+  }
 }

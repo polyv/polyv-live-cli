@@ -1791,4 +1791,34 @@ describe('V4UserService', () => {
       );
     });
   });
+
+  describe('getInfoCollectionForm', () => {
+    it('[P0] should get info collection form detail by formId', async () => {
+      const detail = {
+        formId: 52,
+        formName: '问卷调研',
+        privacyForceCheckEnabled: 'N',
+        bindingCount: 0,
+        fields: [
+          { id: 1, fieldType: 'name', fieldKey: 'name', fieldName: '姓名', rank: 1, required: 'Y' },
+        ],
+        privacyList: [],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(detail);
+
+      const result = await service.getInfoCollectionForm({ formId: 52 });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/user/info-collection/form/get',
+        { params: { formId: 52 } }
+      );
+      expect(result).toEqual(detail);
+    });
+
+    it('[P1] should reject non-positive formId in getInfoCollectionForm', async () => {
+      await expect(service.getInfoCollectionForm({ formId: 0 })).rejects.toThrow(
+        'formId must be >= 1'
+      );
+    });
+  });
 });
