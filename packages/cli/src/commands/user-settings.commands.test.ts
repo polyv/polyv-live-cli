@@ -347,4 +347,43 @@ describe('user settings commands', () => {
     restoreConsole();
     restoreExit();
   });
+
+  it('dispatches user info-collection submission-list with formId, keyword, paging, and output format', async () => {
+    const restoreConsole = suppressConsole();
+    const restoreExit = mockProcessExit();
+    const MockHandler = require('../handlers/user-settings.handler').UserSettingsHandler;
+    const mockHandler = { listInfoCollectionSubmissions: jest.fn().mockResolvedValue(undefined) };
+    MockHandler.mockImplementation(() => mockHandler);
+    mockAuthSuccess(authAdapter as jest.Mocked<typeof authAdapter>, configManager as jest.Mocked<typeof configManager>);
+
+    registerUserCommands(program);
+    await program.parseAsync([
+      'node',
+      'test',
+      'user',
+      'info-collection',
+      'submission-list',
+      '--form-id',
+      '199',
+      '--keyword',
+      '张三',
+      '--page',
+      '1',
+      '--size',
+      '10',
+      '--output',
+      'json',
+    ]);
+
+    expect(mockHandler.listInfoCollectionSubmissions).toHaveBeenCalledWith(expect.objectContaining({
+      formId: 199,
+      keyword: '张三',
+      page: 1,
+      size: 10,
+      output: 'json',
+    }));
+
+    restoreConsole();
+    restoreExit();
+  });
 });

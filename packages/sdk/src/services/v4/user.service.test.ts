@@ -1864,4 +1864,51 @@ describe('V4UserService', () => {
       ).rejects.toThrow('pageNumber must be >= 1');
     });
   });
+
+  describe('listInfoCollectionSubmissions', () => {
+    it('[P0] should list info collection submissions with keyword and paging', async () => {
+      const response = {
+        pageNumber: 1,
+        pageSize: 10,
+        totalItems: 1,
+        totalPages: 1,
+        contents: [
+          {
+            submissionId: 9001,
+            formId: 52,
+            bindingId: 88,
+            viewerId: 'viewer-001',
+            name: '张三',
+            mobile: '13800000000',
+            fieldData: '{"name_a1b2c3":"张三"}',
+            privacyChecked: '[]',
+            createTime: '2026-07-01 13:00:00',
+          },
+        ],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(response);
+
+      const result = await service.listInfoCollectionSubmissions({
+        formId: 52,
+        keyword: '张三',
+        pageNumber: 1,
+        pageSize: 10,
+      });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/user/info-collection/submission/list',
+        { params: { formId: 52, keyword: '张三', pageNumber: 1, pageSize: 10 } }
+      );
+      expect(result).toEqual(response);
+    });
+
+    it('[P1] should reject invalid formId or pageNumber in listInfoCollectionSubmissions', async () => {
+      await expect(service.listInfoCollectionSubmissions({ formId: 0 })).rejects.toThrow(
+        'formId must be >= 1'
+      );
+      await expect(
+        service.listInfoCollectionSubmissions({ formId: 52, pageNumber: 0 })
+      ).rejects.toThrow('pageNumber must be >= 1');
+    });
+  });
 });

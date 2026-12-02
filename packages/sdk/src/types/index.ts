@@ -898,6 +898,9 @@ export type {
   ListInfoCollectionBindingsParams,
   InfoCollectionBindingItem,
   ListInfoCollectionBindingsResponse,
+  ListInfoCollectionSubmissionsParams,
+  InfoCollectionSubmissionItem,
+  ListInfoCollectionSubmissionsResponse,
 } from './v4-user.js';
 
 // V4 User types - Common

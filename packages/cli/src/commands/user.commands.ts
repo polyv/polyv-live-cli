@@ -170,6 +170,10 @@ export function registerUserCommands(program: Command): void {
   addOutput(addPaging(infoCollectionCmd.command('binding-list').description('List business bindings for an info collection form')
     .requiredOption('--form-id <id>', 'info collection form ID', parsePositiveInteger)))
     .action((options) => withUserHandler(program, handler => handler.listInfoCollectionBindings(options)));
+  addOutput(addPaging(infoCollectionCmd.command('submission-list').description('List viewer submissions for an info collection form')
+    .requiredOption('--form-id <id>', 'info collection form ID', parsePositiveInteger)
+    .option('--keyword <keyword>', 'search by submitted content')))
+    .action((options) => withUserHandler(program, handler => handler.listInfoCollectionSubmissions(options)));
 }
 
 function registerTemplateCommands(program: Command, templateCmd: Command): void {

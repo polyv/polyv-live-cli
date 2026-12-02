@@ -2118,5 +2118,54 @@ export interface InfoCollectionBindingItem {
  */
 export interface ListInfoCollectionBindingsResponse extends UserPaginatedResponse<InfoCollectionBindingItem> {}
 
+/**
+ * Parameters for listing viewer submissions for an info collection form
+ */
+export interface ListInfoCollectionSubmissionsParams {
+  /** Form ID */
+  formId: number;
+  /** Search keyword matched against submitted content */
+  keyword?: string;
+  /** Page number, default 1 */
+  pageNumber?: number;
+  /** Page size, default 10 */
+  pageSize?: number;
+}
+
+/**
+ * Viewer submission item for an info collection form
+ */
+export interface InfoCollectionSubmissionItem {
+  /** Submission record ID */
+  submissionId: number;
+  /** Form ID */
+  formId: number;
+  /** Associated business binding record ID */
+  bindingId?: number;
+  /** Viewer ID */
+  viewerId?: string;
+  /** Submitted name (when the form includes a name field) */
+  name?: string;
+  /** Submitted mobile number (when the form includes a mobile field) */
+  mobile?: string;
+  /** Submitted email address (when the form includes an email field) */
+  email?: string;
+  /** Submitter nickname snapshot */
+  viewerNickName?: string;
+  /** Submitter avatar snapshot */
+  viewerAvatar?: string;
+  /** JSON string mapping fieldKey to submitted value */
+  fieldData?: string;
+  /** JSON array string of checked privacy statement IDs */
+  privacyChecked?: string;
+  /** Submission time */
+  createTime?: string | number;
+}
+
+/**
+ * Paginated response for listing info collection form submissions
+ */
+export interface ListInfoCollectionSubmissionsResponse extends UserPaginatedResponse<InfoCollectionSubmissionItem> {}
+
 
 

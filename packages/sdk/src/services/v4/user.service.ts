@@ -137,6 +137,8 @@ import type {
   InfoCollectionFormDetail,
   ListInfoCollectionBindingsParams,
   ListInfoCollectionBindingsResponse,
+  ListInfoCollectionSubmissionsParams,
+  ListInfoCollectionSubmissionsResponse,
 } from '../../types/v4-user.js';
 import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 
@@ -2262,5 +2264,24 @@ export class V4UserService {
       { params }
     );
     return response as unknown as ListInfoCollectionBindingsResponse;
+  }
+
+  /**
+   * List viewer submissions for an account info collection form.
+   */
+  async listInfoCollectionSubmissions(
+    params: ListInfoCollectionSubmissionsParams
+  ): Promise<ListInfoCollectionSubmissionsResponse> {
+    this.validateRequiredNumber(params.formId, 'formId');
+    if (params.formId < 1) {
+      throw new PolyVValidationError('formId must be >= 1', 'formId', params.formId);
+    }
+    this.validateOptionalPaginationParams(params);
+
+    const response = await this.client.httpClient.get<ListInfoCollectionSubmissionsResponse>(
+      '/live/v4/user/info-collection/submission/list',
+      { params }
+    );
+    return response as unknown as ListInfoCollectionSubmissionsResponse;
   }
 }

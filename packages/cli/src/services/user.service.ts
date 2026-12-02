@@ -155,4 +155,8 @@ export class UserSettingsServiceSdk {
   listInfoCollectionBindings(params: Record<string, unknown>) {
     return this.client.v4User.listInfoCollectionBindings(params as any);
   }
+
+  listInfoCollectionSubmissions(params: Record<string, unknown>) {
+    return this.client.v4User.listInfoCollectionSubmissions(params as any);
+  }
 }
