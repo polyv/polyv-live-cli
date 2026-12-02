@@ -131,6 +131,16 @@ import type {
   UpdateGlobalChannelSettingsParams,
   ViewerLevelItem,
   PackageResourceInfo,
+  ListInfoCollectionFormsParams,
+  ListInfoCollectionFormsResponse,
+  GetInfoCollectionFormParams,
+  InfoCollectionFormDetail,
+  ListInfoCollectionBindingsParams,
+  ListInfoCollectionBindingsResponse,
+  ListInfoCollectionSubmissionsParams,
+  ListInfoCollectionSubmissionsResponse,
+  ListLiveCalendarParams,
+  ListLiveCalendarResponse,
 } from '../../types/v4-user.js';
 import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 
@@ -2204,5 +2214,137 @@ export class V4UserService {
       '/live/v4/user/package-resource/get'
     );
     return response as unknown as PackageResourceInfo;
+  }
+
+  /**
+   * List account info collection forms with optional keyword filter.
+   */
+  async listInfoCollectionForms(
+    params: ListInfoCollectionFormsParams = {}
+  ): Promise<ListInfoCollectionFormsResponse> {
+    this.validateOptionalPaginationParams(params);
+
+    const response = await this.client.httpClient.get<ListInfoCollectionFormsResponse>(
+      '/live/v4/user/info-collection/form/list',
+      { params }
+    );
+    return response as unknown as ListInfoCollectionFormsResponse;
+  }
+
+  /**
+   * Get detail of an account info collection form by ID.
+   */
+  async getInfoCollectionForm(
+    params: GetInfoCollectionFormParams
+  ): Promise<InfoCollectionFormDetail> {
+    this.validateRequiredNumber(params.formId, 'formId');
+    if (params.formId < 1) {
+      throw new PolyVValidationError('formId must be >= 1', 'formId', params.formId);
+    }
+
+    const response = await this.client.httpClient.get<InfoCollectionFormDetail>(
+      '/live/v4/user/info-collection/form/get',
+      { params }
+    );
+    return response as unknown as InfoCollectionFormDetail;
+  }
+
+  /**
+   * List business bindings for an account info collection form.
+   */
+  async listInfoCollectionBindings(
+    params: ListInfoCollectionBindingsParams
+  ): Promise<ListInfoCollectionBindingsResponse> {
+    this.validateRequiredNumber(params.formId, 'formId');
+    if (params.formId < 1) {
+      throw new PolyVValidationError('formId must be >= 1', 'formId', params.formId);
+    }
+    this.validateOptionalPaginationParams(params);
+
+    const response = await this.client.httpClient.get<ListInfoCollectionBindingsResponse>(
+      '/live/v4/user/info-collection/binding/list',
+      { params }
+    );
+    return response as unknown as ListInfoCollectionBindingsResponse;
+  }
+
+  /**
+   * List viewer submissions for an account info collection form.
+   */
+  async listInfoCollectionSubmissions(
+    params: ListInfoCollectionSubmissionsParams
+  ): Promise<ListInfoCollectionSubmissionsResponse> {
+    this.validateRequiredNumber(params.formId, 'formId');
+    if (params.formId < 1) {
+      throw new PolyVValidationError('formId must be >= 1', 'formId', params.formId);
+    }
+    this.validateOptionalPaginationParams(params);
+
+    const response = await this.client.httpClient.get<ListInfoCollectionSubmissionsResponse>(
+      '/live/v4/user/info-collection/submission/list',
+      { params }
+    );
+    return response as unknown as ListInfoCollectionSubmissionsResponse;
+  }
+
+  /**
+   * List account live calendar schedules by date range (max 35 days).
+   */
+  async listLiveCalendar(
+    params: ListLiveCalendarParams
+  ): Promise<ListLiveCalendarResponse> {
+    this.validateRequiredString(params.startDate, 'startDate');
+    this.validateRequiredString(params.endDate, 'endDate');
+
+    const startMs = this.parseIsoDateUtcMs(params.startDate, 'startDate');
+    const endMs = this.parseIsoDateUtcMs(params.endDate, 'endDate');
+    if (startMs > endMs) {
+      throw new PolyVValidationError(
+        'startDate must not be after endDate',
+        'startDate',
+        params.startDate
+      );
+    }
+    if ((endMs - startMs) / 86_400_000 > 35) {
+      throw new PolyVValidationError(
+        'date range span cannot exceed 35 days',
+        'endDate',
+        params.endDate
+      );
+    }
+
+    const response = await this.client.httpClient.get<ListLiveCalendarResponse>(
+      '/live/v4/user/live-calendar/list',
+      { params: { startDate: params.startDate, endDate: params.endDate } }
+    );
+    return response as unknown as ListLiveCalendarResponse;
+  }
+
+  private parseIsoDateUtcMs(value: string, field: string): number {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) {
+      throw new PolyVValidationError(
+        `${field} must be in yyyy-MM-dd format`,
+        field,
+        value
+      );
+    }
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const ms = Date.UTC(year, month - 1, day);
+    const date = new Date(ms);
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day
+    ) {
+      throw new PolyVValidationError(
+        `${field} is not a valid calendar date`,
+        field,
+        value
+      );
+    }
+    return ms;
   }
 }

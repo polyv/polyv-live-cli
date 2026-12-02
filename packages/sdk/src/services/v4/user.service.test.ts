@@ -1752,4 +1752,220 @@ describe('V4UserService', () => {
       expect(result).toEqual(info);
     });
   });
+
+  describe('listInfoCollectionForms', () => {
+    it('[P0] should list info collection forms with optional paging and keyword', async () => {
+      const response = {
+        pageNumber: 1,
+        pageSize: 10,
+        totalItems: 1,
+        totalPages: 1,
+        contents: [
+          {
+            formId: 48,
+            formName: '收货信息',
+            isDefault: 'Y',
+            bindingCount: 0,
+            totalSubmitter: 0,
+          },
+        ],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(response);
+
+      const result = await service.listInfoCollectionForms({
+        pageNumber: 1,
+        pageSize: 10,
+        keyword: '收货',
+      });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/user/info-collection/form/list',
+        { params: { pageNumber: 1, pageSize: 10, keyword: '收货' } }
+      );
+      expect(result).toEqual(response);
+    });
+
+    it('[P1] should reject invalid pageNumber in listInfoCollectionForms', async () => {
+      await expect(service.listInfoCollectionForms({ pageNumber: 0 })).rejects.toThrow(
+        'pageNumber must be >= 1'
+      );
+    });
+  });
+
+  describe('getInfoCollectionForm', () => {
+    it('[P0] should get info collection form detail by formId', async () => {
+      const detail = {
+        formId: 52,
+        formName: '问卷调研',
+        privacyForceCheckEnabled: 'N',
+        bindingCount: 0,
+        fields: [
+          { id: 1, fieldType: 'name', fieldKey: 'name', fieldName: '姓名', rank: 1, required: 'Y' },
+        ],
+        privacyList: [],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(detail);
+
+      const result = await service.getInfoCollectionForm({ formId: 52 });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/user/info-collection/form/get',
+        { params: { formId: 52 } }
+      );
+      expect(result).toEqual(detail);
+    });
+
+    it('[P1] should reject non-positive formId in getInfoCollectionForm', async () => {
+      await expect(service.getInfoCollectionForm({ formId: 0 })).rejects.toThrow(
+        'formId must be >= 1'
+      );
+    });
+  });
+
+  describe('listInfoCollectionBindings', () => {
+    it('[P0] should list info collection bindings with paging', async () => {
+      const response = {
+        pageNumber: 1,
+        pageSize: 10,
+        totalItems: 1,
+        totalPages: 1,
+        contents: [
+          {
+            bindingId: 101,
+            formId: 52,
+            channelId: 3151318,
+            businessType: 'ENROLL',
+            status: 'Y',
+            submissionCount: 5,
+          },
+        ],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(response);
+
+      const result = await service.listInfoCollectionBindings({
+        formId: 52,
+        pageNumber: 1,
+        pageSize: 10,
+      });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/user/info-collection/binding/list',
+        { params: { formId: 52, pageNumber: 1, pageSize: 10 } }
+      );
+      expect(result).toEqual(response);
+    });
+
+    it('[P1] should reject invalid formId or pageNumber in listInfoCollectionBindings', async () => {
+      await expect(service.listInfoCollectionBindings({ formId: 0 })).rejects.toThrow(
+        'formId must be >= 1'
+      );
+      await expect(
+        service.listInfoCollectionBindings({ formId: 52, pageNumber: 0 })
+      ).rejects.toThrow('pageNumber must be >= 1');
+    });
+  });
+
+  describe('listInfoCollectionSubmissions', () => {
+    it('[P0] should list info collection submissions with keyword and paging', async () => {
+      const response = {
+        pageNumber: 1,
+        pageSize: 10,
+        totalItems: 1,
+        totalPages: 1,
+        contents: [
+          {
+            submissionId: 9001,
+            formId: 52,
+            bindingId: 88,
+            viewerId: 'viewer-001',
+            name: '张三',
+            mobile: '13800000000',
+            fieldData: '{"name_a1b2c3":"张三"}',
+            privacyChecked: '[]',
+            createTime: '2026-07-01 13:00:00',
+          },
+        ],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(response);
+
+      const result = await service.listInfoCollectionSubmissions({
+        formId: 52,
+        keyword: '张三',
+        pageNumber: 1,
+        pageSize: 10,
+      });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/user/info-collection/submission/list',
+        { params: { formId: 52, keyword: '张三', pageNumber: 1, pageSize: 10 } }
+      );
+      expect(result).toEqual(response);
+    });
+
+    it('[P1] should reject invalid formId or pageNumber in listInfoCollectionSubmissions', async () => {
+      await expect(service.listInfoCollectionSubmissions({ formId: 0 })).rejects.toThrow(
+        'formId must be >= 1'
+      );
+      await expect(
+        service.listInfoCollectionSubmissions({ formId: 52, pageNumber: 0 })
+      ).rejects.toThrow('pageNumber must be >= 1');
+    });
+  });
+
+  describe('listLiveCalendar', () => {
+    it('[P0] should list account live calendar schedules for a date range', async () => {
+      const response = {
+        dailyLiveSchedules: [
+          {
+            date: '2026-08-01',
+            lives: [
+              {
+                channelId: 1234567,
+                channelName: '8月新品发布会',
+                sessionId: null,
+                sessionName: null,
+                startTime: 1785000000000,
+                endTime: 1785010800000,
+                teacherName: '张三',
+                teacherActor: '讲师',
+                teacherAvatar: '//s1.videocc.net/default-img/avatar/teacher.png',
+                status: 'waiting',
+              },
+            ],
+          },
+          {
+            date: '2026-08-02',
+            lives: [],
+          },
+        ],
+      };
+      mockHttpClient.get.mockResolvedValueOnce(response);
+
+      const result = await service.listLiveCalendar({
+        startDate: '2026-08-01',
+        endDate: '2026-08-02',
+      });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/user/live-calendar/list',
+        { params: { startDate: '2026-08-01', endDate: '2026-08-02' } }
+      );
+      expect(result).toEqual(response);
+    });
+
+    it('[P1] should reject invalid dates, reversed range, or range exceeding 35 days', async () => {
+      await expect(
+        service.listLiveCalendar({ startDate: '2026/08/01', endDate: '2026-08-03' })
+      ).rejects.toThrow('startDate must be in yyyy-MM-dd format');
+      await expect(
+        service.listLiveCalendar({ startDate: '2026-02-30', endDate: '2026-03-01' })
+      ).rejects.toThrow('startDate is not a valid calendar date');
+      await expect(
+        service.listLiveCalendar({ startDate: '2026-08-05', endDate: '2026-08-01' })
+      ).rejects.toThrow('startDate must not be after endDate');
+      await expect(
+        service.listLiveCalendar({ startDate: '2026-08-01', endDate: '2026-09-06' })
+      ).rejects.toThrow('date range span cannot exceed 35 days');
+    });
+  });
 });

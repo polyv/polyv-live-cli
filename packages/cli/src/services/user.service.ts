@@ -143,4 +143,24 @@ export class UserSettingsServiceSdk {
   getPackageResource() {
     return this.client.v4User.getPackageResource();
   }
+
+  listInfoCollectionForms(params: Record<string, unknown>) {
+    return this.client.v4User.listInfoCollectionForms(params as any);
+  }
+
+  getInfoCollectionForm(params: Record<string, unknown>) {
+    return this.client.v4User.getInfoCollectionForm(params as any);
+  }
+
+  listInfoCollectionBindings(params: Record<string, unknown>) {
+    return this.client.v4User.listInfoCollectionBindings(params as any);
+  }
+
+  listInfoCollectionSubmissions(params: Record<string, unknown>) {
+    return this.client.v4User.listInfoCollectionSubmissions(params as any);
+  }
+
+  listLiveCalendar(params: Record<string, unknown>) {
+    return this.client.v4User.listLiveCalendar(params as any);
+  }
 }

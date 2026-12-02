@@ -159,6 +159,27 @@ export function registerUserCommands(program: Command): void {
   const packageResourceCmd = userCmd.command('package-resource').description('Manage account package and resource info');
   addOutput(packageResourceCmd.command('get').description('Get account live/VOD package and value-added resource info'))
     .action((options) => withUserHandler(program, handler => handler.getPackageResource(options)));
+
+  const infoCollectionCmd = userCmd.command('info-collection').description('Manage account info collection forms');
+  addOutput(addPaging(infoCollectionCmd.command('list').description('List account info collection forms')
+    .option('--keyword <keyword>', 'fuzzy search by form name')))
+    .action((options) => withUserHandler(program, handler => handler.listInfoCollectionForms(options)));
+  addOutput(infoCollectionCmd.command('get').description('Get account info collection form detail')
+    .requiredOption('--form-id <id>', 'info collection form ID', parsePositiveInteger))
+    .action((options) => withUserHandler(program, handler => handler.getInfoCollectionForm(options)));
+  addOutput(addPaging(infoCollectionCmd.command('binding-list').description('List business bindings for an info collection form')
+    .requiredOption('--form-id <id>', 'info collection form ID', parsePositiveInteger)))
+    .action((options) => withUserHandler(program, handler => handler.listInfoCollectionBindings(options)));
+  addOutput(addPaging(infoCollectionCmd.command('submission-list').description('List viewer submissions for an info collection form')
+    .requiredOption('--form-id <id>', 'info collection form ID', parsePositiveInteger)
+    .option('--keyword <keyword>', 'search by submitted content')))
+    .action((options) => withUserHandler(program, handler => handler.listInfoCollectionSubmissions(options)));
+
+  const liveCalendarCmd = userCmd.command('live-calendar').description('Manage account live calendar');
+  addOutput(liveCalendarCmd.command('list').description('List account live schedule by date range (max 35 days)')
+    .requiredOption('--start-date <date>', 'start date, yyyy-MM-dd')
+    .requiredOption('--end-date <date>', 'end date, yyyy-MM-dd'))
+    .action((options) => withUserHandler(program, handler => handler.listLiveCalendar(options)));
 }
 
 function registerTemplateCommands(program: Command, templateCmd: Command): void {

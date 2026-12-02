@@ -1959,3 +1959,281 @@ export interface PackageResourceInfo {
     items?: PackageResourceAccretionItem[];
   };
 }
+
+/**
+ * Parameters for listing account info collection forms
+ */
+export interface ListInfoCollectionFormsParams {
+  /** Page number, default 1 */
+  pageNumber?: number;
+  /** Page size, default 10 */
+  pageSize?: number;
+  /** Fuzzy search keyword on form name */
+  keyword?: string;
+}
+
+/**
+ * Info collection form summary item
+ */
+export interface InfoCollectionFormSummary {
+  /** Form ID */
+  formId: number;
+  /** Form name */
+  formName: string;
+  /** Whether this is the system default shipping address form (Y/N) */
+  isDefault?: string;
+  /** Creator account ID (empty for system default form) */
+  creatorId?: string | null;
+  /** Creator display name (empty for system default form) */
+  creatorName?: string | null;
+  /** Active business binding count */
+  bindingCount?: number;
+  /** Total submitter count */
+  totalSubmitter?: number;
+  /** Creation time */
+  createdTime?: string | number;
+  /** Last modified time */
+  lastModified?: string | number;
+}
+
+/**
+ * Paginated response for listing info collection forms
+ */
+export interface ListInfoCollectionFormsResponse extends UserPaginatedResponse<InfoCollectionFormSummary> {}
+
+/**
+ * Parameters for getting info collection form detail
+ */
+export interface GetInfoCollectionFormParams {
+  /** Form ID */
+  formId: number;
+}
+
+/**
+ * Info collection form field definition
+ */
+export interface InfoCollectionFormField {
+  /** Field ID */
+  id?: number;
+  /** Field type (mobile|name|radio|checkbox|textarea|email|text|number|area|upload|tips|privacy) */
+  fieldType: string;
+  /** Unique field key used when submitting collected data */
+  fieldKey?: string;
+  /** Field display name */
+  fieldName?: string;
+  /** Sort rank */
+  rank: number;
+  /** Required switch (Y/N) */
+  required?: string;
+  /** Options value for radio/checkbox fields */
+  options?: string;
+  /** Placeholder text */
+  placeholder?: string;
+  /** SMS verification switch for mobile field (Y/N) */
+  smsCheckEnabled?: string;
+  /** Area code switch for mobile field (Y/N) */
+  areaCodeEnabled?: string;
+  /** Sync to chat nickname switch (Y/N) */
+  chatNicknameEnabled?: string;
+  /** Max image upload count for upload field (1|2|3) */
+  uploadMaxCount?: number;
+}
+
+/**
+ * Info collection privacy statement item
+ */
+export interface InfoCollectionPrivacyItem {
+  /** Privacy statement ID */
+  id?: number;
+  /** Sort rank */
+  rank: number;
+  /** Title */
+  title: string;
+  /** Content */
+  content?: string;
+  /** Link URL */
+  linkUrl?: string;
+}
+
+/**
+ * Info collection form detail
+ */
+export interface InfoCollectionFormDetail {
+  /** Form ID */
+  formId: number;
+  /** Form name */
+  formName: string;
+  /** Force check privacy agreement switch (Y/N) */
+  privacyForceCheckEnabled?: string;
+  /** Active business binding count (must be 0 before deleting) */
+  bindingCount?: number;
+  /** Form field definitions */
+  fields?: InfoCollectionFormField[];
+  /** Privacy statements */
+  privacyList?: InfoCollectionPrivacyItem[];
+}
+
+/**
+ * Parameters for listing info collection form business bindings
+ */
+export interface ListInfoCollectionBindingsParams {
+  /** Form ID */
+  formId: number;
+  /** Page number, default 1 */
+  pageNumber?: number;
+  /** Page size, default 10 */
+  pageSize?: number;
+}
+
+/**
+ * Info collection form business binding item
+ */
+export interface InfoCollectionBindingItem {
+  /** Binding record ID */
+  bindingId: number;
+  /** Form ID */
+  formId: number;
+  /** Channel ID */
+  channelId?: number;
+  /** Associated business type (ENROLL|AUTH|LUCKY_BAG|OTHER) */
+  businessType?: string;
+  /** Chinese description of business type */
+  businessTypeDesc?: string;
+  /** Associated business ID */
+  businessId?: number;
+  /** Associated business name */
+  businessName?: string;
+  /** Binding status (Y: active, N: canceled) */
+  status?: string;
+  /** Collected submission count under this binding */
+  submissionCount?: number;
+  /** Creation time */
+  createdTime?: string | number;
+  /** Last modified time */
+  lastModified?: string | number;
+}
+
+/**
+ * Paginated response for listing info collection form bindings
+ */
+export interface ListInfoCollectionBindingsResponse extends UserPaginatedResponse<InfoCollectionBindingItem> {}
+
+/**
+ * Parameters for listing viewer submissions for an info collection form
+ */
+export interface ListInfoCollectionSubmissionsParams {
+  /** Form ID */
+  formId: number;
+  /** Search keyword matched against submitted content */
+  keyword?: string;
+  /** Page number, default 1 */
+  pageNumber?: number;
+  /** Page size, default 10 */
+  pageSize?: number;
+}
+
+/**
+ * Viewer submission item for an info collection form
+ */
+export interface InfoCollectionSubmissionItem {
+  /** Submission record ID */
+  submissionId: number;
+  /** Form ID */
+  formId: number;
+  /** Associated business binding record ID */
+  bindingId?: number;
+  /** Viewer ID */
+  viewerId?: string;
+  /** Submitted name (when the form includes a name field) */
+  name?: string;
+  /** Submitted mobile number (when the form includes a mobile field) */
+  mobile?: string;
+  /** Submitted email address (when the form includes an email field) */
+  email?: string;
+  /** Submitter nickname snapshot */
+  viewerNickName?: string;
+  /** Submitter avatar snapshot */
+  viewerAvatar?: string;
+  /** JSON string mapping fieldKey to submitted value */
+  fieldData?: string;
+  /** JSON array string of checked privacy statement IDs */
+  privacyChecked?: string;
+  /** Submission time */
+  createTime?: string | number;
+}
+
+/**
+ * Paginated response for listing info collection form submissions
+ */
+export interface ListInfoCollectionSubmissionsResponse extends UserPaginatedResponse<InfoCollectionSubmissionItem> {}
+
+/**
+ * Live status values returned in live calendar entries
+ */
+export type LiveCalendarStatus =
+  | 'live'
+  | 'pause'
+  | 'playback'
+  | 'waiting'
+  | 'unStart'
+  | 'end'
+  | 'testing'
+  | 'banpush'
+  | 'expired';
+
+/**
+ * Parameters for listing account live calendar schedules
+ */
+export interface ListLiveCalendarParams {
+  /** Start date in yyyy-MM-dd format */
+  startDate: string;
+  /** End date in yyyy-MM-dd format (>= startDate, max 35-day span) */
+  endDate: string;
+}
+
+/**
+ * Single live channel or session entry in a daily live calendar schedule
+ */
+export interface LiveCalendarLiveItem {
+  /** Channel ID */
+  channelId: number;
+  /** Channel name */
+  channelName: string;
+  /** Session ID (only set for series live channels) */
+  sessionId: string | null;
+  /** Session name (only set for series live channels) */
+  sessionName: string | null;
+  /** Live start time (13-digit ms timestamp) */
+  startTime: number;
+  /** Live end time (13-digit ms timestamp), or null if unset */
+  endTime: number | null;
+  /** Host/teacher nickname, or null if unset */
+  teacherName: string | null;
+  /** Host/teacher title, or null if unset */
+  teacherActor: string | null;
+  /** Host/teacher avatar URL, or null if unset */
+  teacherAvatar: string | null;
+  /** Live status */
+  status: LiveCalendarStatus | string;
+}
+
+/**
+ * Daily live schedule bucket in the live calendar response
+ */
+export interface LiveCalendarDailySchedule {
+  /** Date in yyyy-MM-dd format */
+  date: string;
+  /** Lives scheduled on this date, sorted by startTime ascending */
+  lives: LiveCalendarLiveItem[];
+}
+
+/**
+ * Response for listing account live calendar schedules
+ */
+export interface ListLiveCalendarResponse {
+  /** Daily schedules covering every day in the queried date range */
+  dailyLiveSchedules: LiveCalendarDailySchedule[];
+}
+
+
+

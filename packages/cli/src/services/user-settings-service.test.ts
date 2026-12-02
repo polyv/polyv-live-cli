@@ -46,6 +46,11 @@ describe('user settings service wrapper', () => {
         getBillUseDetailList: jest.fn().mockResolvedValue({ contents: [] }),
         getWatchLogList: jest.fn().mockResolvedValue({ contents: [] }),
         getWatchLogDetail: jest.fn().mockResolvedValue({ contents: [] }),
+        listInfoCollectionForms: jest.fn().mockResolvedValue({ contents: [] }),
+        getInfoCollectionForm: jest.fn().mockResolvedValue({ formId: 199, formName: '收货信息' }),
+        listInfoCollectionBindings: jest.fn().mockResolvedValue({ contents: [] }),
+        listInfoCollectionSubmissions: jest.fn().mockResolvedValue({ contents: [] }),
+        listLiveCalendar: jest.fn().mockResolvedValue({ dailyLiveSchedules: [] }),
       },
     };
     mockCreateSdkClient.mockReturnValue(mockClient);
@@ -112,6 +117,11 @@ describe('user settings service wrapper', () => {
     await service.getBillUseDetailList({ itemCategory: 'duration', startDate: '2024-01-01', endDate: '2024-01-31' });
     await service.getWatchLogList({ pageNumber: 1, pageSize: 20 });
     await service.getWatchLogDetail({ viewerId: 'viewer-1' });
+    await service.listInfoCollectionForms({ pageNumber: 1, pageSize: 10, keyword: '收货' });
+    await service.getInfoCollectionForm({ formId: 199 });
+    await service.listInfoCollectionBindings({ formId: 199, pageNumber: 1, pageSize: 10 });
+    await service.listInfoCollectionSubmissions({ formId: 199, keyword: '张三', pageNumber: 1, pageSize: 10 });
+    await service.listLiveCalendar({ startDate: '2026-08-01', endDate: '2026-08-03' });
 
     expect(mockClient.v4User.sendSms).toHaveBeenCalledWith({ phoneNumbers: ['13800138000'], templateParamNames: ['code'], templateParamValues: ['1234'] });
     expect(mockClient.v4User.getMicDuration).toHaveBeenCalledWith({ startTime: 1, endTime: 2 });
@@ -119,5 +129,10 @@ describe('user settings service wrapper', () => {
     expect(mockClient.v4User.getBillUseDetailList).toHaveBeenCalledWith({ itemCategory: 'duration', startDate: '2024-01-01', endDate: '2024-01-31' });
     expect(mockClient.v4User.getWatchLogList).toHaveBeenCalledWith({ pageNumber: 1, pageSize: 20 });
     expect(mockClient.v4User.getWatchLogDetail).toHaveBeenCalledWith({ viewerId: 'viewer-1' });
+    expect(mockClient.v4User.listInfoCollectionForms).toHaveBeenCalledWith({ pageNumber: 1, pageSize: 10, keyword: '收货' });
+    expect(mockClient.v4User.getInfoCollectionForm).toHaveBeenCalledWith({ formId: 199 });
+    expect(mockClient.v4User.listInfoCollectionBindings).toHaveBeenCalledWith({ formId: 199, pageNumber: 1, pageSize: 10 });
+    expect(mockClient.v4User.listInfoCollectionSubmissions).toHaveBeenCalledWith({ formId: 199, keyword: '张三', pageNumber: 1, pageSize: 10 });
+    expect(mockClient.v4User.listLiveCalendar).toHaveBeenCalledWith({ startDate: '2026-08-01', endDate: '2026-08-03' });
   });
 });
