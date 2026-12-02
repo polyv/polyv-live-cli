@@ -860,7 +860,14 @@ describe('ViewerHandler (ATDD RED PHASE)', () => {
       });
     });
 
-    it('should add channel label refs with account label IDs', async () => {
+    it('should add channel label refs with existing account label IDs', async () => {
+      mockViewerService.listLabels = jest.fn().mockResolvedValue({
+        pageNumber: 1,
+        pageSize: 100,
+        totalPages: 1,
+        totalItems: 1,
+        contents: [{ id: '9zu68aethm9eivf1', name: 'GNHF分层' }],
+      });
       mockViewerService.addChannelLabelRefs = jest.fn().mockResolvedValue(undefined);
 
       await viewerHandler.addChannelLabelRefs({
@@ -870,9 +877,82 @@ describe('ViewerHandler (ATDD RED PHASE)', () => {
         output: 'json',
       });
 
+      expect(mockViewerService.listLabels).toHaveBeenCalledWith({ pageNumber: 1, pageSize: 100 });
       expect(mockViewerService.addChannelLabelRefs).toHaveBeenCalledWith({
         channelIds: ['7983932'],
         labelIds: ['9zu68aethm9eivf1'],
+      });
+    });
+
+    it('should reject non-existent account label IDs before calling addChannelLabelRefs', async () => {
+      mockViewerService.listLabels = jest.fn().mockResolvedValue({
+        pageNumber: 1,
+        pageSize: 100,
+        totalPages: 1,
+        totalItems: 1,
+        contents: [{ id: '9zu68aethm9eivf1', name: 'GNHF分层' }],
+      });
+      mockViewerService.addChannelLabelRefs = jest.fn().mockResolvedValue(undefined);
+
+      await expect(viewerHandler.addChannelLabelRefs({
+        channelIds: '7983932',
+        labelIds: 'zz9999zz9999zz99',
+        force: true,
+        output: 'json',
+      })).rejects.toThrow('标签ID不存在: zz9999zz9999zz99');
+
+      expect(mockViewerService.addChannelLabelRefs).not.toHaveBeenCalled();
+    });
+
+    it('should reject when any label ID in a batch does not exist', async () => {
+      mockViewerService.listLabels = jest.fn().mockResolvedValue({
+        pageNumber: 1,
+        pageSize: 100,
+        totalPages: 1,
+        totalItems: 1,
+        contents: [{ id: '9zu68aethm9eivf1', name: 'GNHF分层' }],
+      });
+      mockViewerService.addChannelLabelRefs = jest.fn().mockResolvedValue(undefined);
+
+      await expect(viewerHandler.addChannelLabelRefs({
+        channelIds: '7983932',
+        labelIds: '9zu68aethm9eivf1,missing-id',
+        force: true,
+        output: 'json',
+      })).rejects.toThrow('标签ID不存在: missing-id');
+
+      expect(mockViewerService.addChannelLabelRefs).not.toHaveBeenCalled();
+    });
+
+    it('should paginate label list when verifying account label IDs across pages', async () => {
+      mockViewerService.listLabels = jest.fn()
+        .mockResolvedValueOnce({
+          pageNumber: 1,
+          pageSize: 100,
+          totalPages: 2,
+          totalItems: 101,
+          contents: [{ id: 'label-page-1', name: 'Page1' }],
+        })
+        .mockResolvedValueOnce({
+          pageNumber: 2,
+          pageSize: 100,
+          totalPages: 2,
+          totalItems: 101,
+          contents: [{ id: 'label-page-2', name: 'Page2' }],
+        });
+      mockViewerService.addChannelLabelRefs = jest.fn().mockResolvedValue(undefined);
+
+      await viewerHandler.addChannelLabelRefs({
+        channelIds: '7983932',
+        labelIds: 'label-page-2',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockViewerService.listLabels).toHaveBeenCalledTimes(2);
+      expect(mockViewerService.addChannelLabelRefs).toHaveBeenCalledWith({
+        channelIds: ['7983932'],
+        labelIds: ['label-page-2'],
       });
     });
   });

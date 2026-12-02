@@ -208,7 +208,7 @@
 <CLI> viewer label delete --label-id <标签ID> --force -o json
 ```
 
-> `platform label` 管理的是平台标签，不能贴到频道上。
+> `platform label` 管理的是平台标签，不能贴到频道上。`channel label add` / `viewer label channel-ref add` 写入前会校验 `--label-ids` 是否存在于 `viewer label list`，不存在的标签 ID 会报错退出；贴完后可通过 `<CLI> channel get -c <频道ID> -o json` 查看 `labelData` 字段确认频道当前标签。
 
 ### 预约与提醒开关
 

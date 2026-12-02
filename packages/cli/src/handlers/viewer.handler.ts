@@ -550,6 +550,7 @@ export class ViewerHandler extends BaseHandler {
       const channelIds = this.parseStringList(options.channelIds, '频道ID列表');
       const labelIds = this.parseStringList(options.labelIds, '标签ID列表');
       this.validateChannelLabelRefs(channelIds, labelIds);
+      await this.ensureAccountLabelIdsExist(labelIds);
       await confirmWrite(options.force, `Add ${labelIds.length} label(s) to ${channelIds.length} channel(s)?`);
 
       const params = { channelIds, labelIds };
@@ -665,6 +666,38 @@ export class ViewerHandler extends BaseHandler {
         'options',
         { channelIds, labelIds },
         'validation_failed'
+      );
+    }
+  }
+
+  private async ensureAccountLabelIdsExist(labelIds: string[]): Promise<void> {
+    const remaining = new Set(labelIds);
+    const pageSize = 100;
+    let pageNumber = 1;
+
+    while (remaining.size > 0) {
+      const response = await this.viewerService.listLabels({ pageNumber, pageSize });
+      const contents = response?.contents ?? [];
+      for (const label of contents) {
+        if (label?.id !== undefined && label?.id !== null) {
+          remaining.delete(String(label.id));
+        }
+      }
+
+      const totalPages = response?.totalPages ?? 1;
+      if (remaining.size === 0 || pageNumber >= totalPages || contents.length === 0) {
+        break;
+      }
+      pageNumber += 1;
+    }
+
+    if (remaining.size > 0) {
+      const missingIds = Array.from(remaining);
+      throw new PolyVValidationError(
+        `标签ID不存在: ${missingIds.join(', ')}`,
+        'labelIds',
+        missingIds,
+        'not_found'
       );
     }
   }
