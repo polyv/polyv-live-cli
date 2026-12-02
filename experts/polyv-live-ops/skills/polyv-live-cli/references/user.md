@@ -2,7 +2,7 @@
 
 命令族：`user`
 
-用途：子账号、组织、默认模板、用户设置、账单、观看日志、MR 并发、短信通知、用户等级、套餐与资源。
+用途：子账号、组织、默认模板、用户设置、账单、观看日志、MR 并发、短信通知、用户等级、套餐与资源、信息采集表单。
 
 执行前必须先运行：
 
@@ -16,6 +16,7 @@ help 描述：Manage user account settings, templates, billing, and logs
 
 - `user bill`: Manage user billing details
 - `user child`: Manage child accounts
+- `user info-collection`: Manage account info collection forms (`list`, `get`, `binding-list`)
 - `user mic-duration`: Get user mic duration
 - `user mr-concurrency`: Manage MR concurrency
 - `user org`: Manage organizations
