@@ -133,7 +133,7 @@
 # 更新密码
 <CLI> channel update -c <频道ID> -p "newpass123"
 
-# 修改频道所属分类（分类 ID 可通过 <CLI> account api category list 查询；修改多个频道时逐个调用）
+# 修改频道所属分类（分类 ID 用 <CLI> channel category list 查询；修改多个频道时逐个调用）
 <CLI> channel update -c <频道ID> --category-id <分类ID>
 
 # 更新多个字段
@@ -250,6 +250,23 @@
 ```
 
 > `platform label` 管理的是平台标签，不能贴到频道上。`channel label add` / `viewer label channel-ref add` 写入前会校验 `--label-ids` 是否存在于 `viewer label list`，不存在的标签 ID 会报错退出；贴完后可通过 `<CLI> channel get -c <频道ID> -o json` 查看 `labelData` 字段确认频道当前标签。
+
+### 直播分类（频道分类）
+
+分类是账号级的，用来给频道分组。`material category` 是素材库的分类，和这里无关。清单每条包含 `categoryId`、`categoryName`、`rank`（排序，数字越小越靠前），没有单独的详情命令。分类名最多 20 个字符，超长会在发请求前被拒绝并说明上限。
+
+```bash
+# 列出全部分类，默认表格；-o json 返回 {"categories": [...]}
+<CLI> channel category list -o json
+
+# 新建分类，只必须给名称
+<CLI> channel category create --name "周末专场" --force -o json
+
+# 删除分类
+<CLI> channel category delete --category-id <分类ID> --force -o json
+```
+
+> 新建返回服务端给的 `categoryId`、`categoryName`、`rank`。删除成功返回 `{"success": true, "categoryId": ...}`；对同一个 ID 再删一次报 `illegal category id: categoryId`（退出码 1），可以用来区分「已经不存在」。分类 ID 用在 `channel update --category-id`、`channel list --category-id`、`channel copy --category-id`。不要删除「默认分类」。
 
 ### 预约与提醒开关
 
