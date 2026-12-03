@@ -4623,7 +4623,7 @@
             "type": "integer",
             "flag": "--max-viewer",
             "origin": "option",
-            "description": "max viewer count"
+            "description": "max viewer count (0 for no limit, max 100,000)"
           },
           "output": {
             "type": "string",
@@ -6930,7 +6930,7 @@
             "type": "integer",
             "flag": "--max-viewers",
             "origin": "option",
-            "description": "maximum number of viewers"
+            "description": "maximum number of viewers (1 to 100,000; to lift the limit use channel max-viewer-set --max-viewer 0)"
           },
           "name": {
             "type": "string",
@@ -35840,7 +35840,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T08:44:26.427Z",
+  "generatedAt": "2026-12-03T09:03:50.747Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

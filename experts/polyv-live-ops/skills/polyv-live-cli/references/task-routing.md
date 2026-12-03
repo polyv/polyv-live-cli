@@ -4,7 +4,7 @@
 
 ## 频道与直播
 
-- 创建、查询、更新、删除、复制频道：`channel`（修改连麦人数、直播封面、H5 低延迟、研讨会主持/参会人密码用 `channel update-setting`；切换横竖屏观看布局用 `channel template-update`）
+- 创建、查询、更新、删除、复制频道：`channel`（修改连麦人数、直播封面、H5 低延迟、研讨会主持/参会人密码用 `channel update-setting`；切换横竖屏观看布局用 `channel template-update`）。观看人数上限：设上限用 `channel update --max-viewers 1..100000`，取消限制用 `channel max-viewer-set --max-viewer 0`
 - 用户说“新建频道”“新建直播”：用 `channel create -n <名称>`，场景和模板有平铺参数和默认值。要连同观看条件、回放、角色一起初始化时用 `channel create-init`，基础信息同样是平铺参数，其余配置用 JSON 选项。
 - 用户说“场次统计”：`statistics channel-session-stats -c <频道ID>`，默认最近 30 天；指定场次用 `--session-ids`，场次 ID 从 `session list -c <频道ID>` 取。
 - 直播标签 / 频道标签（账号级增删改查：`viewer label list|create|update|delete`）；给频道贴标签：`viewer label channel-ref add`（别名 `channel label add`），标签 ID 来自 `viewer label list`。平台标签 `platform label`、素材标签 `material`、商品标签 `product` 是另外三种标签，不能贴到频道上。

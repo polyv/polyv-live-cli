@@ -330,11 +330,18 @@
 # 创建时限定：频道建好后立刻设置上限并开启限制
 <CLI> channel create -n "限定直播" --max-viewers 500
 
-# 更新人数限制（同时开启限制）
+# 更新人数限制（同时开启限制），只收 1 到 100,000
 <CLI> channel update -c <频道ID> --max-viewers 1000
+
+# 取消人数限制（0 表示不限制），也可以直接用它改上限
+<CLI> channel max-viewer-set --channel-id <频道ID> --user-id <用户ID> --max-viewer 0 --force
 ```
 
-`--max-viewers 0` 表示不限制。上限不超过 100,000。
+- 上限是 0 到 100,000 的整数，和后台表单一样。超过 100,000、负数、非数字都在发请求之前被拒绝，退出码 1，频道的上限不变。
+- 0 的含义按命令区分：`channel create --max-viewers 0` 和 `channel max-viewer-set --max-viewer 0` 表示不限制；`channel update --max-viewers` 只负责设上限，传 0 报 `Max viewers must be a positive number`，取消限制用 `channel max-viewer-set`。
+- `channel max-viewer-set` 的 `--user-id` 必填，是频道所属的保利威用户 ID，取 `<CLI> channel get --channel-id <频道ID> --output json` 返回里 `userCategory.userId` 的值。
+- `channel update` 不弹确认，也没有 `--force` 选项，带上会报 `unknown option '--force'`；`channel max-viewer-set` 是写入命令，非交互环境要带 `--force`。
+- `channel update` 带上 `--output json` 输出的仍是一段文字摘要，不是 JSON。改完用 `channel get` 读回 `maxViewerRestrict`（`Y` 为已开启限制）和 `maxViewer`。
 
 ### 录制
 

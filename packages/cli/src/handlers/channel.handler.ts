@@ -35,6 +35,9 @@ import { apiParams, confirmWrite } from '../utils/api-command';
 /** The scenes the V4 create API takes */
 const validCreateScenes = ['topclass', 'alone', 'seminar', 'train', 'double', 'guide', 'smallclass'] as const;
 
+/** The largest viewer limit a channel takes; the console's edit box stops here too */
+const MAX_VIEWER_LIMIT = 100000;
+
 /**
  * Handler for channel-related CLI commands
  */
@@ -793,6 +796,7 @@ export class ChannelHandler extends BaseHandler {
   async setMaxViewer(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId', 'userId', 'maxViewer']);
+      this.validateViewerLimit(options.maxViewer, 'maxViewer');
       await confirmWrite(options.force, `Set max viewer count for channel ${options.channelId}?`);
       const result = await this.channelService.setMaxViewer(options.channelId, options.userId, options.maxViewer);
       this.displayHistoricalResult(result, options.output, 'Max viewer count updated successfully');
@@ -846,7 +850,7 @@ export class ChannelHandler extends BaseHandler {
     if (options.maxViewers !== undefined) {
       if (typeof options.maxViewers !== 'number' || !Number.isInteger(options.maxViewers) || options.maxViewers < 0) {
         errors.push('Max viewers must be a whole number of 0 or more');
-      } else if (options.maxViewers > 100000) {
+      } else if (options.maxViewers > MAX_VIEWER_LIMIT) {
         errors.push('Max viewers cannot exceed 100,000');
       }
     }
@@ -1175,6 +1179,8 @@ export class ChannelHandler extends BaseHandler {
     if (options.maxViewers !== undefined) {
       if (typeof options.maxViewers !== 'number' || options.maxViewers <= 0) {
         errors.push('Max viewers must be a positive number');
+      } else if (options.maxViewers > MAX_VIEWER_LIMIT) {
+        errors.push('Max viewers cannot exceed 100,000');
       }
     }
 
@@ -1743,6 +1749,18 @@ export class ChannelHandler extends BaseHandler {
         `Missing required option(s): ${missing.join(', ')}`,
         'options',
         options,
+        'validation_failed'
+      );
+    }
+  }
+
+  /** A viewer limit is a whole number from 0 (no limit) up to MAX_VIEWER_LIMIT */
+  private validateViewerLimit(value: unknown, field: string): void {
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > MAX_VIEWER_LIMIT) {
+      throw new PolyVValidationError(
+        `${field} must be a whole number between 0 (no limit) and 100,000`,
+        field,
+        value,
         'validation_failed'
       );
     }

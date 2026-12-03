@@ -1206,6 +1206,31 @@ describe('ChannelHandler', () => {
           .toThrow(PolyVValidationError);
       });
 
+      it('should throw validation error for maxViewers above 100,000 without sending the update', async () => {
+        await expect(
+          channelHandler.updateChannel({ channelId: '3151318', maxViewers: 200000, output: 'json' })
+        ).rejects.toThrow('Max viewers cannot exceed 100,000');
+
+        expect(mockChannelService.updateChannel).not.toHaveBeenCalled();
+      });
+
+      it('should still refuse maxViewers 0 on update, which only sets a limit', async () => {
+        await expect(
+          channelHandler.updateChannel({ channelId: '3151318', maxViewers: 0, output: 'json' })
+        ).rejects.toThrow('Max viewers must be a positive number');
+
+        expect(mockChannelService.updateChannel).not.toHaveBeenCalled();
+      });
+
+      it('should send a maxViewers of exactly 100,000', async () => {
+        await channelHandler.updateChannel({ channelId: '3151318', maxViewers: 100000, output: 'json' });
+
+        expect(mockChannelService.updateChannel).toHaveBeenCalledWith({
+          channelId: '3151318',
+          basicSetting: { maxViewer: 100000, maxViewerRestrict: 'Y' }
+        });
+      });
+
       it('should throw validation error for invalid time range', async () => {
         const invalidOptions: ChannelUpdateOptions = {
           channelId: '3151318',

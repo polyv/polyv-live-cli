@@ -62,6 +62,34 @@ describe('channel historical operate/state/marquee handlers', () => {
     expect(service.setMaxViewer).toHaveBeenCalledWith('1', 'user', 100);
   });
 
+  it('refuses a viewer limit outside 0 to 100,000 before calling setMaxViewer', async () => {
+    const service = { setMaxViewer: jest.fn().mockResolvedValue(true) };
+    const handler = new ChannelHandler(authConfig, serviceConfig as any);
+    (handler as any).channelService = service;
+    const base = { channelId: '1', userId: 'user', force: true, output: 'json' as const };
+
+    for (const maxViewer of [200000, 100001, -5, 1.5, Number.NaN]) {
+      await expect(handler.setMaxViewer({ ...base, maxViewer })).rejects.toThrow(
+        'maxViewer must be a whole number between 0 (no limit) and 100,000'
+      );
+    }
+
+    expect(service.setMaxViewer).not.toHaveBeenCalled();
+  });
+
+  it('sends the viewer limits at both ends of the range', async () => {
+    const service = { setMaxViewer: jest.fn().mockResolvedValue(true) };
+    const handler = new ChannelHandler(authConfig, serviceConfig as any);
+    (handler as any).channelService = service;
+    const base = { channelId: '1', userId: 'user', force: true, output: 'json' as const };
+
+    await handler.setMaxViewer({ ...base, maxViewer: 0 });
+    await handler.setMaxViewer({ ...base, maxViewer: 100000 });
+
+    expect(service.setMaxViewer).toHaveBeenNthCalledWith(1, '1', 'user', 0);
+    expect(service.setMaxViewer).toHaveBeenNthCalledWith(2, '1', 'user', 100000);
+  });
+
   it('forwards stream state writes after force confirmation', async () => {
     const service = {
       addDiskVideos: jest.fn().mockResolvedValue(true),
