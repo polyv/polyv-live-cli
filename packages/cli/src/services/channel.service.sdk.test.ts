@@ -215,6 +215,26 @@ describe('ChannelServiceSdk', () => {
       });
     });
 
+    it('should forward linkMicLimit, splashImg, and h5LowLatencyFlvEnabled to v4Channel.create', async () => {
+      mockSdkClient.v4Channel.create.mockResolvedValue({ channelId: '3151323' });
+
+      await service.createChannel({
+        ...validRequest,
+        linkMicLimit: 6,
+        splashImg: 'https://example.com/cover.png',
+        h5LowLatencyFlvEnabled: 'Y',
+      });
+
+      expect(mockSdkClient.v4Channel.create).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt',
+        linkMicLimit: 6,
+        splashImg: 'https://example.com/cover.png',
+        h5LowLatencyFlvEnabled: 'Y',
+      });
+    });
+
     it('should throw PolyVValidationError for empty name', async () => {
       const invalidRequest = { ...validRequest, name: '' };
 

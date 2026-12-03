@@ -265,6 +265,58 @@ describe('ChannelHandler', () => {
       expect(mockChannelService.createChannel).not.toHaveBeenCalled();
     });
 
+    it('should send linkMicLimit, splashImg, and h5LowLatencyFlvEnabled with the create request', async () => {
+      mockChannelService.createChannel.mockResolvedValue(mockChannel);
+
+      await channelHandler.create({
+        ...validOptions,
+        linkMicLimit: 6,
+        splashImg: 'https://example.com/cover.png',
+        h5LowLatencyFlvEnabled: 'Y',
+      });
+
+      expect(mockChannelService.createChannel).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt',
+        linkMicLimit: 6,
+        splashImg: 'https://example.com/cover.png',
+        h5LowLatencyFlvEnabled: 'Y',
+      });
+    });
+
+    it('should allow linkMicLimit of 0 to disable link mic', async () => {
+      mockChannelService.createChannel.mockResolvedValue(mockChannel);
+
+      await channelHandler.create({ ...validOptions, linkMicLimit: 0 });
+
+      expect(mockChannelService.createChannel).toHaveBeenCalledWith(
+        expect.objectContaining({ linkMicLimit: 0 })
+      );
+    });
+
+    it('should reject linkMicLimit out of 0-16 range', async () => {
+      await expect(channelHandler.create({ ...validOptions, linkMicLimit: -1 }))
+        .rejects
+        .toThrow(/Link mic limit must be an integer between 0 and 16/);
+      await expect(channelHandler.create({ ...validOptions, linkMicLimit: 17 }))
+        .rejects
+        .toThrow(/Link mic limit must be an integer between 0 and 16/);
+
+      expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+    });
+
+    it('should reject empty splashImg or invalid h5LowLatencyFlvEnabled', async () => {
+      await expect(channelHandler.create({ ...validOptions, splashImg: '   ' }))
+        .rejects
+        .toThrow(/Splash image URL cannot be empty/);
+      await expect(channelHandler.create({ ...validOptions, h5LowLatencyFlvEnabled: 'yes' as 'Y' }))
+        .rejects
+        .toThrow(/H5-low-latency-flv-enabled must be Y or N/);
+
+      expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+    });
+
     it('should create channel with password', async () => {
       const optionsWithPassword: ChannelCreateOptions = {
         ...validOptions,

@@ -15,6 +15,13 @@
 | `platform callback update` | 更新回调设置 |
 | `platform setting get` | 获取全局频道设置 |
 | `platform setting update` | 更新全局频道设置 |
+| `platform anchor list` | 查询主讲列表 |
+| `platform anchor get` | 查询主讲详情 |
+| `platform anchor create` | 创建主讲 |
+| `platform anchor update` | 更新主讲信息及关联/取消关联频道 |
+| `platform anchor update-status` | 启用或禁用主讲 |
+| `platform anchor relation-list` | 查询主讲已关联的频道列表 |
+| `platform anchor unrelation-list` | 查询主讲未关联的频道列表 |
 
 ## platform get
 
@@ -412,6 +419,40 @@
 | 无参数提供 | `至少需要提供一个参数 (At least one parameter is required)` |
 | Y/N值无效 | `xxx 必须是 Y 或 N` |
 | 封面类型无效 | `coverImgType 必须是 contain 或 cover` |
+
+---
+
+## platform anchor 主讲管理
+
+用于管理账号级主讲（主播）及其与频道的关联关系。
+
+### 常用子命令
+
+| 命令 | 说明 |
+|------|------|
+| `<CLI> platform anchor list` | 分页列出主讲，支持 `--nickname`、`--sex (M\|W)`、`--status (0\|1，0=禁用，1=启用)`、`--page`、`--page-size` |
+| `<CLI> platform anchor get --anchor-id <ID>` | 获取主讲详情 |
+| `<CLI> platform anchor create --nickname <昵称> --sex <M\|W> --avatar <URL>` | 创建主讲（可选 `--description`、`--add-channel-ids`、`--force`） |
+| `<CLI> platform anchor update --anchor-id <ID>` | 更新主讲信息或关联频道，支持 `--nickname`、`--sex`、`--avatar`、`--description`、`--add-channel-ids <ID,ID>`、`--del-channel-ids <ID,ID>`、`--force` |
+| `<CLI> platform anchor update-status --anchor-id <ID> --status <0\|1>` | 启用（`1`）或禁用（`0`）主讲 |
+| `<CLI> platform anchor relation-list --anchor-id <ID>` | 查询主讲已关联的频道列表 |
+| `<CLI> platform anchor unrelation-list --anchor-id <ID>` | 查询主讲未关联的频道列表 |
+
+**注意：**
+- `platform anchor update` 传入 `--add-channel-ids` 时，CLI 会先逐个校验频道 ID 是否存在，不存在时直接报错退出，避免服务端静默忽略非法频道号。
+- 写操作在非交互模式下请带上 `--force`（`-f`）。
+
+### 示例
+
+```bash
+# 查看主讲详情及已关联频道
+<CLI> platform anchor get --anchor-id 9481 -o json
+<CLI> platform anchor relation-list --anchor-id 9481 -o json
+
+# 为主讲关联频道 / 取消关联频道
+<CLI> platform anchor update --anchor-id 9481 --add-channel-ids 8947503 --force -o json
+<CLI> platform anchor update --anchor-id 9481 --del-channel-ids 8947503 --force -o json
+```
 
 ---
 

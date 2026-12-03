@@ -10,10 +10,12 @@ import { PolyVValidationError } from '../utils/errors';
 import { PlatformServiceSdk } from '../services/platform-service';
 
 // Mock the PlatformServiceSdk module
-const mockPlatformService = {
+const mockPlatformService: Record<string, jest.Mock> = {
   getUserInfo: jest.fn(),
   getSwitchConfig: jest.fn(),
   updateSwitchConfig: jest.fn(),
+  updateAnchor: jest.fn(),
+  getChannel: jest.fn(),
 };
 
 jest.mock('../services/platform-service', () => ({
@@ -944,6 +946,92 @@ describe('PlatformHandler', () => {
         const validationError = error as PolyVValidationError;
         expect(validationError.message).toMatch(/至少.*一个|at least one|parameter/i);
       }
+    });
+  });
+
+  // ========================================
+  // Anchor Update Tests
+  // ========================================
+  describe('updateAnchor', () => {
+    it('should validate addChannelIds exist before calling updateAnchor', async () => {
+      mockPlatformService.getChannel.mockResolvedValueOnce({ channelId: 8947503 });
+      mockPlatformService.updateAnchor.mockResolvedValueOnce(undefined);
+
+      await platformHandler.updateAnchor({
+        anchorId: 9481,
+        addChannelIds: [8947503],
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlatformService.getChannel).toHaveBeenCalledWith('8947503');
+      expect(mockPlatformService.updateAnchor).toHaveBeenCalledWith({
+        anchorId: 9481,
+        addChannelIds: [8947503],
+      });
+    });
+
+    it('should throw validation error when addChannelIds contains a non-existent channel', async () => {
+      mockPlatformService.getChannel.mockRejectedValueOnce(new Error('找不到频道'));
+
+      await expect(
+        platformHandler.updateAnchor({
+          anchorId: 9481,
+          addChannelIds: [1],
+          force: true,
+          output: 'json',
+        })
+      ).rejects.toThrow(/频道ID不存在: 1/);
+
+      expect(mockPlatformService.getChannel).toHaveBeenCalledWith('1');
+      expect(mockPlatformService.updateAnchor).not.toHaveBeenCalled();
+    });
+
+    it('should throw validation error when getChannel returns empty', async () => {
+      mockPlatformService.getChannel.mockResolvedValueOnce(null);
+
+      await expect(
+        platformHandler.updateAnchor({
+          anchorId: 9481,
+          addChannelIds: [999],
+          force: true,
+          output: 'json',
+        })
+      ).rejects.toThrow(/频道ID不存在: 999/);
+
+      expect(mockPlatformService.updateAnchor).not.toHaveBeenCalled();
+    });
+
+    it('should rethrow unexpected errors from getChannel', async () => {
+      mockPlatformService.getChannel.mockRejectedValueOnce(new Error('Network timeout'));
+
+      await expect(
+        platformHandler.updateAnchor({
+          anchorId: 9481,
+          addChannelIds: [8947503],
+          force: true,
+          output: 'json',
+        })
+      ).rejects.toThrow('Network timeout');
+
+      expect(mockPlatformService.updateAnchor).not.toHaveBeenCalled();
+    });
+
+    it('should skip getChannel check when addChannelIds is not provided', async () => {
+      mockPlatformService.updateAnchor.mockResolvedValueOnce(undefined);
+
+      await platformHandler.updateAnchor({
+        anchorId: 9481,
+        nickname: 'New Nickname',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlatformService.getChannel).not.toHaveBeenCalled();
+      expect(mockPlatformService.updateAnchor).toHaveBeenCalledWith({
+        anchorId: 9481,
+        nickname: 'New Nickname',
+      });
     });
   });
 });

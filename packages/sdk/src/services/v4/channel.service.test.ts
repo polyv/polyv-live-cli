@@ -110,6 +110,27 @@ describe('V4ChannelService', () => {
       );
     });
 
+    it('[P1] should send linkMicLimit and seminar passwords in JSON body', async () => {
+      mockHttpClient.post.mockResolvedValueOnce(undefined);
+
+      await service.update({
+        channelId: '12345678',
+        linkMicLimit: 6,
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b',
+      });
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/update',
+        {
+          linkMicLimit: 6,
+          seminarHostPassword: 'Host2026a',
+          seminarAttendeePassword: 'Join2026b',
+        },
+        { params: { channelId: '12345678' } }
+      );
+    });
+
     it('[P1] should throw error when channelId is empty', async () => {
       await expect(
         service.update({ channelId: '', name: 'Test' })

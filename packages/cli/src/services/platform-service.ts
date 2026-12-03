@@ -312,6 +312,11 @@ export class PlatformServiceSdk {
     return client.platform.updateAnchorStatus(params);
   }
 
+  async getChannel(channelId: string) {
+    const client = createSdkClient(this.authConfig, this.config.baseUrl);
+    return client.channel.getChannel(channelId);
+  }
+
   async listContentGroups(type: 'script' | 'robot') {
     const client = createSdkClient(this.authConfig, this.config.baseUrl);
     return client.platform.listContentGroups(type);

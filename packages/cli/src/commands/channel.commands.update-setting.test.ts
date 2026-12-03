@@ -55,7 +55,14 @@ describe('channel update-setting', () => {
       const updateSetting = channel?.commands.find((cmd) => cmd.name() === 'update-setting');
 
       const longs = (updateSetting?.options ?? []).map((opt) => opt.long);
-      expect(longs).toEqual(expect.arrayContaining(['--end-time', '--reset-end-time', '--h5-low-latency-flv-enabled']));
+      expect(longs).toEqual(expect.arrayContaining([
+        '--end-time',
+        '--reset-end-time',
+        '--h5-low-latency-flv-enabled',
+        '--link-mic-limit',
+        '--seminar-host-password',
+        '--seminar-attendee-password',
+      ]));
     });
 
     it('rejects a value other than Y or N', async () => {
@@ -80,13 +87,43 @@ describe('channel update-setting', () => {
       const params = await runUpdateSetting(['--channel-id', '1', '--h5-low-latency-flv-enabled', 'Y', '--force']);
       expect(params).toEqual({ channelId: '1', h5LowLatencyFlvEnabled: 'Y' });
     });
+
+    it('sends linkMicLimit including 0 to disable link mic', async () => {
+      const params = await runUpdateSetting(['--channel-id', '1', '--link-mic-limit', '0', '--force']);
+      expect(params).toEqual({ channelId: '1', linkMicLimit: 0 });
+    });
+
+    it('sends seminar host and attendee passwords', async () => {
+      const params = await runUpdateSetting([
+        '--channel-id', '1',
+        '--seminar-host-password', 'Host2026a',
+        '--seminar-attendee-password', 'Join2026b',
+        '--force',
+      ]);
+      expect(params).toEqual({
+        channelId: '1',
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b',
+      });
+    });
   });
 
   describe('validateUpdateSettingOptions', () => {
     it('needs at least one setting', () => {
       expect(() => validateUpdateSettingOptions({ channelId: '1' })).toThrow(
-        'At least one update option is required: name, publisher, channelPasswd, startTime, endTime, resetEndTime, h5LowLatencyFlvEnabled, splashImg'
+        'At least one update option is required: name, publisher, channelPasswd, seminarHostPassword, seminarAttendeePassword, linkMicLimit, startTime, endTime, resetEndTime, h5LowLatencyFlvEnabled, splashImg'
       );
+    });
+
+    it('rejects linkMicLimit outside 0-16', () => {
+      expect(() => validateUpdateSettingOptions({ channelId: '1', linkMicLimit: -1 })).toThrow(
+        '--link-mic-limit must be an integer between 0 and 16'
+      );
+      expect(() => validateUpdateSettingOptions({ channelId: '1', linkMicLimit: 17 })).toThrow(
+        '--link-mic-limit must be an integer between 0 and 16'
+      );
+      expect(() => validateUpdateSettingOptions({ channelId: '1', linkMicLimit: 0 })).not.toThrow();
+      expect(() => validateUpdateSettingOptions({ channelId: '1', linkMicLimit: 16 })).not.toThrow();
     });
 
     it('refuses to clear and set the end time at once', () => {

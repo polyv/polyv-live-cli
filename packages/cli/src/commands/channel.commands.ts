@@ -184,6 +184,9 @@ export function registerChannelCommands(program: Command): void {
     .option('--small-class-size-limit <size>', 'small-class class size: 1|6|12 (required for --scene smallclass)', parseInteger)
     .option('--is-record <Y|N>', 'small-class recording switch (smallclass scene only)', validateYnFlag)
     .option('--new-session-enabled <Y|N>', 'series live switch: Y creates a channel that holds sessions, N an ordinary channel (default N)', validateYnFlag)
+    .option('--link-mic-limit <number>', 'link mic limit (0-16; 0 disables link mic)', parseInteger)
+    .option('--splash-img <url>', 'live cover image URL (直播封面/引导页图片)')
+    .option('--h5-low-latency-flv-enabled <Y|N>', 'low latency switch of the mobile H5 watch page (Y|N)', validateYnFlag)
     .option('-p, --password <password>', 'channel password (optional, 6-16 alphanumeric characters)')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     // Removed: no scene has such a setting when a channel is created. It is still parsed
@@ -209,6 +212,9 @@ export function registerChannelCommands(program: Command): void {
           smallClassSizeLimit: options.smallClassSizeLimit,
           isRecord: options.isRecord,
           newSessionEnabled: options.newSessionEnabled,
+          linkMicLimit: options.linkMicLimit,
+          splashImg: options.splashImg,
+          h5LowLatencyFlvEnabled: options.h5LowLatencyFlvEnabled,
           password: options.password,
           output: options.output,
           autoRecord: options.autoRecord
@@ -923,9 +929,12 @@ Scope:
     .requiredOption('--channel-id <id>', 'channel ID')
     .option('--name <name>', 'channel name')
     .option('--publisher <publisher>', 'publisher name')
-    .option('--channel-passwd <password>', 'channel password')
-    .option('--start-time <timestamp>', 'start timestamp', parseInteger)
-    .option('--end-time <timestamp>', 'end timestamp', parseInteger)
+    .option('--channel-passwd <password>', 'channel password (ordinary channel password; for seminar use --seminar-host-password / --seminar-attendee-password)')
+    .option('--seminar-host-password <password>', 'seminar host password (研讨会主持密码; seminar scene only, 6-16 chars with letters and digits)')
+    .option('--seminar-attendee-password <password>', 'seminar attendee password (研讨会参会人密码; seminar scene only, 6-16 chars with letters and digits)')
+    .option('--link-mic-limit <number>', 'link mic limit (0-16; 0 disables link mic)', parseInteger)
+    .option('--start-time <timestamp>', 'start timestamp (13-digit milliseconds)', parseInteger)
+    .option('--end-time <timestamp>', 'end timestamp (13-digit milliseconds)', parseInteger)
     .option('--reset-end-time <Y|N>', 'clear the end time (Y) or keep it (N); leave --end-time out with Y', validateYnFlag)
     .option('--h5-low-latency-flv-enabled <Y|N>', 'low latency switch of the mobile H5 watch page', validateYnFlag)
     .option('--splash-img <url>', 'live cover image URL (直播封面; shown on guide page)')
@@ -1696,6 +1705,9 @@ const UPDATE_SETTING_OPTIONS = [
   'name',
   'publisher',
   'channelPasswd',
+  'seminarHostPassword',
+  'seminarAttendeePassword',
+  'linkMicLimit',
   'startTime',
   'endTime',
   'resetEndTime',
@@ -1704,12 +1716,19 @@ const UPDATE_SETTING_OPTIONS = [
 ];
 
 /**
- * Checks the options of `channel update-setting`: at least one setting, and a
- * reset of the end time without a new end time (the API rejects both together)
+ * Checks the options of `channel update-setting`: at least one setting, valid
+ * linkMicLimit range (0-16), and a reset of the end time without a new end time
+ * (the API rejects both together)
  * @param options The command options
  */
 export function validateUpdateSettingOptions(options: Record<string, unknown>): void {
   ensureAtLeastOneOption(options, UPDATE_SETTING_OPTIONS);
+  if (options['linkMicLimit'] !== undefined) {
+    const limit = options['linkMicLimit'];
+    if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 0 || limit > 16) {
+      throw new Error('--link-mic-limit must be an integer between 0 and 16');
+    }
+  }
   if (options['resetEndTime'] === 'Y' && options['endTime'] !== undefined) {
     throw new Error('--reset-end-time Y clears the end time, so --end-time must be left out');
   }

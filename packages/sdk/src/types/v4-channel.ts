@@ -195,6 +195,12 @@ export interface UpdateChannelParams {
   publisher?: string;
   /** Channel password */
   channelPasswd?: string;
+  /** Seminar host password (seminar scene only, 6-16 chars with letters and digits) */
+  seminarHostPassword?: string;
+  /** Seminar attendee password (seminar scene only, 6-16 chars with letters and digits) */
+  seminarAttendeePassword?: string;
+  /** Link mic limit (0-16; 0 disables link mic) */
+  linkMicLimit?: number;
   /** Start time */
   startTime?: number;
   /** End time */

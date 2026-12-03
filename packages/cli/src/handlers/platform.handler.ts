@@ -362,6 +362,9 @@ export class PlatformHandler extends BaseHandler {
       ) {
         throw this.validationError('At least one update option is required', 'options', options);
       }
+      if (options.addChannelIds && options.addChannelIds.length > 0) {
+        await this.ensureChannelIdsExist(options.addChannelIds);
+      }
       await this.confirmWrite(options.force, `Update anchor ${options.anchorId}?`);
       await this.platformService.updateAnchor(this.compact({
         anchorId: options.anchorId,
@@ -739,6 +742,35 @@ export class PlatformHandler extends BaseHandler {
   private validateRequiredString(value: string | undefined, field: string): void {
     if (!value || value.trim().length === 0) {
       throw this.validationError(`${field} is required`, field, value);
+    }
+  }
+
+  private async ensureChannelIdsExist(channelIds: number[]): Promise<void> {
+    const uniqueIds = Array.from(new Set(channelIds));
+    for (const channelId of uniqueIds) {
+      let channel: unknown;
+      try {
+        channel = await this.platformService.getChannel(String(channelId));
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (/找不到频道|not found|does not exist|不存在|illegal/i.test(message)) {
+          throw new PolyVValidationError(
+            `频道ID不存在: ${channelId} (${message})`,
+            'addChannelIds',
+            channelId,
+            'not_found'
+          );
+        }
+        throw error;
+      }
+      if (!channel) {
+        throw new PolyVValidationError(
+          `频道ID不存在: ${channelId}`,
+          'addChannelIds',
+          channelId,
+          'not_found'
+        );
+      }
     }
   }
 

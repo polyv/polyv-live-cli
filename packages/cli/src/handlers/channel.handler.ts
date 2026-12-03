@@ -887,6 +887,19 @@ export class ChannelHandler extends BaseHandler {
     if (options.newSessionEnabled !== undefined && options.newSessionEnabled !== 'Y' && options.newSessionEnabled !== 'N') {
       errors.push('New-session-enabled must be Y or N');
     }
+    if (options.linkMicLimit !== undefined) {
+      if (typeof options.linkMicLimit !== 'number' || !Number.isInteger(options.linkMicLimit) || options.linkMicLimit < 0 || options.linkMicLimit > 16) {
+        errors.push('Link mic limit must be an integer between 0 and 16');
+      }
+    }
+    if (options.splashImg !== undefined) {
+      if (typeof options.splashImg !== 'string' || options.splashImg.trim().length === 0) {
+        errors.push('Splash image URL cannot be empty');
+      }
+    }
+    if (options.h5LowLatencyFlvEnabled !== undefined && options.h5LowLatencyFlvEnabled !== 'Y' && options.h5LowLatencyFlvEnabled !== 'N') {
+      errors.push('H5-low-latency-flv-enabled must be Y or N');
+    }
 
     if (options.template !== undefined) {
       const validTemplates = ['ppt', 'portrait_ppt', 'alone', 'portrait_alone', 'topclass', 'portrait_topclass', 'seminar'];
@@ -949,6 +962,15 @@ export class ChannelHandler extends BaseHandler {
     }
     if (options.newSessionEnabled !== undefined) {
       request.newSessionEnabled = options.newSessionEnabled;
+    }
+    if (options.linkMicLimit !== undefined) {
+      request.linkMicLimit = options.linkMicLimit;
+    }
+    if (options.splashImg !== undefined && options.splashImg.trim()) {
+      request.splashImg = options.splashImg.trim();
+    }
+    if (options.h5LowLatencyFlvEnabled !== undefined) {
+      request.h5LowLatencyFlvEnabled = options.h5LowLatencyFlvEnabled;
     }
 
     // maxViewers is not part of the create request: see applyViewerLimit
