@@ -23,6 +23,7 @@ const mockPlatformService: Record<string, jest.Mock> = {
   createAnchor: jest.fn(),
   updateAnchor: jest.fn(),
   getChannel: jest.fn(),
+  listAnchorRelations: jest.fn(),
 };
 
 jest.mock('../services/platform-service', () => ({
@@ -1039,6 +1040,171 @@ describe('PlatformHandler', () => {
         anchorId: 9481,
         nickname: 'New Nickname',
       });
+    });
+
+    it('should check delChannelIds against the relation list before calling updateAnchor', async () => {
+      mockPlatformService.listAnchorRelations.mockResolvedValueOnce({
+        pageNumber: 1,
+        pageSize: 1000,
+        totalPages: 1,
+        totalItems: 2,
+        contents: [{ channelId: 8947503, name: 'a' }, { channelId: 8947504, name: 'b' }],
+      });
+      mockPlatformService.updateAnchor.mockResolvedValueOnce(undefined);
+
+      await platformHandler.updateAnchor({
+        anchorId: 9481,
+        delChannelIds: [8947503, 8947504],
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlatformService.listAnchorRelations).toHaveBeenCalledTimes(1);
+      expect(mockPlatformService.listAnchorRelations).toHaveBeenCalledWith({ anchorId: 9481, pageNumber: 1, pageSize: 1000 });
+      expect(mockPlatformService.updateAnchor).toHaveBeenCalledWith({
+        anchorId: 9481,
+        delChannelIds: [8947503, 8947504],
+      });
+    });
+
+    it('should throw validation error when delChannelIds contains a channel the anchor is not related to', async () => {
+      mockPlatformService.listAnchorRelations.mockResolvedValueOnce({
+        pageNumber: 1,
+        pageSize: 10,
+        totalPages: 0,
+        totalItems: 0,
+        contents: [],
+      });
+
+      await expect(
+        platformHandler.updateAnchor({
+          anchorId: 9481,
+          delChannelIds: [8947503],
+          force: true,
+          output: 'json',
+        })
+      ).rejects.toThrow(/频道未关联该主讲: 8947503/);
+
+      expect(mockPlatformService.updateAnchor).not.toHaveBeenCalled();
+    });
+
+    it('should name every unrelated channel and keep related ones out of the message', async () => {
+      mockPlatformService.listAnchorRelations.mockResolvedValueOnce({
+        totalPages: 1,
+        contents: [{ channelId: 2, name: 'b' }],
+      });
+
+      await expect(
+        platformHandler.updateAnchor({
+          anchorId: 9481,
+          delChannelIds: [1, 2, 3, 3],
+          force: true,
+          output: 'json',
+        })
+      ).rejects.toThrow(/频道未关联该主讲: 1, 3$/);
+
+      expect(mockPlatformService.updateAnchor).not.toHaveBeenCalled();
+    });
+
+    it('should read every page of the relation list before deciding', async () => {
+      mockPlatformService.listAnchorRelations.mockResolvedValueOnce({
+        totalPages: 2,
+        contents: [{ channelId: 1, name: 'a' }],
+      });
+      mockPlatformService.updateAnchor.mockResolvedValueOnce(undefined);
+
+      // The second page is still being read: the update must not run yet.
+      let resolveSecondPage: (page: unknown) => void = () => {};
+      mockPlatformService.listAnchorRelations.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveSecondPage = resolve;
+        })
+      );
+
+      const pending = platformHandler.updateAnchor({
+        anchorId: 9481,
+        delChannelIds: [2],
+        force: true,
+        output: 'json',
+      });
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(mockPlatformService.updateAnchor).not.toHaveBeenCalled();
+      resolveSecondPage({ totalPages: 2, contents: [{ channelId: 2, name: 'b' }] });
+      await pending;
+
+      expect(mockPlatformService.listAnchorRelations).toHaveBeenNthCalledWith(2, { anchorId: 9481, pageNumber: 2, pageSize: 1000 });
+      expect(mockPlatformService.updateAnchor).toHaveBeenCalledWith({ anchorId: 9481, delChannelIds: [2] });
+    });
+
+    it('should reject a channel that is missing from the last page', async () => {
+      mockPlatformService.listAnchorRelations.mockResolvedValueOnce({
+        totalPages: 2,
+        contents: [{ channelId: 1, name: 'a' }],
+      });
+      mockPlatformService.listAnchorRelations.mockResolvedValueOnce({
+        totalPages: 2,
+        contents: [{ channelId: 2, name: 'b' }],
+      });
+
+      await expect(
+        platformHandler.updateAnchor({
+          anchorId: 9481,
+          delChannelIds: [3],
+          force: true,
+          output: 'json',
+        })
+      ).rejects.toThrow(/频道未关联该主讲: 3/);
+
+      expect(mockPlatformService.listAnchorRelations).toHaveBeenCalledTimes(2);
+      expect(mockPlatformService.updateAnchor).not.toHaveBeenCalled();
+    });
+
+    it('should accept the rows under items when the page has no contents', async () => {
+      mockPlatformService.listAnchorRelations.mockResolvedValueOnce({
+        items: [{ channelId: '8947503', name: 'a' }],
+        total: 1,
+        page: 1,
+        pageSize: 1000,
+        hasMore: false,
+      });
+      mockPlatformService.updateAnchor.mockResolvedValueOnce(undefined);
+
+      await platformHandler.updateAnchor({
+        anchorId: 9481,
+        delChannelIds: [8947503],
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlatformService.updateAnchor).toHaveBeenCalledWith({ anchorId: 9481, delChannelIds: [8947503] });
+    });
+
+    it('should rethrow errors from the relation list without calling updateAnchor', async () => {
+      mockPlatformService.listAnchorRelations.mockRejectedValueOnce(new Error('Network timeout'));
+
+      await expect(
+        platformHandler.updateAnchor({
+          anchorId: 9481,
+          delChannelIds: [8947503],
+          force: true,
+          output: 'json',
+        })
+      ).rejects.toThrow('Network timeout');
+
+      expect(mockPlatformService.updateAnchor).not.toHaveBeenCalled();
+    });
+
+    it('should not read the relation list when delChannelIds is not provided', async () => {
+      mockPlatformService.updateAnchor.mockResolvedValueOnce(undefined);
+
+      await platformHandler.updateAnchor({
+        anchorId: 9481,
+        nickname: 'New Nickname',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlatformService.listAnchorRelations).not.toHaveBeenCalled();
     });
   });
 
