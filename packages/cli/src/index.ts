@@ -9,6 +9,7 @@ import { AppConfig } from './types/config';
 import { CONFIG_CLI_OPTIONS } from './types/config';
 import { registerChannelCommands } from './commands/channel.commands';
 import { registerChannelCategoryCommands } from './commands/channel-category.commands';
+import { registerChannelWatchQrCodeCommands } from './commands/channel-watch-qr-code.commands';
 import { registerStreamCommands } from './commands/stream.commands';
 import { registerProductCommands } from './commands/product.commands';
 import { registerMonitorCommands } from './commands/monitor.commands';
@@ -194,6 +195,7 @@ async function main(): Promise<void> {
   registerUseCommand(program);
   registerChannelCommands(program);
   registerChannelCategoryCommands(program);
+  registerChannelWatchQrCodeCommands(program);
   registerStreamCommands(program);
   registerProductCommands(program);
   registerMonitorCommands(program);

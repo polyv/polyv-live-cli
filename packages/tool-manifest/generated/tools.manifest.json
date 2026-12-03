@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 772,
-    "leafTools": 603,
+    "treeNodes": 773,
+    "leafTools": 604,
     "maxDepth": 4,
     "toolsByVerbClass": {
       "read": 276,
       "write": 291,
-      "unknown": 36
+      "unknown": 37
     },
     "enumCoverage": {
       "high": 418,
-      "medium": 167,
+      "medium": 168,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 557,
+    "sourceInjectedTools": 558,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -8337,6 +8337,53 @@
         },
         "required": [
           "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_watch_qr_code",
+      "description": "Write the QR code image of the watch link (观看链接二维码) as a local PNG file",
+      "commandPath": [
+        "channel",
+        "watch-qr-code"
+      ],
+      "verbClass": "unknown",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          },
+          "outputFile": {
+            "type": "string",
+            "flag": "--output-file",
+            "origin": "option",
+            "description": "PNG file to write; missing directories are created and an existing file is replaced"
+          }
+        },
+        "required": [
+          "channelId",
+          "outputFile"
         ],
         "additionalProperties": false
       }
@@ -36075,7 +36122,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T13:20:27.559Z",
+  "generatedAt": "2026-12-03T13:40:46.075Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

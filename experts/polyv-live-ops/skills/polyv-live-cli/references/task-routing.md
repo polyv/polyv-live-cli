@@ -9,6 +9,7 @@
 - 用户说“场次统计”：`statistics channel-session-stats -c <频道ID>`，默认最近 30 天；指定场次用 `--session-ids`，场次 ID 从 `session list -c <频道ID>` 取。
 - 直播标签 / 频道标签（账号级增删改查：`viewer label list|create|update|delete`）；给频道贴标签：`viewer label channel-ref add`（别名 `channel label add`），标签 ID 来自 `viewer label list`。平台标签 `platform label`、素材标签 `material`、商品标签 `product` 是另外三种标签，不能贴到频道上。
 - 直播分类 / 频道分类（账号级的分类清单：新建、改名、调整顺序或置顶、删除）：`channel category list|create|update-name|update-rank|delete`；改频道所属分类用 `channel update --category-id`。`material category` 是素材库的分类，不是直播分类。
+- 观看链接 / 观看二维码：链接是 `channel basic-list --channel-ids <频道ID> -o json` 返回的 `watchUrl`（`channel get` 没有这个字段）；二维码图片用 `channel watch-qr-code -c <频道ID> --output-file <图片路径>`，在本地生成 PNG。
 - 频道状态、开播状态、频道角色、频道广告、频道回调、PPT 设置：`channel`
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
 - 推流地址、推流密钥、直播状态、断流恢复、推流开关：`stream`

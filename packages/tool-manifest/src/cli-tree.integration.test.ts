@@ -16,14 +16,14 @@ const cliDistAvailable = fs.existsSync(distCommands);
 const describeIfBuilt = cliDistAvailable ? describe : describe.skip;
 
 describeIfBuilt('real CLI tree (dist)', () => {
-  it('builds the expected tree shape: 41 top-level groups / 772 nodes / 603 leaves / depth 4', () => {
+  it('builds the expected tree shape: 41 top-level groups / 773 nodes / 604 leaves / depth 4', () => {
     const tree = loadCliTree();
     const stats = collectTreeStats(tree.program);
     expect(stats.topLevelCommands).toBe(41);
-    expect(stats.treeNodes).toBe(772);
-    expect(stats.leafTools).toBe(603);
+    expect(stats.treeNodes).toBe(773);
+    expect(stats.leafTools).toBe(604);
     expect(stats.maxDepth).toBe(4);
-    // every node carries a non-empty description (772/772; Story 1 surveyed 728 before
+    // every node carries a non-empty description (773/773; Story 1 surveyed 728 before
     // channel label, channel booking and ai video-produce download added 6 nodes,
     // then channel seminar-record get|update added 3, then channel enroll-record get added 2,
     // then channel enroll-setting get added 2, then channel booking stats added 1,
@@ -34,7 +34,7 @@ describeIfBuilt('real CLI tree (dist)', () => {
     // then chat robot virtual-booking-update added 1, then user viewer-level get added 2,
     // then user package-resource get added 2, then user info-collection list|get|binding-list added 4,
     // then user info-collection submission-list added 1, then user live-calendar list added 2,
-    // then channel category list|create|delete added 4, then channel category update-name|update-rank added 2)
+    // then channel category list|create|delete added 4, then channel category update-name|update-rank added 2, then channel watch-qr-code added 1)
     const leaves = collectLeaves(tree.program);
     for (const { command, commandPath } of leaves) {
       expect(command.description()).toBeTruthy();
@@ -54,10 +54,10 @@ describeIfBuilt('real CLI tree (dist)', () => {
 });
 
 describeIfBuilt('real manifest (dist)', () => {
-  it('produces 603 unique mcp_polyv_ tools with --source never in any inputSchema', () => {
+  it('produces 604 unique mcp_polyv_ tools with --source never in any inputSchema', () => {
     const manifest = buildManifest(loadCliTree(), '2026-11-07T00:00:00.000Z');
     expect(manifest.formatVersion).toBe('1');
-    expect(manifest.tools).toHaveLength(603);
+    expect(manifest.tools).toHaveLength(604);
 
     const names = new Set<string>();
     for (const tool of manifest.tools) {
@@ -76,7 +76,7 @@ describeIfBuilt('real manifest (dist)', () => {
     expect(byName.get('mcp_polyv_account_api_playback_list')).toMatchObject({ sourceExempt: true });
 
     const verbTotals = manifest.stats.toolsByVerbClass;
-    expect(verbTotals.read + verbTotals.write + verbTotals.unknown).toBe(603);
+    expect(verbTotals.read + verbTotals.write + verbTotals.unknown).toBe(604);
   });
 
   it('applies D3 curation: 20-tool whitelist plus generator-side boundary rules', () => {

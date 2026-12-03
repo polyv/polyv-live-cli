@@ -17,6 +17,9 @@ jest.mock('./commands/platform-label.commands', () => ({
 jest.mock('./commands/channel-category.commands', () => ({
   registerChannelCategoryCommands: jest.fn()
 }));
+jest.mock('./commands/channel-watch-qr-code.commands', () => ({
+  registerChannelWatchQrCodeCommands: jest.fn()
+}));
 jest.mock('./config/manager', () => ({
   configManager: {
     load: jest.fn()

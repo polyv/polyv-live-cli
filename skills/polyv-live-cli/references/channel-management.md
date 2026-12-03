@@ -274,6 +274,20 @@
 
 > 新建返回服务端给的 `categoryId`、`categoryName`、`rank`。删除成功返回 `{"success": true, "categoryId": ...}`；对同一个 ID 再删一次报 `illegal category id: categoryId`（退出码 1），可以用来区分「已经不存在」。改名和调整顺序成功时返回 `{"success": true, ...}`，接口本身只回一个空字符串，所以改后的名称和位置要用 `channel category list` 读回确认；对不存在的分类 ID 同样报 `illegal category id: categoryId`。「默认分类」不能改名（报 `can't change default category`），接口文档也约定它不能移动。移动会改到其它分类的 `rank` 数值：排在被移动分类后面的分类 `rank` 各加 1，相对顺序不变，删掉被移动的分类后也不会恢复，所以「置顶」前要先向用户说明这一点。分类 ID 用在 `channel update --category-id`、`channel list --category-id`、`channel copy --category-id`。不要删除「默认分类」。
 
+### 观看链接与二维码
+
+观看链接是服务端给的 `watchUrl`，`channel get` 的输出里没有这个字段，要用 `channel basic-list` 读。
+
+```bash
+# 读观看链接：-o json 返回 contents[0].watchUrl
+<CLI> channel basic-list --channel-ids <频道ID> -o json
+
+# 把观看链接的二维码存成本地 PNG，同时打印链接和文件路径
+<CLI> channel watch-qr-code -c <频道ID> --output-file <图片路径> -o json
+```
+
+> `channel watch-qr-code` 先读 `watchUrl`，再在本地生成图片，不访问任何图片服务。JSON 输出包含 `channelId`、`watchUrl`、`outputFile`（绝对路径）。目标目录不存在时会一并创建，已有的同名文件会被替换。图片是 8 位灰度 PNG，每个模块 8 像素、四周留 4 个模块的白边，二维码内容就是 `watchUrl` 这一个链接。频道不存在时退出码 1（服务端报 `存在非法频道ID: <频道ID>`），不写文件。
+
 ### 预约与提醒开关
 
 ```bash
