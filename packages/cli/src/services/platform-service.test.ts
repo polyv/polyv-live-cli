@@ -20,6 +20,7 @@ describe('PlatformServiceSdk', () => {
   let service: PlatformServiceSdk;
   let mockSdkClient: {
     account: { [key: string]: jest.Mock };
+    channel: { [key: string]: jest.Mock };
     platform: { [key: string]: jest.Mock };
     v4Platform: { [key: string]: jest.Mock };
     v4User?: { [key: string]: jest.Mock };
@@ -44,6 +45,9 @@ describe('PlatformServiceSdk', () => {
         getUserInfo: jest.fn(),
         switchGet: jest.fn(),
         switchUpdate: jest.fn(),
+      },
+      channel: {
+        getChannel: jest.fn(),
       },
       platform: {
         createAnchor: jest.fn(),
@@ -277,6 +281,7 @@ describe('PlatformServiceSdk', () => {
       mockSdkClient.platform.listAnchorUnrelations.mockResolvedValue({ contents: [] });
       mockSdkClient.platform.updateAnchor.mockResolvedValue(undefined);
       mockSdkClient.platform.updateAnchorStatus.mockResolvedValue(undefined);
+      mockSdkClient.channel.getChannel.mockResolvedValue({ channelId: '123456' });
       mockSdkClient.platform.listContentGroups.mockResolvedValue([]);
       mockSdkClient.v4Platform.searchCouponViewers.mockResolvedValue({ contents: [] });
       mockSdkClient.v4Platform.updateCoupon.mockResolvedValue(undefined);
@@ -291,6 +296,7 @@ describe('PlatformServiceSdk', () => {
       await service.listAnchorUnrelations({ anchorId: 1 });
       await service.updateAnchor({ anchorId: 1, nickname: 'new host' });
       await service.updateAnchorStatus({ anchorId: 1, status: 1 });
+      await service.getChannel('123456');
 
       expect(mockSdkClient.platform.createAnchor).toHaveBeenCalledWith({ nickname: 'host', sex: 'M', avatar: 'https://example.com/a.png' });
       expect(mockSdkClient.platform.getAnchor).toHaveBeenCalledWith(1);
@@ -299,6 +305,7 @@ describe('PlatformServiceSdk', () => {
       expect(mockSdkClient.platform.listAnchorUnrelations).toHaveBeenCalledWith({ anchorId: 1 });
       expect(mockSdkClient.platform.updateAnchor).toHaveBeenCalledWith({ anchorId: 1, nickname: 'new host' });
       expect(mockSdkClient.platform.updateAnchorStatus).toHaveBeenCalledWith({ anchorId: 1, status: 1 });
+      expect(mockSdkClient.channel.getChannel).toHaveBeenCalledWith('123456');
     });
 
     it('should call content group and coupon APIs', async () => {
