@@ -78,7 +78,7 @@
 # 按关键词筛选（服务端模糊查询，跨页生效）
 <CLI> channel list --keyword "研讨会"
 
-# 按分类筛选（分类 ID 为数字，可通过账号分类列表接口查询；传非数字会被服务端拒绝）
+# 按分类筛选（分类 ID 为数字，可通过 <CLI> account api category list 查询；传非数字会被服务端拒绝）
 <CLI> channel list --category-id 340019
 
 # 按观看页状态筛选（live | playback | end | waiting | unStart）
@@ -119,6 +119,9 @@
 
 # 更新密码
 <CLI> channel update -c <频道ID> -p "newpass123"
+
+# 修改频道所属分类（分类 ID 可通过 <CLI> account api category list 查询；修改多个频道时逐个调用）
+<CLI> channel update -c <频道ID> --category-id <分类ID>
 
 # 更新多个字段
 <CLI> channel update \
@@ -178,16 +181,19 @@
 <CLI> channel batch-delete --channelIds <频道ID> <频道ID2> -f
 ```
 
-### 频道标签
+### 频道标签（直播标签）
 
-标签先建后贴。标签 ID 来自 `viewer label list`，名称最多 8 个字符。
+标签是账号级的，先建后贴。标签 ID 来自 `viewer label list`（默认每页 10 条，可用 `--page`、`--size` 翻页或调大页大小，如 `--size 50`；清单每条包含 `id` 和 `name`，无单独详情命令）。名称最多 30 个字符（按字符数计）。
 
 ```bash
-# 列出账号标签
-<CLI> viewer label list
+# 列出账号标签（默认每页 10 条，建议带 --size 50 取全量）
+<CLI> viewer label list --size 50 -o json
 
-# 新建标签
-<CLI> viewer label create --label-name "重点客" --force
+# 新建标签（名称最多 30 个字符）
+<CLI> viewer label create --label-name "重点客" --force -o json
+
+# 修改标签名
+<CLI> viewer label update --label-id <标签ID> --label-name "新名称" --force -o json
 
 # 给一个或多个频道贴标签，频道 ID 和标签 ID 都是逗号分隔
 <CLI> channel label add -c <频道ID>,<频道ID2> -l <标签ID> --force -o json
@@ -199,10 +205,10 @@
 <CLI> account api channels --label-id <标签ID> -o json
 
 # 删除标签
-<CLI> viewer label delete --label-id <标签ID> --force
+<CLI> viewer label delete --label-id <标签ID> --force -o json
 ```
 
-> `platform label` 管理的是平台标签，不能贴到频道上。
+> `platform label` 管理的是平台标签，不能贴到频道上。`channel label add` / `viewer label channel-ref add` 写入前会校验 `--label-ids` 是否存在于 `viewer label list`，不存在的标签 ID 会报错退出；贴完后可通过 `<CLI> channel get -c <频道ID> -o json` 查看 `labelData` 字段确认频道当前标签。
 
 ### 预约与提醒开关
 

@@ -6867,6 +6867,12 @@
             "origin": "option",
             "description": "watch conditions as a JSON array, one entry per rank, in the field names of the API's authSettings (e.g. external authorization with a trial: [{\"rank\":1,\"enabled\":\"Y\",\"authType\":\"external\",\"externalKey\":\"...\",\"externalUri\":\"https://...\",\"extTrialWatchEnabled\":\"Y\",\"extTrialWatchTime\":10,\"extTrialRedirectUrl\":\"https://...\"}])"
           },
+          "categoryId": {
+            "type": "string",
+            "flag": "--category-id",
+            "origin": "option",
+            "description": "channel category ID"
+          },
           "channelId": {
             "type": "string",
             "flag": "--channelId",
@@ -32426,7 +32432,7 @@
             "type": "string",
             "flag": "--label-name",
             "origin": "option",
-            "description": "account label name (required, max 8 characters)"
+            "description": "account label name (required, max 30 characters)"
           },
           "output": {
             "type": "string",
@@ -32571,7 +32577,7 @@
             "type": "string",
             "flag": "--label-name",
             "origin": "option",
-            "description": "account label name"
+            "description": "account label name (max 30 characters)"
           },
           "output": {
             "type": "string",
@@ -35794,7 +35800,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-02T10:33:32.558Z",
+  "generatedAt": "2026-12-02T21:41:28.732Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

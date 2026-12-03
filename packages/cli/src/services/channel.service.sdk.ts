@@ -1028,6 +1028,7 @@ export class ChannelServiceSdk {
     if ('likes' in setting && setting['likes'] !== undefined) result['likes'] = setting['likes'];
     if ('coverImg' in setting && setting['coverImg'] !== undefined) result['coverImg'] = setting['coverImg'];
     if ('splashImg' in setting && setting['splashImg'] !== undefined) result['splashImg'] = setting['splashImg'];
+    if ('categoryId' in setting && setting['categoryId'] !== undefined) result['categoryId'] = setting['categoryId'];
     if ('maxViewer' in setting && setting['maxViewer'] !== undefined) result['maxViewer'] = setting['maxViewer'];
     if ('maxViewerRestrict' in setting && setting['maxViewerRestrict'] !== undefined) result['maxViewerRestrict'] = setting['maxViewerRestrict'];
 

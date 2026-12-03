@@ -1197,7 +1197,8 @@ describe('ChannelHandler', () => {
           pageView: 500,
           likes: 100,
           coverImg: 'https://example.com/cover.jpg',
-          splashImg: 'https://example.com/splash.jpg'
+          splashImg: 'https://example.com/splash.jpg',
+          categoryId: '340019'
         };
 
         await channelHandler.updateChannel(allFieldsOptions);
@@ -1216,9 +1217,33 @@ describe('ChannelHandler', () => {
             pageView: 500,
             likes: 100,
             coverImg: 'https://example.com/cover.jpg',
-            splashImg: 'https://example.com/splash.jpg'
+            splashImg: 'https://example.com/splash.jpg',
+            categoryId: '340019'
           }
         });
+      });
+
+      it('should accept categoryId as the only update field and trim whitespace', async () => {
+        await channelHandler.updateChannel({
+          channelId: '3151318',
+          categoryId: '  340019  '
+        });
+
+        expect(mockChannelService.updateChannel).toHaveBeenCalledWith({
+          channelId: '3151318',
+          basicSetting: {
+            categoryId: '340019'
+          }
+        });
+      });
+
+      it('should reject empty categoryId', async () => {
+        await expect(
+          channelHandler.updateChannel({
+            channelId: '3151318',
+            categoryId: '   '
+          })
+        ).rejects.toThrow('Category ID cannot be empty');
       });
 
       it('should only include provided fields in basicSetting', async () => {

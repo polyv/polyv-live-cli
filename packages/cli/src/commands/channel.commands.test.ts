@@ -1049,7 +1049,7 @@ describe('Channel Commands', () => {
         const expectedOptions = [
           '--name', '--description', '--publisher', '--password', '--max-viewers',
           '--start-time', '--end-time', '--page-views', '--likes', '--cover-img',
-          '--splash-img', '--output'
+          '--splash-img', '--category-id', '--output'
         ];
         
         expectedOptions.forEach(optionName => {
@@ -1087,6 +1087,7 @@ describe('Channel Commands', () => {
           likes: undefined,
           coverImg: undefined,
           splashImg: undefined,
+          categoryId: undefined,
           output: 'table'
         });
       });

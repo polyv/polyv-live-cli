@@ -678,6 +678,7 @@ describe('ChannelServiceSdk', () => {
         maxViewerRestrict: 'Y',
         coverImg: 'https://example.com/cover.png',
         splashImg: 'https://example.com/splash.png',
+        categoryId: '340019',
       };
 
       await service.updateChannel({
@@ -696,6 +697,7 @@ describe('ChannelServiceSdk', () => {
           likes: 100,
           maxViewer: 500,
           maxViewerRestrict: 'Y',
+          categoryId: '340019',
         })
       );
     });
