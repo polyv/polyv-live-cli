@@ -274,6 +274,26 @@
 
 > 新建返回服务端给的 `categoryId`、`categoryName`、`rank`。删除成功返回 `{"success": true, "categoryId": ...}`；对同一个 ID 再删一次报 `illegal category id: categoryId`（退出码 1），可以用来区分「已经不存在」。改名和调整顺序成功时返回 `{"success": true, ...}`，接口本身只回一个空字符串，所以改后的名称和位置要用 `channel category list` 读回确认；对不存在的分类 ID 同样报 `illegal category id: categoryId`。「默认分类」不能改名（报 `can't change default category`），接口文档也约定它不能移动。移动会改到其它分类的 `rank` 数值：排在被移动分类后面的分类 `rank` 各加 1，相对顺序不变，删掉被移动的分类后也不会恢复，所以「置顶」前要先向用户说明这一点。分类 ID 用在 `channel update --category-id`、`channel list --category-id`、`channel copy --category-id`。不要删除「默认分类」。
 
+### 角色账号（助教、嘉宾）
+
+`channel role account-create` 在频道下新建助教或嘉宾账号，`channel role list` / `get` 读取，`channel role account-update` 修改。新建时 `--actor`（头衔）和 `--nick-name`（昵称）都是必填，和后台的「新建助教」表单一致；`--role` 取 `Assistant`（助教）或 `Guest`（嘉宾）。
+
+```bash
+# 新建助教，-o json 返回 {"success": true, "result": {账号信息}}，账号 ID 在 result.account
+<CLI> channel role account-create --channel-id <频道ID> --role Assistant --actor "助教" --nick-name "王老师" --force -o json
+
+# 列出频道下的角色账号
+<CLI> channel role list --channel-id <频道ID> -o json
+
+# 读一名账号的全部设置
+<CLI> channel role get --channel-id <频道ID> --account-id <账号ID> -o json
+
+# 修改：只带要改的字段，没带的保持不变
+<CLI> channel role account-update --channel-id <频道ID> --account-id <账号ID> --nick-name "李老师" --force -o json
+```
+
+> 新建时缺 `--actor` 或 `--nick-name`，或者把其中一个给成空串、纯空格，都会在发请求前报错退出（`required option '...' not specified`，或 `... cannot be empty`，退出码 1）。这道校验在 CLI 一侧：接口对缺省的头衔和昵称不报错，而是按默认值「助教」「王老师」建出账号。头衔 1~10 个字、昵称 1~30 个字由服务端校验，超长报 `头衔长度应在1~10之间`、`昵称长度应在1~30之间`；`--passwd` 6~16 位，报 `密码长度应在6~16之间`。`account-update` 里给了但为空的 `--actor`、`--nick-name` 同样被拒绝，因为接口会把空值丢掉并照样返回成功；要让某一项保持不变，就不要带这个选项。两条写入命令的 `-o json` 返回 `{"success": true, "result": {...}}`；`account-update` 的 `result` 是接口的回显，`avatar` 一律是 null，不能当作读回，改完用 `channel role get` 确认。角色账号挂在频道下，随频道一起删除。
+
 ### 观看链接与二维码
 
 观看链接是服务端给的 `watchUrl`，`channel get` 的输出里没有这个字段，要用 `channel basic-list` 读。

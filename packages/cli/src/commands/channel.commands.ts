@@ -4,7 +4,7 @@
  * @since 2.1.0
  */
 
-import { Command, Option } from 'commander';
+import { Command, InvalidArgumentError, Option } from 'commander';
 import { ChannelHandler } from '../handlers/channel.handler';
 import { ChannelServiceSdk } from '../services/channel.service.sdk';
 import { ViewerHandler } from '../handlers/viewer.handler';
@@ -22,6 +22,23 @@ import {
   parseNumberList,
   parseStringList,
 } from '../utils/api-command';
+
+/**
+ * Parser for --actor and --nick-name on `channel role account-create` and
+ * `channel role account-update`. The console's role forms require both fields,
+ * while the API fills the default actor (助教) and nickname (王老师) on a create
+ * that lacks them and leaves a field unchanged when an update leaves it out.
+ * An empty value is refused before the request; on update, omit the option to
+ * keep the current value.
+ */
+export function parseRoleAccountText(option: string) {
+  return (value: string): string => {
+    if (!value.trim()) {
+      throw new InvalidArgumentError(`${option} cannot be empty`);
+    }
+    return value;
+  };
+}
 
 /**
  * Load and prepare authentication and service configuration
@@ -1078,8 +1095,8 @@ Note:
     .description('Create a V4 assistant or guest role account')
     .requiredOption('--channel-id <id>', 'channel ID')
     .requiredOption('--role <role>', 'role, for example Assistant or Guest')
-    .option('--actor <actor>', 'actor label')
-    .option('--nick-name <name>', 'nickname')
+    .requiredOption('--actor <actor>', 'actor label (required, 1-10 characters)', parseRoleAccountText('--actor'))
+    .requiredOption('--nick-name <name>', 'nickname (required, 1-30 characters)', parseRoleAccountText('--nick-name'))
     .option('--avatar <url>', 'avatar URL')
     .option('--passwd <password>', 'role account password')
     .option('--purview-list-json <json>', 'purviewList JSON array', parseJsonArray)
@@ -1098,8 +1115,8 @@ Note:
     .description('Update a V4 role account')
     .requiredOption('--channel-id <id>', 'channel ID')
     .requiredOption('--account-id <account>', 'role account')
-    .option('--actor <actor>', 'actor label')
-    .option('--nick-name <name>', 'nickname')
+    .option('--actor <actor>', 'actor label (1-10 characters; omit to keep the current one)', parseRoleAccountText('--actor'))
+    .option('--nick-name <name>', 'nickname (1-30 characters; omit to keep the current one)', parseRoleAccountText('--nick-name'))
     .option('--avatar <url>', 'avatar URL')
     .option('--passwd <password>', 'role account password')
     .option('--purview-list-json <json>', 'purviewList JSON array', parseJsonArray)

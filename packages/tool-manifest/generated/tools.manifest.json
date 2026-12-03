@@ -5565,7 +5565,7 @@
             "type": "string",
             "flag": "--actor",
             "origin": "option",
-            "description": "actor label"
+            "description": "actor label (required, 1-10 characters)"
           },
           "avatar": {
             "type": "string",
@@ -5589,7 +5589,7 @@
             "type": "string",
             "flag": "--nick-name",
             "origin": "option",
-            "description": "nickname"
+            "description": "nickname (required, 1-30 characters)"
           },
           "output": {
             "type": "string",
@@ -5623,7 +5623,9 @@
           }
         },
         "required": [
+          "actor",
           "channelId",
+          "nickName",
           "role"
         ],
         "additionalProperties": false
@@ -5655,7 +5657,7 @@
             "type": "string",
             "flag": "--actor",
             "origin": "option",
-            "description": "actor label"
+            "description": "actor label (1-10 characters; omit to keep the current one)"
           },
           "avatar": {
             "type": "string",
@@ -5679,7 +5681,7 @@
             "type": "string",
             "flag": "--nick-name",
             "origin": "option",
-            "description": "nickname"
+            "description": "nickname (1-30 characters; omit to keep the current one)"
           },
           "output": {
             "type": "string",
@@ -36122,7 +36124,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T13:40:46.075Z",
+  "generatedAt": "2026-12-03T21:12:30.527Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
