@@ -77,6 +77,8 @@ export class ChannelServiceSdk {
         ...(request.smallClassSizeLimit !== undefined ? { smallClassSizeLimit: request.smallClassSizeLimit } : {}),
         ...(request.isRecord !== undefined ? { isRecord: request.isRecord } : {}),
         ...(request.newSessionEnabled !== undefined ? { newSessionEnabled: request.newSessionEnabled } : {}),
+        ...(request.splashImg !== undefined ? { splashImg: request.splashImg } : {}),
+        ...(request.h5LowLatencyFlvEnabled !== undefined ? { h5LowLatencyFlvEnabled: request.h5LowLatencyFlvEnabled } : {}),
         // The create API has no description field at the top level; the 直播介绍
         // menu is written through createSetting while the channel is created
         ...(request.description ? { createSetting: { descContent: request.description } } : {}),

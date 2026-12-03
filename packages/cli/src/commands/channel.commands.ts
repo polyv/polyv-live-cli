@@ -184,6 +184,9 @@ export function registerChannelCommands(program: Command): void {
     .option('--small-class-size-limit <size>', 'small-class class size: 1|6|12 (required for --scene smallclass)', parseInteger)
     .option('--is-record <Y|N>', 'small-class recording switch (smallclass scene only)', validateYnFlag)
     .option('--new-session-enabled <Y|N>', 'series live switch: Y creates a channel that holds sessions, N an ordinary channel (default N)', validateYnFlag)
+    .option('--link-mic-limit <number>', 'link mic limit (0-16; 0 disables link mic)', parseInteger)
+    .option('--splash-img <url>', 'live cover image URL (直播封面/引导页图片)')
+    .option('--h5-low-latency-flv-enabled <Y|N>', 'low latency switch of the mobile H5 watch page (Y|N)', validateYnFlag)
     .option('-p, --password <password>', 'channel password (optional, 6-16 alphanumeric characters)')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     // Removed: no scene has such a setting when a channel is created. It is still parsed
@@ -209,6 +212,9 @@ export function registerChannelCommands(program: Command): void {
           smallClassSizeLimit: options.smallClassSizeLimit,
           isRecord: options.isRecord,
           newSessionEnabled: options.newSessionEnabled,
+          linkMicLimit: options.linkMicLimit,
+          splashImg: options.splashImg,
+          h5LowLatencyFlvEnabled: options.h5LowLatencyFlvEnabled,
           password: options.password,
           output: options.output,
           autoRecord: options.autoRecord

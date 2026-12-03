@@ -31,9 +31,13 @@ export interface ChannelCreateRequest {
   isRecord?: 'Y' | 'N';
   /** Series live switch (optional, default N): Y turns the channel into a series live that holds sessions */
   newSessionEnabled?: 'Y' | 'N';
+  /** Live cover image URL (optional, 直播封面/引导页图片) */
+  splashImg?: string;
+  /** Low latency switch of the mobile H5 watch page (optional, Y or N) */
+  h5LowLatencyFlvEnabled?: 'Y' | 'N';
   /** Enable pure RTC (optional) */
   pureRtcEnabled?: boolean;
-  /** Link mic limit (optional) */
+  /** Link mic limit (optional, 0-16; 0 disables link mic) */
   linkMicLimit?: number;
   /** Category ID (optional) */
   categoryId?: string;
@@ -120,6 +124,12 @@ export interface ChannelCreateOptions {
   isRecord?: 'Y' | 'N';
   /** Series live switch (optional, default N) */
   newSessionEnabled?: 'Y' | 'N';
+  /** Link mic limit (optional, 0-16; 0 disables link mic) */
+  linkMicLimit?: number;
+  /** Live cover image URL (optional, 直播封面/引导页图片) */
+  splashImg?: string;
+  /** Low latency switch of the mobile H5 watch page (optional, Y or N) */
+  h5LowLatencyFlvEnabled?: 'Y' | 'N';
   /** The removed `--auto-record` flag. The command still parses it so that it can explain why it has no effect */
   autoRecord?: boolean;
 }

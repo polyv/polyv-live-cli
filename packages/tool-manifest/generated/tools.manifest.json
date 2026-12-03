@@ -3377,11 +3377,28 @@
             "origin": "option",
             "description": "channel description (optional, max 500 characters), stored as the 直播介绍"
           },
+          "h5LowLatencyFlvEnabled": {
+            "type": "string",
+            "flag": "--h5-low-latency-flv-enabled",
+            "origin": "option",
+            "description": "low latency switch of the mobile H5 watch page (Y|N)",
+            "enum": [
+              "Y",
+              "N"
+            ],
+            "enumConfidence": "medium"
+          },
           "isRecord": {
             "type": "string",
             "flag": "--is-record",
             "origin": "option",
             "description": "small-class recording switch (smallclass scene only)"
+          },
+          "linkMicLimit": {
+            "type": "integer",
+            "flag": "--link-mic-limit",
+            "origin": "option",
+            "description": "link mic limit (0-16; 0 disables link mic)"
           },
           "maxViewers": {
             "type": "integer",
@@ -3452,6 +3469,12 @@
             "flag": "--small-class-size-limit",
             "origin": "option",
             "description": "small-class class size: 1|6|12 (required for --scene smallclass)"
+          },
+          "splashImg": {
+            "type": "string",
+            "flag": "--splash-img",
+            "origin": "option",
+            "description": "live cover image URL (直播封面/引导页图片)"
           },
           "template": {
             "type": "string",
@@ -35800,7 +35823,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-02T21:41:28.732Z",
+  "generatedAt": "2026-12-03T05:01:02.579Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

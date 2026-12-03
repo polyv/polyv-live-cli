@@ -27,6 +27,17 @@
 # 研讨会：默认自动录制，要改成主持人手动开始录制
 <CLI> channel create -n "季度复盘会" --scene seminar --template seminar --record-mode manual
 
+# 系列直播（多场次模式）：同时设置封面、低延迟观看（H5 低延迟）、连麦人数（0=关闭，1-16=人数上限）
+<CLI> channel create \
+  -n "系列直播全参" \
+  --scene alone \
+  --template portrait_alone \
+  --new-session-enabled Y \
+  --splash-img "https://example.com/cover.png" \
+  --h5-low-latency-flv-enabled Y \
+  --link-mic-limit 6 \
+  -o json
+
 # JSON输出（便于程序化处理）
 <CLI> channel create -n "API频道" -o json
 
@@ -39,6 +50,8 @@
   --password web123 \
   --force
 ```
+
+> `channel create` 创建系列直播（多场次模式）请直接传 `--new-session-enabled Y`；不要用 `channel create-init --basic-setting-json`（其接口会静默忽略 `newSessionEnabled`）。`--link-mic-limit` 取值 `0`（关闭连麦）到 `16`，不传则沿用账号默认（读回为 `-1`）。`--h5-low-latency-flv-enabled Y|N` 控制手机 H5 观看页低延迟，写入成功但 `channel get` 等公开查询接口不返回该字段（无法经 CLI 读回核验）；公开接口也不支持主动延迟（`highLatencyEnabled`）。
 
 > `channel create-init` 用于创建并初始化 V4 频道。基础信息直接用平铺参数 `-n/--name`、`-d/--description`、`--scene`、`--template`、`-p/--password`；要一次写入观看条件、回放、角色时，再配合 `--basic-setting-json`、`--master-auth-setting-json`、`--playback-setting-json`、`--roles-json`，平铺参数优先于 JSON。名称、场景、模板缺任何一项，命令会一次报出全部缺失项，例如 `channel create-init is missing required settings: --name, --scene, --template.`。它没有 `--max-viewers` 和 `--auto-record`。只需要一个频道、不需要初始化配置时，用上面的 `channel create`。
 

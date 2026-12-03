@@ -170,6 +170,9 @@ describe('Channel Commands', () => {
         '--small-class-size-limit',
         '--is-record',
         '--new-session-enabled',
+        '--link-mic-limit',
+        '--splash-img',
+        '--h5-low-latency-flv-enabled',
         '--password',
         '--output'
       ];
@@ -598,6 +601,9 @@ describe('Channel Commands', () => {
         smallClassSizeLimit: undefined,
         isRecord: undefined,
         newSessionEnabled: undefined,
+        linkMicLimit: undefined,
+        splashImg: undefined,
+        h5LowLatencyFlvEnabled: undefined,
         password: undefined,
         output: 'table', // Default value
         autoRecord: undefined // Nothing was asked for
@@ -619,6 +625,32 @@ describe('Channel Commands', () => {
 
       expect(mockChannelHandler.create).toHaveBeenCalledWith(
         expect.objectContaining({ name: 'Series live', newSessionEnabled: 'Y' })
+      );
+    });
+
+    it('should pass --link-mic-limit, --splash-img, and --h5-low-latency-flv-enabled to the handler', async () => {
+      registerChannelCommands(program);
+      program.opts = jest.fn().mockReturnValue({});
+
+      try {
+        await program.parseAsync([
+          'node', 'test', 'channel', 'create',
+          '--name', 'Series full',
+          '--link-mic-limit', '6',
+          '--splash-img', 'https://example.com/cover.png',
+          '--h5-low-latency-flv-enabled', 'Y'
+        ]);
+      } catch (error) {
+        // Expected due to possible process.exit
+      }
+
+      expect(mockChannelHandler.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Series full',
+          linkMicLimit: 6,
+          splashImg: 'https://example.com/cover.png',
+          h5LowLatencyFlvEnabled: 'Y',
+        })
       );
     });
 
