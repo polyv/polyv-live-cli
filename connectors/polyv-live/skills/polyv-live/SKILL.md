@@ -69,7 +69,7 @@ CLI 由连接器负责安装（`npm install -g polyv-live-cli`）并托管 Node.
 
 高频路由：
 
-- 频道基础、状态、角色、直播分类、观看链接二维码、装修、分发、MR、频道 token：`channel`
+- 频道基础、状态、角色、直播分类、观看链接二维码、开播链接、装修、分发、MR、频道 token：`channel`
 - 推流地址、直播状态、断流恢复、推流开关：`stream`
 - 本地图片上传为公网图片 URL：`web image-upload`
 - 观看页菜单、分享、退出跳转、页面信息、观看页打赏：`web`

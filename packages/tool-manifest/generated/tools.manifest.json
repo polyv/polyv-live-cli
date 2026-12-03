@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 774,
-    "leafTools": 605,
+    "treeNodes": 775,
+    "leafTools": 606,
     "maxDepth": 4,
     "toolsByVerbClass": {
       "read": 276,
-      "write": 291,
+      "write": 292,
       "unknown": 38
     },
     "enumCoverage": {
-      "high": 419,
+      "high": 420,
       "medium": 168,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 559,
+    "sourceInjectedTools": 560,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -6398,6 +6398,46 @@
           }
         },
         "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_start_url",
+      "description": "Get the start links of the desktop client and the mobile app (客户端开播链接、手机开播链接); the web start link with a login token is channel token login-url",
+      "commandPath": [
+        "channel",
+        "start-url"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
         "additionalProperties": false
       }
     },
@@ -36178,7 +36218,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T21:20:07.540Z",
+  "generatedAt": "2026-12-03T21:32:33.469Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

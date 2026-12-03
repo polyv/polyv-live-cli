@@ -39,6 +39,20 @@ const validCreateScenes = ['topclass', 'alone', 'seminar', 'train', 'double', 'g
 const MAX_VIEWER_LIMIT = 100000;
 
 /**
+ * The pages the console opens to start a live stream from the desktop client and
+ * from the mobile app. No API returns them: the console assembles the first from
+ * the channel ID alone and the second from the channel ID and the channel password.
+ */
+const CLIENT_START_URL = 'https://console.polyv.net/live/start-client.html';
+const MOBILE_APP_DOWNLOAD_URL = 'https://m.polyv.net/download/live';
+
+/** The mobile app link, in the form the console's start-link dialog builds it */
+export function buildMobileAppStartUrl(channelId: string, password: string): string {
+  const params = Buffer.from(JSON.stringify({ channel: channelId, nick: '主讲', pwd: password }), 'utf8').toString('base64');
+  return `${MOBILE_APP_DOWNLOAD_URL}?appScheme=${encodeURIComponent(`plvapp://live.polyv.net/streamer?param=${params}`)}`;
+}
+
+/**
  * Handler for channel-related CLI commands
  */
 export class ChannelHandler extends BaseHandler {
@@ -721,6 +735,29 @@ export class ChannelHandler extends BaseHandler {
       const result = await this.channelService.getTokenLoginUrl(this.compactHistoricalOptions(options, ['output', 'force']));
       this.displayHistoricalResult(result, options.output);
     }, 'channel.token.login-url');
+  }
+
+  /** Prints the start links of the desktop client and the mobile app, assembled here after one read of the channel */
+  async getStartUrl(options: any): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.requireFields(options, ['channelId']);
+      const channelId = String(options.channelId);
+      const password = await this.readChannelPassword(channelId);
+      const clientStartUrl = `${CLIENT_START_URL}?channelId=${channelId}`;
+      const mobileAppStartUrl = buildMobileAppStartUrl(channelId, password);
+      this.displayHistoricalResult({ channelId, clientStartUrl, mobileAppStartUrl }, options.output);
+    }, 'channel.start-url');
+  }
+
+  /** The mobile app link carries the channel password, which the basic list returns as channelPasswd */
+  private async readChannelPassword(channelId: string): Promise<string> {
+    const result = await this.channelService.listAllChannelBasic({ channelIds: channelId });
+    const contents = Array.isArray(result?.contents) ? result.contents : [];
+    const row = contents.find((item: { channelId?: unknown }) => String(item?.channelId) === channelId);
+    if (!row) {
+      throw new PolyVValidationError(`找不到频道: ${channelId}`, 'channelId', channelId, 'not_found');
+    }
+    return typeof row.channelPasswd === 'string' ? row.channelPasswd : '';
   }
 
   async getChatToken(options: any): Promise<void> {

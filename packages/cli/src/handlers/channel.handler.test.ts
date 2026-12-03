@@ -99,7 +99,8 @@ describe('ChannelHandler', () => {
       getEnrollSetting: jest.fn(),
       getBookingStats: jest.fn(),
       listRecordFiles: jest.fn(),
-      listRecordFileOutlines: jest.fn()
+      listRecordFileOutlines: jest.fn(),
+      listAllChannelBasic: jest.fn()
     } as any;
 
     // Mock the ChannelService constructor
@@ -1903,6 +1904,56 @@ describe('ChannelHandler', () => {
       })).rejects.toThrow();
 
       expect(mockChannelService.updateSeminarRecordSetting).not.toHaveBeenCalled();
+    });
+  });
+
+  // ========================================
+  // Start URL Tests
+  // ========================================
+  describe('getStartUrl', () => {
+    const printedJson = () => {
+      const text = consoleSpy.log.mock.calls.map((call) => String(call[0])).find((line) => line.trimStart().startsWith('{'));
+      return JSON.parse(text as string);
+    };
+    // Pinned: Base64 of {"channel":"8961051","nick":"主讲","pwd":"Abc123"} in the console's template
+    const MOBILE_APP_START_URL =
+      'https://m.polyv.net/download/live?appScheme=plvapp%3A%2F%2Flive.polyv.net%2Fstreamer%3Fparam%3DeyJjaGFubmVsIjoiODk2MTA1MSIsIm5pY2siOiLkuLvorrIiLCJwd2QiOiJBYmMxMjMifQ%3D%3D';
+
+    it('should assemble the client and mobile app links from the channel ID and the password the basic list returns', async () => {
+      mockChannelService.listAllChannelBasic.mockResolvedValue({ contents: [{ channelId: 8961051, channelPasswd: 'Abc123' }] });
+
+      await channelHandler.getStartUrl({ channelId: '8961051', output: 'json' });
+
+      expect(mockChannelService.listAllChannelBasic).toHaveBeenCalledWith({ channelIds: '8961051' });
+      expect(printedJson()).toEqual({
+        channelId: '8961051',
+        clientStartUrl: 'https://console.polyv.net/live/start-client.html?channelId=8961051',
+        mobileAppStartUrl: MOBILE_APP_START_URL,
+      });
+    });
+
+    it('should send an empty password for a channel without one', async () => {
+      mockChannelService.listAllChannelBasic.mockResolvedValue({ contents: [{ channelId: '8961051', channelPasswd: '' }] });
+
+      await channelHandler.getStartUrl({ channelId: '8961051', output: 'json' });
+
+      expect(printedJson().mobileAppStartUrl).toBe(
+        'https://m.polyv.net/download/live?appScheme=plvapp%3A%2F%2Flive.polyv.net%2Fstreamer%3Fparam%3DeyJjaGFubmVsIjoiODk2MTA1MSIsIm5pY2siOiLkuLvorrIiLCJwd2QiOiIifQ%3D%3D'
+      );
+    });
+
+    it('should reject an unknown channel, which the basic list answers with an empty page', async () => {
+      mockChannelService.listAllChannelBasic.mockResolvedValue({ contents: [] });
+
+      await expect(channelHandler.getStartUrl({ channelId: '999999999', output: 'json' })).rejects.toThrow('找不到频道: 999999999');
+
+      expect(consoleSpy.log).not.toHaveBeenCalled();
+    });
+
+    it('should reject a call without a channel ID before reading anything', async () => {
+      await expect(channelHandler.getStartUrl({ output: 'json' })).rejects.toThrow();
+
+      expect(mockChannelService.listAllChannelBasic).not.toHaveBeenCalled();
     });
   });
 });

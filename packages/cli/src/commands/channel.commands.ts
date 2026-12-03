@@ -1469,6 +1469,12 @@ Note:
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.getUserChildrenChannels(options)));
 
+  channelCmd.command('start-url')
+    .description('Get the start links of the desktop client and the mobile app (客户端开播链接、手机开播链接); the web start link with a login token is channel token login-url')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelViewerCommand((handler) => handler.getStartUrl(options)));
+
   const tokenCmd = channelCmd.command('token').description('Manage channel historical tokens');
   tokenCmd.command('watch-api')
     .description('Get watch API token')

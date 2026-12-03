@@ -308,6 +308,17 @@
 
 > `channel watch-qr-code` 先读 `watchUrl`，再在本地生成图片，不访问任何图片服务。JSON 输出包含 `channelId`、`watchUrl`、`outputFile`（绝对路径）。目标目录不存在时会一并创建，已有的同名文件会被替换。图片是 8 位灰度 PNG，每个模块 8 像素、四周留 4 个模块的白边，二维码内容就是 `watchUrl` 这一个链接。频道不存在时退出码 1（服务端报 `存在非法频道ID: <频道ID>`），不写文件。
 
+### 开播链接（客户端、手机）
+
+网页开播的免密链接带登录 token，由接口给出，用 `channel token login-url`。客户端开播链接和手机开播链接不带 token，后台是按固定模板拼出来的，不调接口：`channel start-url` 读一次频道，再用同样的模板在本地拼出这两条链接。
+
+```bash
+# 取客户端开播链接和手机开播链接，-o json 返回 channelId、clientStartUrl、mobileAppStartUrl
+<CLI> channel start-url --channel-id <频道ID> -o json
+```
+
+> `clientStartUrl` 是 `https://console.polyv.net/live/start-client.html?channelId=<频道ID>`，就是后台「开播方式」里「客户端开播」这一项打开的链接。它本身不带登录 token，也不存在带 token 的形式：后台给客户端的就是这一条，从已登录的后台页面里打开。用户要「客户端开播的免登录链接或令牌」时，给这条链接并说明这一点，不要再去 `channel token` 里找；带登录 token 的只有网页开播链接。`mobileAppStartUrl` 是 `https://m.polyv.net/download/live?appScheme=<编码后的 plvapp://live.polyv.net/streamer?param=…>`，`param` 是一段 Base64 的 JSON，内容是频道号、昵称「主讲」和频道密码；密码就是 `channel basic-list` 返回的 `channelPasswd`（频道没设密码时是服务端默认给的随机密码），所以这条链接不要外传。命令只读不写，重复执行结果一致。频道不存在时退出码 1（服务端报 `存在非法频道ID: <频道ID>`），什么也不返回。
+
 ### 预约与提醒开关
 
 ```bash
