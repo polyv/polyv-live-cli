@@ -9,6 +9,8 @@ import type {
   ChannelCategoryCreateOptions,
   ChannelCategoryDeleteOptions,
   ChannelCategoryListOptions,
+  ChannelCategoryUpdateNameOptions,
+  ChannelCategoryUpdateRankOptions,
 } from '../types/channel-category';
 import { PolyVValidationError } from '../utils/errors';
 import { confirmWrite } from '../utils/api-command';
@@ -38,17 +40,44 @@ export class ChannelCategoryHandler extends BaseHandler {
   }
 
   async deleteCategory(options: ChannelCategoryDeleteOptions): Promise<void> {
-    if (!Number.isInteger(options.categoryId) || options.categoryId <= 0) {
-      throw new PolyVValidationError(
-        'categoryId must be a positive integer',
-        'categoryId',
-        options.categoryId,
-        'validation_failed'
-      );
-    }
+    this.validateCategoryId(options.categoryId);
     await confirmWrite(options.force, `Delete live category ${options.categoryId}?`);
     await this.accountService.deleteCategory(options.categoryId);
     this.displayData({ success: true, categoryId: options.categoryId }, options.output || 'table');
+  }
+
+  /** update-name and update-rank answer an empty data, so the stored value is only visible through the list */
+  async updateCategoryName(options: ChannelCategoryUpdateNameOptions): Promise<void> {
+    this.validateCategoryId(options.categoryId);
+    this.validateCategoryName(options.name);
+    await confirmWrite(options.force, `Rename live category ${options.categoryId} to "${options.name}"?`);
+    await this.accountService.updateCategoryName(options.categoryId, options.name);
+    this.displayData(
+      { success: true, categoryId: options.categoryId, categoryName: options.name },
+      options.output || 'table'
+    );
+  }
+
+  async updateCategoryRank(options: ChannelCategoryUpdateRankOptions): Promise<void> {
+    this.validateCategoryId(options.categoryId);
+    this.validateCategoryId(options.afterCategoryId, 'afterCategoryId');
+    await confirmWrite(options.force, `Move live category ${options.categoryId} to after category ${options.afterCategoryId}?`);
+    await this.accountService.updateCategoryRank(options.categoryId, options.afterCategoryId);
+    this.displayData(
+      { success: true, categoryId: options.categoryId, afterCategoryId: options.afterCategoryId },
+      options.output || 'table'
+    );
+  }
+
+  private validateCategoryId(value: number, field = 'categoryId'): void {
+    if (!Number.isInteger(value) || value <= 0) {
+      throw new PolyVValidationError(
+        `${field} must be a positive integer`,
+        field,
+        value,
+        'validation_failed'
+      );
+    }
   }
 
   private validateCategoryName(value: string | undefined): void {

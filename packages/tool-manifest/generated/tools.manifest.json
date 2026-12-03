@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 770,
-    "leafTools": 601,
+    "treeNodes": 772,
+    "leafTools": 603,
     "maxDepth": 4,
     "toolsByVerbClass": {
       "read": 276,
-      "write": 289,
+      "write": 291,
       "unknown": 36
     },
     "enumCoverage": {
       "high": 418,
-      "medium": 165,
+      "medium": 167,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 555,
+    "sourceInjectedTools": 557,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -3294,6 +3294,114 @@
           }
         },
         "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_category_update_name",
+      "description": "Rename a live category",
+      "commandPath": [
+        "channel",
+        "category",
+        "update-name"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "integer",
+            "flag": "--category-id",
+            "origin": "option",
+            "description": "category ID"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "name": {
+            "type": "string",
+            "flag": "--name",
+            "origin": "option",
+            "description": "new category name (1 to 20 characters)"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          }
+        },
+        "required": [
+          "categoryId",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_category_update_rank",
+      "description": "Move a live category to after another category (更新分类排序；移到清单第一条之后即置顶)",
+      "commandPath": [
+        "channel",
+        "category",
+        "update-rank"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "afterCategoryId": {
+            "type": "integer",
+            "flag": "--after-category-id",
+            "origin": "option",
+            "description": "category ID to move after"
+          },
+          "categoryId": {
+            "type": "integer",
+            "flag": "--category-id",
+            "origin": "option",
+            "description": "category ID to move"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          }
+        },
+        "required": [
+          "afterCategoryId",
+          "categoryId"
+        ],
         "additionalProperties": false
       }
     },
@@ -35967,7 +36075,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T09:15:11.654Z",
+  "generatedAt": "2026-12-03T13:20:27.559Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

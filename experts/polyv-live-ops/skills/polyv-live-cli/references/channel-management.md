@@ -91,7 +91,7 @@
 # 按关键词筛选（服务端模糊查询，跨页生效）
 <CLI> channel list --keyword "研讨会"
 
-# 按分类筛选（分类 ID 为数字，可通过 <CLI> account api category list 查询；传非数字会被服务端拒绝）
+# 按分类筛选（分类 ID 为数字，用 <CLI> channel category list 查询；传非数字会被服务端拒绝）
 <CLI> channel list --category-id 340019
 
 # 按观看页状态筛选（live | playback | end | waiting | unStart）
@@ -253,7 +253,7 @@
 
 ### 直播分类（频道分类）
 
-分类是账号级的，用来给频道分组。`material category` 是素材库的分类，和这里无关。清单每条包含 `categoryId`、`categoryName`、`rank`（排序，数字越小越靠前），没有单独的详情命令。分类名最多 20 个字符，超长会在发请求前被拒绝并说明上限。
+分类是账号级的，用来给频道分组。`material category` 是素材库的分类，和这里无关。清单每条包含 `categoryId`、`categoryName`、`rank`（排序，数字越小越靠前），另有 `userId`、`productLine`；没有单独的详情命令。分类名最多 20 个字符，超长会在发请求前被拒绝并说明上限。
 
 ```bash
 # 列出全部分类，默认表格；-o json 返回 {"categories": [...]}
@@ -262,11 +262,17 @@
 # 新建分类，只必须给名称
 <CLI> channel category create --name "周末专场" --force -o json
 
+# 改名
+<CLI> channel category update-name --category-id <分类ID> --name "新课专场" --force -o json
+
+# 调整顺序：把这个分类移到另一个分类之后。置顶就是移到清单第一条「默认分类」之后
+<CLI> channel category update-rank --category-id <分类ID> --after-category-id <默认分类ID> --force -o json
+
 # 删除分类
 <CLI> channel category delete --category-id <分类ID> --force -o json
 ```
 
-> 新建返回服务端给的 `categoryId`、`categoryName`、`rank`。删除成功返回 `{"success": true, "categoryId": ...}`；对同一个 ID 再删一次报 `illegal category id: categoryId`（退出码 1），可以用来区分「已经不存在」。分类 ID 用在 `channel update --category-id`、`channel list --category-id`、`channel copy --category-id`。不要删除「默认分类」。
+> 新建返回服务端给的 `categoryId`、`categoryName`、`rank`。删除成功返回 `{"success": true, "categoryId": ...}`；对同一个 ID 再删一次报 `illegal category id: categoryId`（退出码 1），可以用来区分「已经不存在」。改名和调整顺序成功时返回 `{"success": true, ...}`，接口本身只回一个空字符串，所以改后的名称和位置要用 `channel category list` 读回确认；对不存在的分类 ID 同样报 `illegal category id: categoryId`。「默认分类」不能改名（报 `can't change default category`），接口文档也约定它不能移动。移动会改到其它分类的 `rank` 数值：排在被移动分类后面的分类 `rank` 各加 1，相对顺序不变，删掉被移动的分类后也不会恢复，所以「置顶」前要先向用户说明这一点。分类 ID 用在 `channel update --category-id`、`channel list --category-id`、`channel copy --category-id`。不要删除「默认分类」。
 
 ### 预约与提醒开关
 
