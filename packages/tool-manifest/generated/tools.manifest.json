@@ -7018,13 +7018,13 @@
             "type": "string",
             "flag": "--channel-passwd",
             "origin": "option",
-            "description": "channel password"
+            "description": "channel password (ordinary channel password; for seminar use --seminar-host-password / --seminar-attendee-password)"
           },
           "endTime": {
             "type": "integer",
             "flag": "--end-time",
             "origin": "option",
-            "description": "end timestamp"
+            "description": "end timestamp (13-digit milliseconds)"
           },
           "force": {
             "type": "boolean",
@@ -7037,6 +7037,12 @@
             "flag": "--h5-low-latency-flv-enabled",
             "origin": "option",
             "description": "low latency switch of the mobile H5 watch page"
+          },
+          "linkMicLimit": {
+            "type": "integer",
+            "flag": "--link-mic-limit",
+            "origin": "option",
+            "description": "link mic limit (0-16; 0 disables link mic)"
           },
           "name": {
             "type": "string",
@@ -7068,6 +7074,18 @@
             "origin": "option",
             "description": "clear the end time (Y) or keep it (N); leave --end-time out with Y"
           },
+          "seminarAttendeePassword": {
+            "type": "string",
+            "flag": "--seminar-attendee-password",
+            "origin": "option",
+            "description": "seminar attendee password (研讨会参会人密码; seminar scene only, 6-16 chars with letters and digits)"
+          },
+          "seminarHostPassword": {
+            "type": "string",
+            "flag": "--seminar-host-password",
+            "origin": "option",
+            "description": "seminar host password (研讨会主持密码; seminar scene only, 6-16 chars with letters and digits)"
+          },
           "splashImg": {
             "type": "string",
             "flag": "--splash-img",
@@ -7078,7 +7096,7 @@
             "type": "integer",
             "flag": "--start-time",
             "origin": "option",
-            "description": "start timestamp"
+            "description": "start timestamp (13-digit milliseconds)"
           }
         },
         "required": [
@@ -35823,7 +35841,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T05:01:02.579Z",
+  "generatedAt": "2026-12-03T05:11:39.595Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

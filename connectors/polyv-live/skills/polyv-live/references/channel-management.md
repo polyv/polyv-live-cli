@@ -146,12 +146,40 @@
 # 清空直播结束时间（Y 时不能再传 --end-time）
 <CLI> channel update -c <频道ID> --reset-end-time Y
 
+# 编辑频道设置（V4，支持连麦人数、直播封面、开播/结束时间、H5 低延迟、研讨会主持/参会人密码）
+<CLI> channel update-setting \
+  --channel-id <频道ID> \
+  --name "新直播名称" \
+  --start-time 1796904000000 \
+  --splash-img "https://example.com/cover.png" \
+  --h5-low-latency-flv-enabled Y \
+  --link-mic-limit 3 \
+  --force -o json
+
+# 研讨会频道修改主持密码与参会人密码（不要用 --channel-passwd，那是普通频道密码）
+<CLI> channel update-setting \
+  --channel-id <研讨会频道ID> \
+  --seminar-host-password Host2026a \
+  --seminar-attendee-password Join2026b \
+  --force -o json
+
+# 切换观看布局模板（横屏/竖屏：ppt | portrait_ppt | alone | portrait_alone | topclass | portrait_topclass）
+<CLI> channel template-update --channel-id <频道ID> --template portrait_ppt --force -o json
+
 # 同时设置观看条件：按 API 的 authSettings 字段名写 JSON 数组，每个 rank 一项。
 # 外部授权（authType=external）可以带试看：extTrialWatchEnabled 开启时
 # extTrialWatchTime（分钟）和 extTrialRedirectUrl 必填，extTrialWatchEndTime 可选。
 # 试看字段只在 authType=external 的 rank 上生效，挂在其它类型上会被服务端忽略。
 <CLI> channel update -c <频道ID> --auth-settings-json '[{"rank":1,"enabled":"Y","authType":"external","externalKey":"<SecretKey>","externalUri":"https://example.com/auth","extTrialWatchEnabled":"Y","extTrialWatchTime":10,"extTrialRedirectUrl":"https://example.com/over"}]'
 ```
+
+> `channel update-setting` 映射 `POST /live/v4/channel/update`：
+> - `--start-time` / `--end-time` 为 **13 位毫秒时间戳**；清空结束时间用 `--reset-end-time Y`（不可与 `--end-time` 同传）。
+> - `--link-mic-limit` 取值 `0`（关闭连麦）到 `16`；支持随时切换并通过 `channel get` 读回核对。
+> - `--splash-img` 修改直播封面；本地图片先用 `<CLI> web image-upload --type splashImage --files <本地路径> --force -o json` 上传，若返回协议相对地址 `//...` 补上 `https:` 前缀即可。
+> - `--h5-low-latency-flv-enabled Y|N` 可写入手机 H5 低延迟开关，但 `channel get`/`channel basic-list` 不返回该字段（无法经 CLI 读回核验）；公开接口不支持主动延迟（`highLatencyEnabled`）及研讨会「参会者摄像头显示」（`seminarPushPhotoStreamEnabled`）。
+> - 研讨会场景请使用 `--seminar-host-password`（主持密码）和 `--seminar-attendee-password`（参会人密码），不要误用 `--channel-passwd`（普通频道密码）。`channel get` 会脱敏 `channelPasswd`，如需读回明文普通密码可用 `channel basic-list --channel-ids <ID>`；研讨会密码由公开查询接口不直接返回明文。
+> - 修改观看布局（横屏/竖屏）使用 `channel template-update --channel-id <ID> --template <模板> --force`（三分屏可用 `ppt`/`portrait_ppt`，纯视频可用 `alone`/`portrait_alone`）。
 
 ### 复制频道
 
