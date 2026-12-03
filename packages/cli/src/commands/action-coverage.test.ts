@@ -4,6 +4,7 @@ import { registerAiCommands } from './ai.commands';
 import { registerCardPushCommands } from './card-push.commands';
 import { registerChannelCommands } from './channel.commands';
 import { registerChannelCategoryCommands } from './channel-category.commands';
+import { registerChannelWatchQrCodeCommands } from './channel-watch-qr-code.commands';
 import { registerChatCommands } from './chat.commands';
 import { registerCheckinCommands } from './checkin.commands';
 import { registerCouponCommands } from './coupon.commands';
@@ -74,6 +75,7 @@ jest.mock('../utils/confirmation', () => ({
 jest.mock('../handlers/account-api.handler', () => ({ AccountApiHandler: jest.fn().mockImplementation(() => mockCreateAsyncProxy()) }));
 jest.mock('../handlers/channel.handler', () => ({ ChannelHandler: jest.fn().mockImplementation(() => mockCreateAsyncProxy()) }));
 jest.mock('../handlers/channel-category.handler', () => ({ ChannelCategoryHandler: jest.fn().mockImplementation(() => mockCreateAsyncProxy()) }));
+jest.mock('../handlers/channel-watch-qr-code.handler', () => ({ ChannelWatchQrCodeHandler: jest.fn().mockImplementation(() => mockCreateAsyncProxy()) }));
 jest.mock('../handlers/chat.handler', () => ({ ChatHandler: jest.fn().mockImplementation(() => mockCreateAsyncProxy()) }));
 jest.mock('../handlers/document.handler', () => ({ DocumentHandler: jest.fn().mockImplementation(() => mockCreateAsyncProxy()) }));
 jest.mock('../handlers/finance.handler', () => ({ FinanceHandler: jest.fn().mockImplementation(() => mockCreateAsyncProxy()) }));
@@ -331,6 +333,7 @@ function buildProgram(): Command {
   registerCardPushCommands(program);
   registerChannelCommands(program);
   registerChannelCategoryCommands(program);
+  registerChannelWatchQrCodeCommands(program);
   registerChatCommands(program);
   registerCheckinCommands(program);
   registerCouponCommands(program);

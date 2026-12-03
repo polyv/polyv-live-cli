@@ -371,6 +371,9 @@ export class PlatformHandler extends BaseHandler {
       if (options.addChannelIds && options.addChannelIds.length > 0) {
         await this.ensureChannelIdsExist(options.addChannelIds);
       }
+      if (options.delChannelIds && options.delChannelIds.length > 0) {
+        await this.ensureChannelsAreRelated(options.anchorId, options.delChannelIds);
+      }
       await this.confirmWrite(options.force, `Update anchor ${options.anchorId}?`);
       await this.platformService.updateAnchor(this.compact({
         anchorId: options.anchorId,
@@ -777,6 +780,43 @@ export class PlatformHandler extends BaseHandler {
           'not_found'
         );
       }
+    }
+  }
+
+  /**
+   * The server answers success for a channel the anchor is not related to, so read the relation list first.
+   * The wire format names the rows `contents`; `items` is what the SDK type calls them.
+   */
+  private async ensureChannelsAreRelated(anchorId: number, channelIds: number[]): Promise<void> {
+    const pageSize = 1000;
+    const related = new Set<number>();
+    for (let pageNumber = 1; ; pageNumber += 1) {
+      const page = await this.platformService.listAnchorRelations({ anchorId, pageNumber, pageSize }) as unknown as {
+        items?: Array<{ channelId: number | string }>;
+        contents?: Array<{ channelId: number | string }>;
+        totalPages?: number;
+      } | null;
+      const rows = page?.contents ?? page?.items;
+      for (const row of Array.isArray(rows) ? rows : []) {
+        related.add(Number(row.channelId));
+      }
+      const totalPages = page?.totalPages;
+      if (!Array.isArray(rows) || rows.length === 0) {
+        break;
+      }
+      if (typeof totalPages === 'number' ? pageNumber >= totalPages : rows.length < pageSize) {
+        break;
+      }
+    }
+
+    const unrelated = Array.from(new Set(channelIds)).filter((channelId) => !related.has(channelId));
+    if (unrelated.length > 0) {
+      throw new PolyVValidationError(
+        `频道未关联该主讲: ${unrelated.join(', ')}`,
+        'delChannelIds',
+        unrelated,
+        'not_found'
+      );
     }
   }
 

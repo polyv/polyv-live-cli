@@ -26,12 +26,12 @@ function createProgram(): Command {
 
 describe('channel category commands', () => {
   describe('command registration', () => {
-    it('registers the category group under channel with list, create and delete', () => {
+    it('registers the category group under channel with list, create, update-name, update-rank and delete', () => {
       const program = createProgram();
       const categoryCmd = program.commands.find(cmd => cmd.name() === 'channel')?.commands.find(cmd => cmd.name() === 'category');
 
       expect(categoryCmd).toBeDefined();
-      expect(categoryCmd?.commands.map(cmd => cmd.name())).toEqual(['list', 'create', 'delete']);
+      expect(categoryCmd?.commands.map(cmd => cmd.name())).toEqual(['list', 'create', 'update-name', 'update-rank', 'delete']);
     });
 
     it('makes --name the only required option of create', () => {
@@ -53,6 +53,28 @@ describe('channel category commands', () => {
       const required = options.filter(opt => opt.mandatory).map(opt => opt.long);
 
       expect(required).toEqual(['--category-id']);
+      expect(options.some(opt => opt.long === '--force')).toBe(true);
+    });
+
+    it('makes --category-id and --name the required options of update-name', () => {
+      const updateNameCmd = createProgram().commands.find(cmd => cmd.name() === 'channel')
+        ?.commands.find(cmd => cmd.name() === 'category')
+        ?.commands.find(cmd => cmd.name() === 'update-name');
+      const options = updateNameCmd?.options || [];
+      const required = options.filter(opt => opt.mandatory).map(opt => opt.long);
+
+      expect(required).toEqual(['--category-id', '--name']);
+      expect(options.some(opt => opt.long === '--force')).toBe(true);
+    });
+
+    it('makes --category-id and --after-category-id the required options of update-rank', () => {
+      const updateRankCmd = createProgram().commands.find(cmd => cmd.name() === 'channel')
+        ?.commands.find(cmd => cmd.name() === 'category')
+        ?.commands.find(cmd => cmd.name() === 'update-rank');
+      const options = updateRankCmd?.options || [];
+      const required = options.filter(opt => opt.mandatory).map(opt => opt.long);
+
+      expect(required).toEqual(['--category-id', '--after-category-id']);
       expect(options.some(opt => opt.long === '--force')).toBe(true);
     });
 
@@ -104,6 +126,30 @@ describe('channel category commands', () => {
       await createProgram().parseAsync(['node', 'test', 'channel', 'category', 'delete', '--category-id', '617855', '--force']);
 
       expect(handler.deleteCategory).toHaveBeenCalledWith({ categoryId: 617855, force: true, output: 'table' });
+    });
+
+    it('passes the category ID as a number, the name, force and output to updateCategoryName', async () => {
+      const handler = { updateCategoryName: jest.fn().mockResolvedValue(undefined) };
+      MockHandler.mockImplementation(() => handler);
+
+      await createProgram().parseAsync(['node', 'test', 'channel', 'category', 'update-name', '--category-id', '617855', '--name', '新课', '--force', '-o', 'json']);
+
+      expect(handler.updateCategoryName).toHaveBeenCalledWith({ categoryId: 617855, name: '新课', force: true, output: 'json' });
+    });
+
+    it('passes both category IDs as numbers to updateCategoryRank', async () => {
+      const handler = { updateCategoryRank: jest.fn().mockResolvedValue(undefined) };
+      MockHandler.mockImplementation(() => handler);
+
+      await createProgram().parseAsync(['node', 'test', 'channel', 'category', 'update-rank', '--category-id', '617855', '--after-category-id', '544021', '--force']);
+
+      expect(handler.updateCategoryRank).toHaveBeenCalledWith({ categoryId: 617855, afterCategoryId: 544021, force: true, output: 'table' });
+    });
+
+    it('exits with 1 when update-rank has no after-category-id', async () => {
+      await expect(
+        createProgram().parseAsync(['node', 'test', 'channel', 'category', 'update-rank', '--category-id', '617855', '--force'])
+      ).rejects.toThrow("required option '--after-category-id <id>' not specified");
     });
 
     it('exits with 1 when create has no name', async () => {

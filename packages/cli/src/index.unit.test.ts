@@ -21,6 +21,9 @@ jest.mock('./commands/platform-label.commands', () => ({
 jest.mock('./commands/channel-category.commands', () => ({
   registerChannelCategoryCommands: jest.fn()
 }));
+jest.mock('./commands/channel-watch-qr-code.commands', () => ({
+  registerChannelWatchQrCodeCommands: jest.fn()
+}));
 
 const mockReadFileSync = jest.fn();
 const mockLogError = jest.fn();

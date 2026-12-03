@@ -44,6 +44,22 @@ export function registerChannelCategoryCommands(program: Command): void {
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => withChannelCategoryHandler(program, handler => handler.createCategory(options)));
 
+  categoryCmd.command('update-name')
+    .description('Rename a live category')
+    .requiredOption('--category-id <id>', 'category ID', parsePositiveInteger)
+    .requiredOption('--name <name>', 'new category name (1 to 20 characters)')
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => withChannelCategoryHandler(program, handler => handler.updateCategoryName(options)));
+
+  categoryCmd.command('update-rank')
+    .description('Move a live category to after another category (更新分类排序；移到清单第一条之后即置顶)')
+    .requiredOption('--category-id <id>', 'category ID to move', parsePositiveInteger)
+    .requiredOption('--after-category-id <id>', 'category ID to move after', parsePositiveInteger)
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => withChannelCategoryHandler(program, handler => handler.updateCategoryRank(options)));
+
   categoryCmd.command('delete')
     .description('Delete a live category')
     .requiredOption('--category-id <id>', 'category ID', parsePositiveInteger)

@@ -19,3 +19,17 @@ export interface ChannelCategoryDeleteOptions {
   force?: boolean;
   output?: OutputFormat;
 }
+
+export interface ChannelCategoryUpdateNameOptions {
+  categoryId: number;
+  name: string;
+  force?: boolean;
+  output?: OutputFormat;
+}
+
+export interface ChannelCategoryUpdateRankOptions {
+  categoryId: number;
+  afterCategoryId: number;
+  force?: boolean;
+  output?: OutputFormat;
+}
