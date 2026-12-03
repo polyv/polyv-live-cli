@@ -679,7 +679,7 @@ Note:
     .description('Create anchor')
     .requiredOption('--nickname <nickname>', 'anchor nickname')
     .requiredOption('--sex <sex>', 'sex (M|W)', validateSex)
-    .requiredOption('--avatar <url>', 'avatar URL')
+    .option('--avatar <url>', 'avatar URL (default: the PolyV system avatar)')
     .option('--description <text>', 'description')
     .option('--add-channel-ids <ids>', 'channel IDs to associate, comma-separated', parseIdList)
     .option('-f, --force', 'skip confirmation prompt')

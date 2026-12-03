@@ -170,7 +170,8 @@ export interface PlatformAnchorGetOptions {
 export interface PlatformAnchorCreateOptions {
   nickname: string;
   sex: 'M' | 'W';
-  avatar: string;
+  /** Omitted: the PolyV system avatar is used, as the console form pre-fills it */
+  avatar?: string;
   description?: string;
   addChannelIds?: number[];
   force?: boolean;

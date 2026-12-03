@@ -18914,7 +18914,7 @@
             "type": "string",
             "flag": "--avatar",
             "origin": "option",
-            "description": "avatar URL"
+            "description": "avatar URL (default: the PolyV system avatar)"
           },
           "description": {
             "type": "string",
@@ -18959,7 +18959,6 @@
           }
         },
         "required": [
-          "avatar",
           "nickname",
           "sex"
         ],
@@ -35841,7 +35840,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T05:11:39.595Z",
+  "generatedAt": "2026-12-03T08:44:26.427Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

@@ -432,19 +432,25 @@
 |------|------|
 | `<CLI> platform anchor list` | 分页列出主讲，支持 `--nickname`、`--sex (M\|W)`、`--status (0\|1，0=禁用，1=启用)`、`--page`、`--page-size` |
 | `<CLI> platform anchor get --anchor-id <ID>` | 获取主讲详情 |
-| `<CLI> platform anchor create --nickname <昵称> --sex <M\|W> --avatar <URL>` | 创建主讲（可选 `--description`、`--add-channel-ids`、`--force`） |
+| `<CLI> platform anchor create --nickname <昵称> --sex <M\|W> [--avatar <URL>]` | 创建主讲，昵称最长 20 个字。`--avatar` 可省略，省略时用系统默认头像 `https://s1.videocc.net/default-img/avatar/teacher.png`（与后台新建表单的预填值相同）；可选 `--description`、`--add-channel-ids`、`--force` |
 | `<CLI> platform anchor update --anchor-id <ID>` | 更新主讲信息或关联频道，支持 `--nickname`、`--sex`、`--avatar`、`--description`、`--add-channel-ids <ID,ID>`、`--del-channel-ids <ID,ID>`、`--force` |
 | `<CLI> platform anchor update-status --anchor-id <ID> --status <0\|1>` | 启用（`1`）或禁用（`0`）主讲 |
 | `<CLI> platform anchor relation-list --anchor-id <ID>` | 查询主讲已关联的频道列表 |
 | `<CLI> platform anchor unrelation-list --anchor-id <ID>` | 查询主讲未关联的频道列表 |
 
 **注意：**
+- `platform anchor create` 只必须给 `--nickname` 和 `--sex`。`--sex` 只收 `M`（男）或 `W`（女），公开接口没有后台表单的「未知」选项；头像留空即可，不要为了通过校验随手编一个 URL。
+- 主讲没有删除命令（CLI 和后台都不能删），新建前先向用户确认确实需要。
 - `platform anchor update` 传入 `--add-channel-ids` 时，CLI 会先逐个校验频道 ID 是否存在，不存在时直接报错退出，避免服务端静默忽略非法频道号。
 - 写操作在非交互模式下请带上 `--force`（`-f`）。
 
 ### 示例
 
 ```bash
+# 只给昵称和性别新建主讲（头像用系统默认），再读回
+<CLI> platform anchor create --nickname 张老师 --sex M --force -o json
+<CLI> platform anchor get --anchor-id 9481 -o json
+
 # 查看主讲详情及已关联频道
 <CLI> platform anchor get --anchor-id 9481 -o json
 <CLI> platform anchor relation-list --anchor-id 9481 -o json
