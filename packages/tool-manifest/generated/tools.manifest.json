@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 773,
-    "leafTools": 604,
+    "treeNodes": 774,
+    "leafTools": 605,
     "maxDepth": 4,
     "toolsByVerbClass": {
       "read": 276,
       "write": 291,
-      "unknown": 37
+      "unknown": 38
     },
     "enumCoverage": {
-      "high": 418,
+      "high": 419,
       "medium": 168,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 558,
+    "sourceInjectedTools": 559,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -19629,6 +19629,60 @@
       }
     },
     {
+      "name": "mcp_polyv_platform_anchor_wechat_bind_qr_code",
+      "description": "Write the QR code image of the anchor WeChat binding link (主讲微信绑定二维码) as a local PNG file",
+      "commandPath": [
+        "platform",
+        "anchor",
+        "wechat-bind-qr-code"
+      ],
+      "verbClass": "unknown",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "anchorId": {
+            "type": "integer",
+            "flag": "--anchor-id",
+            "origin": "option",
+            "description": "anchor ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "outputFile": {
+            "type": "string",
+            "flag": "--output-file",
+            "origin": "option",
+            "description": "PNG file to write; missing directories are created and an existing file is replaced"
+          },
+          "rebind": {
+            "type": "boolean",
+            "flag": "--rebind",
+            "origin": "option",
+            "description": "write the link for rebinding WeChat (换绑) instead of the first binding"
+          }
+        },
+        "required": [
+          "anchorId",
+          "outputFile"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_platform_callback_get",
       "description": "Get callback settings (获取回调设置)",
       "commandPath": [
@@ -36124,7 +36178,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T21:12:30.527Z",
+  "generatedAt": "2026-12-03T21:20:07.540Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

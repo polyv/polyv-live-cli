@@ -11,6 +11,10 @@ import {
   PlatformSwitchUpdateOptions,
   DEFAULT_ANCHOR_AVATAR,
 } from './platform.handler';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { encodeQrCode, renderQrCodePng } from '../utils/qr-code';
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError } from '../utils/errors';
 import { PlatformServiceSdk } from '../services/platform-service';
@@ -22,6 +26,7 @@ const mockPlatformService: Record<string, jest.Mock> = {
   updateSwitchConfig: jest.fn(),
   createAnchor: jest.fn(),
   updateAnchor: jest.fn(),
+  getAnchor: jest.fn(),
   getChannel: jest.fn(),
   listAnchorRelations: jest.fn(),
 };
@@ -1291,6 +1296,102 @@ describe('PlatformHandler', () => {
       ).rejects.toThrow('sex must be M or W');
 
       expect(mockPlatformService.createAnchor).not.toHaveBeenCalled();
+    });
+  });
+
+  // ========================================
+  // Anchor WeChat Binding QR Code Tests
+  // ========================================
+  describe('createAnchorWechatBindQrCode', () => {
+    const ENCRYPTED_ANCHOR_ID = '5cedbec96c954f95bcf94e5ebd95d970';
+    const BIND_URL = `https://live.polyv.cn/others/anchor-wechat-bind/index.html?anchorId=${ENCRYPTED_ANCHOR_ID}`;
+    let dir: string;
+    let outputFile: string;
+    let consoleLog: jest.SpyInstance;
+
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), 'polyv-anchor-wechat-qr-'));
+      outputFile = join(dir, 'share', 'wechat-bind.png');
+      consoleLog = jest.spyOn(console, 'log').mockImplementation(() => {});
+      mockPlatformService.getAnchor.mockResolvedValue({
+        anchorId: 9472,
+        nickname: '测试主播',
+        encryptedAnchorId: ENCRYPTED_ANCHOR_ID,
+        wxBound: false,
+      });
+    });
+
+    afterEach(() => {
+      consoleLog.mockRestore();
+      rmSync(dir, { recursive: true, force: true });
+    });
+
+    const printed = () => JSON.parse(consoleLog.mock.calls[0][0] as string);
+
+    it('reads the anchor, writes the binding link as a QR code PNG and prints the link', async () => {
+      await platformHandler.createAnchorWechatBindQrCode({ anchorId: 9472, outputFile, output: 'json' });
+
+      expect(mockPlatformService.getAnchor).toHaveBeenCalledTimes(1);
+      expect(mockPlatformService.getAnchor).toHaveBeenCalledWith(9472);
+      expect(readFileSync(outputFile)).toEqual(renderQrCodePng(encodeQrCode(BIND_URL).modules));
+      expect(printed()).toEqual({
+        anchorId: 9472,
+        nickname: '测试主播',
+        wxBound: false,
+        mode: 'bind',
+        url: BIND_URL,
+        outputFile,
+      });
+    });
+
+    it('adds rebind=1 to the link for the rebinding page', async () => {
+      const rebindFile = join(dir, 'rebind.png');
+
+      await platformHandler.createAnchorWechatBindQrCode({ anchorId: 9472, outputFile: rebindFile, rebind: true, output: 'json' });
+
+      const rebindUrl = `${BIND_URL}&rebind=1`;
+      expect(readFileSync(rebindFile)).toEqual(renderQrCodePng(encodeQrCode(rebindUrl).modules));
+      expect(printed()).toMatchObject({ mode: 'rebind', url: rebindUrl, outputFile: rebindFile });
+    });
+
+    it('rejects an anchor without an encryptedAnchorId and writes nothing', async () => {
+      mockPlatformService.getAnchor.mockResolvedValue({ anchorId: 9472, nickname: '测试主播', encryptedAnchorId: null });
+
+      await expect(
+        platformHandler.createAnchorWechatBindQrCode({ anchorId: 9472, outputFile, output: 'json' })
+      ).rejects.toThrow('主讲没有 encryptedAnchorId');
+
+      expect(existsSync(outputFile)).toBe(false);
+    });
+
+    it('rejects an unknown anchor, which the detail call answers with null, and writes nothing', async () => {
+      mockPlatformService.getAnchor.mockResolvedValueOnce(null);
+
+      await expect(
+        platformHandler.createAnchorWechatBindQrCode({ anchorId: 999999999, outputFile, output: 'json' })
+      ).rejects.toThrow('找不到主讲: 999999999');
+
+      expect(existsSync(outputFile)).toBe(false);
+    });
+
+    it('rejects an invalid anchor id and an empty outputFile before reading the anchor', async () => {
+      await expect(
+        platformHandler.createAnchorWechatBindQrCode({ anchorId: 0, outputFile, output: 'json' })
+      ).rejects.toThrow('anchorId must be a positive number');
+      await expect(
+        platformHandler.createAnchorWechatBindQrCode({ anchorId: 9472, outputFile: '  ', output: 'json' })
+      ).rejects.toThrow('outputFile is required');
+
+      expect(mockPlatformService.getAnchor).not.toHaveBeenCalled();
+      expect(existsSync(outputFile)).toBe(false);
+    });
+
+    it('writes the same bytes for the same link', async () => {
+      await platformHandler.createAnchorWechatBindQrCode({ anchorId: 9472, outputFile, output: 'json' });
+      const first = readFileSync(outputFile);
+      await platformHandler.createAnchorWechatBindQrCode({ anchorId: 9472, outputFile, output: 'json' });
+
+      expect(readFileSync(outputFile)).toEqual(first);
     });
   });
 });

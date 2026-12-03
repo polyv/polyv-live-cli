@@ -4,10 +4,13 @@
  * @since 13.1.0
  */
 
+import { mkdirSync, writeFileSync } from 'fs';
+import { dirname, resolve } from 'path';
 import { BaseHandler, OutputFormat } from './base.handler';
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError } from '../utils/errors';
 import { confirmDeletion } from '../utils/confirmation';
+import { encodeQrCode, renderQrCodePng } from '../utils/qr-code';
 import {
   PlatformServiceSdk,
   GlobalChannelSettingsResponse,
@@ -26,6 +29,7 @@ import {
   PlatformSettingUpdateOptions,
   PlatformAnchorCreateOptions,
   PlatformAnchorGetOptions,
+  PlatformAnchorWechatBindQrCodeOptions,
   PlatformAnchorRelationOptions,
   PlatformAnchorUpdateOptions,
   PlatformAnchorUpdateStatusOptions,
@@ -46,6 +50,7 @@ export type {
   PlatformSettingUpdateOptions,
   PlatformAnchorCreateOptions,
   PlatformAnchorGetOptions,
+  PlatformAnchorWechatBindQrCodeOptions,
   PlatformAnchorRelationOptions,
   PlatformAnchorUpdateOptions,
   PlatformAnchorUpdateStatusOptions,
@@ -61,6 +66,23 @@ export type {
  * input it asks for. The create API still requires an avatar, hence this default.
  */
 export const DEFAULT_ANCHOR_AVATAR = 'https://s1.videocc.net/default-img/avatar/teacher.png';
+
+/**
+ * The page the console sends an anchor to for binding WeChat. The console assembles
+ * its address from the anchor's encrypted ID, and `rebind=1` turns it into the
+ * rebinding page; no API returns the link.
+ */
+export const ANCHOR_WECHAT_BIND_URL = 'https://live.polyv.cn/others/anchor-wechat-bind/index.html';
+
+/**
+ * The fields of an anchor detail the WeChat binding link is built from. The detail
+ * response carries them, although the SDK's AnchorDetail type lists neither.
+ */
+interface AnchorWechatBinding {
+  nickname?: string;
+  encryptedAnchorId?: string | null;
+  wxBound?: boolean | null;
+}
 
 /**
  * Handler for platform-related CLI commands
@@ -338,6 +360,43 @@ export class PlatformHandler extends BaseHandler {
       const result = await this.platformService.getAnchor(options.anchorId);
       this.displayData(result, options.output || 'table');
     }, 'platform.getAnchor');
+  }
+
+  /** Writes the QR code of the anchor's WeChat binding link as a PNG file; the link is assembled here and no image is fetched */
+  async createAnchorWechatBindQrCode(options: PlatformAnchorWechatBindQrCodeOptions): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.validatePositiveNumber(options.anchorId, 'anchorId');
+      if (!options.outputFile || options.outputFile.trim() === '') {
+        throw this.validationError('outputFile is required', 'outputFile', options.outputFile);
+      }
+
+      // The detail call answers null for an unknown anchor instead of raising an error
+      const anchor = (await this.platformService.getAnchor(options.anchorId)) as AnchorWechatBinding | null | undefined;
+      if (!anchor) {
+        throw this.validationError(`找不到主讲: ${options.anchorId}`, 'anchorId', options.anchorId);
+      }
+      const encryptedAnchorId = typeof anchor.encryptedAnchorId === 'string' ? anchor.encryptedAnchorId : '';
+      if (encryptedAnchorId === '') {
+        throw this.validationError(
+          `主讲没有 encryptedAnchorId，无法生成微信绑定链接: ${options.anchorId}`,
+          'anchorId',
+          options.anchorId
+        );
+      }
+
+      const url = `${ANCHOR_WECHAT_BIND_URL}?anchorId=${encryptedAnchorId}${options.rebind ? '&rebind=1' : ''}`;
+      const outputFile = resolve(options.outputFile);
+      mkdirSync(dirname(outputFile), { recursive: true });
+      writeFileSync(outputFile, renderQrCodePng(encodeQrCode(url).modules));
+      this.displayData({
+        anchorId: options.anchorId,
+        nickname: anchor?.nickname,
+        wxBound: anchor?.wxBound,
+        mode: options.rebind ? 'rebind' : 'bind',
+        url,
+        outputFile,
+      }, options.output || 'table');
+    }, 'platform.createAnchorWechatBindQrCode');
   }
 
   async createAnchor(options: PlatformAnchorCreateOptions): Promise<void> {

@@ -177,6 +177,18 @@ describe('Platform Commands', () => {
       expect(option('--avatar')?.mandatory).toBe(false);
     });
 
+    it('should register platform anchor wechat-bind-qr-code with anchor-id and output-file required', () => {
+      const anchorCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor');
+      const qrCmd = anchorCmd?.commands.find(cmd => cmd.name() === 'wechat-bind-qr-code');
+      const option = (long: string) => qrCmd?.options.find(opt => opt.long === long);
+
+      expect(qrCmd).toBeDefined();
+      expect(option('--anchor-id')?.mandatory).toBe(true);
+      expect(option('--output-file')?.mandatory).toBe(true);
+      expect(option('--rebind')).toBeDefined();
+      expect(option('--rebind')?.mandatory).toBe(false);
+    });
+
     it('should add force option to existing platform write commands', () => {
       const platformCmd = program.commands.find(cmd => cmd.name() === 'platform');
       const switchUpdate = platformCmd?.commands.find(cmd => cmd.name() === 'switch')?.commands.find(cmd => cmd.name() === 'update');

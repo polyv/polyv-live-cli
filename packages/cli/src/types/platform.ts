@@ -167,6 +167,14 @@ export interface PlatformAnchorGetOptions {
   output?: OutputFormat;
 }
 
+export interface PlatformAnchorWechatBindQrCodeOptions {
+  anchorId: number;
+  outputFile: string;
+  /** The link for rebinding WeChat, which the console offers in place of the first binding */
+  rebind?: boolean;
+  output?: OutputFormat;
+}
+
 export interface PlatformAnchorCreateOptions {
   nickname: string;
   sex: 'M' | 'W';

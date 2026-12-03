@@ -437,12 +437,14 @@
 | `<CLI> platform anchor update-status --anchor-id <ID> --status <0\|1>` | 启用（`1`）或禁用（`0`）主讲 |
 | `<CLI> platform anchor relation-list --anchor-id <ID>` | 查询主讲已关联的频道列表 |
 | `<CLI> platform anchor unrelation-list --anchor-id <ID>` | 查询主讲未关联的频道列表 |
+| `<CLI> platform anchor wechat-bind-qr-code --anchor-id <ID> --output-file <图片路径> [--rebind]` | 取主讲微信绑定邀请链接，并把它的二维码存成本地 PNG；`--rebind` 取换绑链接 |
 
 **注意：**
 - `platform anchor create` 只必须给 `--nickname` 和 `--sex`。`--sex` 只收 `M`（男）或 `W`（女），公开接口没有后台表单的「未知」选项；头像留空即可，不要为了通过校验随手编一个 URL。
 - 主讲没有删除命令（CLI 和后台都不能删），新建前先向用户确认确实需要。
 - `platform anchor update` 传入 `--add-channel-ids` 时，CLI 会先逐个校验频道 ID 是否存在，不存在时直接报错退出，避免服务端静默忽略非法频道号。
 - `platform anchor update` 传入 `--del-channel-ids` 时，CLI 会先读这位主讲的关联列表，其中有没关联过的频道就报错 `频道未关联该主讲: <频道号>` 并退出，什么都不会改。服务端对未关联的频道也返回成功，所以这一步校验由 CLI 完成；对已经取消过关联的频道再取消一次，同样报这个错。
+- 主讲是否已绑定微信看 `platform anchor get` 返回的 `wxBound`。微信绑定和换绑的邀请链接没有接口可取，后台是按主讲详情里的 `encryptedAnchorId` 拼出 `https://live.polyv.cn/others/anchor-wechat-bind/index.html?anchorId=<encryptedAnchorId>`，换绑再加 `&rebind=1`。`platform anchor wechat-bind-qr-code` 先读一次主讲详情，再在本地生成图片，不访问任何图片服务。JSON 输出包含 `anchorId`、`nickname`、`wxBound`、`mode`（`bind` 或 `rebind`）、`url`、`outputFile`（绝对路径）。目标目录不存在时会一并创建，已有的同名文件会被替换。主讲不存在时退出码 1（`找不到主讲: <主讲ID>`；接口对不存在的主讲返回空而不是报错，这一步判断由 CLI 完成），不写文件。CLI 没有解除主讲微信绑定的命令：后台用的是登录态接口，公开接口清单里没有等价接口。
 - 写操作在非交互模式下请带上 `--force`（`-f`）。
 
 ### 示例
@@ -459,6 +461,9 @@
 # 为主讲关联频道 / 取消关联频道
 <CLI> platform anchor update --anchor-id 9481 --add-channel-ids 8947503 --force -o json
 <CLI> platform anchor update --anchor-id 9481 --del-channel-ids 8947503 --force -o json
+
+# 取主讲微信绑定邀请链接并把二维码存成本地 PNG；换绑链接加 --rebind
+<CLI> platform anchor wechat-bind-qr-code --anchor-id 9481 --output-file ./anchor-wechat-bind.png -o json
 ```
 
 ---
