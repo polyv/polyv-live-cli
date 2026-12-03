@@ -14,6 +14,9 @@ jest.mock('./commands/stream.commands', () => ({
 jest.mock('./commands/platform-label.commands', () => ({
   registerPlatformLabelCommands: jest.fn()
 }));
+jest.mock('./commands/channel-category.commands', () => ({
+  registerChannelCategoryCommands: jest.fn()
+}));
 jest.mock('./config/manager', () => ({
   configManager: {
     load: jest.fn()

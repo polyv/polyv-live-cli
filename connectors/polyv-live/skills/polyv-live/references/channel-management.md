@@ -133,7 +133,7 @@
 # 更新密码
 <CLI> channel update -c <频道ID> -p "newpass123"
 
-# 修改频道所属分类（分类 ID 可通过 <CLI> account api category list 查询；修改多个频道时逐个调用）
+# 修改频道所属分类（分类 ID 用 <CLI> channel category list 查询；修改多个频道时逐个调用）
 <CLI> channel update -c <频道ID> --category-id <分类ID>
 
 # 更新多个字段
@@ -251,6 +251,23 @@
 
 > `platform label` 管理的是平台标签，不能贴到频道上。`channel label add` / `viewer label channel-ref add` 写入前会校验 `--label-ids` 是否存在于 `viewer label list`，不存在的标签 ID 会报错退出；贴完后可通过 `<CLI> channel get -c <频道ID> -o json` 查看 `labelData` 字段确认频道当前标签。
 
+### 直播分类（频道分类）
+
+分类是账号级的，用来给频道分组。`material category` 是素材库的分类，和这里无关。清单每条包含 `categoryId`、`categoryName`、`rank`（排序，数字越小越靠前），没有单独的详情命令。分类名最多 20 个字符，超长会在发请求前被拒绝并说明上限。
+
+```bash
+# 列出全部分类，默认表格；-o json 返回 {"categories": [...]}
+<CLI> channel category list -o json
+
+# 新建分类，只必须给名称
+<CLI> channel category create --name "周末专场" --force -o json
+
+# 删除分类
+<CLI> channel category delete --category-id <分类ID> --force -o json
+```
+
+> 新建返回服务端给的 `categoryId`、`categoryName`、`rank`。删除成功返回 `{"success": true, "categoryId": ...}`；对同一个 ID 再删一次报 `illegal category id: categoryId`（退出码 1），可以用来区分「已经不存在」。分类 ID 用在 `channel update --category-id`、`channel list --category-id`、`channel copy --category-id`。不要删除「默认分类」。
+
 ### 预约与提醒开关
 
 ```bash
@@ -330,11 +347,18 @@
 # 创建时限定：频道建好后立刻设置上限并开启限制
 <CLI> channel create -n "限定直播" --max-viewers 500
 
-# 更新人数限制（同时开启限制）
+# 更新人数限制（同时开启限制），只收 1 到 100,000
 <CLI> channel update -c <频道ID> --max-viewers 1000
+
+# 取消人数限制（0 表示不限制），也可以直接用它改上限
+<CLI> channel max-viewer-set --channel-id <频道ID> --user-id <用户ID> --max-viewer 0 --force
 ```
 
-`--max-viewers 0` 表示不限制。上限不超过 100,000。
+- 上限是 0 到 100,000 的整数，和后台表单一样。超过 100,000、负数、非数字都在发请求之前被拒绝，退出码 1，频道的上限不变。
+- 0 的含义按命令区分：`channel create --max-viewers 0` 和 `channel max-viewer-set --max-viewer 0` 表示不限制；`channel update --max-viewers` 只负责设上限，传 0 报 `Max viewers must be a positive number`，取消限制用 `channel max-viewer-set`。
+- `channel max-viewer-set` 的 `--user-id` 必填，是频道所属的保利威用户 ID，取 `<CLI> channel get --channel-id <频道ID> --output json` 返回里 `userCategory.userId` 的值。
+- `channel update` 不弹确认，也没有 `--force` 选项，带上会报 `unknown option '--force'`；`channel max-viewer-set` 是写入命令，非交互环境要带 `--force`。
+- `channel update` 带上 `--output json` 输出的仍是一段文字摘要，不是 JSON。改完用 `channel get` 读回 `maxViewerRestrict`（`Y` 为已开启限制）和 `maxViewer`。
 
 ### 录制
 

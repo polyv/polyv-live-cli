@@ -450,7 +450,7 @@ Note:
     .option('-d, --description <description>', 'channel description (max 500 characters)')
     .option('--publisher <publisher>', 'publisher/host name')
     .option('-p, --password <password>', 'channel password (6-16 alphanumeric characters)')
-    .option('--max-viewers <number>', 'maximum number of viewers', parseInteger)
+    .option('--max-viewers <number>', 'maximum number of viewers (1 to 100,000; to lift the limit use channel max-viewer-set --max-viewer 0)', parseInteger)
     .option('--start-time <timestamp>', 'live start time (timestamp)', parseInteger)
     .option('--end-time <timestamp>', 'live end time (timestamp)', parseInteger)
     .option('--reset-end-time <Y|N>', 'clear the end time (Y) or keep it (N); leave --end-time out with Y', validateYnFlag)
@@ -521,7 +521,7 @@ Update Parameters (at least one required):
   --description   Channel description (max 500 characters)
   --publisher     Publisher/host name
   --password      Channel password (6-16 alphanumeric characters)
-  --max-viewers   Maximum number of viewers (positive integer)
+  --max-viewers   Maximum number of viewers, 1 to 100,000; 0 is refused here, lift the limit with channel max-viewer-set --max-viewer 0
   --start-time    Live start time (13-digit timestamp)
   --end-time      Live end time (13-digit timestamp)
   --reset-end-time  Clear the end time (Y) instead of setting one
@@ -1573,7 +1573,7 @@ Note:
     .description('Set max viewer count')
     .requiredOption('--channel-id <id>', 'channel ID')
     .requiredOption('--user-id <id>', 'user ID')
-    .requiredOption('--max-viewer <count>', 'max viewer count', parseInteger)
+    .requiredOption('--max-viewer <count>', 'max viewer count (0 for no limit, max 100,000)', parseInteger)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.setMaxViewer(options)));

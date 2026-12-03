@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 766,
-    "leafTools": 598,
+    "treeNodes": 770,
+    "leafTools": 601,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 275,
-      "write": 287,
+      "read": 276,
+      "write": 289,
       "unknown": 36
     },
     "enumCoverage": {
       "high": 418,
-      "medium": 162,
+      "medium": 165,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 552,
+    "sourceInjectedTools": 555,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -3171,6 +3171,133 @@
       }
     },
     {
+      "name": "mcp_polyv_channel_category_create",
+      "description": "Create a live category",
+      "commandPath": [
+        "channel",
+        "category",
+        "create"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "name": {
+            "type": "string",
+            "flag": "--name",
+            "origin": "option",
+            "description": "category name (1 to 20 characters)"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_category_delete",
+      "description": "Delete a live category",
+      "commandPath": [
+        "channel",
+        "category",
+        "delete"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "integer",
+            "flag": "--category-id",
+            "origin": "option",
+            "description": "category ID"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          }
+        },
+        "required": [
+          "categoryId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_category_list",
+      "description": "List live categories",
+      "commandPath": [
+        "channel",
+        "category",
+        "list"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "medium",
+            "default": "table"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_channel_ccb_focus_reset",
       "description": "Reset CCB focus channels",
       "commandPath": [
@@ -4623,7 +4750,7 @@
             "type": "integer",
             "flag": "--max-viewer",
             "origin": "option",
-            "description": "max viewer count"
+            "description": "max viewer count (0 for no limit, max 100,000)"
           },
           "output": {
             "type": "string",
@@ -6930,7 +7057,7 @@
             "type": "integer",
             "flag": "--max-viewers",
             "origin": "option",
-            "description": "maximum number of viewers"
+            "description": "maximum number of viewers (1 to 100,000; to lift the limit use channel max-viewer-set --max-viewer 0)"
           },
           "name": {
             "type": "string",
@@ -18914,7 +19041,7 @@
             "type": "string",
             "flag": "--avatar",
             "origin": "option",
-            "description": "avatar URL"
+            "description": "avatar URL (default: the PolyV system avatar)"
           },
           "description": {
             "type": "string",
@@ -18959,7 +19086,6 @@
           }
         },
         "required": [
-          "avatar",
           "nickname",
           "sex"
         ],
@@ -35841,7 +35967,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T05:11:39.595Z",
+  "generatedAt": "2026-12-03T09:15:11.654Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

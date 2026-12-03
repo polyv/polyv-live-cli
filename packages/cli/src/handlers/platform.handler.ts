@@ -57,6 +57,12 @@ export type {
 };
 
 /**
+ * The avatar the console's anchor form pre-fills, so that a nickname is the only
+ * input it asks for. The create API still requires an avatar, hence this default.
+ */
+export const DEFAULT_ANCHOR_AVATAR = 'https://s1.videocc.net/default-img/avatar/teacher.png';
+
+/**
  * Handler for platform-related CLI commands
  */
 export class PlatformHandler extends BaseHandler {
@@ -341,7 +347,7 @@ export class PlatformHandler extends BaseHandler {
       const result = await this.platformService.createAnchor(this.compact({
         nickname: options.nickname,
         sex: options.sex,
-        avatar: options.avatar,
+        avatar: options.avatar ?? DEFAULT_ANCHOR_AVATAR,
         description: options.description,
         addChannelIds: options.addChannelIds,
       }) as any);
@@ -776,7 +782,9 @@ export class PlatformHandler extends BaseHandler {
 
   private validateAnchorCreateOptions(options: PlatformAnchorCreateOptions): void {
     this.validateRequiredString(options.nickname, 'nickname');
-    this.validateRequiredString(options.avatar, 'avatar');
+    if (options.avatar !== undefined) {
+      this.validateRequiredString(options.avatar, 'avatar');
+    }
     if (options.sex !== 'M' && options.sex !== 'W') {
       throw this.validationError('sex must be M or W', 'sex', options.sex);
     }

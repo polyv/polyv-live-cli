@@ -4,7 +4,13 @@
  * @since 13.1.0
  */
 
-import { PlatformHandler, PlatformGetOptions, PlatformSwitchGetOptions, PlatformSwitchUpdateOptions } from './platform.handler';
+import {
+  PlatformHandler,
+  PlatformGetOptions,
+  PlatformSwitchGetOptions,
+  PlatformSwitchUpdateOptions,
+  DEFAULT_ANCHOR_AVATAR,
+} from './platform.handler';
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError } from '../utils/errors';
 import { PlatformServiceSdk } from '../services/platform-service';
@@ -14,6 +20,7 @@ const mockPlatformService: Record<string, jest.Mock> = {
   getUserInfo: jest.fn(),
   getSwitchConfig: jest.fn(),
   updateSwitchConfig: jest.fn(),
+  createAnchor: jest.fn(),
   updateAnchor: jest.fn(),
   getChannel: jest.fn(),
 };
@@ -1032,6 +1039,92 @@ describe('PlatformHandler', () => {
         anchorId: 9481,
         nickname: 'New Nickname',
       });
+    });
+  });
+
+  // ========================================
+  // Anchor Create Tests
+  // ========================================
+  describe('createAnchor', () => {
+    it('should send the system avatar when --avatar is omitted', async () => {
+      mockPlatformService.createAnchor.mockResolvedValueOnce(9484);
+
+      await platformHandler.createAnchor({
+        nickname: '主播1',
+        sex: 'M',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledTimes(1);
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
+        nickname: '主播1',
+        sex: 'M',
+        avatar: DEFAULT_ANCHOR_AVATAR,
+      });
+      expect(DEFAULT_ANCHOR_AVATAR).toBe('https://s1.videocc.net/default-img/avatar/teacher.png');
+    });
+
+    it('should keep an explicit avatar and pass the optional fields', async () => {
+      mockPlatformService.createAnchor.mockResolvedValueOnce(9485);
+
+      await platformHandler.createAnchor({
+        nickname: '主播1',
+        sex: 'W',
+        avatar: 'https://example.com/avatar.png',
+        description: '简介',
+        addChannelIds: [8947503],
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
+        nickname: '主播1',
+        sex: 'W',
+        avatar: 'https://example.com/avatar.png',
+        description: '简介',
+        addChannelIds: [8947503],
+      });
+    });
+
+    it('should reject an empty avatar before calling the service', async () => {
+      await expect(
+        platformHandler.createAnchor({
+          nickname: '主播1',
+          sex: 'M',
+          avatar: '  ',
+          force: true,
+          output: 'json',
+        })
+      ).rejects.toThrow('avatar is required');
+
+      expect(mockPlatformService.createAnchor).not.toHaveBeenCalled();
+    });
+
+    it('should reject an empty nickname before calling the service', async () => {
+      await expect(
+        platformHandler.createAnchor({
+          nickname: '',
+          sex: 'M',
+          force: true,
+          output: 'json',
+        })
+      ).rejects.toThrow('nickname is required');
+
+      expect(mockPlatformService.createAnchor).not.toHaveBeenCalled();
+    });
+
+    it('should reject a sex outside M and W before calling the service', async () => {
+      await expect(
+        platformHandler.createAnchor({
+          nickname: '主播1',
+          sex: 'U' as 'M',
+          force: true,
+          output: 'json',
+        })
+      ).rejects.toThrow('sex must be M or W');
+
+      expect(mockPlatformService.createAnchor).not.toHaveBeenCalled();
     });
   });
 });

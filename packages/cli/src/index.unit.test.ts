@@ -18,6 +18,9 @@ jest.mock('./commands/statistics.commands.export', () => ({
 jest.mock('./commands/platform-label.commands', () => ({
   registerPlatformLabelCommands: jest.fn()
 }));
+jest.mock('./commands/channel-category.commands', () => ({
+  registerChannelCategoryCommands: jest.fn()
+}));
 
 const mockReadFileSync = jest.fn();
 const mockLogError = jest.fn();
