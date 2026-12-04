@@ -1476,6 +1476,8 @@ Note:
   channelCmd.command('start-url')
     .description('Get the start links of the desktop client and the mobile app (客户端开播链接、手机开播链接); the web start link with a login token is channel token login-url')
     .requiredOption('--channel-id <id>', 'channel ID')
+    .option('--account-id <account>', 'role account ID (助教、嘉宾账号): build the mobile app link for this account, as the console guest login dialog does, reading its password unless --password is given', parseRoleAccountText('--account-id'))
+    .option('--password <password>', 'password of --account-id for the mobile app link (only together with --account-id)', parseRoleAccountText('--password'))
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.getStartUrl(options)));
 

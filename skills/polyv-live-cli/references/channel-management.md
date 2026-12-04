@@ -431,11 +431,16 @@
 网页开播的免密链接带登录 token，由接口给出，用 `channel token login-url`。客户端开播链接和手机开播链接不带 token，后台是按固定模板拼出来的，不调接口：`channel start-url` 读一次频道，再用同样的模板在本地拼出这两条链接。
 
 ```bash
-# 取客户端开播链接和手机开播链接，-o json 返回 channelId、clientStartUrl、mobileAppStartUrl
+# 取频道自己的客户端开播链接和手机开播链接，-o json 返回 channelId、clientStartUrl、mobileAppStartUrl
 <CLI> channel start-url --channel-id <频道ID> -o json
+
+# 取助教、嘉宾账号的手机开播链接（后台嘉宾「登录」弹窗里那一条），-o json 多返回一个 accountId
+<CLI> channel start-url --channel-id <频道ID> --account-id <角色账号> -o json
 ```
 
 > `clientStartUrl` 是 `https://console.polyv.net/live/start-client.html?channelId=<频道ID>`，就是后台「开播方式」里「客户端开播」这一项打开的链接。它本身不带登录 token，也不存在带 token 的形式：后台给客户端的就是这一条，从已登录的后台页面里打开。用户要「客户端开播的免登录链接或令牌」时，给这条链接并说明这一点，不要再去 `channel token` 里找；带登录 token 的只有网页开播链接。`mobileAppStartUrl` 是 `https://m.polyv.net/download/live?appScheme=<编码后的 plvapp://live.polyv.net/streamer?param=…>`，`param` 是一段 Base64 的 JSON，内容是频道号、昵称「主讲」和频道密码；密码就是 `channel basic-list` 返回的 `channelPasswd`（频道没设密码时是服务端默认给的随机密码），所以这条链接不要外传。命令只读不写，重复执行结果一致。频道不存在时退出码 1（服务端报 `存在非法频道ID: <频道ID>`），什么也不返回。
+
+> 不带 `--account-id` 时两条链接都是频道自己的，手机开播链接里放的是频道号和频道密码，给嘉宾或助教账号用是不对的。后台嘉宾列表行末「登录」打开的「嘉宾登录设置」弹窗里，手机开播链接用的是嘉宾账号和嘉宾密码，这时要加 `--account-id <角色账号>`（账号 ID 用 `channel role list` 或 `channel role get` 读）：`mobileAppStartUrl` 的 `param` 变成角色账号和这个账号的密码，命令自己用读角色账号的接口取密码（`channel role get` / `list` 返回的 `passwd` 是明文），`nick` 仍是「主讲」；`clientStartUrl` 还是频道的，返回里多一个 `accountId`。命令不检查角色，助教账号同样能拼。已经知道账号密码时可以再加 `--password <密码>`，命令就不读账号；`--password` 只和 `--account-id` 一起用，单独给会在读任何数据之前报错退出。角色账号不存在时退出码 1，报 `角色账号不存在: <账号ID> (Failed to getAccount: account does not exist)`；账号属于别的频道时同样退出码 1，报 `角色账号不属于这个频道: <账号ID> (属于频道 <它所属的频道ID>)`（读账号的接口本身不校验频道，这一道是 CLI 加的）。同一名嘉宾的嘉宾后台免密登录链接（网页开播，带 loginToken）是另一条命令：`channel token login-url --channel-id <频道ID> --account-id <角色账号>`。
 
 ### 预约与提醒开关
 

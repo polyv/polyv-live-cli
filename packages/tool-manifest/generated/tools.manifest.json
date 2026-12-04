@@ -6428,6 +6428,12 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "accountId": {
+            "type": "string",
+            "flag": "--account-id",
+            "origin": "option",
+            "description": "role account ID (助教、嘉宾账号): build the mobile app link for this account, as the console guest login dialog does, reading its password unless --password is given"
+          },
           "channelId": {
             "type": "string",
             "flag": "--channel-id",
@@ -6445,6 +6451,12 @@
             ],
             "enumConfidence": "high",
             "default": "table"
+          },
+          "password": {
+            "type": "string",
+            "flag": "--password",
+            "origin": "option",
+            "description": "password of --account-id for the mobile app link (only together with --account-id)"
           }
         },
         "required": [
@@ -36230,7 +36242,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-04T12:26:46.396Z",
+  "generatedAt": "2026-12-04T21:13:34.335Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

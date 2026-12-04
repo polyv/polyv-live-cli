@@ -100,7 +100,8 @@ describe('ChannelHandler', () => {
       getBookingStats: jest.fn(),
       listRecordFiles: jest.fn(),
       listRecordFileOutlines: jest.fn(),
-      listAllChannelBasic: jest.fn()
+      listAllChannelBasic: jest.fn(),
+      getAccount: jest.fn()
     } as any;
 
     // Mock the ChannelService constructor
@@ -2053,6 +2054,70 @@ describe('ChannelHandler', () => {
     it('should reject a call without a channel ID before reading anything', async () => {
       await expect(channelHandler.getStartUrl({ output: 'json' })).rejects.toThrow();
 
+      expect(mockChannelService.listAllChannelBasic).not.toHaveBeenCalled();
+    });
+
+    // Pinned: Base64 of {"channel":"0028961051","nick":"主讲","pwd":"Guest123"}, the role account and the
+    // password the role account API returns, in the form the console's guest login dialog builds the link
+    const GUEST_MOBILE_APP_START_URL =
+      'https://m.polyv.net/download/live?appScheme=plvapp%3A%2F%2Flive.polyv.net%2Fstreamer%3Fparam%3DeyJjaGFubmVsIjoiMDAyODk2MTA1MSIsIm5pY2siOiLkuLvorrIiLCJwd2QiOiJHdWVzdDEyMyJ9';
+
+    it('should build the mobile app link from the role account and the password the role account API returns', async () => {
+      mockChannelService.getAccount.mockResolvedValue({ account: '0028961051', channelId: 8961051, role: 'Guest', passwd: 'Guest123' });
+
+      await channelHandler.getStartUrl({ channelId: '8961051', accountId: '0028961051', output: 'json' });
+
+      expect(mockChannelService.getAccount).toHaveBeenCalledWith('8961051', '0028961051');
+      expect(mockChannelService.listAllChannelBasic).not.toHaveBeenCalled();
+      expect(printedJson()).toEqual({
+        channelId: '8961051',
+        accountId: '0028961051',
+        clientStartUrl: 'https://console.polyv.net/live/start-client.html?channelId=8961051',
+        mobileAppStartUrl: GUEST_MOBILE_APP_START_URL,
+      });
+    });
+
+    it('should build the link of a role account from a given password without reading anything', async () => {
+      await channelHandler.getStartUrl({ channelId: '8961051', accountId: '0028961051', password: 'Given123', output: 'json' });
+
+      expect(mockChannelService.getAccount).not.toHaveBeenCalled();
+      expect(mockChannelService.listAllChannelBasic).not.toHaveBeenCalled();
+      expect(printedJson()).toEqual({
+        channelId: '8961051',
+        accountId: '0028961051',
+        clientStartUrl: 'https://console.polyv.net/live/start-client.html?channelId=8961051',
+        mobileAppStartUrl:
+          'https://m.polyv.net/download/live?appScheme=plvapp%3A%2F%2Flive.polyv.net%2Fstreamer%3Fparam%3DeyJjaGFubmVsIjoiMDAyODk2MTA1MSIsIm5pY2siOiLkuLvorrIiLCJwd2QiOiJHaXZlbjEyMyJ9',
+      });
+    });
+
+    it('should reject an unknown role account and print nothing', async () => {
+      mockChannelService.getAccount.mockRejectedValue(new Error('Failed to getAccount: account does not exist'));
+
+      await expect(channelHandler.getStartUrl({ channelId: '8961051', accountId: '0028961051', output: 'json' })).rejects.toThrow(
+        '角色账号不存在: 0028961051'
+      );
+
+      expect(mockChannelService.listAllChannelBasic).not.toHaveBeenCalled();
+      expect(consoleSpy.log).not.toHaveBeenCalled();
+    });
+
+    it('should refuse a role account that belongs to another channel, which the account API still answers', async () => {
+      mockChannelService.getAccount.mockResolvedValue({ account: '0028971600', channelId: 8971600, passwd: 'Other123' });
+
+      await expect(channelHandler.getStartUrl({ channelId: '8961051', accountId: '0028971600', output: 'json' })).rejects.toThrow(
+        '角色账号不属于这个频道: 0028971600 (属于频道 8971600)'
+      );
+
+      expect(consoleSpy.log).not.toHaveBeenCalled();
+    });
+
+    it('should reject a password given without a role account before reading anything', async () => {
+      await expect(channelHandler.getStartUrl({ channelId: '8961051', password: 'Given123', output: 'json' })).rejects.toThrow(
+        '--password is only used together with --account-id'
+      );
+
+      expect(mockChannelService.getAccount).not.toHaveBeenCalled();
       expect(mockChannelService.listAllChannelBasic).not.toHaveBeenCalled();
     });
   });

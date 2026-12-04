@@ -52,6 +52,24 @@ describe('channel start-url', () => {
     expect(mockGetStartUrl).toHaveBeenCalledWith({ channelId: '8961051', output: 'json' });
   });
 
+  it('hands the role account and its password to the handler', async () => {
+    expect(await runStartUrl(['--channel-id', '8961051', '--account-id', '0028961051', '--password', 'Guest123', '--output', 'json'])).toBeNull();
+
+    expect(mockGetStartUrl).toHaveBeenCalledTimes(1);
+    expect(mockGetStartUrl).toHaveBeenCalledWith({ channelId: '8961051', accountId: '0028961051', password: 'Guest123', output: 'json' });
+  });
+
+  it('refuses an empty role account or password before the handler', async () => {
+    for (const option of ['--account-id', '--password']) {
+      const error = await runStartUrl(['--channel-id', '8961051', option, '', '--output', 'json']);
+
+      expect(error?.code).toBe('commander.invalidArgument');
+      expect(error?.message).toContain(`${option} cannot be empty`);
+    }
+
+    expect(mockGetStartUrl).not.toHaveBeenCalled();
+  });
+
   it('requires --channel-id and does not reach the handler without it', async () => {
     const error = await runStartUrl(['--output', 'json']);
 
