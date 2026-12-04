@@ -503,13 +503,56 @@ export class ChannelHandler extends BaseHandler {
     }, 'channel.role.delete');
   }
 
+  /**
+   * The batch-create endpoint takes no permission, so the "chat when banned" switch of the console's
+   * batch guest form is applied to each guest the batch created, with one account update per guest.
+   */
   async batchCreateRoleAccounts(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId', 'accounts']);
       await confirmWrite(options.force, `Create ${options.accounts.length} role account(s) in channel ${options.channelId}?`);
       const result = await this.channelService.batchCreateAccounts(options.channelId, options.accounts);
-      this.displayHistoricalResult(result, options.output, 'Role accounts created successfully');
+      const appliedTo = options.chatWhenBannedEnabled === undefined
+        ? []
+        : await this.setChatWhenBanned(options.channelId, result, options.chatWhenBannedEnabled);
+      const summary = appliedTo.length > 0
+        ? `; chatWhenBannedEnabled=${options.chatWhenBannedEnabled} set on ${appliedTo.length} guest(s)`
+        : '';
+      this.displayHistoricalResult(result, options.output, `Role accounts created successfully${summary}`);
     }, 'channel.role.batch-create');
+  }
+
+  /**
+   * Sets "chat when banned" on every guest of a batch-create answer and returns their accounts.
+   * A guest's `chatWhenBannedEnabled` in the answer becomes the value its update returned.
+   * A failed update names every account the batch created, because they exist from here on.
+   */
+  private async setChatWhenBanned(channelId: string, answer: unknown, enabled: string): Promise<string[]> {
+    const accounts = (Array.isArray(answer) ? answer : [])
+      .filter((item): item is Record<string, unknown> => !!item && typeof item === 'object' && typeof item.account === 'string');
+    const appliedTo: string[] = [];
+    for (const account of accounts) {
+      const accountId = account.account as string;
+      if (String(account.role ?? '').toLowerCase() !== 'guest') {
+        continue;
+      }
+      try {
+        const updated = await this.channelService.updateAccountInfo({
+          channelId,
+          account: accountId,
+          purviewList: [{ code: 'chatWhenBannedEnabled', enabled }]
+        });
+        account.chatWhenBannedEnabled = typeof updated?.chatWhenBannedEnabled === 'string' ? updated.chatWhenBannedEnabled : enabled;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(
+          `Role accounts ${accounts.map((item) => String(item.account)).join(', ')} were created, but chatWhenBannedEnabled=${enabled} ` +
+            `was not set on guest ${accountId} (${message}). Set it with channel role account-update.`
+        );
+      }
+      appliedTo.push(accountId);
+    }
+    return appliedTo;
   }
 
   async getChannelAdverts(options: any): Promise<void> {

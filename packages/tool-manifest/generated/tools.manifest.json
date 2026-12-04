@@ -5809,6 +5809,12 @@
             "origin": "option",
             "description": "channel ID"
           },
+          "chatWhenBannedEnabled": {
+            "type": "string",
+            "flag": "--chat-when-banned-enabled",
+            "origin": "option",
+            "description": "whether the guests created here may chat while banned (禁言时可发言); the batch-create API takes no permission, so each guest gets one account update after the batch"
+          },
           "force": {
             "type": "boolean",
             "flag": "--force",
@@ -36242,7 +36248,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-04T21:13:34.335Z",
+  "generatedAt": "2026-12-04T21:36:44.075Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

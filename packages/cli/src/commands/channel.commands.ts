@@ -1082,6 +1082,7 @@ Note:
     .description('Batch create role accounts')
     .requiredOption('--channel-id <id>', 'channel ID')
     .requiredOption('--accounts-json <json>', 'accounts JSON array', parseJsonArray)
+    .option('--chat-when-banned-enabled <Y|N>', 'whether the guests created here may chat while banned (禁言时可发言); the batch-create API takes no permission, so each guest gets one account update after the batch', validateYnFlag)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelViewerCommand((handler) => handler.batchCreateRoleAccounts({

@@ -351,6 +351,15 @@
 
 > 写错时服务端只报一层，退出码都是 1，账号的其它设置不动：元素写成字符串（`["chatAudit"]`）报 `JSON parse error … TemplateRolePurviewBO`；键名不是 `code`（例如 `purview`、`purviewCode`）报 `权限编码不能为空`；缺 `enabled` 报 `权限开关不能为空`；`code` 去掉 `Enabled` 后缀或者服务端不认识报 `权限编码值不正确`；`enabled` 写成 JSON 的 `true`、小写的 `n` 或别的值报 `权限开关值不正确`。空数组 `[]` 被接受，什么都不改。`account-update` 的返回是接口回显，不能当读回，改完用 `channel role get` 看同名字段。一个频道只能有一名助教开监播，再给第二名开时报 `已经有其他账号设置了监播权限`，这名助教不会建出来。上表的权限码服务端都接受，公开接口文档只为 `purviewList` 列了其中一部分；读回里还有 `voteEnabled`、`assistantLinkMicEnabled` 等字段，后台的助教弹窗没有对应的项，写入没有验证过。`channel role batch-create` 的元素里不放权限字段（写了也会被服务端丢掉），要带权限新建就用 `account-create`。
 
+**批量新建：`channel role batch-create`。** 一次建出多名助教或嘉宾。`--accounts-json` 是数组，每个元素是一名账号，字段名和 `account-create` 的选项名不一样：`role`（`Assistant` 或 `Guest`）、`nickname`（昵称，小写 n，不是 `nickName`）、`passwd`（密码，不写时服务端生成随机密码）、`actor`（头衔，不写时是默认的「助教」「嘉宾」）、`avatar`（头像 URL）。元素里写别的字段（例如 `nickName`，或任何带 `Enabled` 的权限字段）会被服务端静默丢掉，不报错：`nickName` 写错时昵称回落成系统起的「吴老师」这类名字。
+
+```bash
+# 批量生成 2 位嘉宾并指定昵称，同时把「禁言时可发言」关掉
+<CLI> channel role batch-create --channel-id <频道ID> --accounts-json '[{"role":"Guest","nickname":"嘉宾一"},{"role":"Guest","nickname":"嘉宾二"}]' --chat-when-banned-enabled N --force -o json
+```
+
+公开的批量新建接口不接受任何权限，所以后台「批量生成嘉宾」表单里的「禁言时可发言」由 `--chat-when-banned-enabled <Y|N>` 补上：账号建完后，命令对每一名新建的嘉宾再发一次修改请求，人数多时比单纯批量新建慢；其中某一次失败时退出码 1，报错里列出已经建成的账号。助教不适用，命令会跳过。`-o json` 返回接口建出的账号数组，账号 ID 在每项的 `account`，密码在 `passwd`（明文）；带这个选项时，嘉宾那几项的 `chatWhenBannedEnabled` 是修改后接口返回的值，仍然用 `channel role list` 读回确认。其它权限不能批量设，建完后逐个用 `account-update --purview-list-json`。
+
 ### 主讲信息（频道级）
 
 后台「主讲设置」里这位主讲的头衔、昵称、密码、头像，用 `chat role teacher-get` 读、`chat role teacher-update` 改，`channel role teacher-list` 按频道批量读。它们改的是频道自己的主讲，不是账号级的「主讲管理」（那是 `platform anchor`）；`channel update --publisher` 改的 publisher 是另一个字段，不是主讲昵称。
