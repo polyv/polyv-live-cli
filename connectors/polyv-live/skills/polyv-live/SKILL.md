@@ -78,13 +78,13 @@ CLI 由连接器负责安装（`npm install -g polyv-live-cli`）并托管 Node.
 - 回放、录制文件、合并、转码、断点续录：`playback`、`record`
 - 文档、课件、多媒体资源关联：`document`
 - 场次、外部 ID、场次统计：`session`、`statistics`
-- 聊天消息、聊天开关、在线人数、禁言、踢人：`chat`
+- 聊天消息、聊天开关、在线人数、禁言、踢人、频道的主讲信息（头衔、昵称、密码、头像）：`chat`
 - 抽奖、签到、问答、问卷、打赏：`lottery`、`checkin`、`qa`、`questionnaire`、`donate`
 - 互动脚本、互动监听、任务奖励、点赞/奖励：`interaction`
 - 商品、优惠券、商品标签、商品统计/设置：`product`、`coupon`
 - 卡片推送、推广渠道、转播频道：`card-push`、`promotion`、`transmit`
 - 观众、用户自定义字段、邀请榜单：`viewer`、`custom-field`、`invite-sales`
-- 平台/账号/全局设置、主讲与主讲微信绑定二维码、分组账号、伙伴账号：`platform`、`global`、`user`、`group`、`partner`
+- 平台/账号/全局设置、账号级主讲（主讲管理、主讲微信绑定二维码）、分组账号、伙伴账号：`platform`、`global`、`user`、`group`、`partner`
 - 素材库、WebApp、机器人、财务/审核、AI 数字人：`material`、`webapp`、`robot`、`finance`、`ai`
 
 ## 风险规则

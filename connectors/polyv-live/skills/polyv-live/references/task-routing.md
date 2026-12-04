@@ -13,6 +13,7 @@
 - 观看链接 / 观看二维码：链接是 `channel basic-list --channel-ids <频道ID> -o json` 返回的 `watchUrl`（`channel get` 没有这个字段）；二维码图片用 `channel watch-qr-code -c <频道ID> --output-file <图片路径>`，在本地生成 PNG。
 - 开播链接：客户端开播链接、手机开播链接用 `channel start-url --channel-id <频道ID> -o json`，在本地拼出；网页开播的免密链接（带登录 token）用 `channel token login-url`。
 - 助教 / 嘉宾账号（给直播加助教或嘉宾、改他们的头衔昵称密码、读列表、删除）：`channel role account-create|account-update|list|get|delete`，新建时 `--actor` 和 `--nick-name` 必填，见 channel-management.md「角色账号」
+- 主讲信息（后台「主讲设置」：频道这位主讲的头衔、昵称、密码、头像，读和改）：读用 `chat role teacher-get -c <频道ID> -o json`，改用 `chat role teacher-update -c <频道ID> --actor|--nickname|--passwd|--avatar <值> --force`，批量读用 `channel role teacher-list --channel-ids <频道ID>`。主讲密码就是频道密码。账号级的「主讲管理」（主讲列表、关联频道）是 `platform anchor`，不是这个；`channel update --publisher` 改的也不是主讲昵称。见 channel-management.md「主讲信息」
 - 频道状态、开播状态、频道广告、频道回调、PPT 设置：`channel`
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
 - 推流地址、推流密钥、直播状态、断流恢复、推流开关：`stream`

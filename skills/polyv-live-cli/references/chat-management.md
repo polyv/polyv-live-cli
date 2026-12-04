@@ -174,6 +174,20 @@
 
 返回 `displayCount`（展示在线人数，含列表外虚拟人数加成，与监控页和观看页一致）、`dummyCount`（列表内虚拟人数）和 `realCount`（真实在线人数）。与 `chat message online-count`（只返回旧接口在线总数）不同，本命令区分真实与虚拟人数。
 
+### chat role teacher-get / teacher-update - 频道的主讲信息
+
+读和改后台「主讲设置」里这位主讲的头衔（`actor`）、昵称（`nickname`）、密码（`passwd`，就是频道密码）、头像（`avatar`）。
+
+```bash
+# 读这个频道的主讲信息
+<CLI> chat role teacher-get -c <频道ID> -o json
+
+# 改：只带要改的选项，没带的保持不变，至少带一个
+<CLI> chat role teacher-update -c <频道ID> --actor "讲师" --nickname "王老师" --passwd "Abc12345" --force -o json
+```
+
+`teacher-update` 的取值由 CLI 在发请求前校验：头衔 1-10 个字、昵称不能为空、密码 6-16 位字母数字，一个选项都不带也报错，不会发出请求。报错原文和字段对照见 channel-management.md「主讲信息」。账号级的「主讲管理」是 `platform anchor`，不是这两条命令。
+
 ---
 
 ## 禁言踢人管理 (Story 11-2)

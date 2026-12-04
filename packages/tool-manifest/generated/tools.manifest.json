@@ -10762,7 +10762,7 @@
             "type": "string",
             "flag": "--actor",
             "origin": "option",
-            "description": "teacher actor/title"
+            "description": "teacher actor/title (1-10 characters)"
           },
           "avatar": {
             "type": "string",
@@ -10786,7 +10786,7 @@
             "type": "string",
             "flag": "--nickname",
             "origin": "option",
-            "description": "teacher nickname"
+            "description": "teacher nickname (cannot be empty; omit to keep the current one)"
           },
           "output": {
             "type": "string",
@@ -10804,7 +10804,7 @@
             "type": "string",
             "flag": "--passwd",
             "origin": "option",
-            "description": "teacher password"
+            "description": "teacher password, which is also the channel password (6-16 characters, letters and digits only)"
           }
         },
         "required": [
@@ -36230,7 +36230,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-04T09:38:42.875Z",
+  "generatedAt": "2026-12-04T12:09:53.701Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

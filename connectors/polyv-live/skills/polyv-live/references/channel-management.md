@@ -314,6 +314,37 @@
 
 > `channel role delete` 删除前会先读一次这名账号，因为接口对已经不存在的账号也返回成功（`result: false`）。账号已经删掉或从来不存在时退出码 1，报 `角色账号不存在: <账号ID> (Failed to getAccount: account does not exist)`，不会发出删除请求，也不会先弹确认。所以对同一个账号再删一次，看到这条报错就说明它已经不在了；删除成功后仍然用 `channel role list` 或 `channel role get` 读回确认。频道不存在时报 `Failed to getAccount: channel does not exist`。
 
+### 主讲信息（频道级）
+
+后台「主讲设置」里这位主讲的头衔、昵称、密码、头像，用 `chat role teacher-get` 读、`chat role teacher-update` 改，`channel role teacher-list` 按频道批量读。它们改的是频道自己的主讲，不是账号级的「主讲管理」（那是 `platform anchor`）；`channel update --publisher` 改的 publisher 是另一个字段，不是主讲昵称。
+
+| 后台「主讲信息」 | `teacher-get` / `teacher-list` 返回的字段 | `teacher-update` 的选项 | 取值规则 |
+|---|---|---|---|
+| 头衔 | `actor` | `--actor <头衔>` | 1-10 个字 |
+| 昵称 | `nickname` | `--nickname <昵称>` | 不能为空 |
+| 密码 | `passwd` | `--passwd <密码>` | 6-16 位字母数字，就是频道密码 |
+| 头像 | `avatar` | `--avatar <图片URL>` | 图片地址 |
+
+```bash
+# 读这个频道的主讲信息，-o json 返回 account、actor、avatar、channelId、nickname、passwd
+<CLI> chat role teacher-get -c <频道ID> -o json
+
+# 修改：只带要改的选项，没带的保持不变；-o json 成功时输出 true
+<CLI> chat role teacher-update -c <频道ID> --actor "讲师" --nickname "王老师" --passwd "Abc12345" --force -o json
+
+# 一次读多个频道的主讲信息，返回数组，每个频道一项
+<CLI> channel role teacher-list --channel-ids <频道ID,频道ID> -o json
+```
+
+> `teacher-update` 的取值在发请求前由 CLI 校验，不合规就报错退出（退出码 1），不会发出请求，主讲信息不变。接口自己对这些都不报错：3 位的密码、20 位的密码、11 个字的头衔它都能写进去，一个字段都不给的请求它也返回成功。后台表单是拦的，所以由 CLI 把关。
+> - 一个选项都不带：报 `At least one of --nickname, --actor, --passwd or --avatar must be provided`。放过去的话四个字段都不会变，但服务端会把头像另存成一个新的上传文件。
+> - `--passwd`：就是频道密码，改完 `channel basic-list` 的 `channelPasswd` 一起变，开播端和观看页用的是同一个。规则同「密码保护」：位数不对报 `Password must be 6-16 characters long`，含符号报 `Password must contain only alphanumeric characters`。
+> - `--actor`：空串、纯空格、超过 10 个字都报 `Actor must be 1-10 characters long`。
+> - `--nickname`：空串、纯空格报 `Nickname cannot be empty`。
+> - 要保持某一项不变，就不要带那个选项，不要给空值。`teacher-get` 和 `teacher-list` 返回的 `passwd` 是明文；`teacher-update` 的输出只是接口的回显，改完用 `teacher-get` 读回确认。
+> - 频道号不存在时，两条命令都报 `Unexpected error: illegal channel id: <频道号>`（退出码 1）。
+> - 每一次成功的修改，服务端都会把头像另存成一个新的上传文件（`avatar` 的地址会变），CLI 没有删除上传文件的命令。只在确实要改时调用，不要拿它试探取值。
+
 ### 观看链接与二维码
 
 观看链接是服务端给的 `watchUrl`，`channel get` 的输出里没有这个字段，要用 `channel basic-list` 读。
@@ -401,7 +432,7 @@
 
 ### 密码保护
 
-频道密码（接口字段 `channelPasswd`）也就是主讲登录密码；观看页的「密码观看」是 `watch-condition set --auth-type code`，是另一回事。CLI 只收 6-16 位的字母和数字，`channel create -p`、`channel update -p`、`channel password-update --passwd` 三条命令是同一条规则：不合规的取值在发请求前就被拒，退出码 1，不会发出请求，原密码不变。
+频道密码（接口字段 `channelPasswd`）也就是主讲登录密码；观看页的「密码观看」是 `watch-condition set --auth-type code`，是另一回事。CLI 只收 6-16 位的字母和数字，`channel create -p`、`channel update -p`、`channel password-update --passwd`、`chat role teacher-update --passwd` 四条命令是同一条规则：不合规的取值在发请求前就被拒，退出码 1，不会发出请求，原密码不变。
 
 ```bash
 # 创建时设置密码
@@ -415,7 +446,7 @@
 ```
 
 - 密码不能清空，CLI 也没有「移除密码」这个操作：`channel update -c <频道ID> -p ""` 报 `Channel update options validation failed: Password must be 6-16 characters long`，`channel password-update --passwd ""` 报 `Missing required option(s): passwd`，不传 `--passwd` 报 `required option '--passwd <password>' not specified`，都不会发出请求。每条频道都有密码，没设过的是服务端给的 6 位随机密码，要换就换成一个新的 6-16 位密码。
-- 报错原文：位数不对是 `Password must be 6-16 characters long`，含字母数字以外的字符是 `Password must contain only alphanumeric characters`。`channel update -p` 的报错前面带 `Channel update options validation failed: `，`channel password-update` 的没有前缀。
+- 报错原文：位数不对是 `Password must be 6-16 characters long`，含字母数字以外的字符是 `Password must contain only alphanumeric characters`。`channel update -p` 的报错前面带 `Channel update options validation failed: `，`channel password-update` 和 `chat role teacher-update` 的没有前缀。
 - `channel update-setting --channel-id <频道ID> --channel-passwd <新密码>` 不经过上面这条 CLI 校验，由服务端校验：过短或超长报 `密码长度不正确`，带符号的密码（后台表单也接受的 `@`、`!` 等）会被真的写进去。确实要设带符号的密码用它；测「非法密码会不会被拒」不要用它，它的结果和另外两条命令不一样。
 
 #### 单独改密码：channel password-update
@@ -592,7 +623,7 @@
 
 ### "密码必须是6-16位字母数字"
 
-报错原文是 `Password must be 6-16 characters long` 或 `Password must contain only alphanumeric characters`，出自 `channel create -p`、`channel update -p` 或 `channel password-update --passwd`：
+报错原文是 `Password must be 6-16 characters long` 或 `Password must contain only alphanumeric characters`，出自 `channel create -p`、`channel update -p`、`channel password-update --passwd` 或 `chat role teacher-update --passwd`：
 
 - 只使用字母和数字
 - 长度必须在6-16个字符之间

@@ -31,6 +31,7 @@ import {
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError, PolyVError } from '../utils/errors';
 import { apiParams, confirmWrite } from '../utils/api-command';
+import { validateChannelPassword } from '../utils/channel-password';
 
 /** The scenes the V4 create API takes */
 const validCreateScenes = ['topclass', 'alone', 'seminar', 'train', 'double', 'guide', 'smallclass'] as const;
@@ -861,7 +862,7 @@ export class ChannelHandler extends BaseHandler {
   async updateChannelPassword(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['userId', 'passwd']);
-      this.validateChannelPassword(options.passwd);
+      validateChannelPassword(options.passwd);
       await confirmWrite(options.force, options.channelId ? `Update password for channel ${options.channelId}?` : 'Update password for all channels?');
       const result = await this.channelService.updateChannelPassword(options.userId, options.passwd, options.channelId);
       this.displayHistoricalResult(result, options.output, 'Channel password updated successfully');
@@ -1832,25 +1833,6 @@ export class ChannelHandler extends BaseHandler {
         options,
         'validation_failed'
       );
-    }
-  }
-
-  /**
-   * The password endpoint answers success for a password as short as two
-   * characters, which the console's form refuses, so the rule that `channel
-   * create -p` and `channel update -p` apply is applied here before the request.
-   * The error carries the length only, never the refused value.
-   */
-  private validateChannelPassword(password: unknown): void {
-    if (typeof password !== 'string') {
-      throw new PolyVValidationError('Password must be a string', 'passwd', typeof password, 'validation_failed');
-    }
-    const length = password.length;
-    if (length < 6 || length > 16) {
-      throw new PolyVValidationError('Password must be 6-16 characters long', 'passwd', length, 'validation_failed');
-    }
-    if (!/^[a-zA-Z0-9]+$/.test(password)) {
-      throw new PolyVValidationError('Password must contain only alphanumeric characters', 'passwd', length, 'validation_failed');
     }
   }
 
