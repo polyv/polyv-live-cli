@@ -544,7 +544,9 @@ export type UploadImageType =
   | 'stopAdImage'
   | 'goodImage'
   | 'invitationImage'
-  | 'menuImage';
+  | 'menuImage'
+  /** The AI cut-out background of the start client (`aiVirtualBgUrl` in the role config); the public API doc does not list it, the console uploads it with this type */
+  | 'cameraImage';
 
 /**
  * Upload image parameters

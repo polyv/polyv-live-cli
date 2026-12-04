@@ -34729,7 +34729,7 @@
             "type": "string",
             "flag": "--type",
             "origin": "option",
-            "description": "image type"
+            "description": "image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background)"
           }
         },
         "required": [
@@ -35872,7 +35872,7 @@
             "type": "string",
             "flag": "--type",
             "origin": "option",
-            "description": "image type"
+            "description": "image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background)"
           }
         },
         "required": [
@@ -36230,7 +36230,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-04T12:09:53.701Z",
+  "generatedAt": "2026-12-04T12:26:46.396Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

@@ -65,7 +65,7 @@ function addForceOutput(command: Command): Command {
 
 function addImageUploadCommand(parent: Command, description: string, program: Command): Command {
   return addForceOutput(parent.command('image-upload').description(description)
-    .requiredOption('--type <type>', 'image type')
+    .requiredOption('--type <type>', 'image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background)')
     .requiredOption('--files <paths>', 'image file paths, comma-separated', parseStringList))
     .action((options) => withWebHandler(program, handler => handler.uploadImage(options)));
 }

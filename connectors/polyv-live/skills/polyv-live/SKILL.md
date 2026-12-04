@@ -115,7 +115,7 @@ CLI 由连接器负责安装（`npm install -g polyv-live-cli`）并托管 Node.
 <CLI> web image-upload --type <图片类型> --files <本地图片路径> --force -o json
 ```
 
-返回值是图片 URL 数组；单图场景通常取第一个 URL。`--type` 必须按用途选择并用 `web image-upload --help` 校验，常见值包括 `coverImage`、`splashImage`、`logoImage`、`warmImage`、`adImage`、`startAdImage`、`stopAdImage`、`goodImage`、`invitationImage`、`menuImage`、`adminAvatar`、`assistantAvatar`、`authCodeImage`。
+返回值是图片 URL 数组；单图场景通常取第一个 URL。`--type` 必须按用途选择并用 `web image-upload --help` 校验，常见值包括 `coverImage`、`splashImage`、`logoImage`、`warmImage`、`adImage`、`startAdImage`、`stopAdImage`、`goodImage`、`invitationImage`、`menuImage`、`adminAvatar`、`assistantAvatar`、`authCodeImage`、`cameraImage`（AI 抠像背景图，写进 `channel role config-update` 的 `aiVirtualBgUrl`）。每个取值的用途和尺寸限制见 web.md「通用图片上传」。上传后的图片没有删除命令，只在确实要换图时上传。
 
 示例流程：用户给本地 logo 并要求设置播放器 logo 时，先上传：
 
