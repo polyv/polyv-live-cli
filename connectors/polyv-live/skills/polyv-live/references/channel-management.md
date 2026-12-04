@@ -401,6 +401,8 @@
 
 ### 密码保护
 
+频道密码（接口字段 `channelPasswd`）也就是主讲登录密码；观看页的「密码观看」是 `watch-condition set --auth-type code`，是另一回事。CLI 只收 6-16 位的字母和数字，`channel create -p`、`channel update -p`、`channel password-update --passwd` 三条命令是同一条规则：不合规的取值在发请求前就被拒，退出码 1，不会发出请求，原密码不变。
+
 ```bash
 # 创建时设置密码
 <CLI> channel create -n "私密直播" -p "secure123"
@@ -408,9 +410,32 @@
 # 更新密码
 <CLI> channel update -c <频道ID> -p "newpass456"
 
-# 移除密码（设置为空）
-<CLI> channel update -c <频道ID> -p ""
+# 读明文密码：channel get 把密码显示成 ***masked***，明文在 basic-list 的 channelPasswd 里
+<CLI> channel basic-list --channel-ids <频道ID> -o json
 ```
+
+- 密码不能清空，CLI 也没有「移除密码」这个操作：`channel update -c <频道ID> -p ""` 报 `Channel update options validation failed: Password must be 6-16 characters long`，`channel password-update --passwd ""` 报 `Missing required option(s): passwd`，不传 `--passwd` 报 `required option '--passwd <password>' not specified`，都不会发出请求。每条频道都有密码，没设过的是服务端给的 6 位随机密码，要换就换成一个新的 6-16 位密码。
+- 报错原文：位数不对是 `Password must be 6-16 characters long`，含字母数字以外的字符是 `Password must contain only alphanumeric characters`。`channel update -p` 的报错前面带 `Channel update options validation failed: `，`channel password-update` 的没有前缀。
+- `channel update-setting --channel-id <频道ID> --channel-passwd <新密码>` 不经过上面这条 CLI 校验，由服务端校验：过短或超长报 `密码长度不正确`，带符号的密码（后台表单也接受的 `@`、`!` 等）会被真的写进去。确实要设带符号的密码用它；测「非法密码会不会被拒」不要用它，它的结果和另外两条命令不一样。
+
+#### 单独改密码：channel password-update
+
+```bash
+# 改一个频道的密码，再读回。务必带 --channel-id
+<CLI> channel password-update --user-id <用户ID> --channel-id <频道ID> --passwd "newpass456" --force
+<CLI> channel basic-list --channel-ids <频道ID> -o json
+```
+
+| | `channel update -p` | `channel password-update` |
+|---|---|---|
+| 走的接口 | 频道基础更新接口，可以和名称、描述等一起改 | 只改密码的接口，一次只改密码 |
+| 范围 | 一个频道 | 带 `--channel-id` 改这一个；**不带 `--channel-id` 改这个账号下的全部频道** |
+| 必填 | `-c <频道ID>`、`-p <新密码>` | `--user-id <用户ID>`、`--passwd <新密码>` |
+
+- `--user-id` 是直播账号的用户 ID，从 `<CLI> platform get -o json` 的 `userId` 读。
+- 只改一个频道时一定带上 `--channel-id`：省略它，确认提示是 `Update password for all channels?`，带 `--force` 时不提示，直接把账号下所有频道的密码改成同一个。
+- `--passwd` 的规则同上（6-16 位字母数字）。服务端自己只拦超过 16 位的（`channel passwd length is incorrect.`）和带空格的（`channel passwd illegal.`），带 `<` `>` 的回 502，两位的密码它能存进去，所以这条规则由 CLI 在发请求前把关。
+- 成功时 `-o json` 输出 `true`。频道不存在报 `Failed to updateChannelPassword: channel not found.`（退出码 1）。密码是否生效以 `channel basic-list` 读回为准。
 
 ### 观众人数限制
 
@@ -567,5 +592,8 @@
 
 ### "密码必须是6-16位字母数字"
 
+报错原文是 `Password must be 6-16 characters long` 或 `Password must contain only alphanumeric characters`，出自 `channel create -p`、`channel update -p` 或 `channel password-update --passwd`：
+
 - 只使用字母和数字
 - 长度必须在6-16个字符之间
+- 密码不能留空：空字符串不能用来移除密码，见上面「密码保护」

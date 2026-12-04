@@ -77,6 +77,67 @@ describe('channel historical operate/state/marquee handlers', () => {
     expect(service.setMaxViewer).not.toHaveBeenCalled();
   });
 
+  it('refuses a password outside the 6-16 alphanumeric rule before calling updateChannelPassword', async () => {
+    const service = { updateChannelPassword: jest.fn().mockResolvedValue(true) };
+    const handler = new ChannelHandler(authConfig, serviceConfig as any);
+    (handler as any).channelService = service;
+    const base = { userId: 'user', channelId: '1', force: true, output: 'json' as const };
+
+    // The endpoint answers true for each of these and stores them; nothing but this check refuses them
+    for (const passwd of ['a1', 'Ab1', 'Ab123', 'Abcdefgh123456789']) {
+      await expect(handler.updateChannelPassword({ ...base, passwd })).rejects.toThrow('Password must be 6-16 characters long');
+    }
+    for (const passwd of ['abc@123!', 'abc&123', 'ab<12>', 'ab 12c']) {
+      await expect(handler.updateChannelPassword({ ...base, passwd })).rejects.toThrow('Password must contain only alphanumeric characters');
+    }
+    await expect(handler.updateChannelPassword({ ...base, passwd: '' })).rejects.toThrow('Missing required option(s): passwd');
+
+    expect(service.updateChannelPassword).not.toHaveBeenCalled();
+  });
+
+  it('does not put a refused password into the error', async () => {
+    const service = { updateChannelPassword: jest.fn().mockResolvedValue(true) };
+    const handler = new ChannelHandler(authConfig, serviceConfig as any);
+    (handler as any).channelService = service;
+    const base = { userId: 'user', channelId: '1', force: true, output: 'json' as const };
+
+    let thrown: any;
+    try {
+      await handler.updateChannelPassword({ ...base, passwd: 'ab 12c' });
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(thrown.value).toBe(6);
+    expect(JSON.stringify(thrown)).not.toContain('ab 12c');
+  });
+
+  it('sends the passwords at both ends of the rule, for one channel and for all channels', async () => {
+    const service = { updateChannelPassword: jest.fn().mockResolvedValue(true) };
+    const handler = new ChannelHandler(authConfig, serviceConfig as any);
+    (handler as any).channelService = service;
+    const base = { userId: 'user', channelId: '1', force: true, output: 'json' as const };
+
+    await handler.updateChannelPassword({ ...base, passwd: 'Ab1234' });
+    await handler.updateChannelPassword({ ...base, passwd: 'Abcdefgh12345678' });
+    await handler.updateChannelPassword({ userId: 'user', passwd: 'Ab1234', force: true, output: 'json' });
+
+    expect(service.updateChannelPassword).toHaveBeenNthCalledWith(1, 'user', 'Ab1234', '1');
+    expect(service.updateChannelPassword).toHaveBeenNthCalledWith(2, 'user', 'Abcdefgh12345678', '1');
+    expect(service.updateChannelPassword).toHaveBeenNthCalledWith(3, 'user', 'Ab1234', undefined);
+  });
+
+  it('asks before it writes when force is not set, for one channel and for all channels', async () => {
+    const service = { updateChannelPassword: jest.fn().mockResolvedValue(true) };
+    const handler = new ChannelHandler(authConfig, serviceConfig as any);
+    (handler as any).channelService = service;
+
+    await expect(handler.updateChannelPassword({ userId: 'user', channelId: '1', passwd: 'Ab1234', output: 'json' })).rejects.toThrow('Use --force');
+    await expect(handler.updateChannelPassword({ userId: 'user', passwd: 'Ab1234', output: 'json' })).rejects.toThrow('Use --force');
+
+    expect(service.updateChannelPassword).not.toHaveBeenCalled();
+  });
+
   it('sends the viewer limits at both ends of the range', async () => {
     const service = { setMaxViewer: jest.fn().mockResolvedValue(true) };
     const handler = new ChannelHandler(authConfig, serviceConfig as any);
