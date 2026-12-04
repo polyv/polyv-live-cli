@@ -1,5 +1,5 @@
 /**
- * @fileoverview Unit tests for the actor and nickname options of channel role account-create and account-update
+ * @fileoverview Unit tests for the actor, nickname and password options of channel role account-create and account-update
  */
 
 import { Command } from 'commander';
@@ -120,6 +120,33 @@ describe('channel role account-create and account-update', () => {
       expect(result.error?.message).toContain('--nick-name cannot be empty');
       expect(result.service).toBeNull();
     });
+
+    it('sends the password that is given', async () => {
+      const result = await runRoleAccount([
+        'account-create', ...base, '--actor', '审计助教', '--nick-name', '助教一', '--passwd', 'Abc12345',
+      ]);
+
+      expect(sent(result, 'createAccount')).toEqual({
+        channelId: '8961037',
+        role: 'Assistant',
+        actor: '审计助教',
+        nickName: '助教一',
+        passwd: 'Abc12345',
+      });
+    });
+
+    it.each([[''], ['   ']])(
+      'refuses an empty password (%p) before any request instead of a server-generated one',
+      async (value) => {
+        const result = await runRoleAccount([
+          'account-create', ...base, '--actor', '审计助教', '--nick-name', '助教一', '--passwd', value,
+        ]);
+
+        expect(result.error?.code).toBe('commander.invalidArgument');
+        expect(result.error?.message).toContain('--passwd cannot be empty');
+        expect(result.service).toBeNull();
+      }
+    );
   });
 
   describe('account-update', () => {
@@ -157,6 +184,17 @@ describe('channel role account-create and account-update', () => {
 
         expect(result.error?.code).toBe('commander.invalidArgument');
         expect(result.error?.message).toContain(`${option} cannot be empty`);
+        expect(result.service).toBeNull();
+      }
+    );
+
+    it.each([[''], [' ']])(
+      'refuses an empty password (%p) instead of a success that changes nothing',
+      async (value) => {
+        const result = await runRoleAccount(['account-update', ...base, '--passwd', value]);
+
+        expect(result.error?.code).toBe('commander.invalidArgument');
+        expect(result.error?.message).toContain('--passwd cannot be empty');
         expect(result.service).toBeNull();
       }
     );

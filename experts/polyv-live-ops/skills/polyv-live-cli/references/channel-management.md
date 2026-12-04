@@ -295,7 +295,7 @@
 <CLI> channel role delete --channel-id <频道ID> --account-id <账号ID> --force -o json
 ```
 
-> 新建时缺 `--actor` 或 `--nick-name`，或者把其中一个给成空串、纯空格，都会在发请求前报错退出（`required option '...' not specified`，或 `... cannot be empty`，退出码 1）。这道校验在 CLI 一侧：接口对缺省的头衔和昵称不报错，而是按默认值「助教」「王老师」建出账号。头衔 1~10 个字、昵称 1~30 个字由服务端校验，超长报 `头衔长度应在1~10之间`、`昵称长度应在1~30之间`；`--passwd` 6~16 位，报 `密码长度应在6~16之间`。`account-update` 里给了但为空的 `--actor`、`--nick-name` 同样被拒绝，因为接口会把空值丢掉并照样返回成功；要让某一项保持不变，就不要带这个选项。两条写入命令的 `-o json` 返回 `{"success": true, "result": {...}}`；`account-update` 的 `result` 是接口的回显，`avatar` 一律是 null，不能当作读回，改完用 `channel role get` 确认。角色账号挂在频道下，随频道一起删除。
+> 新建时缺 `--actor` 或 `--nick-name`，或者把其中一个给成空串、纯空格，都会在发请求前报错退出（`required option '...' not specified`，或 `... cannot be empty`，退出码 1）。这道校验在 CLI 一侧：接口对缺省的头衔和昵称不报错，而是按默认值「助教」「王老师」建出账号。头衔 1~10 个字、昵称 1~30 个字由服务端校验，超长报 `头衔长度应在1~10之间`、`昵称长度应在1~30之间`；`--passwd` 6~16 位，位数不对报 `密码长度应在6~16之间`；新建时不给 `--passwd`，服务端生成随机密码。`--passwd` 给成空串或纯空格时，两条命令都在发请求前报错退出，因为接口对空密码不报错：放过去的话，新建时会生成一个随机密码，修改时会丢掉空值并照样返回成功。`account-update` 里给了但为空的 `--actor`、`--nick-name` 同样被拒绝，原因相同；要让某一项保持不变，就不要带这个选项。`channel role get` / `list` 返回的 `passwd` 是明文，不是打码值。两条写入命令的 `-o json` 返回 `{"success": true, "result": {...}}`；`account-update` 的 `result` 是接口的回显，`avatar` 一律是 null，不能当作读回，改完用 `channel role get` 确认。角色账号挂在频道下，随频道一起删除。
 
 > `channel role delete` 删除前会先读一次这名账号，因为接口对已经不存在的账号也返回成功（`result: false`）。账号已经删掉或从来不存在时退出码 1，报 `角色账号不存在: <账号ID> (Failed to getAccount: account does not exist)`，不会发出删除请求，也不会先弹确认。所以对同一个账号再删一次，看到这条报错就说明它已经不在了；删除成功后仍然用 `channel role list` 或 `channel role get` 读回确认。频道不存在时报 `Failed to getAccount: channel does not exist`。
 

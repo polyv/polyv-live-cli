@@ -24,8 +24,8 @@ import {
 } from '../utils/api-command';
 
 /**
- * Parser for --actor and --nick-name on `channel role account-create` and
- * `channel role account-update`. The console's role forms require both fields,
+ * Parser for --actor, --nick-name and --passwd on `channel role account-create` and
+ * `channel role account-update`. The console's role forms require these fields,
  * while the API fills the default actor (助教) and nickname (王老师) on a create
  * that lacks them and leaves a field unchanged when an update leaves it out.
  * An empty value is refused before the request; on update, omit the option to
@@ -1098,7 +1098,7 @@ Note:
     .requiredOption('--actor <actor>', 'actor label (required, 1-10 characters)', parseRoleAccountText('--actor'))
     .requiredOption('--nick-name <name>', 'nickname (required, 1-30 characters)', parseRoleAccountText('--nick-name'))
     .option('--avatar <url>', 'avatar URL')
-    .option('--passwd <password>', 'role account password')
+    .option('--passwd <password>', 'role account password (6-16 characters; the server generates one when omitted)', parseRoleAccountText('--passwd'))
     .option('--purview-list-json <json>', 'purviewList JSON array', parseJsonArray)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
@@ -1118,7 +1118,7 @@ Note:
     .option('--actor <actor>', 'actor label (1-10 characters; omit to keep the current one)', parseRoleAccountText('--actor'))
     .option('--nick-name <name>', 'nickname (1-30 characters; omit to keep the current one)', parseRoleAccountText('--nick-name'))
     .option('--avatar <url>', 'avatar URL')
-    .option('--passwd <password>', 'role account password')
+    .option('--passwd <password>', 'role account password (6-16 characters; omit to keep the current one)', parseRoleAccountText('--passwd'))
     .option('--purview-list-json <json>', 'purviewList JSON array', parseJsonArray)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')

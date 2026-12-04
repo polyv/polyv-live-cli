@@ -5607,7 +5607,7 @@
             "type": "string",
             "flag": "--passwd",
             "origin": "option",
-            "description": "role account password"
+            "description": "role account password (6-16 characters; the server generates one when omitted)"
           },
           "purviewListJson": {
             "type": "string",
@@ -5699,7 +5699,7 @@
             "type": "string",
             "flag": "--passwd",
             "origin": "option",
-            "description": "role account password"
+            "description": "role account password (6-16 characters; omit to keep the current one)"
           },
           "purviewListJson": {
             "type": "string",
@@ -36218,7 +36218,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T21:32:33.469Z",
+  "generatedAt": "2026-12-04T05:15:14.501Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
