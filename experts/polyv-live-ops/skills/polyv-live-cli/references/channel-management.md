@@ -276,7 +276,7 @@
 
 ### 角色账号（助教、嘉宾）
 
-`channel role account-create` 在频道下新建助教或嘉宾账号，`channel role list` / `get` 读取，`channel role account-update` 修改。新建时 `--actor`（头衔）和 `--nick-name`（昵称）都是必填，和后台的「新建助教」表单一致；`--role` 取 `Assistant`（助教）或 `Guest`（嘉宾）。
+`channel role account-create` 在频道下新建助教或嘉宾账号，`channel role list` / `get` 读取，`channel role account-update` 修改，`channel role delete` 删除。新建时 `--actor`（头衔）和 `--nick-name`（昵称）都是必填，和后台的「新建助教」表单一致；`--role` 取 `Assistant`（助教）或 `Guest`（嘉宾）。
 
 ```bash
 # 新建助教，-o json 返回 {"success": true, "result": {账号信息}}，账号 ID 在 result.account
@@ -290,9 +290,14 @@
 
 # 修改：只带要改的字段，没带的保持不变
 <CLI> channel role account-update --channel-id <频道ID> --account-id <账号ID> --nick-name "李老师" --force -o json
+
+# 删除一名角色账号，-o json 返回 {"success": true, "result": true}
+<CLI> channel role delete --channel-id <频道ID> --account-id <账号ID> --force -o json
 ```
 
 > 新建时缺 `--actor` 或 `--nick-name`，或者把其中一个给成空串、纯空格，都会在发请求前报错退出（`required option '...' not specified`，或 `... cannot be empty`，退出码 1）。这道校验在 CLI 一侧：接口对缺省的头衔和昵称不报错，而是按默认值「助教」「王老师」建出账号。头衔 1~10 个字、昵称 1~30 个字由服务端校验，超长报 `头衔长度应在1~10之间`、`昵称长度应在1~30之间`；`--passwd` 6~16 位，报 `密码长度应在6~16之间`。`account-update` 里给了但为空的 `--actor`、`--nick-name` 同样被拒绝，因为接口会把空值丢掉并照样返回成功；要让某一项保持不变，就不要带这个选项。两条写入命令的 `-o json` 返回 `{"success": true, "result": {...}}`；`account-update` 的 `result` 是接口的回显，`avatar` 一律是 null，不能当作读回，改完用 `channel role get` 确认。角色账号挂在频道下，随频道一起删除。
+
+> `channel role delete` 删除前会先读一次这名账号，因为接口对已经不存在的账号也返回成功（`result: false`）。账号已经删掉或从来不存在时退出码 1，报 `角色账号不存在: <账号ID> (Failed to getAccount: account does not exist)`，不会发出删除请求，也不会先弹确认。所以对同一个账号再删一次，看到这条报错就说明它已经不在了；删除成功后仍然用 `channel role list` 或 `channel role get` 读回确认。频道不存在时报 `Failed to getAccount: channel does not exist`。
 
 ### 观看链接与二维码
 

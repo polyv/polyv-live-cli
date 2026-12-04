@@ -478,8 +478,14 @@ export class ChannelHandler extends BaseHandler {
   async deleteRoleAccount(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId', 'account']);
+      await this.ensureRoleAccountExists(options.channelId, options.account);
       await confirmWrite(options.force, `Delete role account ${options.account} from channel ${options.channelId}?`);
       const result = await this.channelService.deleteAccount(options.channelId, options.account);
+      if (result !== true) {
+        throw new Error(
+          `Role account ${options.account} was not deleted: the API returned ${JSON.stringify(result)}`
+        );
+      }
       this.displayHistoricalResult({ success: true, result }, options.output, 'Role account deleted successfully');
     }, 'channel.role.delete');
   }
@@ -1787,6 +1793,36 @@ export class ChannelHandler extends BaseHandler {
         'options',
         options,
         'validation_failed'
+      );
+    }
+  }
+
+  /**
+   * The delete endpoint answers success for an account that is already gone, so
+   * read the account first and refuse when the server says it does not exist.
+   */
+  private async ensureRoleAccountExists(channelId: string, account: string): Promise<void> {
+    let roleAccount: unknown;
+    try {
+      roleAccount = await this.channelService.getAccount(channelId, account);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/account does not exist|账号不存在/i.test(message)) {
+        throw new PolyVValidationError(
+          `角色账号不存在: ${account} (${message})`,
+          'accountId',
+          account,
+          'not_found'
+        );
+      }
+      throw error;
+    }
+    if (!roleAccount || typeof roleAccount !== 'object') {
+      throw new PolyVValidationError(
+        `角色账号不存在: ${account}`,
+        'accountId',
+        account,
+        'not_found'
       );
     }
   }

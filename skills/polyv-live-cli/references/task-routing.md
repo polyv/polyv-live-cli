@@ -11,7 +11,7 @@
 - 直播分类 / 频道分类（账号级的分类清单：新建、改名、调整顺序或置顶、删除）：`channel category list|create|update-name|update-rank|delete`；改频道所属分类用 `channel update --category-id`。`material category` 是素材库的分类，不是直播分类。
 - 观看链接 / 观看二维码：链接是 `channel basic-list --channel-ids <频道ID> -o json` 返回的 `watchUrl`（`channel get` 没有这个字段）；二维码图片用 `channel watch-qr-code -c <频道ID> --output-file <图片路径>`，在本地生成 PNG。
 - 开播链接：客户端开播链接、手机开播链接用 `channel start-url --channel-id <频道ID> -o json`，在本地拼出；网页开播的免密链接（带登录 token）用 `channel token login-url`。
-- 助教 / 嘉宾账号（给直播加助教或嘉宾、改他们的头衔昵称密码、读列表）：`channel role account-create|account-update|list|get`，新建时 `--actor` 和 `--nick-name` 必填，见 channel-management.md「角色账号」
+- 助教 / 嘉宾账号（给直播加助教或嘉宾、改他们的头衔昵称密码、读列表、删除）：`channel role account-create|account-update|list|get|delete`，新建时 `--actor` 和 `--nick-name` 必填，见 channel-management.md「角色账号」
 - 频道状态、开播状态、频道广告、频道回调、PPT 设置：`channel`
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
 - 推流地址、推流密钥、直播状态、断流恢复、推流开关：`stream`
