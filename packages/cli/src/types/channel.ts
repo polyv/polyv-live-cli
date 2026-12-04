@@ -21,6 +21,10 @@ export interface ChannelCreateRequest {
   template: 'ppt' | 'portrait_ppt' | 'alone' | 'portrait_alone' | 'topclass' | 'portrait_topclass' | 'seminar';
   /** Channel password (optional, 6-16 alphanumeric characters) */
   channelPasswd?: string;
+  /** Seminar host password (optional, seminar scene), 6-16 characters; the create API checks the length only */
+  seminarHostPassword?: string;
+  /** Seminar attendee password (optional, seminar scene), 6-16 characters; it must differ from the host password */
+  seminarAttendeePassword?: string;
   /** Channel description (optional), stored as the 直播介绍 menu while the channel is created */
   description?: string;
   /** Seminar recording mode (optional, seminar scene only); the API defaults to auto */
@@ -96,6 +100,10 @@ export interface ChannelModel {
   createdAt?: Date;
   /** Update timestamp */
   updatedAt?: Date;
+  /** Seminar host password as the create API echoed it; null when the API stored none */
+  seminarHostPassword?: string | null;
+  /** Seminar attendee password as the create API echoed it; null when the API stored none */
+  seminarAttendeePassword?: string | null;
 }
 
 /**
@@ -116,6 +124,10 @@ export interface ChannelCreateOptions {
   template?: 'ppt' | 'portrait_ppt' | 'alone' | 'portrait_alone' | 'topclass' | 'portrait_topclass' | 'seminar';
   /** Channel password (optional) */
   password?: string;
+  /** Seminar host password (optional, seminar scene) */
+  seminarHostPassword?: string;
+  /** Seminar attendee password (optional, seminar scene) */
+  seminarAttendeePassword?: string;
   /** Seminar recording mode (optional, seminar scene only) */
   recordMode?: 'auto' | 'manual';
   /** Small-class class size (smallclass scene only) */

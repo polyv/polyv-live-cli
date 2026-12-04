@@ -3699,6 +3699,18 @@
             "enumConfidence": "high",
             "default": "topclass"
           },
+          "seminarAttendeePassword": {
+            "type": "string",
+            "flag": "--seminar-attendee-password",
+            "origin": "option",
+            "description": "seminar attendee password (研讨会参会人密码; seminar scene, 6-16 characters)"
+          },
+          "seminarHostPassword": {
+            "type": "string",
+            "flag": "--seminar-host-password",
+            "origin": "option",
+            "description": "seminar host password (研讨会主持密码; seminar scene, 6-16 characters)"
+          },
           "smallClassSizeLimit": {
             "type": "integer",
             "flag": "--small-class-size-limit",
@@ -36218,7 +36230,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-04T05:15:14.501Z",
+  "generatedAt": "2026-12-04T05:29:56.089Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

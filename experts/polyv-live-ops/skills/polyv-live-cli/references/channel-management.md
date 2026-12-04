@@ -27,6 +27,15 @@
 # 研讨会：默认自动录制，要改成主持人手动开始录制
 <CLI> channel create -n "季度复盘会" --scene seminar --template seminar --record-mode manual
 
+# 研讨会：同时设主持密码和参会人密码
+<CLI> channel create \
+  -n "客户答疑会" \
+  --scene seminar \
+  --template seminar \
+  --seminar-host-password Host2026a \
+  --seminar-attendee-password Join2026b \
+  -o json
+
 # 系列直播（多场次模式）：同时设置封面、低延迟观看（H5 低延迟）、连麦人数（0=关闭，1-16=人数上限）
 <CLI> channel create \
   -n "系列直播全参" \
@@ -52,6 +61,10 @@
 ```
 
 > `channel create` 创建系列直播（多场次模式）请直接传 `--new-session-enabled Y`；不要用 `channel create-init --basic-setting-json`（其接口会静默忽略 `newSessionEnabled`）。`--link-mic-limit` 取值 `0`（关闭连麦）到 `16`，不传则沿用账号默认（读回为 `-1`）。`--h5-low-latency-flv-enabled Y|N` 控制手机 H5 观看页低延迟，写入成功但 `channel get` 等公开查询接口不返回该字段（无法经 CLI 读回核验）；公开接口也不支持主动延迟（`highLatencyEnabled`）。
+
+> 研讨会的「主持密码」「参会人密码」在创建时用 `--seminar-host-password`、`--seminar-attendee-password` 设置，和后台「新建直播」表单里的两项对应，不是 `-p/--password`（那是普通频道的讲师登录密码）。它们只对 `--scene seminar` 生效，其它场景带了会在发请求前报 `--seminar-host-password applies only to --scene seminar`（退出码 1），因为接口在其它场景会不声不响地丢掉它们。长度和取值由服务端校验：6~16 位，位数不对报 `主持人密码长度应在6~16之间` 或 `参会人密码长度应在6~16之间`；两个不能相同，相同报 `主持人密码不能与参会人密码相同`；报错时不会建出频道。后台表单和 `channel update-setting` 还要求密码同时含字母和数字（`密码格式为6~16位，且必须包含数字与字母的组合`），创建接口不查这一条，所以取值时带上字母和数字，免得以后在后台保存不了。不给这两个选项时由服务端随机生成。公开查询接口（`channel get`、`channel basic-list`）不返回这两个密码，唯一的读回是创建结果里的 `seminarHostPassword`、`seminarAttendeePassword`：`***` 表示接口存下的和传入的一致，`not stored` 表示接口没有存。创建后要改，用 `channel update-setting`。
+
+> 后台表单里的「低延迟观看」勾选框就是 `--h5-low-latency-flv-enabled Y`。「直播延迟」下拉里的「无延迟」（`pureRtcEnabled`）和「主动延迟」（`highLatencyEnabled`）创建时设不了：`highLatencyEnabled` 不在公开接口里；`pureRtcEnabled` 在创建接口里不可靠（实测传 `Y` 不报错，读回仍是 `N`），所以 `channel create` 没有这个选项。
 
 > `channel create-init` 用于创建并初始化 V4 频道。基础信息直接用平铺参数 `-n/--name`、`-d/--description`、`--scene`、`--template`、`-p/--password`；要一次写入观看条件、回放、角色时，再配合 `--basic-setting-json`、`--master-auth-setting-json`、`--playback-setting-json`、`--roles-json`，平铺参数优先于 JSON。名称、场景、模板缺任何一项，命令会一次报出全部缺失项，例如 `channel create-init is missing required settings: --name, --scene, --template.`。它没有 `--max-viewers` 和 `--auto-record`。只需要一个频道、不需要初始化配置时，用上面的 `channel create`。
 

@@ -318,6 +318,106 @@ describe('ChannelHandler', () => {
       expect(mockChannelService.createChannel).not.toHaveBeenCalled();
     });
 
+    it('should send the seminar passwords with the create request', async () => {
+      mockChannelService.createChannel.mockResolvedValue({
+        ...mockChannel,
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b'
+      });
+
+      await channelHandler.create({
+        ...validOptions,
+        scene: 'seminar',
+        template: 'seminar',
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b'
+      });
+
+      expect(mockChannelService.createChannel).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'seminar',
+        template: 'seminar',
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b'
+      });
+    });
+
+    it('should refuse the seminar passwords on another scene before any request', async () => {
+      await expect(channelHandler.create({ ...validOptions, seminarHostPassword: 'Host2026a' }))
+        .rejects
+        .toThrow(/--seminar-host-password applies only to --scene seminar/);
+      await expect(
+        channelHandler.create({ ...validOptions, scene: 'alone', seminarAttendeePassword: 'Join2026b' })
+      ).rejects.toThrow(/--seminar-attendee-password applies only to --scene seminar/);
+
+      expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+    });
+
+    it('should refuse an empty seminar password before any request', async () => {
+      await expect(channelHandler.create({ ...validOptions, scene: 'seminar', seminarHostPassword: '  ' }))
+        .rejects
+        .toThrow(/Seminar host password cannot be empty/);
+      await expect(channelHandler.create({ ...validOptions, scene: 'seminar', seminarAttendeePassword: '' }))
+        .rejects
+        .toThrow(/Seminar attendee password cannot be empty/);
+
+      expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+    });
+
+    /** The JSON object `channel create -o json` printed, without its success line */
+    function printedCreateJson(): Record<string, unknown> {
+      const line = consoleSpy.log.mock.calls
+        .map((call) => String(call[0]))
+        .find((text) => text.startsWith('{'));
+      return JSON.parse(line as string) as Record<string, unknown>;
+    }
+
+    it('should mask a seminar password the API stored and say so when it stored none', async () => {
+      mockChannelService.createChannel.mockResolvedValue({
+        ...mockChannel,
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: null
+      });
+      consoleSpy.log.mockClear();
+
+      await channelHandler.create({
+        ...validOptions,
+        output: 'json',
+        scene: 'seminar',
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b'
+      });
+
+      expect(printedCreateJson()).toMatchObject({
+        seminarHostPassword: '***',
+        seminarAttendeePassword: 'not stored'
+      });
+    });
+
+    it('should show the value the API stored when it differs from the one that was sent', async () => {
+      mockChannelService.createChannel.mockResolvedValue({ ...mockChannel, seminarHostPassword: 'Abc12345' });
+      consoleSpy.log.mockClear();
+
+      await channelHandler.create({
+        ...validOptions,
+        output: 'json',
+        scene: 'seminar',
+        seminarHostPassword: 'Host2026a'
+      });
+
+      expect(printedCreateJson()).toMatchObject({ seminarHostPassword: 'Abc12345' });
+    });
+
+    it('should leave the seminar passwords out of the output when they were not asked for', async () => {
+      mockChannelService.createChannel.mockResolvedValue(mockChannel);
+      consoleSpy.log.mockClear();
+
+      await channelHandler.create({ ...validOptions, output: 'json' });
+
+      expect(printedCreateJson()).not.toHaveProperty('seminarHostPassword');
+      expect(printedCreateJson()).not.toHaveProperty('seminarAttendeePassword');
+    });
+
     it('should create channel with password', async () => {
       const optionsWithPassword: ChannelCreateOptions = {
         ...validOptions,

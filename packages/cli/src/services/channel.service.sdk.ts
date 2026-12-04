@@ -79,6 +79,8 @@ export class ChannelServiceSdk {
         ...(request.newSessionEnabled !== undefined ? { newSessionEnabled: request.newSessionEnabled } : {}),
         ...(request.splashImg !== undefined ? { splashImg: request.splashImg } : {}),
         ...(request.h5LowLatencyFlvEnabled !== undefined ? { h5LowLatencyFlvEnabled: request.h5LowLatencyFlvEnabled } : {}),
+        ...(request.seminarHostPassword !== undefined ? { seminarHostPassword: request.seminarHostPassword } : {}),
+        ...(request.seminarAttendeePassword !== undefined ? { seminarAttendeePassword: request.seminarAttendeePassword } : {}),
         // The create API has no description field at the top level; the 直播介绍
         // menu is written through createSetting while the channel is created
         ...(request.description ? { createSetting: { descContent: request.description } } : {}),
@@ -94,6 +96,9 @@ export class ChannelServiceSdk {
         newScene: request.newScene,
         template: request.template,
         ...(request.description ? { description: request.description } : {}),
+        // The create API echoes the seminar passwords it stored, and no query returns them
+        ...(request.seminarHostPassword !== undefined ? { seminarHostPassword: result.seminarHostPassword ?? null } : {}),
+        ...(request.seminarAttendeePassword !== undefined ? { seminarAttendeePassword: result.seminarAttendeePassword ?? null } : {}),
         status: 'waiting',
         createdAt: new Date(),
       };

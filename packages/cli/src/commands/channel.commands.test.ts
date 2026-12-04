@@ -604,6 +604,8 @@ describe('Channel Commands', () => {
         linkMicLimit: undefined,
         splashImg: undefined,
         h5LowLatencyFlvEnabled: undefined,
+        seminarHostPassword: undefined,
+        seminarAttendeePassword: undefined,
         password: undefined,
         output: 'table', // Default value
         autoRecord: undefined // Nothing was asked for
@@ -650,6 +652,33 @@ describe('Channel Commands', () => {
           linkMicLimit: 6,
           splashImg: 'https://example.com/cover.png',
           h5LowLatencyFlvEnabled: 'Y',
+        })
+      );
+    });
+
+    it('should pass --seminar-host-password and --seminar-attendee-password to the handler', async () => {
+      registerChannelCommands(program);
+      program.opts = jest.fn().mockReturnValue({});
+
+      try {
+        await program.parseAsync([
+          'node', 'test', 'channel', 'create',
+          '--name', 'Seminar',
+          '--scene', 'seminar',
+          '--template', 'seminar',
+          '--seminar-host-password', 'Host2026a',
+          '--seminar-attendee-password', 'Join2026b'
+        ]);
+      } catch (error) {
+        // Expected due to possible process.exit
+      }
+
+      expect(mockChannelHandler.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Seminar',
+          scene: 'seminar',
+          seminarHostPassword: 'Host2026a',
+          seminarAttendeePassword: 'Join2026b',
         })
       );
     });

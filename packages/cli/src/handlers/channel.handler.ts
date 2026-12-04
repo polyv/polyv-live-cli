@@ -53,6 +53,18 @@ export function buildMobileAppStartUrl(channelId: string, password: string): str
 }
 
 /**
+ * How the create output shows a seminar password: masked when the API stored what was sent,
+ * the API's own value when it stored another one, and `not stored` when it kept none.
+ * No query returns these passwords, so this echo is the only read-back.
+ */
+function echoedPassword(sent: string, stored: string | null | undefined): string {
+  if (stored === null || stored === undefined) {
+    return 'not stored';
+  }
+  return stored === sent ? '***' : stored;
+}
+
+/**
  * Handler for channel-related CLI commands
  */
 export class ChannelHandler extends BaseHandler {
@@ -947,6 +959,19 @@ export class ChannelHandler extends BaseHandler {
     if (options.h5LowLatencyFlvEnabled !== undefined && options.h5LowLatencyFlvEnabled !== 'Y' && options.h5LowLatencyFlvEnabled !== 'N') {
       errors.push('H5-low-latency-flv-enabled must be Y or N');
     }
+    // The create API drops the seminar passwords on every other scene without a word
+    if (options.seminarHostPassword !== undefined && scene !== 'seminar') {
+      errors.push('--seminar-host-password applies only to --scene seminar');
+    }
+    if (options.seminarAttendeePassword !== undefined && scene !== 'seminar') {
+      errors.push('--seminar-attendee-password applies only to --scene seminar');
+    }
+    if (options.seminarHostPassword !== undefined && options.seminarHostPassword.trim().length === 0) {
+      errors.push('Seminar host password cannot be empty');
+    }
+    if (options.seminarAttendeePassword !== undefined && options.seminarAttendeePassword.trim().length === 0) {
+      errors.push('Seminar attendee password cannot be empty');
+    }
 
     if (options.template !== undefined) {
       const validTemplates = ['ppt', 'portrait_ppt', 'alone', 'portrait_alone', 'topclass', 'portrait_topclass', 'seminar'];
@@ -1019,6 +1044,12 @@ export class ChannelHandler extends BaseHandler {
     if (options.h5LowLatencyFlvEnabled !== undefined) {
       request.h5LowLatencyFlvEnabled = options.h5LowLatencyFlvEnabled;
     }
+    if (options.seminarHostPassword !== undefined) {
+      request.seminarHostPassword = options.seminarHostPassword;
+    }
+    if (options.seminarAttendeePassword !== undefined) {
+      request.seminarAttendeePassword = options.seminarAttendeePassword;
+    }
 
     // maxViewers is not part of the create request: see applyViewerLimit
 
@@ -1046,7 +1077,13 @@ export class ChannelHandler extends BaseHandler {
       ...(options.maxViewers !== undefined ? { maxViewers: options.maxViewers } : {}),
       ...(options.recordMode !== undefined ? { recordMode: options.recordMode } : {}),
       ...(options.isRecord !== undefined ? { isRecord: options.isRecord } : {}),
-      ...(options.newSessionEnabled !== undefined ? { newSessionEnabled: options.newSessionEnabled } : {})
+      ...(options.newSessionEnabled !== undefined ? { newSessionEnabled: options.newSessionEnabled } : {}),
+      ...(options.seminarHostPassword !== undefined
+        ? { seminarHostPassword: echoedPassword(options.seminarHostPassword, channel.seminarHostPassword) }
+        : {}),
+      ...(options.seminarAttendeePassword !== undefined
+        ? { seminarAttendeePassword: echoedPassword(options.seminarAttendeePassword, channel.seminarAttendeePassword) }
+        : {})
     };
 
     this.displaySuccess('Channel created successfully', displayData, format);
