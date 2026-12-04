@@ -314,7 +314,7 @@ export class PlatformServiceSdk {
 
   async getChannel(channelId: string) {
     const client = createSdkClient(this.authConfig, this.config.baseUrl);
-    return client.channel.getChannel(channelId);
+    return client.v4Channel.getChannel({ channelId });
   }
 
   async listContentGroups(type: 'script' | 'robot') {
