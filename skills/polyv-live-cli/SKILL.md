@@ -64,7 +64,7 @@ npx --yes polyv-live-cli@latest
 
 高频路由：
 
-- 频道基础、状态、角色、直播分类、观看链接二维码、开播链接、装修、分发、MR、频道 token：`channel`
+- 频道基础、状态、角色、角色权限-功能配置（开播端功能开关：摄像头、混流布局、提词器、数据大屏、实时字幕、AI 抠像背景图）、直播分类、观看链接二维码、开播链接、装修、分发、MR、频道 token：`channel`
 - 推流地址、直播状态、断流恢复、推流开关：`stream`
 - 本地图片上传为公网图片 URL：`web image-upload`
 - 观看页菜单、分享、退出跳转、页面信息、观看页打赏：`web`
@@ -73,13 +73,13 @@ npx --yes polyv-live-cli@latest
 - 回放、录制文件、合并、转码、断点续录：`playback`、`record`
 - 文档、课件、多媒体资源关联：`document`
 - 场次、外部 ID、场次统计：`session`、`statistics`
-- 聊天消息、聊天开关、在线人数、禁言、踢人：`chat`
+- 聊天消息、聊天开关、在线人数、禁言、踢人、频道的主讲信息（头衔、昵称、密码、头像）：`chat`
 - 抽奖、签到、问答、问卷、打赏：`lottery`、`checkin`、`qa`、`questionnaire`、`donate`
 - 互动脚本、互动监听、任务奖励、点赞/奖励：`interaction`
 - 商品、优惠券、商品标签、商品统计/设置：`product`、`coupon`
 - 卡片推送、推广渠道、转播频道：`card-push`、`promotion`、`transmit`
 - 观众、用户自定义字段、邀请榜单：`viewer`、`custom-field`、`invite-sales`
-- 平台/账号/全局设置、主讲与主讲微信绑定二维码、分组账号、伙伴账号：`platform`、`global`、`user`、`group`、`partner`
+- 平台/账号/全局设置、账号级主讲（主讲管理、主讲微信绑定二维码）、分组账号、伙伴账号：`platform`、`global`、`user`、`group`、`partner`
 - 素材库、WebApp、机器人、财务/审核、AI 数字人：`material`、`webapp`、`robot`、`finance`、`ai`
 
 ## 风险规则
@@ -112,7 +112,7 @@ npx --yes polyv-live-cli@latest
 <CLI> web image-upload --type <图片类型> --files <本地图片路径> --force -o json
 ```
 
-返回值是图片 URL 数组；单图场景通常取第一个 URL。`--type` 必须按用途选择并用 `web image-upload --help` 校验，常见值包括 `coverImage`、`splashImage`、`logoImage`、`warmImage`、`adImage`、`startAdImage`、`stopAdImage`、`goodImage`、`invitationImage`、`menuImage`、`adminAvatar`、`assistantAvatar`、`authCodeImage`。
+返回值是图片 URL 数组；单图场景通常取第一个 URL。`--type` 必须按用途选择并用 `web image-upload --help` 校验，常见值包括 `coverImage`、`splashImage`、`logoImage`、`warmImage`、`adImage`、`startAdImage`、`stopAdImage`、`goodImage`、`invitationImage`、`menuImage`、`adminAvatar`、`assistantAvatar`、`authCodeImage`、`cameraImage`（AI 抠像背景图，写进 `channel role config-update` 的 `aiVirtualBgUrl`）。每个取值的用途和尺寸限制见 web.md「通用图片上传」。上传后的图片没有删除命令，只在确实要换图时上传。
 
 示例流程：用户给本地 logo 并要求设置播放器 logo 时，先上传：
 

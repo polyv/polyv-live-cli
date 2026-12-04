@@ -13,6 +13,8 @@
 - 观看链接 / 观看二维码：链接是 `channel basic-list --channel-ids <频道ID> -o json` 返回的 `watchUrl`（`channel get` 没有这个字段）；二维码图片用 `channel watch-qr-code -c <频道ID> --output-file <图片路径>`，在本地生成 PNG。
 - 开播链接：客户端开播链接、手机开播链接用 `channel start-url --channel-id <频道ID> -o json`，在本地拼出；网页开播的免密链接（带登录 token）用 `channel token login-url`。
 - 助教 / 嘉宾账号（给直播加助教或嘉宾、改他们的头衔昵称密码、读列表、删除）：`channel role account-create|account-update|list|get|delete`，新建时 `--actor` 和 `--nick-name` 必填，见 channel-management.md「角色账号」
+- 主讲信息（后台「主讲设置」：频道这位主讲的头衔、昵称、密码、头像，读和改）：读用 `chat role teacher-get -c <频道ID> -o json`，改用 `chat role teacher-update -c <频道ID> --actor|--nickname|--passwd|--avatar <值> --force`，批量读用 `channel role teacher-list --channel-ids <频道ID>`。主讲密码就是频道密码。账号级的「主讲管理」（主讲列表、关联频道）是 `platform anchor`，不是这个；`channel update --publisher` 改的也不是主讲昵称。见 channel-management.md「主讲信息」
+- 角色权限-功能配置（后台「角色权限 → 功能配置」页签，开播端的功能开关：摄像头状态跟随、混流布局默认应用、摄像头单人模式、纯视频-模板中心、提词器功能、数据大屏功能、实时字幕、画面方向切换入口、混音开关默认开启、AI抠像背景图，以及开播端展示哪些应用）：读用 `channel role config-get --channel-id <频道ID> --role Teacher|Assistant|Guest -o json`，改用 `channel role config-update --channel-id <频道ID> --role <角色> --config-json '{"键": "值"}' --force`，只写要改的键。`channel get`、`channel basic-list` 读不到这些配置，`channel update-setting` 也改不到。键名和页面文案的对照见 channel-management.md「角色权限-功能配置」
 - 频道状态、开播状态、频道广告、频道回调、PPT 设置：`channel`
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
 - 推流地址、推流密钥、直播状态、断流恢复、推流开关：`stream`
@@ -93,4 +95,5 @@
 - 用户说“用户”时，区分观众用户用 `viewer`，账号/子账号/组织用 `user`，平台账号信息用 `platform`。
 - 用户说“标签”时，先分清对象：给频道贴标签用 `viewer label channel-ref add`，素材标签用 `material`，商品标签用 `product`，平台标签用 `platform`。
 - 用户说“密码观看”时，是 `watch-condition set --auth-type code --auth-code <密码>`，配合 `--rank 1 --enabled Y`。
+- 用户说“实时字幕”时，先分清：开播端能不能用实时字幕（后台「角色权限 → 功能配置」里的「实时字幕」）是 `channel role config-update` 的 `asrFunctionEnabled`；频道「字幕」页的实时字幕开关是 `channel subtitle config-update --real-time-subtitle-enabled Y|N`。两者不是一回事，见 channel-management.md「角色权限-功能配置」。
 - 用户说“删除、停止、关闭、推送、导入、合并、转码”时，先判断风险并确认，再执行。

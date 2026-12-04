@@ -1363,4 +1363,69 @@ describe('ChatHandler', () => {
       );
     });
   });
+
+  describe('updateTeacherInfo', () => {
+    const base = { channelId: '3151318', force: true, output: 'json' as const };
+
+    beforeEach(() => {
+      mockChatService.updateTeacherInfo.mockResolvedValue(true);
+    });
+
+    it('sends the fields that are given, at both ends of the title and password rules', async () => {
+      await chatHandler.updateTeacherInfo({
+        ...base, actor: '一二三四五六七八九十', nickname: '讲师', passwd: 'Abcdefgh12345678'
+      });
+      await chatHandler.updateTeacherInfo({ ...base, actor: '师', avatar: 'https://example.com/a.png' });
+
+      expect(mockChatService.updateTeacherInfo).toHaveBeenNthCalledWith(1, {
+        ...base, actor: '一二三四五六七八九十', nickname: '讲师', passwd: 'Abcdefgh12345678'
+      });
+      expect(mockChatService.updateTeacherInfo).toHaveBeenNthCalledWith(2, {
+        ...base, actor: '师', avatar: 'https://example.com/a.png'
+      });
+    });
+
+    it('refuses a request that names no field, instead of a success that saves the avatar again', async () => {
+      await expect(chatHandler.updateTeacherInfo({ ...base })).rejects.toThrow(
+        'At least one of --nickname, --actor, --passwd or --avatar must be provided'
+      );
+
+      expect(mockChatService.updateTeacherInfo).not.toHaveBeenCalled();
+    });
+
+    it.each(['', '   ', '一二三四五六七八九十十一'])('refuses the actor %p before the request', async (actor) => {
+      await expect(chatHandler.updateTeacherInfo({ ...base, actor })).rejects.toThrow('Actor must be 1-10 characters long');
+
+      expect(mockChatService.updateTeacherInfo).not.toHaveBeenCalled();
+    });
+
+    it.each(['', '   '])('refuses the nickname %p before the request', async (nickname) => {
+      await expect(chatHandler.updateTeacherInfo({ ...base, nickname })).rejects.toThrow('Nickname cannot be empty');
+
+      expect(mockChatService.updateTeacherInfo).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['Ab1', 'Password must be 6-16 characters long'],
+      ['Abcdefghij1234567890', 'Password must be 6-16 characters long'],
+      ['', 'Password must be 6-16 characters long'],
+      ['abc&123', 'Password must contain only alphanumeric characters'],
+    ])('refuses the password %p before the request', async (passwd, message) => {
+      await expect(chatHandler.updateTeacherInfo({ ...base, passwd, actor: '讲师' })).rejects.toThrow(message);
+
+      expect(mockChatService.updateTeacherInfo).not.toHaveBeenCalled();
+    });
+
+    it('checks the fields before it asks for confirmation', async () => {
+      await expect(chatHandler.updateTeacherInfo({ channelId: '3151318', passwd: 'Ab1', output: 'json' })).rejects.toThrow(
+        'Password must be 6-16 characters long'
+      );
+      await expect(chatHandler.updateTeacherInfo({ channelId: '3151318', output: 'json' })).rejects.toThrow(
+        'At least one of --nickname, --actor, --passwd or --avatar must be provided'
+      );
+
+      expect(mockConfirmDeletion).not.toHaveBeenCalled();
+      expect(mockChatService.updateTeacherInfo).not.toHaveBeenCalled();
+    });
+  });
 });

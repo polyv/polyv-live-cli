@@ -22,6 +22,7 @@ import {
 import { AuthConfig } from '../types/auth';
 import { confirmDeletion } from '../utils/confirmation';
 import { PolyVValidationError } from '../utils/errors';
+import { validateChannelPassword } from '../utils/channel-password';
 
 import type { ChatHistoryPageResponse, ChatMessage, SendAdminMsgResponse } from 'polyv-live-api-sdk';
 
@@ -577,6 +578,7 @@ export class ChatHandler extends BaseHandler {
   }): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateRequiredOptions(options, ['channelId']);
+      this.validateTeacherUpdate(options);
       if (!(await this.confirmIfNeeded(options.force, `Update teacher info for channel ${options.channelId}?`))) return;
       const result = await this.chatService.updateTeacherInfo(options);
       this.displayGenericResult(result, options.output, 'Teacher info updated successfully');
@@ -731,6 +733,38 @@ export class ChatHandler extends BaseHandler {
   private validateContentOrImage(options: { content?: string; imgUrl?: string }): void {
     if (!options.content && !options.imgUrl) {
       throw new PolyVValidationError('content or imgUrl is required', 'content', options, 'validation_failed');
+    }
+  }
+
+  /**
+   * The console's form for the teacher requires the title, the nickname and the
+   * password and caps the title at 10 characters. The teacher endpoint enforces
+   * none of it: it stores a title of any length and a three-character password,
+   * which is the channel password too, and a request that names no field at all
+   * answers success while the server saves the avatar again as a new file. So the
+   * request is checked here, before it is sent.
+   */
+  private validateTeacherUpdate(options: { nickname?: string; actor?: string; passwd?: string; avatar?: string }): void {
+    if (options.nickname === undefined && options.actor === undefined && options.passwd === undefined && options.avatar === undefined) {
+      throw new PolyVValidationError(
+        'At least one of --nickname, --actor, --passwd or --avatar must be provided',
+        'options',
+        options,
+        'validation_failed'
+      );
+    }
+
+    const actorLength = options.actor?.trim().length;
+    if (actorLength !== undefined && (actorLength === 0 || actorLength > 10)) {
+      throw new PolyVValidationError('Actor must be 1-10 characters long', 'actor', actorLength, 'validation_failed');
+    }
+
+    if (options.nickname !== undefined && options.nickname.trim().length === 0) {
+      throw new PolyVValidationError('Nickname cannot be empty', 'nickname', 0, 'validation_failed');
+    }
+
+    if (options.passwd !== undefined) {
+      validateChannelPassword(options.passwd);
     }
   }
 

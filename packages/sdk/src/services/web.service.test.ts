@@ -887,6 +887,17 @@ describe('WebService', () => {
       })).rejects.toThrow('type must be one of');
     });
 
+    it('should refuse a type outside the list before any request', async () => {
+      mockClient.httpClient.post.mockClear();
+
+      await expect(service.uploadImage({
+        type: 'commonImage' as 'coverImage',
+        files: [new Blob(['png-bytes'], { type: 'image/png' })],
+      })).rejects.toThrow('type must be one of: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage');
+
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
     it('should throw validation error for missing files', async () => {
       await expect(service.uploadImage({
         type: 'coverImage',
@@ -924,6 +935,21 @@ describe('WebService', () => {
       const uploadedFile = formData.get('file');
       expect(uploadedFile).toBeInstanceOf(Blob);
       expect((uploadedFile as File).name).toBe('image.png');
+      expect(result).toBe(urls);
+    });
+
+    it('should send the AI cut-out background with the cameraImage type', async () => {
+      const urls = ['https://liveimages.videocc.net/uploaded/images/bg.png'];
+      mockClient.httpClient.post.mockResolvedValue(urls);
+      const file = new Blob(['png-bytes'], { type: 'image/png' });
+
+      const result = await service.uploadImage({ type: 'cameraImage', files: [file] });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledTimes(1);
+      const [url, formData] = mockClient.httpClient.post.mock.calls[0];
+      expect(url).toBe('/live/v3/common/upload-image');
+      expect(formData.get('type')).toBe('cameraImage');
+      expect(formData.get('sign')).toBeTruthy();
       expect(result).toBe(urls);
     });
   });

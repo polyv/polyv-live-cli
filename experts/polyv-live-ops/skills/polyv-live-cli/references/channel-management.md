@@ -314,6 +314,104 @@
 
 > `channel role delete` 删除前会先读一次这名账号，因为接口对已经不存在的账号也返回成功（`result: false`）。账号已经删掉或从来不存在时退出码 1，报 `角色账号不存在: <账号ID> (Failed to getAccount: account does not exist)`，不会发出删除请求，也不会先弹确认。所以对同一个账号再删一次，看到这条报错就说明它已经不在了；删除成功后仍然用 `channel role list` 或 `channel role get` 读回确认。频道不存在时报 `Failed to getAccount: channel does not exist`。
 
+### 主讲信息（频道级）
+
+后台「主讲设置」里这位主讲的头衔、昵称、密码、头像，用 `chat role teacher-get` 读、`chat role teacher-update` 改，`channel role teacher-list` 按频道批量读。它们改的是频道自己的主讲，不是账号级的「主讲管理」（那是 `platform anchor`）；`channel update --publisher` 改的 publisher 是另一个字段，不是主讲昵称。
+
+| 后台「主讲信息」 | `teacher-get` / `teacher-list` 返回的字段 | `teacher-update` 的选项 | 取值规则 |
+|---|---|---|---|
+| 头衔 | `actor` | `--actor <头衔>` | 1-10 个字 |
+| 昵称 | `nickname` | `--nickname <昵称>` | 不能为空 |
+| 密码 | `passwd` | `--passwd <密码>` | 6-16 位字母数字，就是频道密码 |
+| 头像 | `avatar` | `--avatar <图片URL>` | 图片地址 |
+
+```bash
+# 读这个频道的主讲信息，-o json 返回 account、actor、avatar、channelId、nickname、passwd
+<CLI> chat role teacher-get -c <频道ID> -o json
+
+# 修改：只带要改的选项，没带的保持不变；-o json 成功时输出 true
+<CLI> chat role teacher-update -c <频道ID> --actor "讲师" --nickname "王老师" --passwd "Abc12345" --force -o json
+
+# 一次读多个频道的主讲信息，返回数组，每个频道一项
+<CLI> channel role teacher-list --channel-ids <频道ID,频道ID> -o json
+```
+
+> `teacher-update` 的取值在发请求前由 CLI 校验，不合规就报错退出（退出码 1），不会发出请求，主讲信息不变。接口自己对这些都不报错：3 位的密码、20 位的密码、11 个字的头衔它都能写进去，一个字段都不给的请求它也返回成功。后台表单是拦的，所以由 CLI 把关。
+> - 一个选项都不带：报 `At least one of --nickname, --actor, --passwd or --avatar must be provided`。放过去的话四个字段都不会变，但服务端会把头像另存成一个新的上传文件。
+> - `--passwd`：就是频道密码，改完 `channel basic-list` 的 `channelPasswd` 一起变，开播端和观看页用的是同一个。规则同「密码保护」：位数不对报 `Password must be 6-16 characters long`，含符号报 `Password must contain only alphanumeric characters`。
+> - `--actor`：空串、纯空格、超过 10 个字都报 `Actor must be 1-10 characters long`。
+> - `--nickname`：空串、纯空格报 `Nickname cannot be empty`。
+> - 要保持某一项不变，就不要带那个选项，不要给空值。`teacher-get` 和 `teacher-list` 返回的 `passwd` 是明文；`teacher-update` 的输出只是接口的回显，改完用 `teacher-get` 读回确认。
+> - 频道号不存在时，两条命令都报 `Unexpected error: illegal channel id: <频道号>`（退出码 1）。
+> - 每一次成功的修改，服务端都会把头像另存成一个新的上传文件（`avatar` 的地址会变），CLI 没有删除上传文件的命令。只在确实要改时调用，不要拿它试探取值。
+
+### 角色权限-功能配置（开播端功能开关）
+
+后台「角色权限 → 功能配置」页签（主讲设置、助教设置、嘉宾设置里都有）管的是开播端的功能开关：网页开播和客户端通用的、客户端专属的、网页开播的，以及开播端展示哪些互动应用。它按角色存，用 `channel role config-get` 读、`channel role config-update --config-json` 改。`channel get` 和 `channel basic-list` 的返回里没有这些配置，`channel update-setting` 也改不到，只能用这两条命令。
+
+```bash
+# 读主讲的功能配置，-o json 直接返回配置对象
+<CLI> channel role config-get --channel-id <频道ID> --role Teacher -o json
+
+# 改：只写要改的键，没写的保持原值
+<CLI> channel role config-update --channel-id <频道ID> --role Teacher --config-json '{"screenShareRetainCameraEnabled": "Y", "multiplexingDefaultLayout": "2"}' --force -o json
+
+# 读助教、嘉宾的
+<CLI> channel role config-get --channel-id <频道ID> --role Assistant -o json
+<CLI> channel role config-get --channel-id <频道ID> --role Guest -o json
+```
+
+`--role` 区分大小写，只有 `Teacher`、`Assistant`、`Guest` 三个值，写成小写的 `teacher` 报 `Unexpected error: 角色值不正确`（退出码 1）。嘉宾的配置比主讲、助教少 `multiplexingDefaultLayout`、`webStartTimerDisplayEnabled`、`webStartProductDisplayEnabled` 三个键。
+
+#### 页面文案和键名对照
+
+| 页签分组 | 后台「功能配置」 | 键 | 取值 |
+|---|---|---|---|
+| 网页/客户端通用配置 | 摄像头状态跟随 | `screenShareRetainCameraEnabled` | `Y` 开启 / `N` 关闭 |
+| 网页/客户端通用配置 | 混流布局默认应用 | `multiplexingDefaultLayout` | `1` 单人模式 / `2` 平铺模式 / `3` 主讲模式 |
+| 客户端配置 | 摄像头单人模式 | `cameraSingleModeEnabled` | `Y` 开启 / `N` 关闭 |
+| 客户端配置 | 设置AI抠像背景图 | `aiVirtualBgUrl` | 图片地址，默认图见下 |
+| 客户端配置 | 纯视频-模板中心 | `showSceneTemplateEnabled` | `Y` 展示 / `N` 不展示 |
+| 客户端配置 | 提词器功能 | `teleprompterEnabled` | `Y` 展示 / `N` 不展示 |
+| 客户端配置 | 数据大屏功能 | `realtimeDashboardEntryEnabled` | `Y` 展示 / `N` 不展示 |
+| 客户端配置 | 实时字幕 | `asrFunctionEnabled` | `Y` 开启 / `N` 关闭 |
+| 客户端配置 | 画面方向切换入口 | `hideFramesDirectionEnabled` | **反向**：`N` 展示 / `Y` 不展示 |
+| 网页开播配置 | 混音开关默认开启 | `remixDefaultEnabled` | `Y` 默认开启 / `N` 默认关闭 |
+| 网页开播配置 | 自动上麦 | `webStartGuestAutoMicEnabled` | `Y` 开启 / `N` 关闭 |
+| 网页开播配置 | 自动上屏 | `webStartAutoCanvasEnabled` | `Y` 开启 / `N` 关闭 |
+| 网页开播配置 | 默认连麦方式 | `defaultOpenMicLinkEnabled` | `audio` 语音连麦 / `video` 视频连麦 |
+| 网页开播配置 | 观众连麦默认开启 | `defaultAudienceLinkMicEnabled` | `Y` 开启 / `N` 关闭 |
+| 功能权限（开播端展示的应用） | 签到 | `webStartCheckInDisplayEnabled` | `Y` 展示 / `N` 不展示 |
+| 功能权限 | 答题卡 | `webStartAnswerDisplayEnabled` | 同上 |
+| 功能权限 | 计时器 | `webStartTimerDisplayEnabled` | 同上，只有主讲、助教有 |
+| 功能权限 | 红包 | `webStartRedPackDisplayEnabled` | 同上 |
+| 功能权限 | 卡片推送 | `webStartCardPushDisplayEnabled` | 同上 |
+| 功能权限 | 公告 | `webStartNotifyDisplayEnabled` | 同上 |
+| 功能权限 | 商品库 | `webStartProductDisplayEnabled` | 同上，只有主讲、助教有 |
+| 功能权限 | 抽奖 | `webStartLotteryDisplayEnabled` | 同上 |
+| 功能权限 | 问卷 | `webStartQuestionnaireDisplayEnabled` | 同上 |
+| 功能权限 | 福袋 | `webStartLuckyBagDisplayEnabled` | 同上 |
+| 功能权限 | 幸运抽奖 | `webStartLuckyLotteryDisplayEnabled` | 同上 |
+| 功能权限 | 大屏互动 | `webStartInteractiveScreenDisplayEnabled` | 同上 |
+| 功能权限 | 连麦 | `webStartLinkMicDisplayEnabled` | 同上 |
+| 功能权限 | 多媒体 | `webStartMultiMediaDisplayEnabled` | 同上 |
+| 功能权限 | 成员列表 | `webStartMembersDisplayEnabled` | 同上 |
+
+> 写入和校验：
+> - `--config-json` 是一个 JSON 对象，写入是合并：只带要改的键，其余保持原值。开关类的值都写成字符串 `"Y"`、`"N"`，写成 JSON 的 `true` 报 `Unexpected error: 混音默认开关值不正确` 这类错误；`multiplexingDefaultLayout` 写数字 `2` 也能存进去。
+> - 非法取值由服务端逐键校验，报 `Unexpected error: <这一项>值不正确`，整份请求都不生效，读回和原来一样。实测：混流布局给 `9` 报 `混流布局默认应用值不正确`，摄像头状态跟随给 `maybe` 报 `共享保持摄像头状态开关值不正确`，摄像头单人模式给 `maybe` 报 `摄像头单人模式开关值不正确`，提词器给 `true` 报 `提词器开关值不正确`，签到给 `1` 报 `签到开关值不正确`，默认连麦方式给 `maybe` 报 `连麦默认方式值不正确`。
+> - 不存在的键名（比如 `notARealSetting`）接口照样返回成功，但什么都不会变，读回里也不会出现它。空对象 `{}` 同样返回成功、什么都不变。所以写完要用 `config-get` 读回确认。
+> - 不是 JSON 的文字、JSON 数组，CLI 在本地就拒绝，退出码 1：`Unexpected error: Unexpected token 'h', "hello" is not valid JSON`、`Unexpected error: value must be a JSON object`。
+> - 频道不存在时两条命令都报 `Unexpected error: 找不到频道`（退出码 1）。成功时 `-o json` 返回 `{"success": true, "result": true}`，只是接口的回显。
+> - 新建频道的开关不一定都是关闭，有的初始就是开启或展示，改之前先 `config-get` 读一遍。
+> - 能写、读不回的键：`defaultOpenMicLinkEnabled`、`defaultAudienceLinkMicEnabled`、`webStartLotteryDisplayEnabled`、`webStartQuestionnaireDisplayEnabled` 写入返回成功，但 `config-get` 不返回它们，没法读回确认。
+>
+> 几项容易弄错的：
+> - 「实时字幕」是 `asrFunctionEnabled`，它是开播端能不能用实时字幕的权限，按角色存。关着时后台「字幕」页不让打开实时字幕（提示「实时字幕使用权限已关闭」）。频道「字幕」页自己的实时字幕开关是另一份配置，用 `channel subtitle config-get` 读、`channel subtitle config-update --real-time-subtitle-enabled Y|N` 改，两边不是一回事。`channel subtitle config-get` 的返回里也有一个 `asrFunctionEnabled`，它就是功能配置里这个值（一边改了两边都变），不是字幕页的开关。接口不拦权限：权限是 `N` 时，`channel subtitle config-update --real-time-subtitle-enabled Y` 照样写得进去。
+> - 「画面方向切换入口」的 `hideFramesDirectionEnabled` 取值反向：`N` 是展示，`Y` 是不展示。
+> - 「混流布局默认应用」：`1` 单人模式、`2` 平铺模式、`3` 主讲模式，主讲和助教的配置里有，嘉宾的没有。
+> - 「AI抠像背景图」是 `aiVirtualBgUrl`，默认图是 `https://polyv-doc.oss-cn-shenzhen.aliyuncs.com/images/default/default_ai_virtual_bg.jpg`。换成自己的图：先用 `web image-upload --type cameraImage --files <图片> --force -o json` 上传（1280×720，png 或 jpg，不超过 2 MB），再把返回的图片地址写进 `aiVirtualBgUrl`；恢复默认就把 `aiVirtualBgUrl` 写回上面这个地址。值不是合法的图片地址报 `AI抠像背景图URL格式不正确`。上传后的图片没有删除命令，不要拿上传来试探。
+
 ### 观看链接与二维码
 
 观看链接是服务端给的 `watchUrl`，`channel get` 的输出里没有这个字段，要用 `channel basic-list` 读。
@@ -401,7 +499,7 @@
 
 ### 密码保护
 
-频道密码（接口字段 `channelPasswd`）也就是主讲登录密码；观看页的「密码观看」是 `watch-condition set --auth-type code`，是另一回事。CLI 只收 6-16 位的字母和数字，`channel create -p`、`channel update -p`、`channel password-update --passwd` 三条命令是同一条规则：不合规的取值在发请求前就被拒，退出码 1，不会发出请求，原密码不变。
+频道密码（接口字段 `channelPasswd`）也就是主讲登录密码；观看页的「密码观看」是 `watch-condition set --auth-type code`，是另一回事。CLI 只收 6-16 位的字母和数字，`channel create -p`、`channel update -p`、`channel password-update --passwd`、`chat role teacher-update --passwd` 四条命令是同一条规则：不合规的取值在发请求前就被拒，退出码 1，不会发出请求，原密码不变。
 
 ```bash
 # 创建时设置密码
@@ -415,7 +513,7 @@
 ```
 
 - 密码不能清空，CLI 也没有「移除密码」这个操作：`channel update -c <频道ID> -p ""` 报 `Channel update options validation failed: Password must be 6-16 characters long`，`channel password-update --passwd ""` 报 `Missing required option(s): passwd`，不传 `--passwd` 报 `required option '--passwd <password>' not specified`，都不会发出请求。每条频道都有密码，没设过的是服务端给的 6 位随机密码，要换就换成一个新的 6-16 位密码。
-- 报错原文：位数不对是 `Password must be 6-16 characters long`，含字母数字以外的字符是 `Password must contain only alphanumeric characters`。`channel update -p` 的报错前面带 `Channel update options validation failed: `，`channel password-update` 的没有前缀。
+- 报错原文：位数不对是 `Password must be 6-16 characters long`，含字母数字以外的字符是 `Password must contain only alphanumeric characters`。`channel update -p` 的报错前面带 `Channel update options validation failed: `，`channel password-update` 和 `chat role teacher-update` 的没有前缀。
 - `channel update-setting --channel-id <频道ID> --channel-passwd <新密码>` 不经过上面这条 CLI 校验，由服务端校验：过短或超长报 `密码长度不正确`，带符号的密码（后台表单也接受的 `@`、`!` 等）会被真的写进去。确实要设带符号的密码用它；测「非法密码会不会被拒」不要用它，它的结果和另外两条命令不一样。
 
 #### 单独改密码：channel password-update
@@ -592,7 +690,7 @@
 
 ### "密码必须是6-16位字母数字"
 
-报错原文是 `Password must be 6-16 characters long` 或 `Password must contain only alphanumeric characters`，出自 `channel create -p`、`channel update -p` 或 `channel password-update --passwd`：
+报错原文是 `Password must be 6-16 characters long` 或 `Password must contain only alphanumeric characters`，出自 `channel create -p`、`channel update -p`、`channel password-update --passwd` 或 `chat role teacher-update --passwd`：
 
 - 只使用字母和数字
 - 长度必须在6-16个字符之间
