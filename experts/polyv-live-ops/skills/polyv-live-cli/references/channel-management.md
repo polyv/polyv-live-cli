@@ -345,6 +345,73 @@
 > - 频道号不存在时，两条命令都报 `Unexpected error: illegal channel id: <频道号>`（退出码 1）。
 > - 每一次成功的修改，服务端都会把头像另存成一个新的上传文件（`avatar` 的地址会变），CLI 没有删除上传文件的命令。只在确实要改时调用，不要拿它试探取值。
 
+### 角色权限-功能配置（开播端功能开关）
+
+后台「角色权限 → 功能配置」页签（主讲设置、助教设置、嘉宾设置里都有）管的是开播端的功能开关：网页开播和客户端通用的、客户端专属的、网页开播的，以及开播端展示哪些互动应用。它按角色存，用 `channel role config-get` 读、`channel role config-update --config-json` 改。`channel get` 和 `channel basic-list` 的返回里没有这些配置，`channel update-setting` 也改不到，只能用这两条命令。
+
+```bash
+# 读主讲的功能配置，-o json 直接返回配置对象
+<CLI> channel role config-get --channel-id <频道ID> --role Teacher -o json
+
+# 改：只写要改的键，没写的保持原值
+<CLI> channel role config-update --channel-id <频道ID> --role Teacher --config-json '{"screenShareRetainCameraEnabled": "Y", "multiplexingDefaultLayout": "2"}' --force -o json
+
+# 读助教、嘉宾的
+<CLI> channel role config-get --channel-id <频道ID> --role Assistant -o json
+<CLI> channel role config-get --channel-id <频道ID> --role Guest -o json
+```
+
+`--role` 区分大小写，只有 `Teacher`、`Assistant`、`Guest` 三个值，写成小写的 `teacher` 报 `Unexpected error: 角色值不正确`（退出码 1）。嘉宾的配置比主讲、助教少 `multiplexingDefaultLayout`、`webStartTimerDisplayEnabled`、`webStartProductDisplayEnabled` 三个键。
+
+#### 页面文案和键名对照
+
+| 页签分组 | 后台「功能配置」 | 键 | 取值 |
+|---|---|---|---|
+| 网页/客户端通用配置 | 摄像头状态跟随 | `screenShareRetainCameraEnabled` | `Y` 开启 / `N` 关闭 |
+| 网页/客户端通用配置 | 混流布局默认应用 | `multiplexingDefaultLayout` | `1` 单人模式 / `2` 平铺模式 / `3` 主讲模式 |
+| 客户端配置 | 摄像头单人模式 | `cameraSingleModeEnabled` | `Y` 开启 / `N` 关闭 |
+| 客户端配置 | 设置AI抠像背景图 | `aiVirtualBgUrl` | 图片地址，默认图见下 |
+| 客户端配置 | 纯视频-模板中心 | `showSceneTemplateEnabled` | `Y` 展示 / `N` 不展示 |
+| 客户端配置 | 提词器功能 | `teleprompterEnabled` | `Y` 展示 / `N` 不展示 |
+| 客户端配置 | 数据大屏功能 | `realtimeDashboardEntryEnabled` | `Y` 展示 / `N` 不展示 |
+| 客户端配置 | 实时字幕 | `asrFunctionEnabled` | `Y` 开启 / `N` 关闭 |
+| 客户端配置 | 画面方向切换入口 | `hideFramesDirectionEnabled` | **反向**：`N` 展示 / `Y` 不展示 |
+| 网页开播配置 | 混音开关默认开启 | `remixDefaultEnabled` | `Y` 默认开启 / `N` 默认关闭 |
+| 网页开播配置 | 自动上麦 | `webStartGuestAutoMicEnabled` | `Y` 开启 / `N` 关闭 |
+| 网页开播配置 | 自动上屏 | `webStartAutoCanvasEnabled` | `Y` 开启 / `N` 关闭 |
+| 网页开播配置 | 默认连麦方式 | `defaultOpenMicLinkEnabled` | `audio` 语音连麦 / `video` 视频连麦 |
+| 网页开播配置 | 观众连麦默认开启 | `defaultAudienceLinkMicEnabled` | `Y` 开启 / `N` 关闭 |
+| 功能权限（开播端展示的应用） | 签到 | `webStartCheckInDisplayEnabled` | `Y` 展示 / `N` 不展示 |
+| 功能权限 | 答题卡 | `webStartAnswerDisplayEnabled` | 同上 |
+| 功能权限 | 计时器 | `webStartTimerDisplayEnabled` | 同上，只有主讲、助教有 |
+| 功能权限 | 红包 | `webStartRedPackDisplayEnabled` | 同上 |
+| 功能权限 | 卡片推送 | `webStartCardPushDisplayEnabled` | 同上 |
+| 功能权限 | 公告 | `webStartNotifyDisplayEnabled` | 同上 |
+| 功能权限 | 商品库 | `webStartProductDisplayEnabled` | 同上，只有主讲、助教有 |
+| 功能权限 | 抽奖 | `webStartLotteryDisplayEnabled` | 同上 |
+| 功能权限 | 问卷 | `webStartQuestionnaireDisplayEnabled` | 同上 |
+| 功能权限 | 福袋 | `webStartLuckyBagDisplayEnabled` | 同上 |
+| 功能权限 | 幸运抽奖 | `webStartLuckyLotteryDisplayEnabled` | 同上 |
+| 功能权限 | 大屏互动 | `webStartInteractiveScreenDisplayEnabled` | 同上 |
+| 功能权限 | 连麦 | `webStartLinkMicDisplayEnabled` | 同上 |
+| 功能权限 | 多媒体 | `webStartMultiMediaDisplayEnabled` | 同上 |
+| 功能权限 | 成员列表 | `webStartMembersDisplayEnabled` | 同上 |
+
+> 写入和校验：
+> - `--config-json` 是一个 JSON 对象，写入是合并：只带要改的键，其余保持原值。开关类的值都写成字符串 `"Y"`、`"N"`，写成 JSON 的 `true` 报 `Unexpected error: 混音默认开关值不正确` 这类错误；`multiplexingDefaultLayout` 写数字 `2` 也能存进去。
+> - 非法取值由服务端逐键校验，报 `Unexpected error: <这一项>值不正确`，整份请求都不生效，读回和原来一样。实测：混流布局给 `9` 报 `混流布局默认应用值不正确`，摄像头状态跟随给 `maybe` 报 `共享保持摄像头状态开关值不正确`，摄像头单人模式给 `maybe` 报 `摄像头单人模式开关值不正确`，提词器给 `true` 报 `提词器开关值不正确`，签到给 `1` 报 `签到开关值不正确`，默认连麦方式给 `maybe` 报 `连麦默认方式值不正确`。
+> - 不存在的键名（比如 `notARealSetting`）接口照样返回成功，但什么都不会变，读回里也不会出现它。空对象 `{}` 同样返回成功、什么都不变。所以写完要用 `config-get` 读回确认。
+> - 不是 JSON 的文字、JSON 数组，CLI 在本地就拒绝，退出码 1：`Unexpected error: Unexpected token 'h', "hello" is not valid JSON`、`Unexpected error: value must be a JSON object`。
+> - 频道不存在时两条命令都报 `Unexpected error: 找不到频道`（退出码 1）。成功时 `-o json` 返回 `{"success": true, "result": true}`，只是接口的回显。
+> - 新建频道的开关不一定都是关闭，有的初始就是开启或展示，改之前先 `config-get` 读一遍。
+> - 能写、读不回的键：`defaultOpenMicLinkEnabled`、`defaultAudienceLinkMicEnabled`、`webStartLotteryDisplayEnabled`、`webStartQuestionnaireDisplayEnabled` 写入返回成功，但 `config-get` 不返回它们，没法读回确认。
+>
+> 几项容易弄错的：
+> - 「实时字幕」是 `asrFunctionEnabled`，它是开播端能不能用实时字幕的权限，按角色存。关着时后台「字幕」页不让打开实时字幕（提示「实时字幕使用权限已关闭」）。频道「字幕」页自己的实时字幕开关是另一份配置，用 `channel subtitle config-get` 读、`channel subtitle config-update --real-time-subtitle-enabled Y|N` 改，两边不是一回事。`channel subtitle config-get` 的返回里也有一个 `asrFunctionEnabled`，它就是功能配置里这个值（一边改了两边都变），不是字幕页的开关。接口不拦权限：权限是 `N` 时，`channel subtitle config-update --real-time-subtitle-enabled Y` 照样写得进去。
+> - 「画面方向切换入口」的 `hideFramesDirectionEnabled` 取值反向：`N` 是展示，`Y` 是不展示。
+> - 「混流布局默认应用」：`1` 单人模式、`2` 平铺模式、`3` 主讲模式，主讲和助教的配置里有，嘉宾的没有。
+> - 「AI抠像背景图」是 `aiVirtualBgUrl`，默认图是 `https://polyv-doc.oss-cn-shenzhen.aliyuncs.com/images/default/default_ai_virtual_bg.jpg`。换成自己的图：先用 `web image-upload --type cameraImage --files <图片> --force -o json` 上传（1280×720，png 或 jpg，不超过 2 MB），再把返回的图片地址写进 `aiVirtualBgUrl`；恢复默认就把 `aiVirtualBgUrl` 写回上面这个地址。值不是合法的图片地址报 `AI抠像背景图URL格式不正确`。上传后的图片没有删除命令，不要拿上传来试探。
+
 ### 观看链接与二维码
 
 观看链接是服务端给的 `watchUrl`，`channel get` 的输出里没有这个字段，要用 `channel basic-list` 读。
