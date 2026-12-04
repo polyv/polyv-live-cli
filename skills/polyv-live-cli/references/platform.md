@@ -430,7 +430,7 @@
 
 | 命令 | 说明 |
 |------|------|
-| `<CLI> platform anchor list` | 分页列出主讲，支持 `--nickname`、`--sex (M\|W)`、`--status (0\|1，0=禁用，1=启用)`、`--page`、`--page-size` |
+| `<CLI> platform anchor list` | 分页列出主讲，不带条件时是第 1 页、每页 10 条；支持 `--nickname`（模糊匹配）、`--sex (M\|W)`、`--status (0\|1，0=禁用，1=启用)`、`--page`、`--page-size`（最大 1000）；返回字段的含义见下面「主讲列表的返回字段」 |
 | `<CLI> platform anchor get --anchor-id <ID>` | 获取主讲详情 |
 | `<CLI> platform anchor create --nickname <昵称> --sex <M\|W> [--avatar <URL>]` | 创建主讲，昵称最长 20 个字。`--avatar` 可省略，省略时用系统默认头像 `https://s1.videocc.net/default-img/avatar/teacher.png`（与后台新建表单的预填值相同）；可选 `--description`、`--add-channel-ids`、`--force` |
 | `<CLI> platform anchor update --anchor-id <ID>` | 更新主讲信息或关联频道，支持 `--nickname`、`--sex`、`--avatar`、`--description`、`--add-channel-ids <ID,ID>`、`--del-channel-ids <ID,ID>`、`--force` |
@@ -447,9 +447,37 @@
 - 主讲是否已绑定微信看 `platform anchor get` 返回的 `wxBound`。微信绑定和换绑的邀请链接没有接口可取，后台是按主讲详情里的 `encryptedAnchorId` 拼出 `https://live.polyv.cn/others/anchor-wechat-bind/index.html?anchorId=<encryptedAnchorId>`，换绑再加 `&rebind=1`。`platform anchor wechat-bind-qr-code` 先读一次主讲详情，再在本地生成图片，不访问任何图片服务。JSON 输出包含 `anchorId`、`nickname`、`wxBound`、`mode`（`bind` 或 `rebind`）、`url`、`outputFile`（绝对路径）。目标目录不存在时会一并创建，已有的同名文件会被替换。主讲不存在时退出码 1（`找不到主讲: <主讲ID>`；接口对不存在的主讲返回空而不是报错，这一步判断由 CLI 完成），不写文件。CLI 没有解除主讲微信绑定的命令：后台用的是登录态接口，公开接口清单里没有等价接口。
 - 写操作在非交互模式下请带上 `--force`（`-f`）。
 
+### 主讲列表的返回字段
+
+`platform anchor list -o json` 返回一个分页对象，主讲在 `contents` 数组里。后台「主讲管理」列表的各列对应如下：
+
+| 字段 | 含义 |
+|------|------|
+| `totalItems` | 主讲总数，就是后台列表上的「共 N 条」 |
+| `pageNumber`、`pageSize`、`totalPages` | 当前页码、每页条数（默认 10）、总页数 |
+| `contents[].anchorId` | 主讲 ID |
+| `contents[].nickname` | 昵称 |
+| `contents[].status` | `0` 是禁用，`1` 是启用，对应后台列表的「启用 / 禁用」；和筛选参数 `--status` 的取值相同 |
+| `contents[].channelCount` | 当前关联的频道数；关联了哪些频道用 `platform anchor relation-list --anchor-id <ID>` 读 |
+| `contents[].sessionCount`、`contents[].watchDuration` | 开播场次数、观看累计时长（分钟） |
+| `contents[].sex`、`contents[].avatar` | 性别（`M` 男、`W` 女）、头像 |
+| `contents[].wxBound` | 是否已绑定微信 |
+| `contents[].encryptedAnchorId` | 加密后的主讲 ID，微信绑定链接用它拼出来 |
+
+- 回答「一共有多少个主讲」读 `totalItems`，「现在是启用还是禁用」读 `status`（`0` 禁用、`1` 启用），它是数字，不是 `Y` / `N`。
+- 不带 `-o json` 时，表格输出把整个分页对象打成两列（字段名、值），每条主讲的原样 JSON 挤在 `Contents` 一个单元格里，没有「启用 / 禁用」字样。要逐个主讲列出 ID、昵称、状态、频道数，一律加 `-o json`。
+- `platform anchor get` 的返回里也有 `status`，含义相同；详情里没有 `channelCount`，关联频道数只在列表里有。
+
 ### 示例
 
 ```bash
+# 主讲总数，以及第 1 页每位主讲的状态（status：0 禁用、1 启用）和关联频道数
+<CLI> platform anchor list -o json
+
+# 只看禁用的主讲；按昵称模糊查找
+<CLI> platform anchor list --status 0 -o json
+<CLI> platform anchor list --nickname 张老师 -o json
+
 # 只给昵称和性别新建主讲（头像用系统默认），再读回
 <CLI> platform anchor create --nickname 张老师 --sex M --force -o json
 <CLI> platform anchor get --anchor-id 9481 -o json

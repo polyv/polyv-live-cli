@@ -1607,8 +1607,8 @@ Note:
 
   channelCmd.command('password-update')
     .description('Update channel password')
-    .requiredOption('--user-id <id>', 'user ID')
-    .requiredOption('--passwd <password>', 'new password')
+    .requiredOption('--user-id <id>', 'user ID of the live account (userId in platform get)')
+    .requiredOption('--passwd <password>', 'new password (6-16 characters, letters and digits only)')
     .option('--channel-id <id>', 'channel ID; omit to update all channels')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')

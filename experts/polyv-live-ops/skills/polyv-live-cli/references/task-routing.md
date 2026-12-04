@@ -6,6 +6,7 @@
 
 - 创建、查询、更新、删除、复制频道：`channel`（修改连麦人数、直播封面、H5 低延迟、研讨会主持/参会人密码用 `channel update-setting`；切换横竖屏观看布局用 `channel template-update`）。观看人数上限：设上限用 `channel update --max-viewers 1..100000`，取消限制用 `channel max-viewer-set --max-viewer 0`
 - 用户说“新建频道”“新建直播”：用 `channel create -n <名称>`，场景和模板有平铺参数和默认值；研讨会的主持密码、参会人密码在创建时用 `--seminar-host-password`、`--seminar-attendee-password`。要连同观看条件、回放、角色一起初始化时用 `channel create-init`，基础信息同样是平铺参数，其余配置用 JSON 选项。
+- 修改频道密码、读明文密码：改一个频道用 `channel update -c <频道ID> -p <新密码>` 或 `channel password-update --user-id <用户ID> --channel-id <频道ID> --passwd <新密码>`（不带 `--channel-id` 会改账号下全部频道）；密码是 6-16 位字母数字；明文用 `channel basic-list` 的 `channelPasswd` 读，`channel get` 是脱敏的。见 channel-management.md「密码保护」
 - 用户说“场次统计”：`statistics channel-session-stats -c <频道ID>`，默认最近 30 天；指定场次用 `--session-ids`，场次 ID 从 `session list -c <频道ID>` 取。
 - 直播标签 / 频道标签（账号级增删改查：`viewer label list|create|update|delete`）；给频道贴标签：`viewer label channel-ref add`（别名 `channel label add`），标签 ID 来自 `viewer label list`。平台标签 `platform label`、素材标签 `material`、商品标签 `product` 是另外三种标签，不能贴到频道上。
 - 直播分类 / 频道分类（账号级的分类清单：新建、改名、调整顺序或置顶、删除）：`channel category list|create|update-name|update-rank|delete`；改频道所属分类用 `channel update --category-id`。`material category` 是素材库的分类，不是直播分类。
@@ -15,6 +16,7 @@
 - 频道状态、开播状态、频道广告、频道回调、PPT 设置：`channel`
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
 - 推流地址、推流密钥、直播状态、断流恢复、推流开关：`stream`
+- 直播方式（后台的「直播」「伪直播」「拉流直播」「音频直播」，接口字段 `streamType`）：创建和批量创建建出来的都是普通直播，要切换用 `stream type-update -c <频道ID> --stream-type client|disk|pull|audio`，伪直播是 `disk`，见 streaming.md「直播方式」
 - 转播频道、创建转播、查询转播关系：`transmit`
 - 监控面板、持续看板：`monitor`
 - 场景初始化、创建电商场景资源：`setup`
@@ -65,6 +67,7 @@
 - 观众详情、观众列表、观众画像：`viewer`
 - 用户自定义字段、观众字段值：`custom-field`
 - 平台账号信息、平台开关、平台回调、平台标签（账号级的标签定义，不是给频道贴标签）、主讲管理及主讲关联频道（`platform anchor`）：`platform`
+- 主讲列表（一共多少个主讲、每位主讲是启用还是禁用、关联了几个频道、按昵称找主讲）：`platform anchor list -o json`，总数看 `totalItems`，`status` 的 `0` 是禁用、`1` 是启用，关联频道数看 `channelCount`，见 platform.md「主讲列表的返回字段」
 - 主讲微信绑定 / 换绑的邀请链接和二维码图片：`platform anchor wechat-bind-qr-code --anchor-id <主讲ID> --output-file <图片路径> [--rebind]`，在本地生成 PNG，不访问图片服务；是否已绑定看 `platform anchor get` 的 `wxBound`
 - 用户全局设置、子账号、组织、模板、账单、观看日志：`user`
 - 全局账号设置、全局页面设置、全局鉴权：`global`
