@@ -65,6 +65,7 @@
 - 观众详情、观众列表、观众画像：`viewer`
 - 用户自定义字段、观众字段值：`custom-field`
 - 平台账号信息、平台开关、平台回调、平台标签（账号级的标签定义，不是给频道贴标签）、主讲管理及主讲关联频道（`platform anchor`）：`platform`
+- 主讲列表（一共多少个主讲、每位主讲是启用还是禁用、关联了几个频道、按昵称找主讲）：`platform anchor list -o json`，总数看 `totalItems`，`status` 的 `0` 是禁用、`1` 是启用，关联频道数看 `channelCount`，见 platform.md「主讲列表的返回字段」
 - 主讲微信绑定 / 换绑的邀请链接和二维码图片：`platform anchor wechat-bind-qr-code --anchor-id <主讲ID> --output-file <图片路径> [--rebind]`，在本地生成 PNG，不访问图片服务；是否已绑定看 `platform anchor get` 的 `wxBound`
 - 用户全局设置、子账号、组织、模板、账单、观看日志：`user`
 - 全局账号设置、全局页面设置、全局鉴权：`global`
