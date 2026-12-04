@@ -27,6 +27,15 @@
 # 研讨会：默认自动录制，要改成主持人手动开始录制
 <CLI> channel create -n "季度复盘会" --scene seminar --template seminar --record-mode manual
 
+# 研讨会：同时设主持密码和参会人密码
+<CLI> channel create \
+  -n "客户答疑会" \
+  --scene seminar \
+  --template seminar \
+  --seminar-host-password Host2026a \
+  --seminar-attendee-password Join2026b \
+  -o json
+
 # 系列直播（多场次模式）：同时设置封面、低延迟观看（H5 低延迟）、连麦人数（0=关闭，1-16=人数上限）
 <CLI> channel create \
   -n "系列直播全参" \
@@ -52,6 +61,10 @@
 ```
 
 > `channel create` 创建系列直播（多场次模式）请直接传 `--new-session-enabled Y`；不要用 `channel create-init --basic-setting-json`（其接口会静默忽略 `newSessionEnabled`）。`--link-mic-limit` 取值 `0`（关闭连麦）到 `16`，不传则沿用账号默认（读回为 `-1`）。`--h5-low-latency-flv-enabled Y|N` 控制手机 H5 观看页低延迟，写入成功但 `channel get` 等公开查询接口不返回该字段（无法经 CLI 读回核验）；公开接口也不支持主动延迟（`highLatencyEnabled`）。
+
+> 研讨会的「主持密码」「参会人密码」在创建时用 `--seminar-host-password`、`--seminar-attendee-password` 设置，和后台「新建直播」表单里的两项对应，不是 `-p/--password`（那是普通频道的讲师登录密码）。它们只对 `--scene seminar` 生效，其它场景带了会在发请求前报 `--seminar-host-password applies only to --scene seminar`（退出码 1），因为接口在其它场景会不声不响地丢掉它们。长度和取值由服务端校验：6~16 位，位数不对报 `主持人密码长度应在6~16之间` 或 `参会人密码长度应在6~16之间`；两个不能相同，相同报 `主持人密码不能与参会人密码相同`；报错时不会建出频道。后台表单和 `channel update-setting` 还要求密码同时含字母和数字（`密码格式为6~16位，且必须包含数字与字母的组合`），创建接口不查这一条，所以取值时带上字母和数字，免得以后在后台保存不了。不给这两个选项时由服务端随机生成。公开查询接口（`channel get`、`channel basic-list`）不返回这两个密码，唯一的读回是创建结果里的 `seminarHostPassword`、`seminarAttendeePassword`：`***` 表示接口存下的和传入的一致，`not stored` 表示接口没有存。创建后要改，用 `channel update-setting`。
+
+> 后台表单里的「低延迟观看」勾选框就是 `--h5-low-latency-flv-enabled Y`。「直播延迟」下拉里的「无延迟」（`pureRtcEnabled`）和「主动延迟」（`highLatencyEnabled`）创建时设不了：`highLatencyEnabled` 不在公开接口里；`pureRtcEnabled` 在创建接口里不可靠（实测传 `Y` 不报错，读回仍是 `N`），所以 `channel create` 没有这个选项。
 
 > `channel create-init` 用于创建并初始化 V4 频道。基础信息直接用平铺参数 `-n/--name`、`-d/--description`、`--scene`、`--template`、`-p/--password`；要一次写入观看条件、回放、角色时，再配合 `--basic-setting-json`、`--master-auth-setting-json`、`--playback-setting-json`、`--roles-json`，平铺参数优先于 JSON。名称、场景、模板缺任何一项，命令会一次报出全部缺失项，例如 `channel create-init is missing required settings: --name, --scene, --template.`。它没有 `--max-viewers` 和 `--auto-record`。只需要一个频道、不需要初始化配置时，用上面的 `channel create`。
 
@@ -274,6 +287,31 @@
 
 > 新建返回服务端给的 `categoryId`、`categoryName`、`rank`。删除成功返回 `{"success": true, "categoryId": ...}`；对同一个 ID 再删一次报 `illegal category id: categoryId`（退出码 1），可以用来区分「已经不存在」。改名和调整顺序成功时返回 `{"success": true, ...}`，接口本身只回一个空字符串，所以改后的名称和位置要用 `channel category list` 读回确认；对不存在的分类 ID 同样报 `illegal category id: categoryId`。「默认分类」不能改名（报 `can't change default category`），接口文档也约定它不能移动。移动会改到其它分类的 `rank` 数值：排在被移动分类后面的分类 `rank` 各加 1，相对顺序不变，删掉被移动的分类后也不会恢复，所以「置顶」前要先向用户说明这一点。分类 ID 用在 `channel update --category-id`、`channel list --category-id`、`channel copy --category-id`。不要删除「默认分类」。
 
+### 角色账号（助教、嘉宾）
+
+`channel role account-create` 在频道下新建助教或嘉宾账号，`channel role list` / `get` 读取，`channel role account-update` 修改，`channel role delete` 删除。新建时 `--actor`（头衔）和 `--nick-name`（昵称）都是必填，和后台的「新建助教」表单一致；`--role` 取 `Assistant`（助教）或 `Guest`（嘉宾）。
+
+```bash
+# 新建助教，-o json 返回 {"success": true, "result": {账号信息}}，账号 ID 在 result.account
+<CLI> channel role account-create --channel-id <频道ID> --role Assistant --actor "助教" --nick-name "王老师" --force -o json
+
+# 列出频道下的角色账号
+<CLI> channel role list --channel-id <频道ID> -o json
+
+# 读一名账号的全部设置
+<CLI> channel role get --channel-id <频道ID> --account-id <账号ID> -o json
+
+# 修改：只带要改的字段，没带的保持不变
+<CLI> channel role account-update --channel-id <频道ID> --account-id <账号ID> --nick-name "李老师" --force -o json
+
+# 删除一名角色账号，-o json 返回 {"success": true, "result": true}
+<CLI> channel role delete --channel-id <频道ID> --account-id <账号ID> --force -o json
+```
+
+> 新建时缺 `--actor` 或 `--nick-name`，或者把其中一个给成空串、纯空格，都会在发请求前报错退出（`required option '...' not specified`，或 `... cannot be empty`，退出码 1）。这道校验在 CLI 一侧：接口对缺省的头衔和昵称不报错，而是按默认值「助教」「王老师」建出账号。头衔 1~10 个字、昵称 1~30 个字由服务端校验，超长报 `头衔长度应在1~10之间`、`昵称长度应在1~30之间`；`--passwd` 6~16 位，位数不对报 `密码长度应在6~16之间`；新建时不给 `--passwd`，服务端生成随机密码。`--passwd` 给成空串或纯空格时，两条命令都在发请求前报错退出，因为接口对空密码不报错：放过去的话，新建时会生成一个随机密码，修改时会丢掉空值并照样返回成功。`account-update` 里给了但为空的 `--actor`、`--nick-name` 同样被拒绝，原因相同；要让某一项保持不变，就不要带这个选项。`channel role get` / `list` 返回的 `passwd` 是明文，不是打码值。两条写入命令的 `-o json` 返回 `{"success": true, "result": {...}}`；`account-update` 的 `result` 是接口的回显，`avatar` 一律是 null，不能当作读回，改完用 `channel role get` 确认。角色账号挂在频道下，随频道一起删除。
+
+> `channel role delete` 删除前会先读一次这名账号，因为接口对已经不存在的账号也返回成功（`result: false`）。账号已经删掉或从来不存在时退出码 1，报 `角色账号不存在: <账号ID> (Failed to getAccount: account does not exist)`，不会发出删除请求，也不会先弹确认。所以对同一个账号再删一次，看到这条报错就说明它已经不在了；删除成功后仍然用 `channel role list` 或 `channel role get` 读回确认。频道不存在时报 `Failed to getAccount: channel does not exist`。
+
 ### 观看链接与二维码
 
 观看链接是服务端给的 `watchUrl`，`channel get` 的输出里没有这个字段，要用 `channel basic-list` 读。
@@ -287,6 +325,17 @@
 ```
 
 > `channel watch-qr-code` 先读 `watchUrl`，再在本地生成图片，不访问任何图片服务。JSON 输出包含 `channelId`、`watchUrl`、`outputFile`（绝对路径）。目标目录不存在时会一并创建，已有的同名文件会被替换。图片是 8 位灰度 PNG，每个模块 8 像素、四周留 4 个模块的白边，二维码内容就是 `watchUrl` 这一个链接。频道不存在时退出码 1（服务端报 `存在非法频道ID: <频道ID>`），不写文件。
+
+### 开播链接（客户端、手机）
+
+网页开播的免密链接带登录 token，由接口给出，用 `channel token login-url`。客户端开播链接和手机开播链接不带 token，后台是按固定模板拼出来的，不调接口：`channel start-url` 读一次频道，再用同样的模板在本地拼出这两条链接。
+
+```bash
+# 取客户端开播链接和手机开播链接，-o json 返回 channelId、clientStartUrl、mobileAppStartUrl
+<CLI> channel start-url --channel-id <频道ID> -o json
+```
+
+> `clientStartUrl` 是 `https://console.polyv.net/live/start-client.html?channelId=<频道ID>`，就是后台「开播方式」里「客户端开播」这一项打开的链接。它本身不带登录 token，也不存在带 token 的形式：后台给客户端的就是这一条，从已登录的后台页面里打开。用户要「客户端开播的免登录链接或令牌」时，给这条链接并说明这一点，不要再去 `channel token` 里找；带登录 token 的只有网页开播链接。`mobileAppStartUrl` 是 `https://m.polyv.net/download/live?appScheme=<编码后的 plvapp://live.polyv.net/streamer?param=…>`，`param` 是一段 Base64 的 JSON，内容是频道号、昵称「主讲」和频道密码；密码就是 `channel basic-list` 返回的 `channelPasswd`（频道没设密码时是服务端默认给的随机密码），所以这条链接不要外传。命令只读不写，重复执行结果一致。频道不存在时退出码 1（服务端报 `存在非法频道ID: <频道ID>`），什么也不返回。
 
 ### 预约与提醒开关
 

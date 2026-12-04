@@ -675,6 +675,24 @@ Note:
     });
 
   anchorCmd
+    .command('wechat-bind-qr-code')
+    .description('Write the QR code image of the anchor WeChat binding link (主讲微信绑定二维码) as a local PNG file')
+    .requiredOption('--anchor-id <id>', 'anchor ID', parsePositiveInteger)
+    .requiredOption('--output-file <path>', 'PNG file to write; missing directories are created and an existing file is replaced')
+    .option('--rebind', 'write the link for rebinding WeChat (换绑) instead of the first binding')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action(async (options) => {
+      try {
+        const { authConfig, serviceConfig } = await loadAuthAndServiceConfig(program.opts());
+        const platformHandler = new PlatformHandler(authConfig, serviceConfig);
+        await platformHandler.createAnchorWechatBindQrCode(options);
+      } catch (error) {
+        logError(error instanceof Error ? error : new Error(String(error)));
+        process.exit(1);
+      }
+    });
+
+  anchorCmd
     .command('create')
     .description('Create anchor')
     .requiredOption('--nickname <nickname>', 'anchor nickname')

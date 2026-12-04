@@ -123,6 +123,8 @@ describe('channel token CLI integration', () => {
         id,
         '--role',
         'Assistant',
+        '--actor',
+        'CLI Token',
         '--nick-name',
         `CLI Token ${timestamp}`,
         '--passwd',

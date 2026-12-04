@@ -235,6 +235,46 @@ describe('ChannelServiceSdk', () => {
       });
     });
 
+    it('should forward the seminar passwords to v4Channel.create and keep what the API echoed', async () => {
+      mockSdkClient.v4Channel.create.mockResolvedValue({
+        channelId: '3151324',
+        channelPasswd: null,
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: null,
+      });
+
+      const channel = await service.createChannel({
+        ...validRequest,
+        newScene: 'seminar',
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b',
+      });
+
+      expect(mockSdkClient.v4Channel.create).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'seminar',
+        template: 'ppt',
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b',
+      });
+      expect(channel.seminarHostPassword).toBe('Host2026a');
+      expect(channel.seminarAttendeePassword).toBeNull();
+    });
+
+    it('should not add the seminar passwords to a request that does not carry them', async () => {
+      mockSdkClient.v4Channel.create.mockResolvedValue({ channelId: '3151325', seminarHostPassword: 'ignored' });
+
+      const channel = await service.createChannel(validRequest);
+
+      expect(mockSdkClient.v4Channel.create).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt',
+      });
+      expect(channel).not.toHaveProperty('seminarHostPassword');
+      expect(channel).not.toHaveProperty('seminarAttendeePassword');
+    });
+
     it('should throw PolyVValidationError for empty name', async () => {
       const invalidRequest = { ...validRequest, name: '' };
 

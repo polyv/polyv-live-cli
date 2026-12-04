@@ -99,7 +99,8 @@ describe('ChannelHandler', () => {
       getEnrollSetting: jest.fn(),
       getBookingStats: jest.fn(),
       listRecordFiles: jest.fn(),
-      listRecordFileOutlines: jest.fn()
+      listRecordFileOutlines: jest.fn(),
+      listAllChannelBasic: jest.fn()
     } as any;
 
     // Mock the ChannelService constructor
@@ -315,6 +316,106 @@ describe('ChannelHandler', () => {
         .toThrow(/H5-low-latency-flv-enabled must be Y or N/);
 
       expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+    });
+
+    it('should send the seminar passwords with the create request', async () => {
+      mockChannelService.createChannel.mockResolvedValue({
+        ...mockChannel,
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b'
+      });
+
+      await channelHandler.create({
+        ...validOptions,
+        scene: 'seminar',
+        template: 'seminar',
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b'
+      });
+
+      expect(mockChannelService.createChannel).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'seminar',
+        template: 'seminar',
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b'
+      });
+    });
+
+    it('should refuse the seminar passwords on another scene before any request', async () => {
+      await expect(channelHandler.create({ ...validOptions, seminarHostPassword: 'Host2026a' }))
+        .rejects
+        .toThrow(/--seminar-host-password applies only to --scene seminar/);
+      await expect(
+        channelHandler.create({ ...validOptions, scene: 'alone', seminarAttendeePassword: 'Join2026b' })
+      ).rejects.toThrow(/--seminar-attendee-password applies only to --scene seminar/);
+
+      expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+    });
+
+    it('should refuse an empty seminar password before any request', async () => {
+      await expect(channelHandler.create({ ...validOptions, scene: 'seminar', seminarHostPassword: '  ' }))
+        .rejects
+        .toThrow(/Seminar host password cannot be empty/);
+      await expect(channelHandler.create({ ...validOptions, scene: 'seminar', seminarAttendeePassword: '' }))
+        .rejects
+        .toThrow(/Seminar attendee password cannot be empty/);
+
+      expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+    });
+
+    /** The JSON object `channel create -o json` printed, without its success line */
+    function printedCreateJson(): Record<string, unknown> {
+      const line = consoleSpy.log.mock.calls
+        .map((call) => String(call[0]))
+        .find((text) => text.startsWith('{'));
+      return JSON.parse(line as string) as Record<string, unknown>;
+    }
+
+    it('should mask a seminar password the API stored and say so when it stored none', async () => {
+      mockChannelService.createChannel.mockResolvedValue({
+        ...mockChannel,
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: null
+      });
+      consoleSpy.log.mockClear();
+
+      await channelHandler.create({
+        ...validOptions,
+        output: 'json',
+        scene: 'seminar',
+        seminarHostPassword: 'Host2026a',
+        seminarAttendeePassword: 'Join2026b'
+      });
+
+      expect(printedCreateJson()).toMatchObject({
+        seminarHostPassword: '***',
+        seminarAttendeePassword: 'not stored'
+      });
+    });
+
+    it('should show the value the API stored when it differs from the one that was sent', async () => {
+      mockChannelService.createChannel.mockResolvedValue({ ...mockChannel, seminarHostPassword: 'Abc12345' });
+      consoleSpy.log.mockClear();
+
+      await channelHandler.create({
+        ...validOptions,
+        output: 'json',
+        scene: 'seminar',
+        seminarHostPassword: 'Host2026a'
+      });
+
+      expect(printedCreateJson()).toMatchObject({ seminarHostPassword: 'Abc12345' });
+    });
+
+    it('should leave the seminar passwords out of the output when they were not asked for', async () => {
+      mockChannelService.createChannel.mockResolvedValue(mockChannel);
+      consoleSpy.log.mockClear();
+
+      await channelHandler.create({ ...validOptions, output: 'json' });
+
+      expect(printedCreateJson()).not.toHaveProperty('seminarHostPassword');
+      expect(printedCreateJson()).not.toHaveProperty('seminarAttendeePassword');
     });
 
     it('should create channel with password', async () => {
@@ -1903,6 +2004,56 @@ describe('ChannelHandler', () => {
       })).rejects.toThrow();
 
       expect(mockChannelService.updateSeminarRecordSetting).not.toHaveBeenCalled();
+    });
+  });
+
+  // ========================================
+  // Start URL Tests
+  // ========================================
+  describe('getStartUrl', () => {
+    const printedJson = () => {
+      const text = consoleSpy.log.mock.calls.map((call) => String(call[0])).find((line) => line.trimStart().startsWith('{'));
+      return JSON.parse(text as string);
+    };
+    // Pinned: Base64 of {"channel":"8961051","nick":"主讲","pwd":"Abc123"} in the console's template
+    const MOBILE_APP_START_URL =
+      'https://m.polyv.net/download/live?appScheme=plvapp%3A%2F%2Flive.polyv.net%2Fstreamer%3Fparam%3DeyJjaGFubmVsIjoiODk2MTA1MSIsIm5pY2siOiLkuLvorrIiLCJwd2QiOiJBYmMxMjMifQ%3D%3D';
+
+    it('should assemble the client and mobile app links from the channel ID and the password the basic list returns', async () => {
+      mockChannelService.listAllChannelBasic.mockResolvedValue({ contents: [{ channelId: 8961051, channelPasswd: 'Abc123' }] });
+
+      await channelHandler.getStartUrl({ channelId: '8961051', output: 'json' });
+
+      expect(mockChannelService.listAllChannelBasic).toHaveBeenCalledWith({ channelIds: '8961051' });
+      expect(printedJson()).toEqual({
+        channelId: '8961051',
+        clientStartUrl: 'https://console.polyv.net/live/start-client.html?channelId=8961051',
+        mobileAppStartUrl: MOBILE_APP_START_URL,
+      });
+    });
+
+    it('should send an empty password for a channel without one', async () => {
+      mockChannelService.listAllChannelBasic.mockResolvedValue({ contents: [{ channelId: '8961051', channelPasswd: '' }] });
+
+      await channelHandler.getStartUrl({ channelId: '8961051', output: 'json' });
+
+      expect(printedJson().mobileAppStartUrl).toBe(
+        'https://m.polyv.net/download/live?appScheme=plvapp%3A%2F%2Flive.polyv.net%2Fstreamer%3Fparam%3DeyJjaGFubmVsIjoiODk2MTA1MSIsIm5pY2siOiLkuLvorrIiLCJwd2QiOiIifQ%3D%3D'
+      );
+    });
+
+    it('should reject an unknown channel, which the basic list answers with an empty page', async () => {
+      mockChannelService.listAllChannelBasic.mockResolvedValue({ contents: [] });
+
+      await expect(channelHandler.getStartUrl({ channelId: '999999999', output: 'json' })).rejects.toThrow('找不到频道: 999999999');
+
+      expect(consoleSpy.log).not.toHaveBeenCalled();
+    });
+
+    it('should reject a call without a channel ID before reading anything', async () => {
+      await expect(channelHandler.getStartUrl({ output: 'json' })).rejects.toThrow();
+
+      expect(mockChannelService.listAllChannelBasic).not.toHaveBeenCalled();
     });
   });
 });

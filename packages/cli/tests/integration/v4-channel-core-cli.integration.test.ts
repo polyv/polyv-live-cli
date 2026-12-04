@@ -418,6 +418,8 @@ describe('v4 channel core CLI integration', () => {
         id,
         '--role',
         'Assistant',
+        '--actor',
+        'CLI Assistant',
         '--nick-name',
         `CLI Assistant ${timestamp}`,
         '--passwd',

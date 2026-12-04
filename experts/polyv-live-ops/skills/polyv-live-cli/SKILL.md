@@ -64,7 +64,7 @@ npx --yes polyv-live-cli@latest
 
 高频路由：
 
-- 频道基础、状态、角色、直播分类、观看链接二维码、装修、分发、MR、频道 token：`channel`
+- 频道基础、状态、角色、直播分类、观看链接二维码、开播链接、装修、分发、MR、频道 token：`channel`
 - 推流地址、直播状态、断流恢复、推流开关：`stream`
 - 本地图片上传为公网图片 URL：`web image-upload`
 - 观看页菜单、分享、退出跳转、页面信息、观看页打赏：`web`
@@ -79,7 +79,7 @@ npx --yes polyv-live-cli@latest
 - 商品、优惠券、商品标签、商品统计/设置：`product`、`coupon`
 - 卡片推送、推广渠道、转播频道：`card-push`、`promotion`、`transmit`
 - 观众、用户自定义字段、邀请榜单：`viewer`、`custom-field`、`invite-sales`
-- 平台/账号/全局设置、分组账号、伙伴账号：`platform`、`global`、`user`、`group`、`partner`
+- 平台/账号/全局设置、主讲与主讲微信绑定二维码、分组账号、伙伴账号：`platform`、`global`、`user`、`group`、`partner`
 - 素材库、WebApp、机器人、财务/审核、AI 数字人：`material`、`webapp`、`robot`、`finance`、`ai`
 
 ## 风险规则

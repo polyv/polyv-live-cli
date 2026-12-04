@@ -39,6 +39,32 @@ const validCreateScenes = ['topclass', 'alone', 'seminar', 'train', 'double', 'g
 const MAX_VIEWER_LIMIT = 100000;
 
 /**
+ * The pages the console opens to start a live stream from the desktop client and
+ * from the mobile app. No API returns them: the console assembles the first from
+ * the channel ID alone and the second from the channel ID and the channel password.
+ */
+const CLIENT_START_URL = 'https://console.polyv.net/live/start-client.html';
+const MOBILE_APP_DOWNLOAD_URL = 'https://m.polyv.net/download/live';
+
+/** The mobile app link, in the form the console's start-link dialog builds it */
+export function buildMobileAppStartUrl(channelId: string, password: string): string {
+  const params = Buffer.from(JSON.stringify({ channel: channelId, nick: '主讲', pwd: password }), 'utf8').toString('base64');
+  return `${MOBILE_APP_DOWNLOAD_URL}?appScheme=${encodeURIComponent(`plvapp://live.polyv.net/streamer?param=${params}`)}`;
+}
+
+/**
+ * How the create output shows a seminar password: masked when the API stored what was sent,
+ * the API's own value when it stored another one, and `not stored` when it kept none.
+ * No query returns these passwords, so this echo is the only read-back.
+ */
+function echoedPassword(sent: string, stored: string | null | undefined): string {
+  if (stored === null || stored === undefined) {
+    return 'not stored';
+  }
+  return stored === sent ? '***' : stored;
+}
+
+/**
  * Handler for channel-related CLI commands
  */
 export class ChannelHandler extends BaseHandler {
@@ -464,8 +490,14 @@ export class ChannelHandler extends BaseHandler {
   async deleteRoleAccount(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId', 'account']);
+      await this.ensureRoleAccountExists(options.channelId, options.account);
       await confirmWrite(options.force, `Delete role account ${options.account} from channel ${options.channelId}?`);
       const result = await this.channelService.deleteAccount(options.channelId, options.account);
+      if (result !== true) {
+        throw new Error(
+          `Role account ${options.account} was not deleted: the API returned ${JSON.stringify(result)}`
+        );
+      }
       this.displayHistoricalResult({ success: true, result }, options.output, 'Role account deleted successfully');
     }, 'channel.role.delete');
   }
@@ -723,6 +755,29 @@ export class ChannelHandler extends BaseHandler {
     }, 'channel.token.login-url');
   }
 
+  /** Prints the start links of the desktop client and the mobile app, assembled here after one read of the channel */
+  async getStartUrl(options: any): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.requireFields(options, ['channelId']);
+      const channelId = String(options.channelId);
+      const password = await this.readChannelPassword(channelId);
+      const clientStartUrl = `${CLIENT_START_URL}?channelId=${channelId}`;
+      const mobileAppStartUrl = buildMobileAppStartUrl(channelId, password);
+      this.displayHistoricalResult({ channelId, clientStartUrl, mobileAppStartUrl }, options.output);
+    }, 'channel.start-url');
+  }
+
+  /** The mobile app link carries the channel password, which the basic list returns as channelPasswd */
+  private async readChannelPassword(channelId: string): Promise<string> {
+    const result = await this.channelService.listAllChannelBasic({ channelIds: channelId });
+    const contents = Array.isArray(result?.contents) ? result.contents : [];
+    const row = contents.find((item: { channelId?: unknown }) => String(item?.channelId) === channelId);
+    if (!row) {
+      throw new PolyVValidationError(`找不到频道: ${channelId}`, 'channelId', channelId, 'not_found');
+    }
+    return typeof row.channelPasswd === 'string' ? row.channelPasswd : '';
+  }
+
   async getChatToken(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId', 'userId', 'role']);
@@ -904,6 +959,19 @@ export class ChannelHandler extends BaseHandler {
     if (options.h5LowLatencyFlvEnabled !== undefined && options.h5LowLatencyFlvEnabled !== 'Y' && options.h5LowLatencyFlvEnabled !== 'N') {
       errors.push('H5-low-latency-flv-enabled must be Y or N');
     }
+    // The create API drops the seminar passwords on every other scene without a word
+    if (options.seminarHostPassword !== undefined && scene !== 'seminar') {
+      errors.push('--seminar-host-password applies only to --scene seminar');
+    }
+    if (options.seminarAttendeePassword !== undefined && scene !== 'seminar') {
+      errors.push('--seminar-attendee-password applies only to --scene seminar');
+    }
+    if (options.seminarHostPassword !== undefined && options.seminarHostPassword.trim().length === 0) {
+      errors.push('Seminar host password cannot be empty');
+    }
+    if (options.seminarAttendeePassword !== undefined && options.seminarAttendeePassword.trim().length === 0) {
+      errors.push('Seminar attendee password cannot be empty');
+    }
 
     if (options.template !== undefined) {
       const validTemplates = ['ppt', 'portrait_ppt', 'alone', 'portrait_alone', 'topclass', 'portrait_topclass', 'seminar'];
@@ -976,6 +1044,12 @@ export class ChannelHandler extends BaseHandler {
     if (options.h5LowLatencyFlvEnabled !== undefined) {
       request.h5LowLatencyFlvEnabled = options.h5LowLatencyFlvEnabled;
     }
+    if (options.seminarHostPassword !== undefined) {
+      request.seminarHostPassword = options.seminarHostPassword;
+    }
+    if (options.seminarAttendeePassword !== undefined) {
+      request.seminarAttendeePassword = options.seminarAttendeePassword;
+    }
 
     // maxViewers is not part of the create request: see applyViewerLimit
 
@@ -1003,7 +1077,13 @@ export class ChannelHandler extends BaseHandler {
       ...(options.maxViewers !== undefined ? { maxViewers: options.maxViewers } : {}),
       ...(options.recordMode !== undefined ? { recordMode: options.recordMode } : {}),
       ...(options.isRecord !== undefined ? { isRecord: options.isRecord } : {}),
-      ...(options.newSessionEnabled !== undefined ? { newSessionEnabled: options.newSessionEnabled } : {})
+      ...(options.newSessionEnabled !== undefined ? { newSessionEnabled: options.newSessionEnabled } : {}),
+      ...(options.seminarHostPassword !== undefined
+        ? { seminarHostPassword: echoedPassword(options.seminarHostPassword, channel.seminarHostPassword) }
+        : {}),
+      ...(options.seminarAttendeePassword !== undefined
+        ? { seminarAttendeePassword: echoedPassword(options.seminarAttendeePassword, channel.seminarAttendeePassword) }
+        : {})
     };
 
     this.displaySuccess('Channel created successfully', displayData, format);
@@ -1750,6 +1830,36 @@ export class ChannelHandler extends BaseHandler {
         'options',
         options,
         'validation_failed'
+      );
+    }
+  }
+
+  /**
+   * The delete endpoint answers success for an account that is already gone, so
+   * read the account first and refuse when the server says it does not exist.
+   */
+  private async ensureRoleAccountExists(channelId: string, account: string): Promise<void> {
+    let roleAccount: unknown;
+    try {
+      roleAccount = await this.channelService.getAccount(channelId, account);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (/account does not exist|账号不存在/i.test(message)) {
+        throw new PolyVValidationError(
+          `角色账号不存在: ${account} (${message})`,
+          'accountId',
+          account,
+          'not_found'
+        );
+      }
+      throw error;
+    }
+    if (!roleAccount || typeof roleAccount !== 'object') {
+      throw new PolyVValidationError(
+        `角色账号不存在: ${account}`,
+        'accountId',
+        account,
+        'not_found'
       );
     }
   }

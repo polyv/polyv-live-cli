@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 773,
-    "leafTools": 604,
+    "treeNodes": 775,
+    "leafTools": 606,
     "maxDepth": 4,
     "toolsByVerbClass": {
       "read": 276,
-      "write": 291,
-      "unknown": 37
+      "write": 292,
+      "unknown": 38
     },
     "enumCoverage": {
-      "high": 418,
+      "high": 420,
       "medium": 168,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 558,
+    "sourceInjectedTools": 560,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -3699,6 +3699,18 @@
             "enumConfidence": "high",
             "default": "topclass"
           },
+          "seminarAttendeePassword": {
+            "type": "string",
+            "flag": "--seminar-attendee-password",
+            "origin": "option",
+            "description": "seminar attendee password (研讨会参会人密码; seminar scene, 6-16 characters)"
+          },
+          "seminarHostPassword": {
+            "type": "string",
+            "flag": "--seminar-host-password",
+            "origin": "option",
+            "description": "seminar host password (研讨会主持密码; seminar scene, 6-16 characters)"
+          },
           "smallClassSizeLimit": {
             "type": "integer",
             "flag": "--small-class-size-limit",
@@ -5565,7 +5577,7 @@
             "type": "string",
             "flag": "--actor",
             "origin": "option",
-            "description": "actor label"
+            "description": "actor label (required, 1-10 characters)"
           },
           "avatar": {
             "type": "string",
@@ -5589,7 +5601,7 @@
             "type": "string",
             "flag": "--nick-name",
             "origin": "option",
-            "description": "nickname"
+            "description": "nickname (required, 1-30 characters)"
           },
           "output": {
             "type": "string",
@@ -5607,7 +5619,7 @@
             "type": "string",
             "flag": "--passwd",
             "origin": "option",
-            "description": "role account password"
+            "description": "role account password (6-16 characters; the server generates one when omitted)"
           },
           "purviewListJson": {
             "type": "string",
@@ -5623,7 +5635,9 @@
           }
         },
         "required": [
+          "actor",
           "channelId",
+          "nickName",
           "role"
         ],
         "additionalProperties": false
@@ -5655,7 +5669,7 @@
             "type": "string",
             "flag": "--actor",
             "origin": "option",
-            "description": "actor label"
+            "description": "actor label (1-10 characters; omit to keep the current one)"
           },
           "avatar": {
             "type": "string",
@@ -5679,7 +5693,7 @@
             "type": "string",
             "flag": "--nick-name",
             "origin": "option",
-            "description": "nickname"
+            "description": "nickname (1-30 characters; omit to keep the current one)"
           },
           "output": {
             "type": "string",
@@ -5697,7 +5711,7 @@
             "type": "string",
             "flag": "--passwd",
             "origin": "option",
-            "description": "role account password"
+            "description": "role account password (6-16 characters; omit to keep the current one)"
           },
           "purviewListJson": {
             "type": "string",
@@ -6396,6 +6410,46 @@
           }
         },
         "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_start_url",
+      "description": "Get the start links of the desktop client and the mobile app (客户端开播链接、手机开播链接); the web start link with a login token is channel token login-url",
+      "commandPath": [
+        "channel",
+        "start-url"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
         "additionalProperties": false
       }
     },
@@ -19622,6 +19676,60 @@
         "required": [
           "anchorId",
           "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_platform_anchor_wechat_bind_qr_code",
+      "description": "Write the QR code image of the anchor WeChat binding link (主讲微信绑定二维码) as a local PNG file",
+      "commandPath": [
+        "platform",
+        "anchor",
+        "wechat-bind-qr-code"
+      ],
+      "verbClass": "unknown",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "anchorId": {
+            "type": "integer",
+            "flag": "--anchor-id",
+            "origin": "option",
+            "description": "anchor ID"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "outputFile": {
+            "type": "string",
+            "flag": "--output-file",
+            "origin": "option",
+            "description": "PNG file to write; missing directories are created and an existing file is replaced"
+          },
+          "rebind": {
+            "type": "boolean",
+            "flag": "--rebind",
+            "origin": "option",
+            "description": "write the link for rebinding WeChat (换绑) instead of the first binding"
+          }
+        },
+        "required": [
+          "anchorId",
+          "outputFile"
         ],
         "additionalProperties": false
       }
@@ -36122,7 +36230,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T13:40:46.075Z",
+  "generatedAt": "2026-12-04T05:29:56.089Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
