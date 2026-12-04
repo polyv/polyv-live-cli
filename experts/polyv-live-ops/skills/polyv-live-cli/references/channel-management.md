@@ -68,6 +68,8 @@
 
 > `channel create-init` 用于创建并初始化 V4 频道。基础信息直接用平铺参数 `-n/--name`、`-d/--description`、`--scene`、`--template`、`-p/--password`；要一次写入观看条件、回放、角色时，再配合 `--basic-setting-json`、`--master-auth-setting-json`、`--playback-setting-json`、`--roles-json`，平铺参数优先于 JSON。名称、场景、模板缺任何一项，命令会一次报出全部缺失项，例如 `channel create-init is missing required settings: --name, --scene, --template.`。它没有 `--max-viewers` 和 `--auto-record`。只需要一个频道、不需要初始化配置时，用上面的 `channel create`。
 
+> 后台「新建直播」「批量新建」里的「直播方式」（直播、伪直播）创建时设不了：`channel create` 和 `channel batch-create` 建出来的都是普通直播（`streamType` 为 `client`），公开的创建接口里没有这个字段。要伪直播，建完后用 `stream type-update -c <频道ID> --stream-type disk --force` 逐个切换，再用 `channel get -c <频道ID> -o json` 读 `streamType` 确认是 `disk`；批量新建也是一次建完后，对要伪直播的那几场各切一次。详见 streaming.md「直播方式」。
+
 ### 场景类型 (newScene)
 
 | 场景 | 说明 | 备注 |

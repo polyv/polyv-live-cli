@@ -15,6 +15,7 @@
 - 频道状态、开播状态、频道广告、频道回调、PPT 设置：`channel`
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
 - 推流地址、推流密钥、直播状态、断流恢复、推流开关：`stream`
+- 直播方式（后台的「直播」「伪直播」「拉流直播」「音频直播」，接口字段 `streamType`）：创建和批量创建建出来的都是普通直播，要切换用 `stream type-update -c <频道ID> --stream-type client|disk|pull|audio`，伪直播是 `disk`，见 streaming.md「直播方式」
 - 转播频道、创建转播、查询转播关系：`transmit`
 - 监控面板、持续看板：`monitor`
 - 场景初始化、创建电商场景资源：`setup`
