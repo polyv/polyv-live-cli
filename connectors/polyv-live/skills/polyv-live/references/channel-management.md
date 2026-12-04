@@ -314,6 +314,43 @@
 
 > `channel role delete` 删除前会先读一次这名账号，因为接口对已经不存在的账号也返回成功（`result: false`）。账号已经删掉或从来不存在时退出码 1，报 `角色账号不存在: <账号ID> (Failed to getAccount: account does not exist)`，不会发出删除请求，也不会先弹确认。所以对同一个账号再删一次，看到这条报错就说明它已经不在了；删除成功后仍然用 `channel role list` 或 `channel role get` 读回确认。频道不存在时报 `Failed to getAccount: channel does not exist`。
 
+**权限列表 `--purview-list-json`。** 后台「新建助教 / 设置助教」弹窗里的「角色权限」和「互动应用权限」，以及「新建嘉宾 / 设置嘉宾」里的「禁言时可发言」，用 `--purview-list-json` 传给 `channel role account-create` 和 `channel role account-update`。它是 JSON 数组，每个元素是一个对象，只有 `code` 和 `enabled` 两个键：`code` 是权限码，`enabled` 是字符串 `"Y"` 或 `"N"`。权限码就是 `channel role get` / `channel role list` 读回的同名字段。
+
+```bash
+# 新建助教时一次设好权限，没列出的项保持服务端默认值
+<CLI> channel role account-create --channel-id <频道ID> --role Assistant --actor "助教" --nick-name "王老师" --purview-list-json '[{"code":"chatListEnabled","enabled":"N"},{"code":"chatAuditEnabled","enabled":"Y"},{"code":"monitorEnabled","enabled":"Y"}]' --force -o json
+
+# 新建嘉宾，不允许在禁言时发言
+<CLI> channel role account-create --channel-id <频道ID> --role Guest --actor "嘉宾" --nick-name "李老师" --purview-list-json '[{"code":"chatWhenBannedEnabled","enabled":"N"}]' --force -o json
+
+# 修改已有账号的权限：只列要改的项，其它权限不变；可以和 --actor、--nick-name、--passwd、--avatar 写在同一条命令里
+<CLI> channel role account-update --channel-id <频道ID> --account-id <账号ID> --purview-list-json '[{"code":"chatWhenBannedEnabled","enabled":"Y"}]' --force -o json
+```
+
+| 后台名称 | 分组 | 权限码 | 新建助教时的默认值 |
+| --- | --- | --- | --- |
+| 在线列表 | 角色权限 | `chatListEnabled` | Y |
+| PPT翻页 | 角色权限 | `pageTurnEnabled` | N |
+| 聊天审核 | 角色权限 | `chatAuditEnabled` | N |
+| 气氛助手 | 角色权限 | `chatInteractionEnabled` | N |
+| 监播 | 角色权限 | `monitorEnabled` | N |
+| 开播情况 | 角色权限 | `streamStatusEnabled` | Y |
+| 签到 | 互动应用权限 | `checkinEnabled` | Y |
+| 抽奖 | 互动应用权限 | `lotteryEnabled` | Y |
+| 问卷 | 互动应用权限 | `questionnaireEnabled` | Y |
+| 答题卡 | 互动应用权限 | `answerEnabled` | Y |
+| 计时器 | 互动应用权限 | `timerEnabled` | Y |
+| 红包 | 互动应用权限 | `redpackEnabled` | Y |
+| 卡片推送 | 互动应用权限 | `cardPushEnabled` | Y |
+| 公告 | 互动应用权限 | `notifyEnabled` | Y |
+| 商品库 | 互动应用权限 | `liveProductEnabled` | Y |
+| 福袋 | 互动应用权限 | `luckyBagEnabled` | Y |
+| 幸运抽奖 | 互动应用权限 | `luckyLotteryEnabled` | Y |
+| 大屏互动 | 互动应用权限 | `interactiveScreenEnabled` | Y |
+| 禁言时可发言（只有嘉宾表单有这一项） | 角色权限 | `chatWhenBannedEnabled` | Y |
+
+> 写错时服务端只报一层，退出码都是 1，账号的其它设置不动：元素写成字符串（`["chatAudit"]`）报 `JSON parse error … TemplateRolePurviewBO`；键名不是 `code`（例如 `purview`、`purviewCode`）报 `权限编码不能为空`；缺 `enabled` 报 `权限开关不能为空`；`code` 去掉 `Enabled` 后缀或者服务端不认识报 `权限编码值不正确`；`enabled` 写成 JSON 的 `true`、小写的 `n` 或别的值报 `权限开关值不正确`。空数组 `[]` 被接受，什么都不改。`account-update` 的返回是接口回显，不能当读回，改完用 `channel role get` 看同名字段。一个频道只能有一名助教开监播，再给第二名开时报 `已经有其他账号设置了监播权限`，这名助教不会建出来。上表的权限码服务端都接受，公开接口文档只为 `purviewList` 列了其中一部分；读回里还有 `voteEnabled`、`assistantLinkMicEnabled` 等字段，后台的助教弹窗没有对应的项，写入没有验证过。`channel role batch-create` 的元素里不放权限字段（写了也会被服务端丢掉），要带权限新建就用 `account-create`。
+
 ### 主讲信息（频道级）
 
 后台「主讲设置」里这位主讲的头衔、昵称、密码、头像，用 `chat role teacher-get` 读、`chat role teacher-update` 改，`channel role teacher-list` 按频道批量读。它们改的是频道自己的主讲，不是账号级的「主讲管理」（那是 `platform anchor`）；`channel update --publisher` 改的 publisher 是另一个字段，不是主讲昵称。
