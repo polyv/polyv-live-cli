@@ -31,6 +31,6 @@
       "linux": "polyv-live-cli --version",
       "win32": "polyv-live-cli.cmd --version"
     },
-    "minVersion": "1.4.0"
+    "minVersion": "1.10.0"
   }
 }

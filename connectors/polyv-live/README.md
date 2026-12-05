@@ -40,7 +40,7 @@ zip -r ../polyv-live.zip . -x "*.DS_Store"
 
 - `minWorkbuddyVersion: 4.24.0`（examples 双语、versionCheck、statusMatch 等字段的最低版本）。
 - `cli.json` 的 `versionCheck`（对象格式，4.24.0 起支持）：通过 `polyv-live-cli --version` 读取
-  本机版本，`minVersion: 1.4.0` 要求 CLI 具备 `auth` 命令组（1.4.0 引入），版本过低时
+  本机版本，`minVersion: 1.10.0` 要求 CLI 带 skill 文档里用到的命令（频道分类、报名与观看条件、开播链接、互动订阅等，1.10.0 发布），版本过低时
   WorkBuddy 会重新执行安装。
 
 ## skill 同步
