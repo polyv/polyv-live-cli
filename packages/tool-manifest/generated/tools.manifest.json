@@ -5809,6 +5809,12 @@
             "origin": "option",
             "description": "channel ID"
           },
+          "chatWhenBannedEnabled": {
+            "type": "string",
+            "flag": "--chat-when-banned-enabled",
+            "origin": "option",
+            "description": "whether the guests created here may chat while banned (禁言时可发言); the batch-create API takes no permission, so each guest gets one account update after the batch"
+          },
           "force": {
             "type": "boolean",
             "flag": "--force",
@@ -6428,6 +6434,12 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "accountId": {
+            "type": "string",
+            "flag": "--account-id",
+            "origin": "option",
+            "description": "role account ID (助教、嘉宾账号): build the mobile app link for this account, as the console guest login dialog does, reading its password unless --password is given"
+          },
           "channelId": {
             "type": "string",
             "flag": "--channel-id",
@@ -6445,6 +6457,12 @@
             ],
             "enumConfidence": "high",
             "default": "table"
+          },
+          "password": {
+            "type": "string",
+            "flag": "--password",
+            "origin": "option",
+            "description": "password of --account-id for the mobile app link (only together with --account-id)"
           }
         },
         "required": [
@@ -36230,7 +36248,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-04T12:26:46.396Z",
+  "generatedAt": "2026-12-04T21:36:44.075Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

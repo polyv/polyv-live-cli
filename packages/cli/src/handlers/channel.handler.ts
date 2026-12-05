@@ -503,13 +503,56 @@ export class ChannelHandler extends BaseHandler {
     }, 'channel.role.delete');
   }
 
+  /**
+   * The batch-create endpoint takes no permission, so the "chat when banned" switch of the console's
+   * batch guest form is applied to each guest the batch created, with one account update per guest.
+   */
   async batchCreateRoleAccounts(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId', 'accounts']);
       await confirmWrite(options.force, `Create ${options.accounts.length} role account(s) in channel ${options.channelId}?`);
       const result = await this.channelService.batchCreateAccounts(options.channelId, options.accounts);
-      this.displayHistoricalResult(result, options.output, 'Role accounts created successfully');
+      const appliedTo = options.chatWhenBannedEnabled === undefined
+        ? []
+        : await this.setChatWhenBanned(options.channelId, result, options.chatWhenBannedEnabled);
+      const summary = appliedTo.length > 0
+        ? `; chatWhenBannedEnabled=${options.chatWhenBannedEnabled} set on ${appliedTo.length} guest(s)`
+        : '';
+      this.displayHistoricalResult(result, options.output, `Role accounts created successfully${summary}`);
     }, 'channel.role.batch-create');
+  }
+
+  /**
+   * Sets "chat when banned" on every guest of a batch-create answer and returns their accounts.
+   * A guest's `chatWhenBannedEnabled` in the answer becomes the value its update returned.
+   * A failed update names every account the batch created, because they exist from here on.
+   */
+  private async setChatWhenBanned(channelId: string, answer: unknown, enabled: string): Promise<string[]> {
+    const accounts = (Array.isArray(answer) ? answer : [])
+      .filter((item): item is Record<string, unknown> => !!item && typeof item === 'object' && typeof item.account === 'string');
+    const appliedTo: string[] = [];
+    for (const account of accounts) {
+      const accountId = account.account as string;
+      if (String(account.role ?? '').toLowerCase() !== 'guest') {
+        continue;
+      }
+      try {
+        const updated = await this.channelService.updateAccountInfo({
+          channelId,
+          account: accountId,
+          purviewList: [{ code: 'chatWhenBannedEnabled', enabled }]
+        });
+        account.chatWhenBannedEnabled = typeof updated?.chatWhenBannedEnabled === 'string' ? updated.chatWhenBannedEnabled : enabled;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(
+          `Role accounts ${accounts.map((item) => String(item.account)).join(', ')} were created, but chatWhenBannedEnabled=${enabled} ` +
+            `was not set on guest ${accountId} (${message}). Set it with channel role account-update.`
+        );
+      }
+      appliedTo.push(accountId);
+    }
+    return appliedTo;
   }
 
   async getChannelAdverts(options: any): Promise<void> {
@@ -756,16 +799,56 @@ export class ChannelHandler extends BaseHandler {
     }, 'channel.token.login-url');
   }
 
-  /** Prints the start links of the desktop client and the mobile app, assembled here after one read of the channel */
+  /**
+   * Prints the start links of the desktop client and the mobile app, assembled here after one read of the channel,
+   * or of a role account when `accountId` is given: the console's guest login dialog builds the mobile app link
+   * from the guest account and its password, and keeps the desktop client link the channel's.
+   */
   async getStartUrl(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId']);
       const channelId = String(options.channelId);
-      const password = await this.readChannelPassword(channelId);
+      const accountId = options.accountId === undefined ? undefined : String(options.accountId);
+      if (options.password !== undefined && accountId === undefined) {
+        throw new PolyVValidationError(
+          '--password is only used together with --account-id, the role account the mobile app link is for',
+          'password',
+          '(not shown)',
+          'validation_failed'
+        );
+      }
+      const linkAccountId = accountId ?? channelId;
+      const password = accountId !== undefined && options.password !== undefined
+        ? String(options.password)
+        : await this.readStartLinkPassword(channelId, accountId);
       const clientStartUrl = `${CLIENT_START_URL}?channelId=${channelId}`;
-      const mobileAppStartUrl = buildMobileAppStartUrl(channelId, password);
-      this.displayHistoricalResult({ channelId, clientStartUrl, mobileAppStartUrl }, options.output);
+      const mobileAppStartUrl = buildMobileAppStartUrl(linkAccountId, password);
+      this.displayHistoricalResult(
+        { channelId, ...(accountId !== undefined && { accountId }), clientStartUrl, mobileAppStartUrl },
+        options.output
+      );
     }, 'channel.start-url');
+  }
+
+  /**
+   * The mobile app link carries a password: the channel's, or the role account's for the link of that account.
+   * The account API answers for an account of any channel, so the account's own channel is what ties it to the request.
+   */
+  private async readStartLinkPassword(channelId: string, accountId: string | undefined): Promise<string> {
+    if (accountId === undefined) {
+      return this.readChannelPassword(channelId);
+    }
+    const roleAccount = await this.ensureRoleAccountExists(channelId, accountId);
+    const ownerChannel = roleAccount.channelId;
+    if (ownerChannel !== undefined && ownerChannel !== null && String(ownerChannel) !== channelId) {
+      throw new PolyVValidationError(
+        `角色账号不属于这个频道: ${accountId} (属于频道 ${String(ownerChannel)})`,
+        'accountId',
+        accountId,
+        'validation_failed'
+      );
+    }
+    return typeof roleAccount.passwd === 'string' ? roleAccount.passwd : '';
   }
 
   /** The mobile app link carries the channel password, which the basic list returns as channelPasswd */
@@ -1839,8 +1922,9 @@ export class ChannelHandler extends BaseHandler {
   /**
    * The delete endpoint answers success for an account that is already gone, so
    * read the account first and refuse when the server says it does not exist.
+   * Returns the account it read.
    */
-  private async ensureRoleAccountExists(channelId: string, account: string): Promise<void> {
+  private async ensureRoleAccountExists(channelId: string, account: string): Promise<{ passwd?: unknown; channelId?: unknown }> {
     let roleAccount: unknown;
     try {
       roleAccount = await this.channelService.getAccount(channelId, account);
@@ -1864,6 +1948,7 @@ export class ChannelHandler extends BaseHandler {
         'not_found'
       );
     }
+    return roleAccount as { passwd?: unknown; channelId?: unknown };
   }
 
   /** A viewer limit is a whole number from 0 (no limit) up to MAX_VIEWER_LIMIT */
