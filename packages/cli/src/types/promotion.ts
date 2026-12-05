@@ -18,12 +18,35 @@ export interface PromotionServiceConfig {
   debug?: boolean;
 }
 
+/** Page that promotion list reads when --page is omitted */
+export const PROMOTION_DEFAULT_PAGE = 1;
+
+/** Page size that promotion list reads when --page-size is omitted: one call returns the whole list */
+export const PROMOTION_DEFAULT_PAGE_SIZE = 500;
+
+/** Largest page size the API accepts */
+export const PROMOTION_MAX_PAGE_SIZE = 1000;
+
+/**
+ * Paging of one promotion list request
+ */
+export interface PromotionPaging {
+  /** Page number, 1-based; default 1 */
+  pageNumber?: number | undefined;
+  /** Page size; default 500 */
+  pageSize?: number | undefined;
+}
+
 /**
  * Options for promotion list command
  */
 export interface PromotionListOptions {
   /** Channel ID (required) */
   channelId: string;
+  /** Page number, 1-based (default 1) */
+  page?: number;
+  /** Items per page, 1-1000 (default 500) */
+  pageSize?: number;
   /** Output format (table or json) */
   output?: OutputFormat;
 }

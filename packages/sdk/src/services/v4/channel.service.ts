@@ -3623,6 +3623,7 @@ export class V4ChannelService {
    */
   async listPopularizations(params: ListPopularizationsExactParams): Promise<ListPopularizationsExactResponse> {
     this.validateChannelId(params.channelId);
+    this.validateOptionalPaginationParams(params);
 
     const response = await this.client.httpClient.get<ListPopularizationsExactResponse>(
       '/live/v4/channel/popularization/list',

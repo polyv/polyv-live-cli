@@ -6,7 +6,7 @@
 
 import { PolyVClient } from 'polyv-live-api-sdk';
 import { AuthConfig } from '../types/auth';
-import { PromotionServiceConfig, PromotionChannel, CreatedPromotion } from '../types/promotion';
+import { PromotionServiceConfig, PromotionChannel, CreatedPromotion, PromotionPaging, PROMOTION_DEFAULT_PAGE, PROMOTION_DEFAULT_PAGE_SIZE } from '../types/promotion';
 
 /**
  * PromotionServiceSdk
@@ -34,28 +34,28 @@ export class PromotionServiceSdk {
   }
 
   /**
-   * Lists all promotion channels for a channel
+   * Lists one page of promotion channels for a channel
    *
    * @param channelId Channel ID to list promotions for
+   * @param paging Page number and page size; omitted means page 1 of 500 entries
    * @returns Array of promotion channels
-   *
    * @throws {Error} When channelId is empty or API call fails
    *
    * @example
    * ```typescript
-   * const promotions = await service.listPopularizations('3151318');
+   * const promotions = await service.listPopularizations('3151318', { pageNumber: 2, pageSize: 5 });
    * ```
    */
-  async listPopularizations(channelId: string): Promise<PromotionChannel[]> {
+  async listPopularizations(channelId: string, paging: PromotionPaging = {}): Promise<PromotionChannel[]> {
     if (!channelId || channelId.trim() === '') {
       throw new Error('Channel ID is required');
     }
 
     const response = await this.v4Channel.listPopularizations({
       channelId,
-      pageNumber: 1,
-      pageSize: 500,
-    } as unknown as Parameters<PolyVClient['v4Channel']['listPopularizations']>[0]);
+      pageNumber: paging.pageNumber ?? PROMOTION_DEFAULT_PAGE,
+      pageSize: paging.pageSize ?? PROMOTION_DEFAULT_PAGE_SIZE,
+    });
 
     // Transform API response to CLI format
     const data = this.unwrapData<{ contents?: unknown[] } | unknown[]>(response);
