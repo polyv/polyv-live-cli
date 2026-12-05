@@ -460,7 +460,7 @@
 
 ### 观众设置（提问区标签、头衔、等级展示）
 
-后台频道「角色管理」下的「观众设置」页（和主讲设置、助教设置、嘉宾设置并列）管的是观众在观看页上的三项展示，按频道存：提问区标签（开关加标签名称）、头衔（开关加头衔名称）、等级展示（只有开关）。读用 `channel role viewer-get`，改用 `channel role viewer-update`。`channel get`、`channel basic-list`、`player config get`、`watch-condition get` 的返回里都没有这几项；`viewer config` 是账号级的观众体系配置（登录方式、信息采集开关），名字像，但不是这一页。
+后台频道「角色管理」下的「观众设置」页（和主讲设置、助教设置、嘉宾设置并列）管的是观众在观看页上的三项展示，按频道存：提问区标签（开关加标签名称）、头衔（开关加头衔名称）、等级展示（只有开关）。读用 `channel role viewer-get`；提问区标签和头衔改用 `channel role viewer-update`。等级展示 CLI 没有开关选项，每次 `viewer-update` 都会把它置为开启，见下。`channel get`、`channel basic-list`、`player config get`、`watch-condition get` 的返回里都没有这几项；`viewer config` 是账号级的观众体系配置（登录方式、信息采集开关），名字像，但不是这一页。
 
 ```bash
 # 读观众设置，-o json 直接返回配置对象，字段见下表
@@ -479,8 +479,8 @@
 | 提问区标签名称（开关开着时才出现，必填） | | `questionStudentTitle` | `--question-student-title <名称>` |
 | 头衔 | 可以设置观众头衔，头衔跟随观众身份，应用于聊天室、问答区、提问区 | `actorEnabled` | `--actor-enabled`，取值 `Y` 或 `N` |
 | 头衔名称（开关开着时才出现，必填） | | `actor` | `--actor <名称>` |
-| 等级展示 | 观看页、聊天室和在线列表展示观众等级 | `levelEnabled` | 没有选项，只能读 |
-| 后台没有对应的项 | | `actorIcon`、`actorBgColor`，实测一直是空串 | 没有选项 |
+| 等级展示 | 观看页、聊天室和在线列表展示观众等级 | `levelEnabled` | 没有选项，不能直接改；每次 `viewer-update` 都会把它置为 `Y`，见下 |
+| 后台没有对应的项（头衔图标、头衔标签底色） | | `actorIcon`、`actorBgColor`，一般频道是空串 | 没有选项；每次 `viewer-update` 都会把它们清成空串 |
 
 > 写入是整份覆盖，不是合并：两个开关和两个名称每次都要带全，后台页面保存时也是整份提交。
 > - 只带要改的那一项会被服务端拒绝，退出码 1，报 `Unexpected error: …不能为空`，四种是 `头衔不能为空`、`提问区标签不能为空`、`头衔开关不能为空`、`提问区标签开关不能为空`。先报哪一项不固定，实测同一条请求连发六次，报错在两项之间来回换，所以不要照报错原文去补一项再试，直接把四个字段带全。
@@ -488,7 +488,9 @@
 > - 名称给成空串时，CLI 在发请求前就把它丢掉，和不带这个选项一样，服务端同样报 `…不能为空`；纯空格的名称服务端也按空处理。所以不能用空值清掉名称。
 > - 失败的写入不改数据，读回和写入前相同。
 >
-> 只改一项的做法：先 `viewer-get` 读出现值，改其中一项，四个字段一起交给 `viewer-update`，再 `viewer-get` 读回。没改的开关和名称保持原值；`viewer-update` 不带等级展示的字段，实测改完另外两项后 `levelEnabled` 仍是原值。测试账号上新建频道读到的是提问区标签 `Y`「观众」、头衔 `N`「学生」、等级展示 `Y`，别的账号以实际读回为准，改之前先读一遍。
+> 只改一项的做法：先 `viewer-get` 读出现值，改其中一项，四个字段一起交给 `viewer-update`，再 `viewer-get` 读回。没改的两个开关和两个名称保持原值。
+>
+> **`viewer-update` 是整份覆盖，每次调用都会把等级展示置为开启，并把头衔图标和底色清空。** 实测 `levelEnabled` 是 `N` 的频道，只改提问区标签之后读回是 `Y`；`actorIcon`、`actorBgColor` 有值的频道读回是空串。CLI 没有这三项的选项，绕不开。所以改之前先看 `viewer-get` 的 `levelEnabled`：是 `N` 时先告诉用户这条命令会把它打开，等用户确认后再改；用户要保留关闭状态，就如实说明 CLI 做不到，让他去后台「观众设置」页改。测试账号上新建频道读到的是提问区标签 `Y`「观众」、头衔 `N`「学生」、等级展示 `Y`，别的账号以实际读回为准，改之前先读一遍。
 >
 > 其它：
 > - `viewer-update` 是写入命令，非交互环境要带 `--force`，不带报 `Unexpected error: Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.`（退出码 1），不发请求。
@@ -496,7 +498,7 @@
 > - 成功时 `-o json` 返回 `{"success": true, "result": true}`，只是接口的回显，改完用 `viewer-get` 读回确认。`viewer-get` 只读，重复执行结果一致。
 > - 频道不存在时两条命令都报 `Unexpected error: 找不到频道`（退出码 1）。
 > - 名称的长度：后台表单把两个名称限在 10 个汉字以内（英文字符算半个），由前端校验。CLI 的 `viewer-update` 不校验长度，服务端也不拦，11 个汉字的名称照样写进去并读回。要和后台一致，发请求前自己先校验。它和 `chat role teacher-update --actor` 不一样，那个是 CLI 在发请求前校验 1-10 个字。
-> - 等级展示只能读。`viewer-update` 没有 `--level-enabled`，带上报 `error: unknown option '--level-enabled'`（退出码 1，不发请求）。用户要改等级展示时如实说明 CLI 做不到，要去后台「观众设置」页改，不要拿别的命令去试。
+> - 等级展示没有开关选项，CLI 关不掉它。`viewer-update` 没有 `--level-enabled`，带上报 `error: unknown option '--level-enabled'`（退出码 1，不发请求）；它每次都会把等级展示置为开启，见上面。用户要把等级展示关掉时如实说明 CLI 做不到，要去后台「观众设置」页改，不要拿别的命令去试。
 
 ### 观看链接与二维码
 
