@@ -4,6 +4,8 @@ Viewer information query and tag management commands for managing viewers.
 
 > 账号级直播标签 / 频道标签（`viewer label list|create|update|delete` 及 `viewer label channel-ref add` / `channel label add`）见 `references/channel-management.md` 的「频道标签（直播标签）」小节。
 
+> 频道的「观众设置」（提问区标签、头衔、等级展示）不在这里，用 `channel role viewer-get|viewer-update`，见 `references/channel-management.md` 的「观众设置」小节；`viewer config` 是账号级的观众体系配置（登录方式、信息采集开关），也不是它。
+
 ## Commands
 
 ### View Viewer Commands

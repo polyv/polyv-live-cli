@@ -151,7 +151,7 @@
 # 修改频道所属分类（分类 ID 用 <CLI> channel category list 查询；修改多个频道时逐个调用）
 <CLI> channel update -c <频道ID> --category-id <分类ID>
 
-# 更新多个字段
+# 更新多个字段（publisher 是频道的「主持人」，不是主讲设置里的主讲昵称，见「开播信息与开播链接」）
 <CLI> channel update \
   -c <频道ID> \
   -n "重命名频道" \
@@ -362,7 +362,7 @@
 
 ### 主讲信息（频道级）
 
-后台「主讲设置」里这位主讲的头衔、昵称、密码、头像，用 `chat role teacher-get` 读、`chat role teacher-update` 改，`channel role teacher-list` 按频道批量读。它们改的是频道自己的主讲，不是账号级的「主讲管理」（那是 `platform anchor`）；`channel update --publisher` 改的 publisher 是另一个字段，不是主讲昵称。
+后台「主讲设置」里这位主讲的头衔、昵称、密码、头像，用 `chat role teacher-get` 读、`chat role teacher-update` 改，`channel role teacher-list` 按频道批量读。它们改的是频道自己的主讲，不是账号级的「主讲管理」（那是 `platform anchor`）；`channel update --publisher` 改的 publisher 是另一个字段，不是主讲昵称。后台「主讲设置」列表行末的「登录」按钮打开的弹窗（开播信息）里，「主讲信息」显示的就是这里的 `nickname`，密码就是这里的 `passwd`；弹窗里每一项用哪条命令读，见「开播信息与开播链接」。
 
 | 后台「主讲信息」 | `teacher-get` / `teacher-list` 返回的字段 | `teacher-update` 的选项 | 取值规则 |
 |---|---|---|---|
@@ -458,6 +458,48 @@
 > - 「混流布局默认应用」：`1` 单人模式、`2` 平铺模式、`3` 主讲模式，主讲和助教的配置里有，嘉宾的没有。
 > - 「AI抠像背景图」是 `aiVirtualBgUrl`，默认图是 `https://polyv-doc.oss-cn-shenzhen.aliyuncs.com/images/default/default_ai_virtual_bg.jpg`。换成自己的图：先用 `web image-upload --type cameraImage --files <图片> --force -o json` 上传（1280×720，png 或 jpg，不超过 2 MB），再把返回的图片地址写进 `aiVirtualBgUrl`；恢复默认就把 `aiVirtualBgUrl` 写回上面这个地址。值不是合法的图片地址报 `AI抠像背景图URL格式不正确`。上传后的图片没有删除命令，不要拿上传来试探。
 
+### 观众设置（提问区标签、头衔、等级展示）
+
+后台频道「角色管理」下的「观众设置」页（和主讲设置、助教设置、嘉宾设置并列）管的是观众在观看页上的三项展示，按频道存：提问区标签（开关加标签名称）、头衔（开关加头衔名称）、等级展示（只有开关）。读用 `channel role viewer-get`；提问区标签和头衔改用 `channel role viewer-update`。等级展示 CLI 没有开关选项，每次 `viewer-update` 都会把它置为开启，见下。`channel get`、`channel basic-list`、`player config get`、`watch-condition get` 的返回里都没有这几项；`viewer config` 是账号级的观众体系配置（登录方式、信息采集开关），名字像，但不是这一页。
+
+```bash
+# 读观众设置，-o json 直接返回配置对象，字段见下表
+<CLI> channel role viewer-get --channel-id <频道ID> -o json
+
+# 改：四个字段每次都要带全。三项里能改的两项全部开启
+<CLI> channel role viewer-update --channel-id <频道ID> --question-student-title-enabled Y --question-student-title "同学" --actor-enabled Y --actor "VIP" --force -o json
+
+# 两项全部关闭：名称也要带，照抄读回来的现值。关闭后名称保留，不会被清空
+<CLI> channel role viewer-update --channel-id <频道ID> --question-student-title-enabled N --question-student-title "同学" --actor-enabled N --actor "VIP" --force -o json
+```
+
+| 后台「观众设置」 | 开启后的效果 | `viewer-get` 的字段（`Y` 开启 / `N` 关闭） | `viewer-update` 的选项 |
+|---|---|---|---|
+| 提问区标签 | 可以设置观众在提问区的标签，以及自定义标签文案 | `questionStudentTitleEnabled` | `--question-student-title-enabled`，取值 `Y` 或 `N` |
+| 提问区标签名称（开关开着时才出现，必填） | | `questionStudentTitle` | `--question-student-title <名称>` |
+| 头衔 | 可以设置观众头衔，头衔跟随观众身份，应用于聊天室、问答区、提问区 | `actorEnabled` | `--actor-enabled`，取值 `Y` 或 `N` |
+| 头衔名称（开关开着时才出现，必填） | | `actor` | `--actor <名称>` |
+| 等级展示 | 观看页、聊天室和在线列表展示观众等级 | `levelEnabled` | 没有选项，不能直接改；每次 `viewer-update` 都会把它置为 `Y`，见下 |
+| 后台没有对应的项（头衔图标、头衔标签底色） | | `actorIcon`、`actorBgColor`，一般频道是空串 | 没有选项；每次 `viewer-update` 都会把它们清成空串 |
+
+> 写入是整份覆盖，不是合并：两个开关和两个名称每次都要带全，后台页面保存时也是整份提交。
+> - 只带要改的那一项会被服务端拒绝，退出码 1，报 `Unexpected error: …不能为空`，四种是 `头衔不能为空`、`提问区标签不能为空`、`头衔开关不能为空`、`提问区标签开关不能为空`。先报哪一项不固定，实测同一条请求连发六次，报错在两项之间来回换，所以不要照报错原文去补一项再试，直接把四个字段带全。
+> - 开关是 `N` 时名称也要带，照抄读回来的现值即可；实测两个开关都给 `N`、不带名称同样被拒。
+> - 名称给成空串时，CLI 在发请求前就把它丢掉，和不带这个选项一样，服务端同样报 `…不能为空`；纯空格的名称服务端也按空处理。所以不能用空值清掉名称。
+> - 失败的写入不改数据，读回和写入前相同。
+>
+> 只改一项的做法：先 `viewer-get` 读出现值，改其中一项，四个字段一起交给 `viewer-update`，再 `viewer-get` 读回。没改的两个开关和两个名称保持原值。
+>
+> **`viewer-update` 是整份覆盖，每次调用都会把等级展示置为开启，并把头衔图标和底色清空。** 实测 `levelEnabled` 是 `N` 的频道，只改提问区标签之后读回是 `Y`；`actorIcon`、`actorBgColor` 有值的频道读回是空串。CLI 没有这三项的选项，绕不开。所以改之前先看 `viewer-get`：`levelEnabled` 是 `N`，或者 `actorIcon`、`actorBgColor` 有值，先告诉用户这条命令会改掉它们，等用户确认后再改。用户要保留等级展示的关闭状态，就如实说明 CLI 做不到，让他去后台「观众设置」页改。测试账号上新建频道读到的是提问区标签 `Y`「观众」、头衔 `N`「学生」、等级展示 `Y`，别的账号以实际读回为准，改之前先读一遍。
+>
+> 其它：
+> - `viewer-update` 是写入命令，非交互环境要带 `--force`，不带报 `Unexpected error: Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.`（退出码 1），不发请求。
+> - 开关只收 `Y`、`N`，别的值在发请求前报 `Unexpected error: Invalid value. Must be Y or N`（退出码 1）。
+> - 成功时 `-o json` 返回 `{"success": true, "result": true}`，只是接口的回显，改完用 `viewer-get` 读回确认。`viewer-get` 只读，重复执行结果一致。
+> - 频道不存在时两条命令都报 `Unexpected error: 找不到频道`（退出码 1）。
+> - 名称的长度：后台表单把两个名称限在 10 个汉字以内（英文字符算半个），由前端校验。CLI 的 `viewer-update` 不校验长度，服务端也不拦，11 个汉字的名称照样写进去并读回。要和后台一致，发请求前自己先校验。它和 `chat role teacher-update --actor` 不一样，那个是 CLI 在发请求前校验 1-10 个字。
+> - 等级展示没有开关选项，CLI 关不掉它。`viewer-update` 没有 `--level-enabled`，带上报 `error: unknown option '--level-enabled'`（退出码 1，不发请求）；它每次都会把等级展示置为开启，见上面。用户要把等级展示关掉时如实说明 CLI 做不到，要去后台「观众设置」页改，不要拿别的命令去试。
+
 ### 观看链接与二维码
 
 观看链接是服务端给的 `watchUrl`，`channel get` 的输出里没有这个字段，要用 `channel basic-list` 读。
@@ -472,7 +514,19 @@
 
 > `channel watch-qr-code` 先读 `watchUrl`，再在本地生成图片，不访问任何图片服务。JSON 输出包含 `channelId`、`watchUrl`、`outputFile`（绝对路径）。目标目录不存在时会一并创建，已有的同名文件会被替换。图片是 8 位灰度 PNG，每个模块 8 像素、四周留 4 个模块的白边，二维码内容就是 `watchUrl` 这一个链接。频道不存在时退出码 1（服务端报 `存在非法频道ID: <频道ID>`），不写文件。
 
-### 开播链接（客户端、手机）
+### 开播信息与开播链接（后台「登录」弹窗）
+
+后台「主讲设置」列表行末的「登录」按钮打开一个弹窗，用户说的「开播信息」就是它：「主讲信息」（主讲昵称、密码）加上三种开播链接。弹窗里的每一项用下面的命令读，`channel get` 和 `channel basic-list` 的返回里没有主讲昵称：
+
+| 弹窗里的项 | 命令 | 读哪个字段 |
+|---|---|---|
+| 频道号 | `channel get -c <频道ID> -o json` | `channelId` |
+| 主讲昵称（「主讲信息」那一行） | `chat role teacher-get -c <频道ID> -o json`；一次读多个频道用 `channel role teacher-list --channel-ids <频道ID,频道ID> -o json` | `nickname`（头衔是 `actor`） |
+| 密码 | `channel basic-list --channel-ids <频道ID> -o json` | `channelPasswd`；和 `teacher-get` / `teacher-list` 的 `passwd` 是同一个值，`channel get` 的 `channelPasswd` 是打码的 |
+| 网页开播的免密链接（带登录 token） | `channel token login-url --channel-id <频道ID> -o json` | 输出一个 JSON 字符串，就是链接本身 |
+| 客户端开播链接、手机开播链接 | `channel start-url --channel-id <频道ID> -o json` | `clientStartUrl`、`mobileAppStartUrl` |
+
+> 主讲昵称不是 `publisher`。`channel get` 和 `channel basic-list` 返回的 `publisher` 是频道的「主持人」字段，`channel update --publisher` 改的也是它；弹窗里显示的主讲昵称是「主讲设置」列表那一行的昵称，也就是主讲账号的 `nickname`，只在 `chat role teacher-get` 和 `channel role teacher-list` 的返回里。两者是互不相干的字段：实测用 `channel update --publisher` 把 `publisher` 改成别的名字后，`teacher-list` 的 `nickname` 不变。测试账号上没改过主讲设置的频道读到的是 `publisher`「主持人」、`nickname` 和 `actor` 都是「讲师」，别的账号以实际读回为准。要改主讲昵称用 `chat role teacher-update --nickname`，见「主讲信息（频道级）」。`teacher-list` 的频道号不存在时退出码 1，报 `Unexpected error: 非法的频道ID`。
 
 网页开播的免密链接带登录 token，由接口给出，用 `channel token login-url`。客户端开播链接和手机开播链接不带 token，后台是按固定模板拼出来的，不调接口：`channel start-url` 读一次频道，再用同样的模板在本地拼出这两条链接。
 
