@@ -111,7 +111,10 @@ describe('PromotionHandler', () => {
 
       await promotionHandler.listPromotions(defaultOptions);
 
-      expect(mockPromotionService.listPopularizations).toHaveBeenCalledWith('3151318');
+      expect(mockPromotionService.listPopularizations).toHaveBeenCalledWith('3151318', {
+        pageNumber: undefined,
+        pageSize: undefined,
+      });
       expect(mockConsoleLog).toHaveBeenCalled();
     });
 
@@ -151,7 +154,10 @@ describe('PromotionHandler', () => {
 
       await promotionHandler.listPromotions(defaultOptions);
 
-      expect(mockPromotionService.listPopularizations).toHaveBeenCalledWith('3151318');
+      expect(mockPromotionService.listPopularizations).toHaveBeenCalledWith('3151318', {
+        pageNumber: undefined,
+        pageSize: undefined,
+      });
       // Verify empty state message was displayed
       expect(mockConsoleLog).toHaveBeenCalled();
     });
@@ -176,6 +182,44 @@ describe('PromotionHandler', () => {
       await expect(promotionHandler.listPromotions(invalidOptions))
         .rejects
         .toThrow(PolyVValidationError);
+    });
+
+    it('[P0] should pass the page and page size to the service', async () => {
+      mockPromotionService.listPopularizations.mockResolvedValueOnce(mockPromotions);
+
+      await promotionHandler.listPromotions({
+        channelId: '3151318',
+        page: 2,
+        pageSize: 5,
+        output: 'table',
+      });
+
+      expect(mockPromotionService.listPopularizations).toHaveBeenCalledWith('3151318', {
+        pageNumber: 2,
+        pageSize: 5,
+      });
+    });
+
+    it('[P1] should refuse a page below 1 before calling the service', async () => {
+      await expect(promotionHandler.listPromotions({
+        channelId: '3151318',
+        page: 0,
+        output: 'table',
+      })).rejects.toThrow(/page must be an integer of at least 1/);
+
+      expect(mockPromotionService.listPopularizations).not.toHaveBeenCalled();
+    });
+
+    it('[P1] should refuse a page size outside 1-1000 before calling the service', async () => {
+      for (const pageSize of [0, 1001, 2.5]) {
+        await expect(promotionHandler.listPromotions({
+          channelId: '3151318',
+          pageSize,
+          output: 'table',
+        })).rejects.toThrow(/page size must be an integer from 1 to 1000/);
+      }
+
+      expect(mockPromotionService.listPopularizations).not.toHaveBeenCalled();
     });
 
     it('[P1] should default to table output', async () => {

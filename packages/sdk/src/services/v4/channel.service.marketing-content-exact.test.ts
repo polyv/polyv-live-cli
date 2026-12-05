@@ -232,6 +232,16 @@ describe('V4ChannelService marketing and content exact API paths', () => {
     });
   });
 
+  it('passes the page of the popularization list to the request', async () => {
+    mockHttpClient.get.mockResolvedValue({ contents: [] });
+
+    await service.listPopularizations({ channelId: '123', pageNumber: 2, pageSize: 5 });
+
+    expect(mockHttpClient.get).toHaveBeenCalledWith('/live/v4/channel/popularization/list', {
+      params: { channelId: '123', pageNumber: 2, pageSize: 5 },
+    });
+  });
+
   it('validates marketing and content exact parameters', async () => {
     await expect(service.cardPushCreate({
       channelId: '123',
@@ -262,5 +272,16 @@ describe('V4ChannelService marketing and content exact API paths', () => {
       channelIds: ['123'],
       chatEnabled: 'X',
     })).rejects.toThrow(PolyVValidationError);
+  });
+
+  it('refuses a page of the popularization list outside the rule before the request', async () => {
+    await expect(service.listPopularizations({ channelId: '123', pageNumber: 0 })).rejects.toThrow(
+      'pageNumber must be >= 1'
+    );
+    await expect(service.listPopularizations({ channelId: '123', pageSize: 1001 })).rejects.toThrow(
+      'pageSize must be between 1 and 1000'
+    );
+
+    expect(mockHttpClient.get).not.toHaveBeenCalled();
   });
 });

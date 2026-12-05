@@ -6,7 +6,7 @@
   },
   "cli": {
     "package": "polyv-live-cli",
-    "version": "1.9.1",
+    "version": "1.10.0",
     "commanderVersion": "11.1.0"
   },
   "stats": {
@@ -24815,6 +24815,20 @@
             ],
             "enumConfidence": "medium",
             "default": "table"
+          },
+          "page": {
+            "type": "integer",
+            "flag": "--page",
+            "origin": "option",
+            "description": "page number, 1-based",
+            "default": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "flag": "--page-size",
+            "origin": "option",
+            "description": "items per page, 1-1000",
+            "default": 500
           }
         },
         "required": [
@@ -36248,7 +36262,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-04T21:36:44.075Z",
+  "generatedAt": "2026-12-05T15:33:34.544Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

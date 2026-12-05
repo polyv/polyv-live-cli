@@ -5,7 +5,7 @@
  */
 
 import { Command } from 'commander';
-import { registerPromotionCommands, validateOutputFormat } from './promotion.commands';
+import { registerPromotionCommands, validateOutputFormat, parsePage, parsePageSize } from './promotion.commands';
 import { authAdapter } from '../config/auth-adapter';
 import { configManager } from '../config/manager';
 import { suppressConsole, mockProcessExit, mockAuthSuccess } from '../utils/test-helpers';
@@ -86,6 +86,21 @@ describe('Promotion Commands', () => {
 
       const outputOption = options.find(opt => opt.long === '--output');
       expect(outputOption).toBeDefined();
+    });
+
+    it('should register page and page-size options for list command', () => {
+      const promotionCmd = program.commands.find(cmd => cmd.name() === 'promotion');
+      const listCmd = promotionCmd?.commands.find(cmd => cmd.name() === 'list');
+      const options = listCmd?.options || [];
+
+      const pageOption = options.find(opt => opt.long === '--page');
+      const pageSizeOption = options.find(opt => opt.long === '--page-size');
+      expect(pageOption).toBeDefined();
+      expect(pageOption?.mandatory).toBe(false);
+      expect(pageOption?.defaultValue).toBe(1);
+      expect(pageSizeOption).toBeDefined();
+      expect(pageSizeOption?.mandatory).toBe(false);
+      expect(pageSizeOption?.defaultValue).toBe(500);
     });
 
     it('should register output option for create command', () => {
@@ -169,6 +184,43 @@ describe('Promotion Commands', () => {
       const helpText = listCmd?.helpInformation() || '';
       expect(helpText).toMatch(/output|--output|-o|json|table/i);
     });
+
+    it('should include the page options and their defaults in the list help', () => {
+      const promotionCmd = program.commands.find(cmd => cmd.name() === 'promotion');
+      const listCmd = promotionCmd?.commands.find(cmd => cmd.name() === 'list');
+
+      const helpText = listCmd?.helpInformation() || '';
+      expect(helpText).toMatch(/--page <number> +page number, 1-based \(default: 1\)/);
+      expect(helpText).toMatch(/--page-size <size> +items per page, 1-1000 \(default: 500\)/);
+    });
+  });
+
+  // ========================================
+  // Page option parsers tests
+  // ========================================
+  describe('page option parsers', () => {
+    it('parsePage should accept an integer of at least 1', () => {
+      expect(parsePage('1')).toBe(1);
+      expect(parsePage(' 3 ')).toBe(3);
+    });
+
+    it('parsePage should refuse zero, negatives, decimals and non-numbers', () => {
+      for (const value of ['0', '-1', '1.5', 'abc', '']) {
+        expect(() => parsePage(value)).toThrow('page must be an integer of at least 1');
+      }
+    });
+
+    it('parsePageSize should accept an integer from 1 to 1000', () => {
+      expect(parsePageSize('1')).toBe(1);
+      expect(parsePageSize('5')).toBe(5);
+      expect(parsePageSize('1000')).toBe(1000);
+    });
+
+    it('parsePageSize should refuse values outside 1-1000, decimals and non-numbers', () => {
+      for (const value of ['0', '1001', '-5', '2.5', 'abc', '']) {
+        expect(() => parsePageSize(value)).toThrow('page size must be an integer from 1 to 1000');
+      }
+    });
   });
 
   // ========================================
@@ -236,6 +288,8 @@ describe('action execution', () => {
       expect(MockPromotionHandler).toHaveBeenCalled();
       expect(mockHandler.listPromotions).toHaveBeenCalledWith({
         channelId: '123456',
+        page: 1,
+        pageSize: 500,
         output: 'table',
       });
     });
@@ -250,8 +304,54 @@ describe('action execution', () => {
 
       expect(mockHandler.listPromotions).toHaveBeenCalledWith({
         channelId: '123456',
+        page: 1,
+        pageSize: 500,
         output: 'json',
       });
+    });
+
+    it('[P0] should pass --page and --page-size to listPromotions', async () => {
+      const mockHandler = { listPromotions: jest.fn().mockResolvedValue(undefined) };
+      MockPromotionHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerPromotionCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'promotion', 'list',
+        '--channel-id', '123456',
+        '--page', '2',
+        '--page-size', '5',
+        '-o', 'json',
+      ]);
+
+      expect(mockHandler.listPromotions).toHaveBeenCalledWith({
+        channelId: '123456',
+        page: 2,
+        pageSize: 5,
+        output: 'json',
+      });
+    });
+
+    it('[P1] should refuse a page outside the rule before calling the handler', async () => {
+      const mockHandler = { listPromotions: jest.fn().mockResolvedValue(undefined) };
+      MockPromotionHandler.mockImplementation(() => mockHandler);
+
+      for (const args of [
+        ['--page', '0'],
+        ['--page', 'abc'],
+        ['--page-size', '0'],
+        ['--page-size', '1001'],
+        ['--page-size', '1.5'],
+      ]) {
+        const program = createTestProgram();
+        registerPromotionCommands(program);
+
+        await expect(
+          program.parseAsync(['node', 'test', 'promotion', 'list', '--channelId', '123456', ...args])
+        ).rejects.toMatchObject({ code: 'commander.invalidArgument' });
+      }
+
+      expect(MockPromotionHandler).not.toHaveBeenCalled();
     });
 
     it('[P1] should handle API errors in list action', async () => {

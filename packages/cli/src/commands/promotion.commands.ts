@@ -4,7 +4,7 @@
  * @since 14.1.0
  */
 
-import { Command } from 'commander';
+import { Command, InvalidArgumentError } from 'commander';
 import { PromotionHandler } from '../handlers/promotion.handler';
 import { authAdapter } from '../config/auth-adapter';
 import { configManager } from '../config/manager';
@@ -13,7 +13,10 @@ import { AuthConfig } from '../types/auth';
 import { OutputFormat } from '../types/platform';
 
 import {
-  PromotionServiceConfig
+  PromotionServiceConfig,
+  PROMOTION_DEFAULT_PAGE,
+  PROMOTION_DEFAULT_PAGE_SIZE,
+  PROMOTION_MAX_PAGE_SIZE,
 } from '../types/promotion';
 
 /** Default timeout in milliseconds */
@@ -83,6 +86,32 @@ export function validateOutputFormat(format: string): OutputFormat {
 }
 
 /**
+ * Parses the page number of a list: an integer of at least 1
+ * @param value Raw option value
+ * @returns Parsed page number
+ */
+export function parsePage(value: string): number {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new InvalidArgumentError('page must be an integer of at least 1');
+  }
+  return parsed;
+}
+
+/**
+ * Parses the page size of a list: an integer from 1 to the largest size the API accepts
+ * @param value Raw option value
+ * @returns Parsed page size
+ */
+export function parsePageSize(value: string): number {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > PROMOTION_MAX_PAGE_SIZE) {
+    throw new InvalidArgumentError(`page size must be an integer from 1 to ${PROMOTION_MAX_PAGE_SIZE}`);
+  }
+  return parsed;
+}
+
+/**
  * Register promotion commands
  */
 export function registerPromotionCommands(program: Command): void {
@@ -96,6 +125,8 @@ export function registerPromotionCommands(program: Command): void {
     .description('List all promotion channels (列出所有推广渠道)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
     .option('--channel-id <id>', 'alias of --channelId')
+    .option('--page <number>', 'page number, 1-based', parsePage, PROMOTION_DEFAULT_PAGE)
+    .option('--page-size <size>', `items per page, 1-${PROMOTION_MAX_PAGE_SIZE}`, parsePageSize, PROMOTION_DEFAULT_PAGE_SIZE)
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -103,6 +134,8 @@ export function registerPromotionCommands(program: Command): void {
         const handler = new PromotionHandler(authConfig, serviceConfig);
         await handler.listPromotions({
           channelId: options.channelId,
+          page: options.page,
+          pageSize: options.pageSize,
           output: options.output as OutputFormat,
         });
       } catch (error) {

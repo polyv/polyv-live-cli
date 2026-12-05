@@ -96,6 +96,23 @@ describe('PromotionServiceSdk', () => {
       expect(result).toEqual(expectedResponse);
     });
 
+    it('[P0] should send the given page and page size to the request', async () => {
+      mockHttpClient.get.mockResolvedValueOnce({ data: { contents: [] } });
+
+      await service.listPopularizations('3151318', { pageNumber: 2, pageSize: 5 });
+
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/popularization/list',
+        {
+          params: {
+            channelId: '3151318',
+            pageNumber: 2,
+            pageSize: 5,
+          },
+        }
+      );
+    });
+
     it('[P1] should throw error when channelId is empty', async () => {
       await expect(service.listPopularizations('')).rejects.toThrow(/channelId|Channel.*ID/i);
     });

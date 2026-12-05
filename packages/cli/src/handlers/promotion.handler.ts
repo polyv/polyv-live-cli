@@ -15,6 +15,7 @@ import {
   PromotionServiceConfig,
   PromotionChannel,
   CreatedPromotion,
+  PROMOTION_MAX_PAGE_SIZE,
 } from '../types/promotion';
 
 export type { PromotionListOptions, PromotionCreateOptions };
@@ -36,7 +37,7 @@ export class PromotionHandler extends BaseHandler {
   }
 
   /**
-   * Lists all promotion channels for a channel
+   * Lists one page of promotion channels for a channel
    * @param options List options from CLI
    * @returns Promise that resolves when list is displayed
    */
@@ -47,7 +48,10 @@ export class PromotionHandler extends BaseHandler {
     this.validateListOptions(options);
 
     // Call service to get promotions
-    const promotions = await this.promotionService.listPopularizations(options.channelId);
+    const promotions = await this.promotionService.listPopularizations(options.channelId, {
+      pageNumber: options.page,
+      pageSize: options.pageSize,
+    });
 
     // Display results
     if (format === 'json') {
@@ -107,6 +111,27 @@ export class PromotionHandler extends BaseHandler {
         'output',
         options.output,
         'invalid_format'
+      );
+    }
+
+    if (options.page !== undefined && (!Number.isInteger(options.page) || options.page < 1)) {
+      throw new PolyVValidationError(
+        'page must be an integer of at least 1 (页码必须是不小于 1 的整数)',
+        'page',
+        options.page,
+        'invalid_value'
+      );
+    }
+
+    if (
+      options.pageSize !== undefined &&
+      (!Number.isInteger(options.pageSize) || options.pageSize < 1 || options.pageSize > PROMOTION_MAX_PAGE_SIZE)
+    ) {
+      throw new PolyVValidationError(
+        `page size must be an integer from 1 to ${PROMOTION_MAX_PAGE_SIZE} (每页条数必须是 1 到 ${PROMOTION_MAX_PAGE_SIZE} 的整数)`,
+        'pageSize',
+        options.pageSize,
+        'invalid_value'
       );
     }
   }
