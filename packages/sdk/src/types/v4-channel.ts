@@ -4186,6 +4186,10 @@ export type BatchCreatePopularizationsExactResponse = PopularizationExact[];
 
 export interface ListPopularizationsExactParams {
   channelId: string | number;
+  /** Page number, 1-based. The public doc lists channelId only, but the API pages this list. */
+  pageNumber?: number;
+  /** Page size, 1-1000. The public doc lists channelId only, but the API pages this list. */
+  pageSize?: number;
 }
 
 export type ListPopularizationsExactResponse = PopularizationExact[];
