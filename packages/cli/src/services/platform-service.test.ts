@@ -46,7 +46,7 @@ describe('PlatformServiceSdk', () => {
         switchGet: jest.fn(),
         switchUpdate: jest.fn(),
       },
-      channel: {
+      v4Channel: {
         getChannel: jest.fn(),
       },
       platform: {
@@ -281,7 +281,7 @@ describe('PlatformServiceSdk', () => {
       mockSdkClient.platform.listAnchorUnrelations.mockResolvedValue({ contents: [] });
       mockSdkClient.platform.updateAnchor.mockResolvedValue(undefined);
       mockSdkClient.platform.updateAnchorStatus.mockResolvedValue(undefined);
-      mockSdkClient.channel.getChannel.mockResolvedValue({ channelId: '123456' });
+      mockSdkClient.v4Channel.getChannel.mockResolvedValue({ channelId: '123456' });
       mockSdkClient.platform.listContentGroups.mockResolvedValue([]);
       mockSdkClient.v4Platform.searchCouponViewers.mockResolvedValue({ contents: [] });
       mockSdkClient.v4Platform.updateCoupon.mockResolvedValue(undefined);
@@ -305,7 +305,7 @@ describe('PlatformServiceSdk', () => {
       expect(mockSdkClient.platform.listAnchorUnrelations).toHaveBeenCalledWith({ anchorId: 1 });
       expect(mockSdkClient.platform.updateAnchor).toHaveBeenCalledWith({ anchorId: 1, nickname: 'new host' });
       expect(mockSdkClient.platform.updateAnchorStatus).toHaveBeenCalledWith({ anchorId: 1, status: 1 });
-      expect(mockSdkClient.channel.getChannel).toHaveBeenCalledWith('123456');
+      expect(mockSdkClient.v4Channel.getChannel).toHaveBeenCalledWith({ channelId: '123456' });
     });
 
     it('should call content group and coupon APIs', async () => {
