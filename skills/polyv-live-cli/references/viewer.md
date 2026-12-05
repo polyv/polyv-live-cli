@@ -4,6 +4,8 @@
 
 观众信息查询命令用于通过 CLI 查询直播间观众数据，支持获取单个观众详情和分页查询观众列表。
 
+> 频道的「观众设置」（提问区标签、头衔、等级展示）不在本文件，用 `channel role viewer-get|viewer-update`，见 `references/channel-management.md` 的「观众设置」小节；`viewer config` 是账号级的观众体系配置（登录方式、信息采集开关），也不是它。
+
 ## 命令列表
 
 | 命令 | 说明 |

@@ -16,6 +16,7 @@
 - 批量生成助教或嘉宾（后台「批量生成嘉宾」）：`channel role batch-create --channel-id <频道ID> --accounts-json '[{"role":"Guest","nickname":"嘉宾一"},{"role":"Guest","nickname":"嘉宾二"}]' --force -o json`，要关掉「禁言时可发言」加 `--chat-when-banned-enabled N`；元素字段是 `role`、`nickname`、`passwd`、`actor`、`avatar`，放不了别的权限，见 channel-management.md「角色账号」
 - 主讲信息（后台「主讲设置」：频道这位主讲的头衔、昵称、密码、头像，读和改）：读用 `chat role teacher-get -c <频道ID> -o json`，改用 `chat role teacher-update -c <频道ID> --actor|--nickname|--passwd|--avatar <值> --force`，批量读用 `channel role teacher-list --channel-ids <频道ID>`。主讲密码就是频道密码。账号级的「主讲管理」（主讲列表、关联频道）是 `platform anchor`，不是这个；`channel update --publisher` 改的也不是主讲昵称。见 channel-management.md「主讲信息」
 - 角色权限-功能配置（后台「角色权限 → 功能配置」页签，开播端的功能开关：摄像头状态跟随、混流布局默认应用、摄像头单人模式、纯视频-模板中心、提词器功能、数据大屏功能、实时字幕、画面方向切换入口、混音开关默认开启、AI抠像背景图，以及开播端展示哪些应用）：读用 `channel role config-get --channel-id <频道ID> --role Teacher|Assistant|Guest -o json`，改用 `channel role config-update --channel-id <频道ID> --role <角色> --config-json '{"键": "值"}' --force`，只写要改的键。`channel get`、`channel basic-list` 读不到这些配置，`channel update-setting` 也改不到。键名和页面文案的对照见 channel-management.md「角色权限-功能配置」
+- 观众设置（后台「角色管理」下的「观众设置」页：提问区标签的开关和名称、头衔的开关和名称、等级展示的开关）：读用 `channel role viewer-get --channel-id <频道ID> -o json`，改用 `channel role viewer-update --channel-id <频道ID> --question-student-title-enabled <Y|N> --question-student-title <名称> --actor-enabled <Y|N> --actor <名称> --force -o json`。四个字段每次都要带全（整份覆盖，不是合并），只改一项时先用 `viewer-get` 取出现值；等级展示只能读，CLI 没有改它的选项。`channel get` 读不到这几项；`viewer config` 是账号级的观众体系配置，不是这一页。见 channel-management.md「观众设置」
 - 频道状态、开播状态、频道广告、频道回调、PPT 设置：`channel`
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
 - 推流地址、推流密钥、直播状态、断流恢复、推流开关：`stream`
@@ -67,7 +68,7 @@
 
 ## 观众、用户和平台账号
 
-- 观众详情、观众列表、观众画像：`viewer`
+- 观众详情、观众列表、观众画像：`viewer`（频道的「观众设置」不在这个域，见上面「频道与直播」里的「观众设置」条目）
 - 用户自定义字段、观众字段值：`custom-field`
 - 平台账号信息、平台开关、平台回调、平台标签（账号级的标签定义，不是给频道贴标签）、主讲管理及主讲关联频道（`platform anchor`）：`platform`
 - 主讲列表（一共多少个主讲、每位主讲是启用还是禁用、关联了几个频道、按昵称找主讲）：`platform anchor list -o json`，总数看 `totalItems`，`status` 的 `0` 是禁用、`1` 是启用，关联频道数看 `channelCount`，见 platform.md「主讲列表的返回字段」
@@ -95,6 +96,7 @@
 - 用户说“展示商品/优惠券”时，区分创建资源和观看页开关：商品走 `product update-enabled`，优惠券走 `coupon channel add` 加 `coupon channel update-enabled`。
 - 用户说“用户”时，区分观众用户用 `viewer`，账号/子账号/组织用 `user`，平台账号信息用 `platform`。
 - 用户说“主讲昵称”“主讲的名字”时，是主讲账号的 `nickname`（`chat role teacher-get` / `channel role teacher-list`），不是频道的 `publisher`（主持人）。
+- 用户说“观众设置”“提问区标签”“观众头衔”“等级展示”时，是频道级的 `channel role viewer-get|viewer-update`：不是 `viewer` 域（观众详情、列表、标签），也不是 `viewer config`（账号级的观众体系配置）。这里的头衔是观众头衔，主讲、助教、嘉宾的头衔是 `chat role teacher-*`、`channel role account-*`。
 - 用户说“标签”时，先分清对象：给频道贴标签用 `viewer label channel-ref add`，素材标签用 `material`，商品标签用 `product`，平台标签用 `platform`。
 - 用户说“密码观看”时，是 `watch-condition set --auth-type code --auth-code <密码>`，配合 `--rank 1 --enabled Y`。
 - 用户说“实时字幕”时，先分清：开播端能不能用实时字幕（后台「角色权限 → 功能配置」里的「实时字幕」）是 `channel role config-update` 的 `asrFunctionEnabled`；频道「字幕」页的实时字幕开关是 `channel subtitle config-update --real-time-subtitle-enabled Y|N`。两者不是一回事，见 channel-management.md「角色权限-功能配置」。
