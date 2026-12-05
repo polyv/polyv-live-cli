@@ -151,7 +151,7 @@
 # 修改频道所属分类（分类 ID 用 <CLI> channel category list 查询；修改多个频道时逐个调用）
 <CLI> channel update -c <频道ID> --category-id <分类ID>
 
-# 更新多个字段
+# 更新多个字段（publisher 是频道的「主持人」，不是主讲设置里的主讲昵称，见「开播信息与开播链接」）
 <CLI> channel update \
   -c <频道ID> \
   -n "重命名频道" \
@@ -362,7 +362,7 @@
 
 ### 主讲信息（频道级）
 
-后台「主讲设置」里这位主讲的头衔、昵称、密码、头像，用 `chat role teacher-get` 读、`chat role teacher-update` 改，`channel role teacher-list` 按频道批量读。它们改的是频道自己的主讲，不是账号级的「主讲管理」（那是 `platform anchor`）；`channel update --publisher` 改的 publisher 是另一个字段，不是主讲昵称。
+后台「主讲设置」里这位主讲的头衔、昵称、密码、头像，用 `chat role teacher-get` 读、`chat role teacher-update` 改，`channel role teacher-list` 按频道批量读。它们改的是频道自己的主讲，不是账号级的「主讲管理」（那是 `platform anchor`）；`channel update --publisher` 改的 publisher 是另一个字段，不是主讲昵称。后台「主讲设置」列表行末的「登录」按钮打开的弹窗（开播信息）里，「主讲信息」显示的就是这里的 `nickname`，密码就是这里的 `passwd`；弹窗里每一项用哪条命令读，见「开播信息与开播链接」。
 
 | 后台「主讲信息」 | `teacher-get` / `teacher-list` 返回的字段 | `teacher-update` 的选项 | 取值规则 |
 |---|---|---|---|
@@ -472,7 +472,19 @@
 
 > `channel watch-qr-code` 先读 `watchUrl`，再在本地生成图片，不访问任何图片服务。JSON 输出包含 `channelId`、`watchUrl`、`outputFile`（绝对路径）。目标目录不存在时会一并创建，已有的同名文件会被替换。图片是 8 位灰度 PNG，每个模块 8 像素、四周留 4 个模块的白边，二维码内容就是 `watchUrl` 这一个链接。频道不存在时退出码 1（服务端报 `存在非法频道ID: <频道ID>`），不写文件。
 
-### 开播链接（客户端、手机）
+### 开播信息与开播链接（后台「登录」弹窗）
+
+后台「主讲设置」列表行末的「登录」按钮打开一个弹窗，用户说的「开播信息」就是它：「主讲信息」（主讲昵称、密码）加上三种开播链接。弹窗里的每一项用下面的命令读，`channel get` 和 `channel basic-list` 的返回里没有主讲昵称：
+
+| 弹窗里的项 | 命令 | 读哪个字段 |
+|---|---|---|
+| 频道号 | `channel get -c <频道ID> -o json` | `channelId` |
+| 主讲昵称（「主讲信息」那一行） | `chat role teacher-get -c <频道ID> -o json`；一次读多个频道用 `channel role teacher-list --channel-ids <频道ID,频道ID> -o json` | `nickname`（头衔是 `actor`） |
+| 密码 | `channel basic-list --channel-ids <频道ID> -o json` | `channelPasswd`；和 `teacher-get` / `teacher-list` 的 `passwd` 是同一个值，`channel get` 的 `channelPasswd` 是打码的 |
+| 网页开播的免密链接（带登录 token） | `channel token login-url --channel-id <频道ID> -o json` | 输出一个 JSON 字符串，就是链接本身 |
+| 客户端开播链接、手机开播链接 | `channel start-url --channel-id <频道ID> -o json` | `clientStartUrl`、`mobileAppStartUrl` |
+
+> 主讲昵称不是 `publisher`。`channel get` 和 `channel basic-list` 返回的 `publisher` 是频道的「主持人」字段，`channel update --publisher` 改的也是它；弹窗里显示的主讲昵称是「主讲设置」列表那一行的昵称，也就是主讲账号的 `nickname`，只在 `chat role teacher-get` 和 `channel role teacher-list` 的返回里。两者是互不相干的字段：实测用 `channel update --publisher` 把 `publisher` 改成别的名字后，`teacher-list` 的 `nickname` 不变。测试账号上没改过主讲设置的频道读到的是 `publisher`「主持人」、`nickname` 和 `actor` 都是「讲师」，别的账号以实际读回为准。要改主讲昵称用 `chat role teacher-update --nickname`，见「主讲信息（频道级）」。`teacher-list` 的频道号不存在时退出码 1，报 `Unexpected error: 非法的频道ID`。
 
 网页开播的免密链接带登录 token，由接口给出，用 `channel token login-url`。客户端开播链接和手机开播链接不带 token，后台是按固定模板拼出来的，不调接口：`channel start-url` 读一次频道，再用同样的模板在本地拼出这两条链接。
 
