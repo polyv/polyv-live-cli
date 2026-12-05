@@ -490,7 +490,7 @@
 >
 > 只改一项的做法：先 `viewer-get` 读出现值，改其中一项，四个字段一起交给 `viewer-update`，再 `viewer-get` 读回。没改的两个开关和两个名称保持原值。
 >
-> **`viewer-update` 是整份覆盖，每次调用都会把等级展示置为开启，并把头衔图标和底色清空。** 实测 `levelEnabled` 是 `N` 的频道，只改提问区标签之后读回是 `Y`；`actorIcon`、`actorBgColor` 有值的频道读回是空串。CLI 没有这三项的选项，绕不开。所以改之前先看 `viewer-get` 的 `levelEnabled`：是 `N` 时先告诉用户这条命令会把它打开，等用户确认后再改；用户要保留关闭状态，就如实说明 CLI 做不到，让他去后台「观众设置」页改。测试账号上新建频道读到的是提问区标签 `Y`「观众」、头衔 `N`「学生」、等级展示 `Y`，别的账号以实际读回为准，改之前先读一遍。
+> **`viewer-update` 是整份覆盖，每次调用都会把等级展示置为开启，并把头衔图标和底色清空。** 实测 `levelEnabled` 是 `N` 的频道，只改提问区标签之后读回是 `Y`；`actorIcon`、`actorBgColor` 有值的频道读回是空串。CLI 没有这三项的选项，绕不开。所以改之前先看 `viewer-get`：`levelEnabled` 是 `N`，或者 `actorIcon`、`actorBgColor` 有值，先告诉用户这条命令会改掉它们，等用户确认后再改。用户要保留等级展示的关闭状态，就如实说明 CLI 做不到，让他去后台「观众设置」页改。测试账号上新建频道读到的是提问区标签 `Y`「观众」、头衔 `N`「学生」、等级展示 `Y`，别的账号以实际读回为准，改之前先读一遍。
 >
 > 其它：
 > - `viewer-update` 是写入命令，非交互环境要带 `--force`，不带报 `Unexpected error: Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.`（退出码 1），不发请求。
