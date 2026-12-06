@@ -114,15 +114,26 @@
 
 # 指定排序：startTimeDesc（开播时间降序）| startTimeAsc（开播时间升序）
 #          | channelCreatedTimeDesc（频道创建时间降序，默认）
-# 注意：startTime 排序的键是实际开播记录（未开播过的频道视为最小值），
-#       与响应里的 startTime 字段（配置的开播时间，可能是未来的定时开播）不完全一致
+# startTime 排序按的是返回里的 startTime（频道设置的开播时间）：升序时没设开播时间的
+# 频道排最前，其后时间早的在前，已经过去的开播时间排在还没到的前面
 <CLI> channel list --order-by startTimeDesc
+
+# 和后台「选择直播」弹窗同一顺序（开播时间从早到晚）分页：先排序，再翻页
+<CLI> channel list --keyword "pool" --order-by startTimeAsc --page 2 --limit 10 -o json
 
 # JSON输出
 <CLI> channel list -o json
 ```
 
 > 注意：无匹配结果时 CLI 输出提示文本（如 `ℹ️ No channels found`）而不是 JSON，脚本解析前需判空。
+>
+> **先排序，再翻页。** 默认顺序是频道创建时间从新到旧，和后台按开播时间排的列表不一样：要和后台某张列表的某一页对上，先加对应的 `--order-by`，再分页，否则同一页里的直播对不上。
+>
+> `--keyword` 只按频道名称模糊匹配，拿频道号当关键字查不到；知道频道号时直接用 `channel get`。
+>
+> `--watch-status` 的五个取值是 `live` 直播中、`playback` 回放中、`end` 已结束、`waiting` 等待中、`unStart` 未开始。「未开始」是观看页的状态，不等于开播时间在现在之后：设了开播时间、时间已经过去但一直没开播的直播也是 `unStart`。没有按开播时间筛选的参数。
+>
+> `--limit` 最大 100，超过时报 `Invalid limit`，退出码 1。`pagination.total` 是本页返回的条数，不是筛选后的总数（见下面 JSON 示例后的说明）：一共多少条，把 `--limit` 设成 100 取全来数，超过 100 条时逐页累加。
 
 ### 查看频道详情
 
@@ -569,6 +580,22 @@
 > 直播预告（后台「消息通知」页的「直播预告」页签，页签里的标题叫「预告直播」）也存放在这份设置里：在本频道的直播过程中预告另一场直播，后台一次只能选一场。预告了哪一场，读 `channel booking get --channel-id <频道ID> -o json`：`otherChannelIds` 是被预告直播的频道号数组，预告了一场就是一个元素；没有预告时是 `null` 或空数组。`otherChannel` 是同一份预告的原始存档（一段 JSON 文本），和 `otherChannelIds` 指向同一场，核对以 `otherChannelIds` 为准。`channel get`、`channel basic-list` 的返回里没有这两个字段；`channel booking` 的 help 只写了预约和提醒，没有「预告」两个字，但读直播预告用的就是这条命令。
 >
 > 直播预告只能读，CLI 改不了：`channel booking update` 只有开播提醒的选项，没有预告直播的选项，公开的更新接口也不保存预告（带上 `otherChannelIds` 会返回成功，读回仍是空）。添加、更换、移除预告直播要去后台操作。
+
+### 可以被预告的直播（后台「选择直播」列表）
+
+后台「直播预告」页签里点「添加直播」打开的「选择直播」弹窗，列的是开播时间在现在之后的直播（弹窗提示原文：「支持选择晚于当前时间且已设置开播提醒的直播」），按开播时间从早到晚排，每页默认 10 条，搜索框可以按频道名称或频道号搜。用 CLI 看同一张列表：
+
+```bash
+# 和后台同一顺序的一页：开播时间从早到晚，第 2 页，每页 10 条
+<CLI> channel list --keyword <名称关键字> --order-by startTimeAsc --page 2 --limit 10 -o json
+
+# 关键字命中的不超过 100 场时一次取全，用来数一共多少场、分几页
+<CLI> channel list --keyword <名称关键字> --order-by startTimeAsc --limit 100 -o json
+```
+
+> `--order-by startTimeAsc` 给出和后台一样的顺序，但 CLI 不按开播时间筛选：开播时间已经过去的直播、没设开播时间的直播也会在结果里（升序时没设开播时间的排在最前，已经过去的排在还没到的前面）。要逐条看返回里的 `startTime`（ISO 8601 时间字符串，UTC）是否晚于现在；`--watch-status unStart` 不能代替这个判断，「未开始」的直播里也有开播时间已经过去的。「已设置开播提醒」同样没有筛选参数，要看每个频道的 `channel booking get` 的 `bookingEnabled`。
+>
+> `--keyword` 只按频道名称模糊匹配，不能像后台那样按频道号搜。`--limit` 最大 100，`pagination.total` 是本页的条数而不是总数（见「查看频道列表」）。
 
 ### 观众报名状态
 
