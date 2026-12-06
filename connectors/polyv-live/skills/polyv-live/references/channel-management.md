@@ -542,11 +542,14 @@
 
 > 不带 `--account-id` 时两条链接都是频道自己的，手机开播链接里放的是频道号和频道密码，给嘉宾或助教账号用是不对的。后台嘉宾列表行末「登录」打开的「嘉宾登录设置」弹窗里，手机开播链接用的是嘉宾账号和嘉宾密码，这时要加 `--account-id <角色账号>`（账号 ID 用 `channel role list` 或 `channel role get` 读）：`mobileAppStartUrl` 的 `param` 变成角色账号和这个账号的密码，命令自己用读角色账号的接口取密码（`channel role get` / `list` 返回的 `passwd` 是明文），`nick` 仍是「主讲」；`clientStartUrl` 还是频道的，返回里多一个 `accountId`。命令不检查角色，助教账号同样能拼。已经知道账号密码时可以再加 `--password <密码>`，命令就不读账号；`--password` 只和 `--account-id` 一起用，单独给会在读任何数据之前报错退出。角色账号不存在时退出码 1，报 `角色账号不存在: <账号ID> (Failed to getAccount: account does not exist)`；账号属于别的频道时同样退出码 1，报 `角色账号不属于这个频道: <账号ID> (属于频道 <它所属的频道ID>)`（读账号的接口本身不校验频道，这一道是 CLI 加的）。同一名嘉宾的嘉宾后台免密登录链接（网页开播，带 loginToken）是另一条命令：`channel token login-url --channel-id <频道ID> --account-id <角色账号>`。
 
-### 预约与提醒开关
+### 预约与提醒开关、直播预告
 
 ```bash
 # 查看频道的预约、短信提醒、自定义提醒等开关
 <CLI> channel booking get --channel-id <频道ID>
+
+# 直播预告（后台「消息通知」页的「直播预告」页签）：看这个频道预告了哪一场直播
+<CLI> channel booking get --channel-id <频道ID> -o json
 
 # 只改提示文案，其余开关保持原值
 <CLI> channel booking update --channel-id <频道ID> --booking-tips "开播前十分钟入场" --force
@@ -562,6 +565,10 @@
 ```
 
 > 接口要求 `bookingEnabled` 和 `smsRemindEnabled` 同时存在，缺一个就报“开播短信提醒开关不能为空”。`update` 会先读取当前设置、再合并你给的字段，所以只传一个开关也可以；引导关注文案还是空的频道（新频道就是这样）也能直接改，不用先写文案。可选开关还有 `--display-booking-number-enabled`、`--custom-booking-enabled`、`--custom-booking-callback-url`。自定义提醒打开时回调地址必填，后台也是这样（留空提示「请输入正确的回调地址」）：`--custom-booking-enabled Y` 要和 `--custom-booking-callback-url <地址>` 一起给，频道已经存有回调地址时可以只给开关；两者都没有时命令在发请求前报错退出，退出码 1，报 `--custom-booking-callback-url is required when --custom-booking-enabled is Y`，设置不变。关闭自定义提醒（`--custom-booking-enabled N`）不需要回调地址。记录查询仍是 `statistics weixin-booking-list`。`stats` 返回 `total`、`realCount`、`virtualCount`（total = realCount + virtualCount），结果按频道缓存 1 分钟。
+
+> 直播预告（后台「消息通知」页的「直播预告」页签，页签里的标题叫「预告直播」）也存放在这份设置里：在本频道的直播过程中预告另一场直播，后台一次只能选一场。预告了哪一场，读 `channel booking get --channel-id <频道ID> -o json`：`otherChannelIds` 是被预告直播的频道号数组，预告了一场就是一个元素；没有预告时是 `null` 或空数组。`otherChannel` 是同一份预告的原始存档（一段 JSON 文本），和 `otherChannelIds` 指向同一场，核对以 `otherChannelIds` 为准。`channel get`、`channel basic-list` 的返回里没有这两个字段；`channel booking` 的 help 只写了预约和提醒，没有「预告」两个字，但读直播预告用的就是这条命令。
+>
+> 直播预告只能读，CLI 改不了：`channel booking update` 只有开播提醒的选项，没有预告直播的选项，公开的更新接口也不保存预告（带上 `otherChannelIds` 会返回成功，读回仍是空）。添加、更换、移除预告直播要去后台操作。
 
 ### 观众报名状态
 

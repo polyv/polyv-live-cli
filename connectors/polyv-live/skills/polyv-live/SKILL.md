@@ -78,6 +78,7 @@ CLI 由连接器负责安装（`npm install -g polyv-live-cli`）并托管 Node.
 - 回放、录制文件、合并、转码、断点续录：`playback`、`record`
 - 文档、课件、多媒体资源关联：`document`
 - 场次、外部 ID、场次统计：`session`、`statistics`
+- 直播预约开关、短信提醒开关、自定义提醒、直播预告（预告了哪一场直播，只读）：`channel booking`
 - 聊天消息、聊天开关、在线人数、禁言、踢人、频道的主讲信息（头衔、昵称、密码、头像）：`chat`
 - 抽奖、签到、问答、问卷、打赏：`lottery`、`checkin`、`qa`、`questionnaire`、`donate`
 - 互动脚本、互动监听、任务奖励、点赞/奖励：`interaction`
