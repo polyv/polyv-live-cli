@@ -44,6 +44,7 @@
       "duplicate parameter name \"channelId\" on card-push create (option --channel-id)",
       "duplicate parameter name \"channelId\" on card-push delete (option --channel-id)",
       "duplicate parameter name \"channelId\" on card-push list (option --channel-id)",
+      "duplicate parameter name \"pageSize\" on card-push list (option --page-size)",
       "duplicate parameter name \"channelId\" on card-push push (option --channel-id)",
       "duplicate parameter name \"channelId\" on card-push share get (option --channel-id)",
       "duplicate parameter name \"channelId\" on card-push share update (option --channel-id)",
@@ -2148,6 +2149,18 @@
             ],
             "enumConfidence": "medium",
             "default": "table"
+          },
+          "page": {
+            "type": "integer",
+            "flag": "--page",
+            "origin": "option",
+            "description": "Page to read, 1-based; with it the output is one page, newest card first"
+          },
+          "pageSize": {
+            "type": "integer",
+            "flag": "--pageSize",
+            "origin": "option",
+            "description": "Cards per page when a page is read, 1-1000, default 10"
           }
         },
         "required": [
@@ -36262,7 +36275,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-05T15:33:34.544Z",
+  "generatedAt": "2026-12-06T10:50:11.537Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

@@ -63,7 +63,7 @@
 - 用户说“观看页展示优惠券”“直播间可领券”“打开领券入口”：先用 `coupon channel add` 绑定优惠券到频道，再用 `coupon channel enabled` 查询，必要时用 `coupon channel update-enabled --enabled Y` 打开；不要只创建账号级优惠券。
 - 卡片推送、推送/取消/删除卡片：`card-push`
 - 推广渠道：`promotion`
-- 直播预约开关、短信提醒开关、预约提示文案、显示预约人数：`channel booking`。预约记录的查询是 `statistics weixin-booking-list`。
+- 直播预约开关、短信提醒开关、预约提示文案、显示预约人数、自定义提醒及其回调地址：`channel booking`。预约记录的查询是 `statistics weixin-booking-list`。
 - 邀请榜单、邀请销售、关注观众：`invite-sales`
 
 ## 观众、用户和平台账号

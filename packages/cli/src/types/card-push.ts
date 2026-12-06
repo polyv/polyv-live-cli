@@ -17,11 +17,25 @@ export interface CardPushServiceConfig {
 }
 
 /**
+ * Page size of card-push list when a page is read without a size (the console's default)
+ */
+export const CARD_PUSH_DEFAULT_PAGE_SIZE = 10;
+
+/**
+ * Largest page size of card-push list
+ */
+export const CARD_PUSH_MAX_PAGE_SIZE = 1000;
+
+/**
  * Card-push list command options
  */
 export interface CardPushListOptions {
   /** Channel ID (频道ID) */
   channelId: string;
+  /** Page to read, 1-based. With a page the output is one page instead of every card */
+  page?: number;
+  /** Cards per page when a page is read, 1 to CARD_PUSH_MAX_PAGE_SIZE, default 10 */
+  pageSize?: number;
   /** Output format (table|json) */
   output?: 'table' | 'json';
 }
@@ -212,6 +226,22 @@ export interface CardPush {
   enterImage?: string;
   /** Card image */
   cardImage?: string;
+}
+
+/**
+ * One page of card-pushes, the shape of the SDK's page responses
+ */
+export interface CardPushPage {
+  /** The page read, 1-based */
+  pageNumber: number;
+  /** Cards per page */
+  pageSize: number;
+  /** Pages the channel's cards fill */
+  totalPages: number;
+  /** Cards the channel has */
+  totalItems: number;
+  /** The cards of this page, newest first */
+  contents: CardPush[];
 }
 
 /**

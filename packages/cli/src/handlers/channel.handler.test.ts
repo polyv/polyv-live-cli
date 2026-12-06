@@ -1821,18 +1821,47 @@ describe('ChannelHandler', () => {
         output: 'json'
       });
 
-      // The stored callback URL is null, so it is left out of what gets sent.
+      // The stored booking tips and callback URL are blank, so both are left out of
+      // what gets sent.
       expect(mockChannelService.updateBookingSetting).toHaveBeenCalledWith({
         channelId: '3151318',
         bookingEnabled: 'N',
         smsRemindEnabled: 'Y',
         smsRemindSendTimePoint: 'living',
-        bookingTips: '',
         displayBookingNumberEnabled: 'Y',
         customBookingEnabled: 'N'
       });
+      expect(mockChannelService.updateBookingSetting.mock.calls[0][0]).not.toHaveProperty('bookingTips');
       expect(mockChannelService.updateBookingSetting.mock.calls[0][0]).not.toHaveProperty('output');
       expect(mockChannelService.updateBookingSetting.mock.calls[0][0]).not.toHaveProperty('force');
+    });
+
+    it('should leave booking tips out when the API returns null for them', async () => {
+      mockChannelService.getBookingSetting.mockResolvedValue({ ...STORED_BOOKING_SETTING, bookingTips: null });
+      mockChannelService.updateBookingSetting.mockResolvedValue(null);
+
+      await channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        bookingEnabled: 'N',
+        force: true,
+        output: 'json'
+      });
+
+      expect(mockChannelService.updateBookingSetting.mock.calls[0][0]).not.toHaveProperty('bookingTips');
+    });
+
+    it('should send the stored booking tips when they are set', async () => {
+      mockChannelService.getBookingSetting.mockResolvedValue({ ...STORED_BOOKING_SETTING, bookingTips: '立即预约' });
+      mockChannelService.updateBookingSetting.mockResolvedValue(null);
+
+      await channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        bookingEnabled: 'N',
+        force: true,
+        output: 'json'
+      });
+
+      expect(mockChannelService.updateBookingSetting.mock.calls[0][0]).toMatchObject({ bookingTips: '立即预约' });
     });
 
     it('should send the stored value for every switch the caller left out', async () => {
@@ -1866,6 +1895,120 @@ describe('ChannelHandler', () => {
       })).rejects.toThrow(PolyVValidationError);
 
       expect(mockChannelService.updateBookingSetting).not.toHaveBeenCalled();
+    });
+
+    it('should refuse to switch custom remind on without a callback URL before calling the service', async () => {
+      mockChannelService.getBookingSetting.mockResolvedValue(STORED_BOOKING_SETTING);
+
+      await expect(channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        customBookingEnabled: 'Y',
+        force: true,
+        output: 'json'
+      })).rejects.toThrow('--custom-booking-callback-url is required when --custom-booking-enabled is Y');
+
+      expect(mockChannelService.updateBookingSetting).not.toHaveBeenCalled();
+    });
+
+    it('should refuse to switch custom remind on without a callback URL when the channel has none stored', async () => {
+      mockChannelService.getBookingSetting.mockResolvedValue({
+        ...STORED_BOOKING_SETTING,
+        customBookingEnabled: 'Y',
+        customBookingCallbackUrl: null
+      });
+
+      await expect(channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        customBookingEnabled: 'Y',
+        force: true,
+        output: 'json'
+      })).rejects.toThrow(PolyVValidationError);
+
+      expect(mockChannelService.updateBookingSetting).not.toHaveBeenCalled();
+    });
+
+    it('should switch custom remind on together with a callback URL', async () => {
+      mockChannelService.getBookingSetting.mockResolvedValue(STORED_BOOKING_SETTING);
+      mockChannelService.updateBookingSetting.mockResolvedValue(null);
+
+      await channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        customBookingEnabled: 'Y',
+        customBookingCallbackUrl: 'https://example.com/booking',
+        force: true,
+        output: 'json'
+      });
+
+      expect(mockChannelService.updateBookingSetting).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customBookingEnabled: 'Y',
+          customBookingCallbackUrl: 'https://example.com/booking'
+        })
+      );
+    });
+
+    it('should switch custom remind on when the channel already has a callback URL', async () => {
+      mockChannelService.getBookingSetting.mockResolvedValue({
+        ...STORED_BOOKING_SETTING,
+        customBookingCallbackUrl: 'https://example.com/booking'
+      });
+      mockChannelService.updateBookingSetting.mockResolvedValue(null);
+
+      await channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        customBookingEnabled: 'Y',
+        force: true,
+        output: 'json'
+      });
+
+      expect(mockChannelService.updateBookingSetting).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customBookingEnabled: 'Y',
+          customBookingCallbackUrl: 'https://example.com/booking'
+        })
+      );
+    });
+
+    it('should switch custom remind off without a callback URL', async () => {
+      mockChannelService.getBookingSetting.mockResolvedValue({
+        ...STORED_BOOKING_SETTING,
+        customBookingEnabled: 'Y',
+        customBookingCallbackUrl: 'https://example.com/booking'
+      });
+      mockChannelService.updateBookingSetting.mockResolvedValue(null);
+
+      await channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        customBookingEnabled: 'N',
+        force: true,
+        output: 'json'
+      });
+
+      expect(mockChannelService.updateBookingSetting).toHaveBeenCalledWith(
+        expect.objectContaining({ customBookingEnabled: 'N' })
+      );
+    });
+
+    it('should keep custom remind on without a callback URL when the caller leaves the switch alone', async () => {
+      // Only the console can get a channel into this state; another switch must
+      // still be changeable.
+      mockChannelService.getBookingSetting.mockResolvedValue({
+        ...STORED_BOOKING_SETTING,
+        customBookingEnabled: 'Y',
+        customBookingCallbackUrl: null
+      });
+      mockChannelService.updateBookingSetting.mockResolvedValue(null);
+
+      await channelHandler.updateBookingSetting({
+        channelId: '3151318',
+        bookingEnabled: 'N',
+        force: true,
+        output: 'json'
+      });
+
+      expect(mockChannelService.updateBookingSetting).toHaveBeenCalledWith(
+        expect.objectContaining({ bookingEnabled: 'N', customBookingEnabled: 'Y' })
+      );
     });
 
     it('should honour confirmWrite when force is not set', async () => {

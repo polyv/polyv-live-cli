@@ -19,7 +19,10 @@ import {
   CardPushShareUpdateOptions,
   CardPushServiceConfig,
   CardPush,
+  CardPushPage,
   CreatedCardPush,
+  CARD_PUSH_DEFAULT_PAGE_SIZE,
+  CARD_PUSH_MAX_PAGE_SIZE
 } from '../types/card-push';
 import { confirmWrite } from '../utils/api-command';
 
@@ -51,7 +54,7 @@ export class CardPushHandler extends BaseHandler {
   }
 
   /**
-   * Lists all card-pushes for a channel
+   * Lists the card-pushes of a channel, newest first as the console does, or one page of them
    * @param options List options from CLI
    * @returns Promise that resolves when list is displayed
    */
@@ -60,6 +63,8 @@ export class CardPushHandler extends BaseHandler {
 
     // Validate options
     this.validateListOptions(options);
+    const paged = options.page !== undefined || options.pageSize !== undefined;
+    if (paged) this.validatePageOptions(options);
 
     // Call service to get card-pushes
     let cardPushes: any[];
@@ -81,11 +86,31 @@ export class CardPushHandler extends BaseHandler {
       throw error;
     }
 
+    // The console lists the newest card first. It stable-sorts the API's list, which
+    // comes by ascending id, on descending createdTime, so cards created in the same
+    // second keep the lower id first.
+    const sorted: CardPush[] = [...cardPushes].sort((a, b) => {
+      const byTime = Number(b.createdTime ?? 0) - Number(a.createdTime ?? 0);
+      return byTime !== 0 ? byTime : Number(a.id) - Number(b.id);
+    });
+
     // Display results
+    if (paged) {
+      const page = this.slicePage(sorted, options);
+      if (format === 'json') {
+        this.displayData(page, 'json');
+      } else {
+        this.displayCardPushesTable(page.contents, 'No card-pushes on this page (这一页没有卡片)');
+        console.log(
+          `\nPage ${page.pageNumber}/${page.totalPages} | Total: ${page.totalItems} cards (第 ${page.pageNumber}/${page.totalPages} 页 | 共 ${page.totalItems} 张)`
+        );
+      }
+      return;
+    }
     if (format === 'json') {
-      this.displayData(cardPushes, 'json');
+      this.displayData(sorted, 'json');
     } else {
-      this.displayCardPushesTable(cardPushes);
+      this.displayCardPushesTable(sorted);
     }
   }
 
@@ -289,6 +314,47 @@ export class CardPushHandler extends BaseHandler {
     }
   }
 
+  private validatePageOptions(options: CardPushListOptions): void {
+    if (options.page !== undefined && (!Number.isInteger(options.page) || options.page < 1)) {
+      throw new PolyVValidationError(
+        'page must be an integer of at least 1 (页码必须是 1 或更大的整数)',
+        'page',
+        options.page,
+        'invalid_value'
+      );
+    }
+    if (
+      options.pageSize !== undefined &&
+      (!Number.isInteger(options.pageSize) || options.pageSize < 1 || options.pageSize > CARD_PUSH_MAX_PAGE_SIZE)
+    ) {
+      throw new PolyVValidationError(
+        `pageSize must be an integer from 1 to ${CARD_PUSH_MAX_PAGE_SIZE} (每页条数必须是 1 到 ${CARD_PUSH_MAX_PAGE_SIZE} 的整数)`,
+        'pageSize',
+        options.pageSize,
+        'invalid_value'
+      );
+    }
+  }
+
+  /**
+   * Cuts one page out of the sorted cards
+   * @param sorted Cards in the console's order
+   * @param options List options carrying the page and the page size
+   * @returns The page with its place in the whole list
+   */
+  private slicePage(sorted: CardPush[], options: CardPushListOptions): CardPushPage {
+    const pageNumber = options.page ?? 1;
+    const pageSize = options.pageSize ?? CARD_PUSH_DEFAULT_PAGE_SIZE;
+    const totalItems = sorted.length;
+    return {
+      pageNumber,
+      pageSize,
+      totalPages: Math.ceil(totalItems / pageSize),
+      totalItems,
+      contents: sorted.slice((pageNumber - 1) * pageSize, pageNumber * pageSize),
+    };
+  }
+
   private validateCreateOptions(options: CardPushCreateOptions): void {
     if (!options.channelId || options.channelId.trim() === '') {
       throw new PolyVValidationError(
@@ -439,6 +505,17 @@ export class CardPushHandler extends BaseHandler {
         'cardPushId',
         options.cardPushId,
         'required'
+      );
+    }
+
+    // The console requires a title (请输入卡片标题). An empty one is dropped from the
+    // request below, so without this check the API would answer success and change nothing.
+    if (options.title !== undefined && options.title.trim() === '') {
+      throw new PolyVValidationError(
+        'title cannot be empty; leave --title out to keep the current title (卡片标题不能为空，不改标题时不要带 --title)',
+        'title',
+        options.title,
+        'invalid_value'
       );
     }
 
@@ -604,9 +681,12 @@ export class CardPushHandler extends BaseHandler {
   // Private display methods
   // ========================================
 
-  private displayCardPushesTable(cardPushes: CardPush[]): void {
+  private displayCardPushesTable(
+    cardPushes: CardPush[],
+    emptyMessage = 'No card-pushes found (未找到卡片推送)'
+  ): void {
     if (cardPushes.length === 0) {
-      console.log('No card-pushes found (未找到卡片推送)');
+      console.log(emptyMessage);
       return;
     }
 

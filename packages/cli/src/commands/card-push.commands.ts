@@ -4,7 +4,7 @@
  * @since 14.2.0
  */
 
-import { Command } from 'commander';
+import { Command, InvalidArgumentError } from 'commander';
 import { CardPushHandler } from '../handlers/card-push.handler';
 import { authAdapter } from '../config/auth-adapter';
 import { configManager } from '../config/manager';
@@ -13,7 +13,9 @@ import { AuthConfig } from '../types/auth';
 import { OutputFormat } from '../types/platform';
 
 import {
-  CardPushServiceConfig
+  CardPushServiceConfig,
+  CARD_PUSH_DEFAULT_PAGE_SIZE,
+  CARD_PUSH_MAX_PAGE_SIZE
 } from '../types/card-push';
 
 /** Default timeout in milliseconds */
@@ -133,6 +135,34 @@ export function validateDuration(duration: string): number {
 }
 
 /**
+ * Parses the page number of the card list: an integer of at least 1
+ * @param value Raw option value
+ * @returns Parsed page number
+ * @throws {InvalidArgumentError} When the value is not such an integer
+ */
+export function parsePage(value: string): number {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new InvalidArgumentError('page must be an integer of at least 1');
+  }
+  return parsed;
+}
+
+/**
+ * Parses the page size of the card list: an integer from 1 to the largest size accepted
+ * @param value Raw option value
+ * @returns Parsed page size
+ * @throws {InvalidArgumentError} When the value is not such an integer
+ */
+export function parsePageSize(value: string): number {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > CARD_PUSH_MAX_PAGE_SIZE) {
+    throw new InvalidArgumentError(`pageSize must be an integer from 1 to ${CARD_PUSH_MAX_PAGE_SIZE}`);
+  }
+  return parsed;
+}
+
+/**
  * Register card-push commands
  */
 export function registerCardPushCommands(program: Command): void {
@@ -146,6 +176,9 @@ export function registerCardPushCommands(program: Command): void {
     .description('List all card-pushes (列出所有卡片推送)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
     .option('--channel-id <id>', 'alias of --channelId')
+    .option('--page <number>', 'Page to read, 1-based; with it the output is one page, newest card first', parsePage)
+    .option('--pageSize <size>', `Cards per page when a page is read, 1-${CARD_PUSH_MAX_PAGE_SIZE}, default ${CARD_PUSH_DEFAULT_PAGE_SIZE}`, parsePageSize)
+    .option('--page-size <size>', 'alias of --pageSize', parsePageSize)
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -153,6 +186,8 @@ export function registerCardPushCommands(program: Command): void {
         const handler = new CardPushHandler(authConfig, serviceConfig);
         await handler.listCardPushes({
           channelId: options.channelId,
+          page: options.page,
+          pageSize: options.pageSize,
           output: options.output as OutputFormat,
         });
       } catch (error) {

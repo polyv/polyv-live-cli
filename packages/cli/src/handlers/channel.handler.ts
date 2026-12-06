@@ -664,17 +664,31 @@ export class ChannelHandler extends BaseHandler {
       // out, and reports one missing field at a time. Send the stored value for every
       // switch the caller did not set.
       const current = await this.channelService.getBookingSetting(options.channelId);
+      // A blank value is left out for bookingTips and for the callback URL alike. The
+      // API answers 签名错误 to a request that carries an empty parameter, so a channel
+      // whose booking tips were never set could not be updated at all.
       const payload: Record<string, unknown> = {
         channelId: options.channelId,
         bookingEnabled: current.bookingEnabled,
         smsRemindEnabled: current.smsRemindEnabled,
         smsRemindSendTimePoint: current.smsRemindSendTimePoint,
-        bookingTips: current.bookingTips,
+        ...(current.bookingTips ? { bookingTips: current.bookingTips } : {}),
         displayBookingNumberEnabled: current.displayBookingNumberEnabled,
         customBookingEnabled: current.customBookingEnabled,
         ...(current.customBookingCallbackUrl ? { customBookingCallbackUrl: current.customBookingCallbackUrl } : {}),
         ...given
       };
+      // The API stores custom remind as on with no callback URL. The console refuses
+      // that with 请输入正确的回调地址, so refuse it here before the request. A channel
+      // that is already in that state keeps its other switches changeable.
+      if (given.customBookingEnabled === 'Y' && !payload.customBookingCallbackUrl) {
+        throw new PolyVValidationError(
+          '--custom-booking-callback-url is required when --custom-booking-enabled is Y',
+          'customBookingCallbackUrl',
+          options,
+          'validation_failed'
+        );
+      }
       const result = await this.channelService.updateBookingSetting(payload);
       this.displayHistoricalResult(result ?? { success: true }, options.output, 'Booking settings updated successfully');
     }, 'channel.booking.update');
