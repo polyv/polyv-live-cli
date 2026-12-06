@@ -320,21 +320,27 @@ export class PlayerService {
       this.validateYNValue(params.enabled, 'enabled');
     }
 
-    const body: Record<string, unknown> = {};
+    // The PHP example in update_stop.md signs ALL business params (enabled,
+    // stopAdvertImage, stopAdvertHref), so they must travel as signed query
+    // params like updateHead's: the signing interceptor only signs config.params,
+    // not the body. Sent as an unsigned JSON body the server never read them and
+    // answered true while the channel's pause advert stayed as it was.
+    const requestParams: Record<string, unknown> = {};
 
     if (params.enabled !== undefined) {
-      body.enabled = params.enabled;
+      requestParams.enabled = params.enabled;
     }
     if (params.stopAdvertImage !== undefined) {
-      body.stopAdvertImage = params.stopAdvertImage;
+      requestParams.stopAdvertImage = params.stopAdvertImage;
     }
     if (params.stopAdvertHref !== undefined) {
-      body.stopAdvertHref = params.stopAdvertHref;
+      requestParams.stopAdvertHref = params.stopAdvertHref;
     }
 
     const response = await this.client.httpClient.post<boolean>(
       `/live/v2/channelAdvert/${channelId}/updateStop`,
-      body
+      null,
+      { params: requestParams }
     );
     return response as unknown as boolean;
   }

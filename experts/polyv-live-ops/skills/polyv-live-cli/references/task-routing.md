@@ -17,7 +17,8 @@
 - 主讲信息（后台「主讲设置」：频道这位主讲的头衔、昵称、密码、头像，读和改）：读用 `chat role teacher-get -c <频道ID> -o json`，改用 `chat role teacher-update -c <频道ID> --actor|--nickname|--passwd|--avatar <值> --force`，批量读用 `channel role teacher-list --channel-ids <频道ID>`。主讲密码就是频道密码。账号级的「主讲管理」（主讲列表、关联频道）是 `platform anchor`，不是这个；`channel update --publisher` 改的也不是主讲昵称。见 channel-management.md「主讲信息」
 - 角色权限-功能配置（后台「角色权限 → 功能配置」页签，开播端的功能开关：摄像头状态跟随、混流布局默认应用、摄像头单人模式、纯视频-模板中心、提词器功能、数据大屏功能、实时字幕、画面方向切换入口、混音开关默认开启、AI抠像背景图，以及开播端展示哪些应用）：读用 `channel role config-get --channel-id <频道ID> --role Teacher|Assistant|Guest -o json`，改用 `channel role config-update --channel-id <频道ID> --role <角色> --config-json '{"键": "值"}' --force`，只写要改的键。`channel get`、`channel basic-list` 读不到这些配置，`channel update-setting` 也改不到。键名和页面文案的对照见 channel-management.md「角色权限-功能配置」
 - 观众设置（后台「角色管理」下的「观众设置」页：提问区标签的开关和名称、头衔的开关和名称、等级展示的开关）：读用 `channel role viewer-get --channel-id <频道ID> -o json`，改用 `channel role viewer-update --channel-id <频道ID> --question-student-title-enabled <Y|N> --question-student-title <名称> --actor-enabled <Y|N> --actor <名称> --force -o json`。四个字段每次都要带全（整份覆盖，不是合并），只改一项时先用 `viewer-get` 取出现值。每次 `viewer-update` 都会把等级展示置为开启，并清空头衔图标和底色：`levelEnabled` 是 `N` 的频道先告诉用户，等确认后再改；要把等级展示关掉，CLI 做不到，要去后台改。`channel get` 读不到这几项；`viewer config` 是账号级的观众体系配置，不是这一页。见 channel-management.md「观众设置」
-- 频道状态、开播状态、频道广告、频道回调、PPT 设置：`channel`
+- 频道状态、开播状态、频道回调、PPT 设置：`channel`
+- 广告（后台「营销互动 → 广告」页）：片头广告、暂停广告两个开关用 `player advert head-update -c <频道ID> --head-advert-type <类型> --enabled <Y|N> --force` 和 `player advert stop-update -c <频道ID> --enabled <Y|N> --force`；横幅广告的内容列表只读，用 `channel advert-list --channel-id <频道ID>`；横幅广告开关、图标广告开关和「允许关闭广告」没有命令，开关的状态 CLI 读不回来。见 player.md「广告开关」
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
 - 推流地址、推流密钥、直播状态、断流恢复、推流开关：`stream`
 - 直播方式（后台的「直播」「伪直播」「拉流直播」「音频直播」，接口字段 `streamType`）：创建和批量创建建出来的都是普通直播，要切换用 `stream type-update -c <频道ID> --stream-type client|disk|pull|audio`，伪直播是 `disk`，见 streaming.md「直播方式」

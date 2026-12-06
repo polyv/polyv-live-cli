@@ -108,6 +108,34 @@
 | `--base-pv` | 基础访问量 | 数字 |
 | `-o, --output` | 输出格式 | table / json |
 
+## 广告开关（片头广告、暂停广告）
+
+后台「营销互动 → 广告」页的四个开关里，CLI 能改的是片头广告和暂停广告两个，都在 `player advert` 下。两条都是写命令，要带 `--force`（或全局 `--yes`）跳过确认。
+
+```bash
+# 关掉片头广告开关
+<CLI> player advert head-update -c <频道ID> --head-advert-type NONE --enabled N --force -o json
+
+# 关掉暂停广告开关
+<CLI> player advert stop-update -c <频道ID> --enabled N --force -o json
+
+# 设置暂停广告的图片和跳转链接
+<CLI> player advert stop-update -c <频道ID> --stop-advert-image <图片地址> --stop-advert-href <跳转地址> --force -o json
+```
+
+| 后台「广告」页 | 命令和参数 | 说明 |
+|------|------|------|
+| 片头广告开关 | `player advert head-update -c <频道ID> --enabled <Y\|N>` | `--head-advert-type` 是必填，只改开关时也要带：`NONE` 无广告、`IMAGE` 图片广告、`FLV` 视频广告。片头广告的图片或视频地址、跳转地址、时长、宽高用同一命令的 `--head-advert-*` 参数 |
+| 暂停广告开关 | `player advert stop-update -c <频道ID> --enabled <Y\|N>` | 带了 `--enabled` 时只改开关，`--stop-advert-image`、`--stop-advert-href` 不生效 |
+| 暂停广告的图片和链接 | `player advert stop-update -c <频道ID> --stop-advert-image <地址> --stop-advert-href <地址>` | 不带 `--enabled`。接口约定 `stopAdvertImage` 不填代表删除，只改链接时要把图片地址一起带上 |
+| 横幅广告的内容列表 | `channel advert-list --channel-id <频道ID> -o json` | 只读 |
+| 横幅广告开关、图标广告开关 | 没有命令 | 后台用的是登录态接口，不在公开接口清单里，CLI 改不了 |
+| 「允许关闭广告」两个开关 | 没有命令 | 公开接口清单没有列这两个开关，CLI 改不了 |
+
+> 开关是开是关，CLI 读不回来：`channel get`、`player config get` 的返回里没有广告字段，`channel advert-list` 只返回横幅广告的内容列表。要知道开关的状态，到后台「营销互动 → 广告」页看。
+>
+> 两条命令成功时 `-o json` 输出 `{"success": true, "result": true}`，说明接口接受了这次修改。频道已经配置了片头广告时，带上 `--head-advert-type NONE` 对原有片头广告有什么影响没有验证过，改完到后台核对。
+
 ## 常用工作流程
 
 ### 配置品牌水印
