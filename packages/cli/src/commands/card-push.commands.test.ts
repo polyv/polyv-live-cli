@@ -11,6 +11,8 @@ import {
   validateImageType,
   validateShowCondition,
   validateDuration,
+  parsePage,
+  parsePageSize,
 } from './card-push.commands';
 import { authAdapter } from '../config/auth-adapter';
 import { configManager } from '../config/manager';
@@ -67,6 +69,20 @@ describe('Card-Push Commands', () => {
 
       const outputOption = options.find(opt => opt.long === '--output');
       expect(outputOption).toBeDefined();
+    });
+
+    it('should register page, pageSize and the page-size alias as optional options of list', () => {
+      const cardPushCmd = program.commands.find(cmd => cmd.name() === 'card-push');
+      const listCmd = cardPushCmd?.commands.find(cmd => cmd.name() === 'list');
+      const options = listCmd?.options || [];
+
+      for (const name of ['--page', '--pageSize', '--page-size']) {
+        const option = options.find(opt => opt.long === name);
+        expect(option).toBeDefined();
+        // The option takes a value (required) but is itself optional (not mandatory)
+        expect(option?.required).toBe(true);
+        expect(option?.mandatory).toBeFalsy();
+      }
     });
 
     // ========================================
@@ -505,6 +521,33 @@ describe('Card-Push Commands', () => {
     });
   });
 
+  describe('parsePage', () => {
+    it('should parse a page number', () => {
+      expect(parsePage('1')).toBe(1);
+      expect(parsePage('2')).toBe(2);
+    });
+
+    it('should throw error for zero, a negative, a fraction or a non-number', () => {
+      for (const value of ['0', '-1', '1.5', 'abc', '']) {
+        expect(() => parsePage(value)).toThrow('page must be an integer of at least 1');
+      }
+    });
+  });
+
+  describe('parsePageSize', () => {
+    it('should parse a page size', () => {
+      expect(parsePageSize('1')).toBe(1);
+      expect(parsePageSize('10')).toBe(10);
+      expect(parsePageSize('1000')).toBe(1000);
+    });
+
+    it('should throw error outside 1 to 1000 and for a fraction or a non-number', () => {
+      for (const value of ['0', '-1', '1001', '7.5', 'abc', '']) {
+        expect(() => parsePageSize(value)).toThrow('pageSize must be an integer from 1 to 1000');
+      }
+    });
+  });
+
   // ========================================
   // Action handler execution tests
   // ========================================
@@ -616,6 +659,8 @@ describe('action execution', () => {
       expect(MockCardPushHandler).toHaveBeenCalled();
       expect(mockHandler.listCardPushes).toHaveBeenCalledWith({
         channelId: '123456',
+        page: undefined,
+        pageSize: undefined,
         output: 'table',
       });
     });
@@ -630,8 +675,61 @@ describe('action execution', () => {
 
       expect(mockHandler.listCardPushes).toHaveBeenCalledWith({
         channelId: '123456',
+        page: undefined,
+        pageSize: undefined,
         output: 'json',
       });
+    });
+
+    it('[P1] should pass the page and the page size to the handler', async () => {
+      const mockHandler = { listCardPushes: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerCardPushCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'card-push', 'list', '--channelId', '123456', '--page', '2', '--pageSize', '10', '-o', 'json',
+      ]);
+
+      expect(mockHandler.listCardPushes).toHaveBeenCalledWith({
+        channelId: '123456',
+        page: 2,
+        pageSize: 10,
+        output: 'json',
+      });
+    });
+
+    it('[P1] should take --page-size as an alias of --pageSize', async () => {
+      const mockHandler = { listCardPushes: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerCardPushCommands(program);
+      await program.parseAsync(['node', 'test', 'card-push', 'list', '--channelId', '123456', '--page-size', '5']);
+
+      expect(mockHandler.listCardPushes).toHaveBeenCalledWith({
+        channelId: '123456',
+        page: undefined,
+        pageSize: 5,
+        output: 'table',
+      });
+    });
+
+    it('[P1] should reject a page or page size out of rule before the handler is built', async () => {
+      const outOfRule = [['--page', '0'], ['--page', 'abc'], ['--page', '1.5'], ['--pageSize', '0'], ['--pageSize', '1001'], ['--page-size', 'x']];
+
+      for (const bad of outOfRule) {
+        const mockHandler = { listCardPushes: jest.fn().mockResolvedValue(undefined) };
+        MockCardPushHandler.mockImplementation(() => mockHandler);
+
+        const program = createTestProgram();
+        registerCardPushCommands(program);
+        await expect(program.parseAsync(['node', 'test', 'card-push', 'list', '--channelId', '123456', ...bad]))
+          .rejects
+          .toThrow('invalid');
+
+        expect(mockHandler.listCardPushes).not.toHaveBeenCalled();
+      }
     });
 
     it('[P1] should handle API errors in list action', async () => {

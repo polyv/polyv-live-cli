@@ -200,6 +200,121 @@ describe('CardPushHandler', () => {
       const logOutput = mockConsoleLog.mock.calls.flat().join(' ');
       expect(logOutput).toMatch(/卡片|id|title|pushStatus|showCondition|createdTime/i);
     });
+
+    // Twelve cards as the API returns them, by ascending id, four pairs of them
+    // created in the same second. The console lists the newest first and keeps the
+    // lower id first within one second.
+    const twelveCards = [0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 7, 7].map((secondsAgo, index) => ({
+      ...mockCardPushes[0],
+      id: 86140 + index,
+      title: `翻页卡-${String(index + 1).padStart(2, '0')}`,
+      createdTime: 1796529842000 + secondsAgo * 1000,
+    }));
+    const consoleOrder = [11, 12, 10, 8, 9, 7, 5, 6, 3, 4, 2, 1].map((number) => 86139 + number);
+    const jsonOutput = (): any => {
+      const printed = mockConsoleLog.mock.calls
+        .map((args: any[]) => args[0])
+        .filter((text: unknown) => typeof text === 'string' && /^[\[{]/.test(text.trim()));
+      return JSON.parse(printed[printed.length - 1]);
+    };
+
+    it('should list the cards newest first, the cards of one second by id', async () => {
+      mockCardPushService.listCardPushes.mockResolvedValueOnce(twelveCards);
+
+      await cardPushHandler.listCardPushes({ channelId: '3151318', output: 'json' });
+
+      expect(jsonOutput().map((card: any) => card.id)).toEqual(consoleOrder);
+    });
+
+    it('should cut one page out of the cards and report its place in the list', async () => {
+      mockCardPushService.listCardPushes.mockResolvedValueOnce(twelveCards);
+
+      await cardPushHandler.listCardPushes({ channelId: '3151318', page: 2, pageSize: 10, output: 'json' });
+
+      expect(jsonOutput()).toEqual({
+        pageNumber: 2,
+        pageSize: 10,
+        totalPages: 2,
+        totalItems: 12,
+        contents: [expect.objectContaining({ id: 86141 }), expect.objectContaining({ id: 86140 })],
+      });
+    });
+
+    it('should read the first page with a larger page size', async () => {
+      mockCardPushService.listCardPushes.mockResolvedValueOnce(twelveCards);
+
+      await cardPushHandler.listCardPushes({ channelId: '3151318', page: 1, pageSize: 20, output: 'json' });
+
+      expect(jsonOutput()).toMatchObject({ pageNumber: 1, pageSize: 20, totalPages: 1, totalItems: 12 });
+      expect(jsonOutput().contents.map((card: any) => card.id)).toEqual(consoleOrder);
+    });
+
+    it('should answer an empty page past the last one with the totals', async () => {
+      mockCardPushService.listCardPushes.mockResolvedValueOnce(twelveCards);
+
+      await cardPushHandler.listCardPushes({ channelId: '3151318', page: 3, pageSize: 10, output: 'json' });
+
+      expect(jsonOutput()).toEqual({ pageNumber: 3, pageSize: 10, totalPages: 2, totalItems: 12, contents: [] });
+    });
+
+    it('should default to the first page and to 10 cards per page', async () => {
+      mockCardPushService.listCardPushes.mockResolvedValue(twelveCards);
+
+      await cardPushHandler.listCardPushes({ channelId: '3151318', pageSize: 5, output: 'json' });
+      expect(jsonOutput()).toMatchObject({ pageNumber: 1, pageSize: 5, totalPages: 3, totalItems: 12 });
+
+      await cardPushHandler.listCardPushes({ channelId: '3151318', page: 2, output: 'json' });
+      expect(jsonOutput()).toMatchObject({ pageNumber: 2, pageSize: 10, totalPages: 2, totalItems: 12 });
+    });
+
+    it('should print the page and the total with the table', async () => {
+      mockCardPushService.listCardPushes.mockResolvedValueOnce(twelveCards);
+
+      await cardPushHandler.listCardPushes({ channelId: '3151318', page: 2, pageSize: 10, output: 'table' });
+
+      const logOutput = mockConsoleLog.mock.calls.flat().join(' ');
+      expect(logOutput).toContain('Page 2/2 | Total: 12 cards');
+      expect(logOutput).toContain('翻页卡-02');
+      expect(logOutput).not.toContain('翻页卡-03');
+    });
+
+    it('should print an empty page past the last one with the table', async () => {
+      mockCardPushService.listCardPushes.mockResolvedValueOnce(twelveCards);
+
+      await cardPushHandler.listCardPushes({ channelId: '3151318', page: 3, output: 'table' });
+
+      const logOutput = mockConsoleLog.mock.calls.flat().join(' ');
+      expect(logOutput).toContain('No card-pushes on this page');
+      expect(logOutput).toContain('Page 3/2 | Total: 12 cards');
+    });
+
+    it('should refuse a page or page size out of rule before calling the service', async () => {
+      const outOfRule = [
+        { page: 0 },
+        { page: 1.5 },
+        { page: Number.NaN },
+        { pageSize: 0 },
+        { pageSize: 1001 },
+        { pageSize: 7.5 },
+      ];
+
+      for (const bad of outOfRule) {
+        await expect(cardPushHandler.listCardPushes({ channelId: '3151318', ...bad }))
+          .rejects
+          .toThrow(PolyVValidationError);
+      }
+
+      expect(mockCardPushService.listCardPushes).not.toHaveBeenCalled();
+    });
+
+    it('should not ask for a page when neither option is given', async () => {
+      mockCardPushService.listCardPushes.mockResolvedValueOnce(twelveCards);
+
+      await cardPushHandler.listCardPushes({ channelId: '3151318', output: 'json' });
+
+      expect(Array.isArray(jsonOutput())).toBe(true);
+      expect(jsonOutput()).toHaveLength(12);
+    });
   });
 
   // ========================================
