@@ -462,6 +462,29 @@ describe('CardPushHandler', () => {
         .toThrow(PolyVValidationError);
     });
 
+    it('[P1] should refuse an empty title on update before calling the service', async () => {
+      for (const title of ['', '   ']) {
+        await expect(cardPushHandler.updateCardPush({ ...validOptions, title }))
+          .rejects
+          .toThrow('title cannot be empty; leave --title out to keep the current title');
+      }
+
+      expect(mockCardPushService.updateCardPush).not.toHaveBeenCalled();
+    });
+
+    it('[P1] should send an update that leaves the title out', async () => {
+      mockCardPushService.updateCardPush.mockResolvedValueOnce(mockUpdatedCardPush);
+
+      const { title: _title, ...optionsWithoutTitle } = validOptions;
+      await cardPushHandler.updateCardPush(optionsWithoutTitle as CardPushUpdateOptions);
+
+      expect(mockCardPushService.updateCardPush).toHaveBeenCalledWith({
+        channelId: '3151318',
+        cardPushId: '123',
+        title: undefined,
+      });
+    });
+
     it('[P1] should output updated card push info', async () => {
       mockCardPushService.updateCardPush.mockResolvedValueOnce(mockUpdatedCardPush);
 

@@ -784,6 +784,26 @@ describe('action execution', () => {
       });
     });
 
+    it('[P1] should hand an empty --title to the handler as an empty string', async () => {
+      const mockHandler = { updateCardPush: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      for (const titleArgs of [['--title', ''], ['--title=']]) {
+        const program = createTestProgram();
+        registerCardPushCommands(program);
+        await program.parseAsync([
+          'node', 'test', 'card-push', 'update',
+          '--channelId', '123456',
+          '--cardPushId', 'cp789',
+          ...titleArgs,
+        ]);
+      }
+
+      expect(mockHandler.updateCardPush).toHaveBeenCalledTimes(2);
+      expect(mockHandler.updateCardPush).toHaveBeenNthCalledWith(1, expect.objectContaining({ title: '' }));
+      expect(mockHandler.updateCardPush).toHaveBeenNthCalledWith(2, expect.objectContaining({ title: '' }));
+    });
+
     it('[P1] should handle API errors in update action', async () => {
       const mockHandler = { updateCardPush: jest.fn().mockRejectedValue(new Error('Update failed')) };
       MockCardPushHandler.mockImplementation(() => mockHandler);

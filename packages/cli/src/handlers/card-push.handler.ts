@@ -442,6 +442,17 @@ export class CardPushHandler extends BaseHandler {
       );
     }
 
+    // The console requires a title (请输入卡片标题). An empty one is dropped from the
+    // request below, so without this check the API would answer success and change nothing.
+    if (options.title !== undefined && options.title.trim() === '') {
+      throw new PolyVValidationError(
+        'title cannot be empty; leave --title out to keep the current title (卡片标题不能为空，不改标题时不要带 --title)',
+        'title',
+        options.title,
+        'invalid_value'
+      );
+    }
+
     if (options.title && options.title.length > 16) {
       throw new PolyVValidationError(
         'title cannot exceed 16 characters (卡片标题不能超过16个字符)',

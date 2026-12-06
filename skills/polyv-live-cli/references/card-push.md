@@ -62,6 +62,8 @@
   --duration 20
 ```
 
+> 只带要改的项，没带的保持原值。卡片标题不能清空，后台同样要求必须有标题（提示「请输入卡片标题」）：`--title ""` 或 `--title=` 会在发请求前报错退出，退出码 1，报 `Error: title cannot be empty; leave --title out to keep the current title (卡片标题不能为空，不改标题时不要带 --title)`，卡片不变。不改标题就不要带 `--title`。改完用 `card-push list` 读回核对，没有读单张卡片的命令。
+
 ## 推送、取消、删除
 
 ```bash
@@ -78,7 +80,7 @@
 | `--cardPushId` | 卡片推送 ID，更新、推送、取消、删除时使用 |
 | `--cardType` | `common` 或 `qrCode` |
 | `--imageType` | `giftbox`、`redpack`、`custom`、`weixinWork` |
-| `--title` | 卡片标题，最多 16 个字符 |
+| `--title` | 卡片标题，最多 16 个字符，不能为空 |
 | `--link` | 点击跳转链接 |
 | `--duration` | 倒计时秒数，支持 `0`、`5`、`10`、`20`、`30` |
 | `--durationPosition` | `bottom` 或 `top` |
