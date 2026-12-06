@@ -32,7 +32,7 @@
 
 ## 创建卡片
 
-后台「新建卡片」只要求卡片标题和跳转外链，其余项不带参数时按后台的默认值建卡：红包样式、不显示倒计时、领取时间为推送后可立即领取。
+后台「新建卡片」只要求卡片标题和跳转外链，其余项不带参数时按后台的默认值建卡：红包样式、不显示倒计时、领取时间为推送后可立即领取、卡片入口开启。
 
 ```bash
 # 只给标题和链接，其余按后台默认
@@ -78,6 +78,7 @@
 > | 跳转外链 | 必填 | `--link` | 以 `http://` 或 `https://` 开头 |
 > | 卡片倒计时 | 不显示倒计时 | `--duration` | `0` 不显示倒计时，`5`、`10`、`20`、`30` 秒 |
 > | 领取时间 | 推送后可立即领取 | `--showCondition` | `PUSH` 推送后可立即领取；`WATCH` 观看满 `--conditionValue` `--conditionUnit` 后领取 |
+> | 卡片入口 | 开启 | `--enterEnabled` | `Y` 开启、`N` 关闭 |
 >
 > 必填的只有 `--channelId`、`--title`、`--link`。带了 `--imageType`、`--duration`、`--showCondition` 就必须是上表里的取值，否则在发请求前报错退出，退出码 1。
 >
@@ -133,7 +134,7 @@
 | `--conditionValue` | `WATCH` 时的观看时长 |
 | `--conditionUnit` | `SECONDS` 秒 或 `MINUTES` 分钟，`--showCondition WATCH` 时必带 |
 | `--countdownMsg` | 倒计时文案，最多 8 个字符 |
-| `--enterEnabled` | `Y` 或 `N` |
+| `--enterEnabled` | 卡片入口，`Y` 开启、`N` 关闭；`create` 不带时为后台默认的 `Y` |
 | `--linkEnabled` | `Y` 或 `N` |
 | `--redirectType` | `iframe` 或 `tab` |
 

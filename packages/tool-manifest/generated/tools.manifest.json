@@ -1982,12 +1982,13 @@
             "type": "string",
             "flag": "--enterEnabled",
             "origin": "option",
-            "description": "Card entry enabled (Y|N)",
+            "description": "Card entry 卡片入口 (Y|N)",
             "enum": [
               "Y",
               "N"
             ],
-            "enumConfidence": "medium"
+            "enumConfidence": "medium",
+            "default": "Y"
           },
           "imageType": {
             "type": "string",
@@ -36275,7 +36276,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-06T11:27:16.537Z",
+  "generatedAt": "2026-12-06T11:37:08.121Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

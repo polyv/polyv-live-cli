@@ -215,7 +215,8 @@ export function registerCardPushCommands(program: Command): void {
     .option('--conditionValue <value>', 'Watch duration value (观看时长)', (val) => parseInt(val, 10))
     .option('--conditionUnit <unit>', 'Watch duration unit (SECONDS|MINUTES)')
     .option('--countdownMsg <message>', 'Countdown message (倒计时文案，最多8个字符)')
-    .option('--enterEnabled <enabled>', 'Card entry enabled (Y|N)')
+    // The API stores N when enterEnabled is left out; the console's form starts at Y.
+    .option('--enterEnabled <enabled>', 'Card entry 卡片入口 (Y|N)', 'Y')
     .option('--linkEnabled <enabled>', 'Card link enabled (Y|N)')
     .option('--redirectType <type>', 'Redirect type (iframe|tab)')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')

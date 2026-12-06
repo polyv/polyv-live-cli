@@ -159,6 +159,17 @@ describe('Card-Push Commands', () => {
       expect(showConditionOption?.defaultValue).toBe('PUSH');
     });
 
+    it('should register enterEnabled as an optional option that starts at the console default Y', () => {
+      const cardPushCmd = program.commands.find(cmd => cmd.name() === 'card-push');
+      const createCmd = cardPushCmd?.commands.find(cmd => cmd.name() === 'create');
+      const options = createCmd?.options || [];
+
+      const enterEnabledOption = options.find(opt => opt.long === '--enterEnabled');
+      expect(enterEnabledOption).toBeDefined();
+      expect(enterEnabledOption?.mandatory).toBe(false);
+      expect(enterEnabledOption?.defaultValue).toBe('Y');
+    });
+
     it('should register output option for create command', () => {
       const cardPushCmd = program.commands.find(cmd => cmd.name() === 'card-push');
       const createCmd = cardPushCmd?.commands.find(cmd => cmd.name() === 'create');
@@ -778,7 +789,7 @@ describe('action execution', () => {
         conditionValue: undefined,
         conditionUnit: undefined,
         countdownMsg: undefined,
-        enterEnabled: undefined,
+        enterEnabled: 'Y',
         linkEnabled: undefined,
         redirectType: undefined,
         output: 'table',
@@ -810,11 +821,35 @@ describe('action execution', () => {
         conditionValue: undefined,
         conditionUnit: undefined,
         countdownMsg: undefined,
-        enterEnabled: undefined,
+        enterEnabled: 'Y',
         linkEnabled: undefined,
         redirectType: undefined,
         output: 'table',
       });
+    });
+
+    it('[P1] should pass an explicit card entry switch to the handler', async () => {
+      const mockHandler = { createCardPush: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerCardPushCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'card-push', 'create',
+        '--channelId', '123456',
+        '--title', 'No Entry',
+        '--link', 'https://example.com',
+        '--enterEnabled', 'N',
+      ]);
+
+      expect(mockHandler.createCardPush).toHaveBeenCalledWith(expect.objectContaining({
+        channelId: '123456',
+        title: 'No Entry',
+        imageType: 'redpack',
+        duration: 0,
+        showCondition: 'PUSH',
+        enterEnabled: 'N',
+      }));
     });
 
     it('[P1] should reject a style, countdown or claim time outside the lists before the handler is built', async () => {
