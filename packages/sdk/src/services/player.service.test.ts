@@ -516,7 +516,7 @@ describe('PlayerService', () => {
   // Stop Advert API
   // ============================================
   describe('updateStopAdvert', () => {
-    it('should update stop advert with all params', async () => {
+    it('should send every stop advert param as a signed query param with an empty body', async () => {
       mockClient.httpClient.post.mockResolvedValue(true);
 
       const result = await service.updateStopAdvert(123456, {
@@ -525,25 +525,43 @@ describe('PlayerService', () => {
         stopAdvertHref: 'https://example.com',
       });
 
+      expect(mockClient.httpClient.post).toHaveBeenCalledTimes(1);
       expect(mockClient.httpClient.post).toHaveBeenCalledWith(
         '/live/v2/channelAdvert/123456/updateStop',
+        null,
         {
-          enabled: 'Y',
-          stopAdvertImage: 'https://example.com/pause-ad.jpg',
-          stopAdvertHref: 'https://example.com',
+          params: {
+            enabled: 'Y',
+            stopAdvertImage: 'https://example.com/pause-ad.jpg',
+            stopAdvertHref: 'https://example.com',
+          },
         }
       );
       expect(result).toBe(true);
     });
 
-    it('should update stop advert with empty params', async () => {
+    it('should send only the switch when only the switch is given', async () => {
+      mockClient.httpClient.post.mockResolvedValue(true);
+
+      const result = await service.updateStopAdvert(123456, { enabled: 'N' });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledWith(
+        '/live/v2/channelAdvert/123456/updateStop',
+        null,
+        { params: { enabled: 'N' } }
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should post no body and no params with empty params', async () => {
       mockClient.httpClient.post.mockResolvedValue(true);
 
       const result = await service.updateStopAdvert(123456, {});
 
       expect(mockClient.httpClient.post).toHaveBeenCalledWith(
         '/live/v2/channelAdvert/123456/updateStop',
-        {}
+        null,
+        { params: {} }
       );
       expect(result).toBe(true);
     });
