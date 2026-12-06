@@ -554,11 +554,14 @@
 # 开启微信预约，短信提醒在开播前 30 分钟发送
 <CLI> channel booking update --channel-id <频道ID> --booking-enabled Y --sms-remind-enabled Y --sms-remind-send-time-point 30m --force
 
+# 打开自定义提醒：回调地址要一起给
+<CLI> channel booking update --channel-id <频道ID> --custom-booking-enabled Y --custom-booking-callback-url https://example.com/booking-callback --force
+
 # 查询预约统计：预约总人数、真实预约人数、虚拟预约人数
 <CLI> channel booking stats --channel-id <频道ID>
 ```
 
-> 接口要求 `bookingEnabled` 和 `smsRemindEnabled` 同时存在，缺一个就报“开播短信提醒开关不能为空”。`update` 会先读取当前设置、再合并你给的字段，所以只传一个开关也可以。可选开关还有 `--display-booking-number-enabled`、`--custom-booking-enabled`、`--custom-booking-callback-url`。记录查询仍是 `statistics weixin-booking-list`。`stats` 返回 `total`、`realCount`、`virtualCount`（total = realCount + virtualCount），结果按频道缓存 1 分钟。
+> 接口要求 `bookingEnabled` 和 `smsRemindEnabled` 同时存在，缺一个就报“开播短信提醒开关不能为空”。`update` 会先读取当前设置、再合并你给的字段，所以只传一个开关也可以；引导关注文案还是空的频道（新频道就是这样）也能直接改，不用先写文案。可选开关还有 `--display-booking-number-enabled`、`--custom-booking-enabled`、`--custom-booking-callback-url`。自定义提醒打开时回调地址必填，后台也是这样（留空提示「请输入正确的回调地址」）：`--custom-booking-enabled Y` 要和 `--custom-booking-callback-url <地址>` 一起给，频道已经存有回调地址时可以只给开关；两者都没有时命令在发请求前报错退出，退出码 1，报 `--custom-booking-callback-url is required when --custom-booking-enabled is Y`，设置不变。关闭自定义提醒（`--custom-booking-enabled N`）不需要回调地址。记录查询仍是 `statistics weixin-booking-list`。`stats` 返回 `total`、`realCount`、`virtualCount`（total = realCount + virtualCount），结果按频道缓存 1 分钟。
 
 ### 观众报名状态
 
