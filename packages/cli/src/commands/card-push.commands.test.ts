@@ -106,14 +106,15 @@ describe('Card-Push Commands', () => {
       expect(channelIdOption?.required).toBe(true);
     });
 
-    it('should register imageType as required option for create command', () => {
+    it('should register imageType as an optional option that starts at the console default redpack', () => {
       const cardPushCmd = program.commands.find(cmd => cmd.name() === 'card-push');
       const createCmd = cardPushCmd?.commands.find(cmd => cmd.name() === 'create');
       const options = createCmd?.options || [];
 
       const imageTypeOption = options.find(opt => opt.long === '--imageType');
       expect(imageTypeOption).toBeDefined();
-      expect(imageTypeOption?.required).toBe(true);
+      expect(imageTypeOption?.mandatory).toBe(false);
+      expect(imageTypeOption?.defaultValue).toBe('redpack');
     });
 
     it('should register title as required option for create command', () => {
@@ -136,24 +137,26 @@ describe('Card-Push Commands', () => {
       expect(linkOption?.required).toBe(true);
     });
 
-    it('should register duration as required option for create command', () => {
+    it('should register duration as an optional option that starts at the console default 0', () => {
       const cardPushCmd = program.commands.find(cmd => cmd.name() === 'card-push');
       const createCmd = cardPushCmd?.commands.find(cmd => cmd.name() === 'create');
       const options = createCmd?.options || [];
 
       const durationOption = options.find(opt => opt.long === '--duration');
       expect(durationOption).toBeDefined();
-      expect(durationOption?.required).toBe(true);
+      expect(durationOption?.mandatory).toBe(false);
+      expect(durationOption?.defaultValue).toBe(0);
     });
 
-    it('should register showCondition as required option for create command', () => {
+    it('should register showCondition as an optional option that starts at the console default PUSH', () => {
       const cardPushCmd = program.commands.find(cmd => cmd.name() === 'card-push');
       const createCmd = cardPushCmd?.commands.find(cmd => cmd.name() === 'create');
       const options = createCmd?.options || [];
 
       const showConditionOption = options.find(opt => opt.long === '--showCondition');
       expect(showConditionOption).toBeDefined();
-      expect(showConditionOption?.required).toBe(true);
+      expect(showConditionOption?.mandatory).toBe(false);
+      expect(showConditionOption?.defaultValue).toBe('PUSH');
     });
 
     it('should register output option for create command', () => {
@@ -780,6 +783,85 @@ describe('action execution', () => {
         redirectType: undefined,
         output: 'table',
       });
+    });
+
+    it('[P1] should hand the console defaults to the handler when the style, the countdown and the claim time are left out', async () => {
+      const mockHandler = { createCardPush: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerCardPushCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'card-push', 'create',
+        '--channelId', '123456',
+        '--title', 'Minimal Card',
+        '--link', 'https://example.com',
+      ]);
+
+      expect(mockHandler.createCardPush).toHaveBeenCalledWith({
+        channelId: '123456',
+        cardType: 'common',
+        imageType: 'redpack',
+        title: 'Minimal Card',
+        link: 'https://example.com',
+        duration: 0,
+        durationPosition: undefined,
+        showCondition: 'PUSH',
+        conditionValue: undefined,
+        conditionUnit: undefined,
+        countdownMsg: undefined,
+        enterEnabled: undefined,
+        linkEnabled: undefined,
+        redirectType: undefined,
+        output: 'table',
+      });
+    });
+
+    it('[P1] should reject a style, countdown or claim time outside the lists before the handler is built', async () => {
+      const outOfList = [['--imageType', 'blue'], ['--duration', '15'], ['--showCondition', 'push']];
+
+      for (const bad of outOfList) {
+        const mockHandler = { createCardPush: jest.fn().mockResolvedValue(undefined) };
+        MockCardPushHandler.mockImplementation(() => mockHandler);
+
+        const program = createTestProgram();
+        registerCardPushCommands(program);
+        await expect(program.parseAsync([
+          'node', 'test', 'card-push', 'create',
+          '--channelId', '123456',
+          '--title', 'Test Card',
+          '--link', 'https://example.com',
+          ...bad,
+        ]))
+          .rejects
+          .toThrow('Invalid');
+
+        expect(mockHandler.createCardPush).not.toHaveBeenCalled();
+      }
+    });
+
+    it('[P1] should still stop on a missing title or link before the handler is built', async () => {
+      const missing: [string[], string][] = [
+        [['--link', 'https://example.com'], "required option '--title <title>' not specified"],
+        [['--title', 'Test Card'], "required option '--link <url>' not specified"],
+      ];
+
+      for (const [args, message] of missing) {
+        const mockHandler = { createCardPush: jest.fn().mockResolvedValue(undefined) };
+        MockCardPushHandler.mockImplementation(() => mockHandler);
+
+        const program = createTestProgram();
+        registerCardPushCommands(program);
+        await expect(program.parseAsync([
+          'node', 'test', 'card-push', 'create',
+          '--channelId', '123456',
+          ...args,
+        ]))
+          .rejects
+          .toThrow(message);
+
+        expect(mockHandler.createCardPush).not.toHaveBeenCalled();
+      }
     });
 
     it('[P1] should call createCardPush with all options', async () => {
