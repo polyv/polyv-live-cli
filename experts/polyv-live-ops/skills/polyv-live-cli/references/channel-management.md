@@ -511,6 +511,43 @@
 > - 名称的长度：后台表单把两个名称限在 10 个汉字以内（英文字符算半个），由前端校验。CLI 的 `viewer-update` 不校验长度，服务端也不拦，11 个汉字的名称照样写进去并读回。要和后台一致，发请求前自己先校验。它和 `chat role teacher-update --actor` 不一样，那个是 CLI 在发请求前校验 1-10 个字。
 > - 等级展示没有开关选项，CLI 关不掉它。`viewer-update` 没有 `--level-enabled`，带上报 `error: unknown option '--level-enabled'`（退出码 1，不发请求）；它每次都会把等级展示置为开启，见上面。用户要把等级展示关掉时如实说明 CLI 做不到，要去后台「观众设置」页改，不要拿别的命令去试。
 
+### 引导关注（后台「引导关注」页）
+
+后台频道的「引导关注」页管的是观看页上的关注公众号入口：页首的总开关、入口文案、二维码、移动端和 PC 两段弹窗文案、主动弹窗开关，按频道存，一条命令可以同时改多个频道。读用 `channel follow list`，改用 `channel follow update`。`channel get`、`channel basic-list` 里没有这几项。
+
+```bash
+# 读：一次可以读多个频道，-o json 返回 {"list": [...]}，每个频道一项，字段见下表
+<CLI> channel follow list --channel-ids <频道ID> -o json
+
+# 全部打开：总开关、入口文案、二维码、两段弹窗文案、主动弹窗
+<CLI> channel follow update --channel-ids <频道ID> --qr-code-url <二维码图片地址> --enabled Y --entrance-text "关注有礼" --tips "点一下关注公众号" --pc-follow-tips "扫码点关注" --auto-show-enabled Y --force -o json
+
+# 只改一项：--qr-code-url 每次都要带，照抄读回来的二维码地址；没带的其它项保持原值
+<CLI> channel follow update --channel-ids <频道ID> --qr-code-url <二维码图片地址> --entrance-text "关注有礼" --force -o json
+
+# 只关总开关：入口文案、二维码、两段弹窗文案和主动弹窗开关都保留
+<CLI> channel follow update --channel-ids <频道ID> --qr-code-url <二维码图片地址> --enabled N --force -o json
+```
+
+| 后台「引导关注」 | `follow list` 的字段（开关是 `Y` 开启 / `N` 关闭） | `follow update` 的选项 |
+|---|---|---|
+| 页首的总开关 | `enabled` | `--enabled <Y\|N>` |
+| 入口文案 | `entranceText` | `--entrance-text <文案>`，最多 8 个字 |
+| 二维码 | `qrCodeUrl` | `--qr-code-url <地址>`，每次都要带 |
+| 移动端-弹窗文案 | `tips` | `--tips <文案>`，最多 30 个字 |
+| PC-弹窗文案 | `pcFollowTips` | `--pc-follow-tips <文案>`，最多 30 个字 |
+| 主动弹窗（开启后，打开观看页会主动弹窗显示二维码） | `autoShowEnabled` | `--auto-show-enabled <Y\|N>` |
+
+> 写入规则：
+> - 三段文案在后台都是必填项（`请输入入口文案`、`请输入弹窗提示文案`）。CLI 对显式传入的空值（空串或纯空格）在发请求前拒绝，退出码 1，报 `Error: --entrance-text cannot be empty; leave --entrance-text out to keep the current one (入口文案不能为空，不改入口文案时不要带 --entrance-text)`，`--tips`、`--pc-follow-tips` 同理。不改的文案不要带这个选项，不带就保持原值。也就是 CLI 没法把文案清空，后台也不允许。
+> - 超长在发请求前被拦下：`Error: entranceText must be at most 8`、`Error: tips must be at most 30`（`pcFollowTips must be at most 30` 同理），和后台输入框的上限一致。
+> - `--channel-ids` 和 `--qr-code-url` 是必填选项，不带报 `error: required option '--qr-code-url <url>' not specified`（退出码 1）。只改文案或开关时也要带二维码地址，照抄读回来的 `qrCodeUrl`；带别的地址就把二维码换掉。
+> - 开关只收 `Y`、`N`，别的值在发请求前报 `Unexpected error: Invalid value. Must be Y or N`（退出码 1）。
+> - 写入命令在非交互环境要带 `--force`，不带报 `Unexpected error: Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.`（退出码 1），不发请求。
+> - 成功时 `-o json` 返回 `"SUCCESS"`，只是接口的回显，改完用 `follow list` 读回确认；`follow list` 只读，重复执行结果一致。
+> - 频道不存在时报 `Error: Failed to updateChannelsFollow: illegal channel id: <频道ID>`（退出码 1）。
+> - 测试账号上新建频道读到的是总开关 `N`、主动弹窗 `N`、二维码空串、入口文案「+ 关注」、移动端弹窗文案「长按关注公众号」、PC 弹窗文案「扫码关注公众号」。别的账号以实际读回为准。
+
 ### 观看链接与二维码
 
 观看链接是服务端给的 `watchUrl`，`channel get` 的输出里没有这个字段，要用 `channel basic-list` 读。

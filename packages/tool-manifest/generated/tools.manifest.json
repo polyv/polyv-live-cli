@@ -4553,7 +4553,7 @@
             "type": "string",
             "flag": "--entrance-text",
             "origin": "option",
-            "description": "entry text"
+            "description": "entry text, at most 8 characters (cannot be empty; omit to keep the current one)"
           },
           "force": {
             "type": "boolean",
@@ -4577,19 +4577,19 @@
             "type": "string",
             "flag": "--pc-follow-tips",
             "origin": "option",
-            "description": "PC popup tips"
+            "description": "PC popup tips, at most 30 characters (cannot be empty; omit to keep the current one)"
           },
           "qrCodeUrl": {
             "type": "string",
             "flag": "--qr-code-url",
             "origin": "option",
-            "description": "QR code image URL"
+            "description": "QR code image URL (required on every call; repeat the stored one to change only other items)"
           },
           "tips": {
             "type": "string",
             "flag": "--tips",
             "origin": "option",
-            "description": "popup tips"
+            "description": "mobile popup tips, at most 30 characters (cannot be empty; omit to keep the current one)"
           }
         },
         "required": [
@@ -36299,7 +36299,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T21:31:01.952Z",
+  "generatedAt": "2026-12-07T22:41:28.752Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

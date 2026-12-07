@@ -62,6 +62,58 @@ describe('channel historical operate/state/marquee handlers', () => {
     expect(service.setMaxViewer).toHaveBeenCalledWith('1', 'user', 100);
   });
 
+  it('refuses an empty follow entry text or popup text before calling updateChannelsFollow', async () => {
+    const service = { updateChannelsFollow: jest.fn().mockResolvedValue('SUCCESS') };
+    const handler = new ChannelHandler(authConfig, serviceConfig as any);
+    (handler as any).channelService = service;
+    const base = {
+      channelIds: ['1'],
+      qrCodeUrl: 'https://example.test/qr.png',
+      force: true,
+      output: 'json' as const,
+    };
+    const cases = [
+      ['entranceText', '--entrance-text', '入口文案'],
+      ['tips', '--tips', '移动端-弹窗文案'],
+      ['pcFollowTips', '--pc-follow-tips', 'PC-弹窗文案'],
+    ] as const;
+
+    for (const [field, flag, label] of cases) {
+      for (const value of ['', '   ']) {
+        await expect(handler.updateChannelsFollow({ ...base, [field]: value })).rejects.toThrow(
+          `${flag} cannot be empty; leave ${flag} out to keep the current one (${label}不能为空，不改${label}时不要带 ${flag})`
+        );
+      }
+    }
+
+    expect(service.updateChannelsFollow).not.toHaveBeenCalled();
+  });
+
+  it('sends the follow texts that are given and leaves an omitted one out of the request', async () => {
+    const service = { updateChannelsFollow: jest.fn().mockResolvedValue('SUCCESS') };
+    const handler = new ChannelHandler(authConfig, serviceConfig as any);
+    (handler as any).channelService = service;
+
+    await handler.updateChannelsFollow({
+      channelIds: ['1', '2'],
+      qrCodeUrl: 'https://example.test/qr.png',
+      entranceText: '关注有礼',
+      tips: '点一下关注公众号',
+      pcFollowTips: '扫码点关注',
+      force: true,
+      output: 'json',
+    });
+
+    expect(service.updateChannelsFollow).toHaveBeenCalledTimes(1);
+    expect(service.updateChannelsFollow).toHaveBeenCalledWith({
+      channelIds: ['1', '2'],
+      qrCodeUrl: 'https://example.test/qr.png',
+      entranceText: '关注有礼',
+      tips: '点一下关注公众号',
+      pcFollowTips: '扫码点关注',
+    });
+  });
+
   it('refuses a viewer limit outside 0 to 100,000 before calling setMaxViewer', async () => {
     const service = { setMaxViewer: jest.fn().mockResolvedValue(true) };
     const handler = new ChannelHandler(authConfig, serviceConfig as any);
