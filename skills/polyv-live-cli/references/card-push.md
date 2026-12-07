@@ -32,7 +32,7 @@
 
 ## 创建卡片
 
-后台「新建卡片」只要求卡片标题和跳转外链，其余项不带参数时按后台的默认值建卡：红包样式、不显示倒计时、领取时间为推送后可立即领取、卡片入口开启。
+后台「新建卡片」的普通卡片只要求卡片标题和跳转外链，其余项不带参数时按后台的默认值建卡：红包样式、不显示倒计时、领取时间为推送后可立即领取、卡片入口开启。二维码卡片（`--cardType qrCode`）没有跳转外链这一栏，要给的是二维码图片或企微渠道活码，见下面「二维码卡片」。
 
 ```bash
 # 只给标题和链接，其余按后台默认
@@ -40,6 +40,14 @@
   --channelId <频道ID> \
   --title "限时优惠" \
   --link "https://shop.example.com/promo"
+
+# 二维码卡片，企业微信样式，自定义二维码图片，不带跳转外链
+<CLI> card-push create \
+  --channelId <频道ID> \
+  --cardType qrCode \
+  --imageType weixinWork \
+  --title "扫码有礼" \
+  --qrCodeImage "https://liveimages.videocc.net/uploaded/images/2026/12/xxxx.png"
 ```
 
 要改哪一项就带哪个参数：
@@ -82,19 +90,33 @@
 > | 卡片类型 | 普通卡片 | `--cardType` | `common` 普通卡片、`qrCode` 二维码卡片 |
 > | 卡片样式 | 红包 | `--imageType` | `redpack` 红包、`giftbox` 礼盒、`custom` 自定义、`weixinWork` 企业微信 |
 > | 卡片标题 | 必填 | `--title` | 最多 16 个字符 |
-> | 跳转外链 | 必填 | `--link` | 以 `http://` 或 `https://` 开头 |
+> | 跳转外链 | 普通卡片必填，二维码卡片没有这一栏 | `--link` | 以 `http://` 或 `https://` 开头 |
+> | 扫码类型 | 只在二维码卡片上出现 | `--qrCodeImage`、`--weixinWordQrCodeId` | 自定义二维码给 `--qrCodeImage <图片地址>`；渠道活码给 `--weixinWordQrCodeId <渠道活码ID>` |
 > | 跳转方式 | 新页面打开 | `--redirectType` | `iframe` 弹窗打开、`current` 当前页打开、`tab` 新页面打开 |
 > | 卡片倒计时 | 不显示倒计时 | `--duration` | `0` 不显示倒计时，`5`、`10`、`20`、`30` 秒 |
 > | 领取时间 | 推送后可立即领取 | `--showCondition` | `PUSH` 推送后可立即领取；`WATCH` 观看满 `--conditionValue` `--conditionUnit` 后领取 |
 > | 卡片入口 | 开启 | `--enterEnabled` | `Y` 开启、`N` 关闭 |
 >
-> 必填的只有 `--channelId`、`--title`、`--link`。带了 `--imageType`、`--duration`、`--showCondition` 就必须是上表里的取值，否则在发请求前报错退出，退出码 1。
+> 必填的只有 `--channelId`、`--title`，普通卡片还要 `--link`。带了 `--imageType`、`--duration`、`--showCondition` 就必须是上表里的取值，否则在发请求前报错退出，退出码 1。
 >
 > 后台叫「领取时间」的是 `--showCondition`：`card-push list` 读回的 `showCondition`、`conditionValue`、`conditionUnit` 就是这一项，`PUSH` 是推送后可立即领取。
 >
 > 后台叫「跳转方式」的是 `--redirectType`。三个选项和取值的对应不要按字面猜：**弹窗打开是 `iframe`，当前页打开是 `current`，新页面打开是 `tab`**。`--help` 只写了 `iframe|tab`，`current` 同样可用。不带时按后台默认的 `tab` 建卡；表外的值接口会拒绝（`跳转方式值不正确`，退出码 1）。建完、改完用 `card-push list` 读回 `redirectType` 核对。
 >
-> 二维码卡片（`--cardType qrCode`）在后台没有跳转外链这一栏，`create` 目前同样要求 `--link`。
+> 二维码卡片（`--cardType qrCode`）在后台没有跳转外链这一栏，`create` 也不再要求 `--link`。后台的「扫码类型」和参数的对应：
+>
+> | 后台「扫码类型」 | 参数 | `card-push list` 读回 |
+> | --- | --- | --- |
+> | 自定义二维码 | `--qrCodeImage <图片地址>` | `qrCodeImage` 是这个地址 |
+> | 渠道活码（企业微信） | `--weixinWordQrCodeId <渠道活码ID>` | `weixinWordQrCodeId` 是这个 ID，`weixinwordQrCodeName` 是渠道活码的名称，`qrCodeImage` 是渠道活码的图 |
+>
+> - 二维码卡片不带 `--link` 时按后台的做法建卡，读回 `hrefType` 是 `multiplatform`，`link` 是空的。带了 `--link` 照旧存上，读回 `hrefType` 是 `common`。
+> - `--qrCodeImage` 必须是图片地址，以 `http://`、`https://` 或 `//` 开头；是本地图的路径时在发请求前报错退出，退出码 1。本地图先上传成地址：`<CLI> web image-upload --type commonImage --files <本地图> --force -o json`，返回地址数组，取第一项（后台给卡片图片用的就是 `commonImage` 这个类型，尺寸和限制见 web.md「通用图片上传」；上传的图片是账号级的对象，没有删除命令）。`web image-upload` 可能返回 `//liveimages.videocc.net/...` 这种不带协议的地址，原样可用，补上 `https:` 也行。
+> - 后台要求二维码卡片必须有二维码图片或渠道活码（否则提示「保存失败，请上传二维码」）。公开接口不查这一条，CLI 也不拦：两样都不带照样建出卡片，只是读回 `qrCodeImage` 是 `null`。
+> - 两样都带时接口不保存 `--qrCodeImage`，二维码图片以渠道活码的为准。
+> - `--weixinWordQrCodeId` 的 ID 不存在时，接口报 `Unexpected error: 渠道码不存在`，退出码 1，**但卡片已经建出来了**：读回能看到它带着这个 ID，`weixinwordQrCodeName` 是 `null`。CLI 没有列出渠道活码的命令，ID 从后台「新建卡片 → 扫码类型 → 渠道活码」的下拉里取；建完用 `card-push list` 核对，不要的卡片用 `card-push delete` 删掉。
+> - 二维码卡片的卡片样式，后台只给企业微信（`weixinWork`，后台默认）和自定义（`custom`）两种。`custom` 还要卡片入口图和卡片图两张图，接口报 `卡片入口图片不能为空`，`create` 目前没有这两个选项。
+> - 读回里的 `hrefType` 是跳转类型：`common` 用 `link` 这一个链接，`multiplatform` 是多平台链接（二维码卡片不带 `--link` 建卡时读到的是它，update 之后读到的是 `common`）。
 
 ## 更新卡片
 
@@ -104,9 +126,25 @@
   --cardPushId 123 \
   --title "更新后的标题" \
   --duration 20
+
+# 换一张自定义二维码图片
+<CLI> card-push update \
+  --channelId <频道ID> \
+  --cardPushId 123 \
+  --cardType qrCode \
+  --qrCodeImage "https://liveimages.videocc.net/uploaded/images/2026/12/yyyy.png"
 ```
 
-> 只带要改的项，没带的保持原值。改跳转方式带 `--redirectType <iframe|current|tab>`，取值对照见上面「创建卡片」里的「跳转方式」。卡片标题不能清空，后台同样要求必须有标题（提示「请输入卡片标题」）：`--title ""` 或 `--title=` 会在发请求前报错退出，退出码 1，报 `Error: title cannot be empty; leave --title out to keep the current title (卡片标题不能为空，不改标题时不要带 --title)`，卡片不变。不改标题就不要带 `--title`。改完用 `card-push list` 读回核对，没有读单张卡片的命令。
+> 只带要改的项，没带的保持原值。有两处是接口自己的行为，不是没生效：不带 `--cardType` 时卡片类型被改回普通卡片（`common`）；每次 update 之后读回的 `hrefType` 都是 `common`。**改二维码卡片的任何一项都带上 `--cardType qrCode`**，不然改个标题它就成了普通卡片。
+>
+> 改跳转方式带 `--redirectType <iframe|current|tab>`，取值对照见上面「创建卡片」里的「跳转方式」。卡片标题不能清空，后台同样要求必须有标题（提示「请输入卡片标题」）：`--title ""` 或 `--title=` 会在发请求前报错退出，退出码 1，报 `Error: title cannot be empty; leave --title out to keep the current title (卡片标题不能为空，不改标题时不要带 --title)`，卡片不变。不改标题就不要带 `--title`。改完用 `card-push list` 读回核对，没有读单张卡片的命令。
+>
+> 改二维码图片带 `--qrCodeImage <图片地址>`，改用渠道活码带 `--weixinWordQrCodeId <渠道活码ID>`（后台「扫码类型」的对照见上面「二维码卡片」）：
+>
+> - 带了 `--qrCodeImage`，就按后台选「自定义二维码」的做法把卡片上原来的渠道活码一并清掉，不然读回的还是渠道活码的图。要保留渠道活码就不要带 `--qrCodeImage`。
+> - `--qrCodeImage ""`、空的 `--weixinWordQrCodeId`、不是图片地址的 `--qrCodeImage`，都在发请求前报错退出，退出码 1，卡片不变。不改二维码图片就不要带 `--qrCodeImage`。
+> - `--weixinWordQrCodeId` 的 ID 不存在时，接口报 `Unexpected error: 渠道码不存在`，退出码 1，**但这次修改已经写进去了**（读回能看到卡片带着这个 ID）。改完用 `card-push list` 核对。
+> - 卡片 ID 不存在时接口报 `Unexpected error: 数据不存在`，退出码 1。
 
 ## 推送、取消、删除
 
@@ -134,10 +172,12 @@
 | `--page` | `card-push list` 的页码，从 1 开始 |
 | `--pageSize` | `card-push list` 的每页条数，1–1000，别名 `--page-size`，默认 10 |
 | `--cardPushId` | 卡片推送 ID，更新、推送、取消、删除时使用 |
-| `--cardType` | 卡片类型，`common` 普通卡片 或 `qrCode` 二维码卡片，`create` 不带时为 `common` |
+| `--cardType` | 卡片类型，`common` 普通卡片 或 `qrCode` 二维码卡片，`create` 不带时为 `common`；`update` 不带时接口把卡片类型改回 `common`，改二维码卡片时要带上 |
 | `--imageType` | 卡片样式，`giftbox` 礼盒、`redpack` 红包、`custom` 自定义、`weixinWork` 企业微信；`create` 不带时为后台默认的 `redpack` |
 | `--title` | 卡片标题，最多 16 个字符，不能为空；`create` 必填 |
-| `--link` | 点击跳转链接，以 `http://` 或 `https://` 开头；`create` 必填 |
+| `--link` | 点击跳转链接，以 `http://` 或 `https://` 开头；`create` 普通卡片必填，二维码卡片（`--cardType qrCode`）没有这一栏，不带时读回 `hrefType` 是 `multiplatform` |
+| `--qrCodeImage` | 二维码卡片的二维码图片地址（后台「扫码类型」选自定义二维码），以 `http://`、`https://` 或 `//` 开头；本地图先用 `web image-upload` 上传。`update` 带了它会清掉卡片上的渠道活码 |
+| `--weixinWordQrCodeId` | 二维码卡片的企微渠道活码 ID（后台「扫码类型」选渠道活码）；带了它接口不保存 `--qrCodeImage`，ID 不存在时报 `渠道码不存在`，但卡片已经建出或改过 |
 | `--duration` | 卡片倒计时，`0` 不显示倒计时，`5`、`10`、`20`、`30` 秒；`create` 不带时为后台默认的 `0` |
 | `--durationPosition` | `bottom` 或 `top` |
 | `--showCondition` | 领取时间，`PUSH` 推送后可立即领取，`WATCH` 观看满 `--conditionValue` `--conditionUnit` 后领取；`create` 不带时为后台默认的 `PUSH` |

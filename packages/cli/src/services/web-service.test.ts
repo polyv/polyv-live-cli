@@ -103,6 +103,10 @@ describe('WebServiceSdk', () => {
     await expect(service.uploadImage({ type: 'cameraImage', files: ['/tmp/a.png'] })).resolves.toEqual(['https://img.example/a.png']);
 
     expect(web.uploadImage).toHaveBeenLastCalledWith({ type: 'cameraImage', files: [expect.any(Blob)] });
+
+    await expect(service.uploadImage({ type: 'commonImage', files: ['/tmp/qr.png'] })).resolves.toEqual(['https://img.example/a.png']);
+
+    expect(web.uploadImage).toHaveBeenLastCalledWith({ type: 'commonImage', files: [expect.any(Blob)] });
   });
 
   it('proxies watch condition registration and whitelist APIs', async () => {

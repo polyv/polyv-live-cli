@@ -127,14 +127,28 @@ describe('Card-Push Commands', () => {
       expect(titleOption?.required).toBe(true);
     });
 
-    it('should register link as required option for create command', () => {
+    it('should register link as an optional option of create command (the handler asks for it)', () => {
       const cardPushCmd = program.commands.find(cmd => cmd.name() === 'card-push');
       const createCmd = cardPushCmd?.commands.find(cmd => cmd.name() === 'create');
       const options = createCmd?.options || [];
 
       const linkOption = options.find(opt => opt.long === '--link');
       expect(linkOption).toBeDefined();
+      // The option takes a value when given, but a QR code card goes without it.
       expect(linkOption?.required).toBe(true);
+      expect(linkOption?.mandatory).toBe(false);
+    });
+
+    it('should register the QR code image and the WeCom channel code id as optional options of create', () => {
+      const cardPushCmd = program.commands.find(cmd => cmd.name() === 'card-push');
+      const createCmd = cardPushCmd?.commands.find(cmd => cmd.name() === 'create');
+      const options = createCmd?.options || [];
+
+      for (const name of ['--qrCodeImage', '--weixinWordQrCodeId']) {
+        const option = options.find(opt => opt.long === name);
+        expect(option).toBeDefined();
+        expect(option?.mandatory).toBe(false);
+      }
     });
 
     it('should register duration as an optional option that starts at the console default 0', () => {
@@ -792,6 +806,8 @@ describe('action execution', () => {
         enterEnabled: 'Y',
         linkEnabled: undefined,
         redirectType: undefined,
+        qrCodeImage: undefined,
+        weixinWordQrCodeId: undefined,
         output: 'table',
       });
     });
@@ -824,8 +840,58 @@ describe('action execution', () => {
         enterEnabled: 'Y',
         linkEnabled: undefined,
         redirectType: undefined,
+        qrCodeImage: undefined,
+        weixinWordQrCodeId: undefined,
         output: 'table',
       });
+    });
+
+    it('[P1] should hand a QR code card without a link to the handler together with its QR code image', async () => {
+      const mockHandler = { createCardPush: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerCardPushCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'card-push', 'create',
+        '--channelId', '123456',
+        '--cardType', 'qrCode',
+        '--imageType', 'weixinWork',
+        '--title', 'QR Card',
+        '--qrCodeImage', 'https://liveimages.videocc.net/uploaded/images/qr.png',
+        '-o', 'json',
+      ]);
+
+      expect(mockHandler.createCardPush).toHaveBeenCalledWith(expect.objectContaining({
+        cardType: 'qrCode',
+        imageType: 'weixinWork',
+        title: 'QR Card',
+        link: undefined,
+        qrCodeImage: 'https://liveimages.videocc.net/uploaded/images/qr.png',
+        weixinWordQrCodeId: undefined,
+      }));
+    });
+
+    it('[P1] should pass a WeCom channel code id to the handler', async () => {
+      const mockHandler = { createCardPush: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerCardPushCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'card-push', 'create',
+        '--channelId', '123456',
+        '--cardType', 'qrCode',
+        '--imageType', 'weixinWork',
+        '--title', 'QR Card',
+        '--weixinWordQrCodeId', 'code-1',
+      ]);
+
+      expect(mockHandler.createCardPush).toHaveBeenCalledWith(expect.objectContaining({
+        link: undefined,
+        qrCodeImage: undefined,
+        weixinWordQrCodeId: 'code-1',
+      }));
     });
 
     it('[P1] should pass an explicit card entry switch to the handler', async () => {
@@ -875,28 +941,41 @@ describe('action execution', () => {
       }
     });
 
-    it('[P1] should still stop on a missing title or link before the handler is built', async () => {
-      const missing: [string[], string][] = [
-        [['--link', 'https://example.com'], "required option '--title <title>' not specified"],
-        [['--title', 'Test Card'], "required option '--link <url>' not specified"],
-      ];
+    it('[P1] should still stop on a missing title before the handler is built', async () => {
+      const mockHandler = { createCardPush: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
 
-      for (const [args, message] of missing) {
-        const mockHandler = { createCardPush: jest.fn().mockResolvedValue(undefined) };
-        MockCardPushHandler.mockImplementation(() => mockHandler);
+      const program = createTestProgram();
+      registerCardPushCommands(program);
+      await expect(program.parseAsync([
+        'node', 'test', 'card-push', 'create',
+        '--channelId', '123456',
+        '--link', 'https://example.com',
+      ]))
+        .rejects
+        .toThrow("required option '--title <title>' not specified");
 
-        const program = createTestProgram();
-        registerCardPushCommands(program);
-        await expect(program.parseAsync([
-          'node', 'test', 'card-push', 'create',
-          '--channelId', '123456',
-          ...args,
-        ]))
-          .rejects
-          .toThrow(message);
+      expect(mockHandler.createCardPush).not.toHaveBeenCalled();
+    });
 
-        expect(mockHandler.createCardPush).not.toHaveBeenCalled();
-      }
+    it('[P1] should hand a card without a link to the handler, which refuses every type but qrCode', async () => {
+      const mockHandler = { createCardPush: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      // --link is no longer a required option because a QR code card has none; the
+      // handler's validateCreateOptions refuses the other card types (see its tests).
+      const program = createTestProgram();
+      registerCardPushCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'card-push', 'create',
+        '--channelId', '123456',
+        '--title', 'Test Card',
+      ]);
+
+      expect(mockHandler.createCardPush).toHaveBeenCalledWith(expect.objectContaining({
+        cardType: 'common',
+        link: undefined,
+      }));
     });
 
     it('[P1] should call createCardPush with all options', async () => {
@@ -921,6 +1000,8 @@ describe('action execution', () => {
         '--enterEnabled', 'Y',
         '--linkEnabled', 'Y',
         '--redirectType', 'tab',
+        '--qrCodeImage', '//liveimages.videocc.net/uploaded/images/qr.png',
+        '--weixinWordQrCodeId', 'code-1',
         '-o', 'json',
       ]);
 
@@ -939,6 +1020,8 @@ describe('action execution', () => {
         enterEnabled: 'Y',
         linkEnabled: 'Y',
         redirectType: 'tab',
+        qrCodeImage: '//liveimages.videocc.net/uploaded/images/qr.png',
+        weixinWordQrCodeId: 'code-1',
         output: 'json',
       });
     });
@@ -995,8 +1078,44 @@ describe('action execution', () => {
         enterEnabled: undefined,
         linkEnabled: undefined,
         redirectType: undefined,
+        qrCodeImage: undefined,
+        weixinWordQrCodeId: undefined,
         output: 'table',
       });
+    });
+
+    it('[P1] should register the QR code image and the WeCom channel code id as optional options of update', () => {
+      const program = new Command();
+      registerCardPushCommands(program);
+      const updateCmd = program.commands.find(cmd => cmd.name() === 'card-push')?.commands.find(cmd => cmd.name() === 'update');
+      const options = updateCmd?.options || [];
+
+      for (const name of ['--qrCodeImage', '--weixinWordQrCodeId']) {
+        const option = options.find(opt => opt.long === name);
+        expect(option).toBeDefined();
+        expect(option?.mandatory).toBe(false);
+      }
+    });
+
+    it('[P1] should hand the QR code image and the WeCom channel code id to the update handler', async () => {
+      const mockHandler = { updateCardPush: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerCardPushCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'card-push', 'update',
+        '--channelId', '123456',
+        '--cardPushId', 'cp789',
+        '--cardType', 'qrCode',
+        '--qrCodeImage', 'https://liveimages.videocc.net/uploaded/images/qr.png',
+      ]);
+
+      expect(mockHandler.updateCardPush).toHaveBeenCalledWith(expect.objectContaining({
+        cardType: 'qrCode',
+        qrCodeImage: 'https://liveimages.videocc.net/uploaded/images/qr.png',
+        weixinWordQrCodeId: undefined,
+      }));
     });
 
     it('[P1] should hand an empty --title to the handler as an empty string', async () => {

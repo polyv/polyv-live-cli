@@ -546,7 +546,9 @@ export type UploadImageType =
   | 'invitationImage'
   | 'menuImage'
   /** The AI cut-out background of the start client (`aiVirtualBgUrl` in the role config); the public API doc does not list it, the console uploads it with this type */
-  | 'cameraImage';
+  | 'cameraImage'
+  /** The console's generic image, the card push's QR code image among others; the public API doc does not list it, the console uploads these with this type */
+  | 'commonImage';
 
 /**
  * Upload image parameters

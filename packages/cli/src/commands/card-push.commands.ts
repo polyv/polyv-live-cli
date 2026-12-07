@@ -207,7 +207,9 @@ export function registerCardPushCommands(program: Command): void {
     // card-push-add.vue).
     .option('--imageType <type>', 'Card style (giftbox 礼盒|redpack 红包|custom 自定义|weixinWork 企微)', validateImageType, 'redpack')
     .requiredOption('--title <title>', 'Card title (卡片标题，最多16个字符)')
-    .requiredOption('--link <url>', 'Card link URL (卡片链接地址)')
+    // The console's QR code card (cardType qrCode) has no jump link; every other card still
+    // needs one, and the handler refuses a call without it.
+    .option('--link <url>', 'Card link URL (卡片链接地址); required unless --cardType is qrCode')
     .option('--duration <seconds>', 'Card countdown (0,5,10,20,30秒; 0 不显示倒计时)', validateDuration, 0)
     .option('--showCondition <condition>', 'Claim time 领取时间 (PUSH 推送后可立即领取|WATCH 观看时长后领取)', validateShowCondition, 'PUSH')
     .option('--cardType <type>', 'Card type (common|qrCode)', 'common')
@@ -219,6 +221,8 @@ export function registerCardPushCommands(program: Command): void {
     .option('--enterEnabled <enabled>', 'Card entry 卡片入口 (Y|N)', 'Y')
     .option('--linkEnabled <enabled>', 'Card link enabled (Y|N)')
     .option('--redirectType <type>', 'Redirect type (iframe|tab)')
+    .option('--qrCodeImage <url>', 'QR code image address 二维码图片, for --cardType qrCode; upload a local image with web image-upload first')
+    .option('--weixinWordQrCodeId <id>', 'WeCom channel code id 企微渠道活码ID; with it the API does not store --qrCodeImage')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -239,6 +243,8 @@ export function registerCardPushCommands(program: Command): void {
           enterEnabled: options.enterEnabled,
           linkEnabled: options.linkEnabled,
           redirectType: options.redirectType,
+          qrCodeImage: options.qrCodeImage,
+          weixinWordQrCodeId: options.weixinWordQrCodeId,
           output: options.output as OutputFormat,
         });
       } catch (error) {
@@ -267,6 +273,8 @@ export function registerCardPushCommands(program: Command): void {
     .option('--enterEnabled <enabled>', 'Card entry enabled (Y|N)')
     .option('--linkEnabled <enabled>', 'Card link enabled (Y|N)')
     .option('--redirectType <type>', 'Redirect type (iframe|tab)')
+    .option('--qrCodeImage <url>', 'QR code image address 二维码图片, for --cardType qrCode; upload a local image with web image-upload first')
+    .option('--weixinWordQrCodeId <id>', 'WeCom channel code id 企微渠道活码ID; with it the API does not store --qrCodeImage')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -288,6 +296,8 @@ export function registerCardPushCommands(program: Command): void {
           enterEnabled: options.enterEnabled,
           linkEnabled: options.linkEnabled,
           redirectType: options.redirectType,
+          qrCodeImage: options.qrCodeImage,
+          weixinWordQrCodeId: options.weixinWordQrCodeId,
           output: options.output as OutputFormat,
         });
       } catch (error) {

@@ -239,6 +239,85 @@ describe('CardPushServiceSdk', () => {
         })
       );
     });
+
+    it('[P1] should refuse a card without a link unless it is a QR code card', async () => {
+      const base = { channelId: '3151318', imageType: 'giftbox', title: 'Card', duration: 0, showCondition: 'PUSH' as const };
+
+      for (const params of [base, { ...base, link: '' }, { ...base, link: '  ', cardType: 'common' as const }]) {
+        await expect(service.createCardPush(params)).rejects.toThrow('Link is required unless cardType is qrCode');
+      }
+
+      expect(mockHttpClient.get).not.toHaveBeenCalled();
+    });
+
+    it('[P1] should send a QR code card without a link as hrefType multiplatform', async () => {
+      mockHttpClient.get.mockResolvedValueOnce({ data: { id: 123, title: 'QR Card' } });
+      const qrCodeImage = 'https://liveimages.videocc.net/uploaded/images/2026/12/qr.png';
+
+      // An empty link counts as none: it is what the console submits for a QR code card.
+      for (const link of [undefined, '']) {
+        await service.createCardPush({
+          channelId: '3151318',
+          cardType: 'qrCode',
+          imageType: 'weixinWork',
+          title: 'QR Card',
+          link,
+          duration: 0,
+          showCondition: 'PUSH',
+          qrCodeImage,
+        });
+      }
+
+      const request = ['/live/v4/channel/card-push/create', {
+        params: {
+          channelId: 3151318,
+          imageType: 'weixinWork',
+          title: 'QR Card',
+          duration: 0,
+          showCondition: 'PUSH',
+          cardType: 'qrCode',
+          hrefType: 'multiplatform',
+          qrCodeImage,
+        },
+      }];
+      expect(mockHttpClient.get).toHaveBeenCalledTimes(2);
+      expect(mockHttpClient.get).toHaveBeenNthCalledWith(1, ...request);
+      expect(mockHttpClient.get).toHaveBeenNthCalledWith(2, ...request);
+    });
+
+    it('[P1] should send the WeCom channel code id and keep a link-carrying QR code card on the common link type', async () => {
+      mockHttpClient.get.mockResolvedValueOnce({ data: { id: 123, title: 'QR Card' } });
+
+      await service.createCardPush({
+        channelId: '3151318',
+        cardType: 'qrCode',
+        imageType: 'weixinWork',
+        title: 'QR Card',
+        link: 'https://example.com',
+        duration: 0,
+        showCondition: 'PUSH',
+        qrCodeImage: 'https://example.com/qr.png',
+        weixinWordQrCodeId: 'code-1',
+      });
+
+      // No hrefType: the API's default common applies, which is what makes the link required.
+      expect(mockHttpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/card-push/create',
+        {
+          params: {
+            channelId: 3151318,
+            imageType: 'weixinWork',
+            title: 'QR Card',
+            duration: 0,
+            showCondition: 'PUSH',
+            cardType: 'qrCode',
+            link: 'https://example.com',
+            qrCodeImage: 'https://example.com/qr.png',
+            weixinWordQrCodeId: 'code-1',
+          },
+        }
+      );
+    });
   });
 
   // ========================================
@@ -268,6 +347,48 @@ describe('CardPushServiceSdk', () => {
         }
       );
       expect(result).toEqual({ id: 123, title: 'Updated Card' });
+    });
+
+    it('[P1] should send the QR code image of an update and clear the channel code id with it', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ data: { id: 123, title: 'Updated Card' } });
+      const qrCodeImage = 'https://liveimages.videocc.net/uploaded/images/2026/12/qr.png';
+
+      await service.updateCardPush({ channelId: '3151318', cardPushId: '123', cardType: 'qrCode', qrCodeImage });
+
+      // '' is what the console submits for the channel code id when a custom image is chosen;
+      // left as stored, the id makes the API read the code's image back instead of the new one.
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/card-push/update',
+        {
+          channelId: 3151318,
+          cardPushId: 123,
+          cardType: 'qrCode',
+          qrCodeImage,
+          weixinWordQrCodeId: '',
+        }
+      );
+    });
+
+    it('[P1] should send a WeCom channel code id of an update as given, next to the image when both are given', async () => {
+      mockHttpClient.post.mockResolvedValue({ data: { id: 123, title: 'Updated Card' } });
+      const qrCodeImage = 'https://liveimages.videocc.net/uploaded/images/2026/12/qr.png';
+
+      await service.updateCardPush({ channelId: '3151318', cardPushId: '123', cardType: 'qrCode', weixinWordQrCodeId: 'code-1' });
+      await service.updateCardPush({ channelId: '3151318', cardPushId: '123', qrCodeImage, weixinWordQrCodeId: 'code-2' });
+
+      expect(mockHttpClient.post).toHaveBeenNthCalledWith(1, '/live/v4/channel/card-push/update', {
+        channelId: 3151318,
+        cardPushId: 123,
+        cardType: 'qrCode',
+        weixinWordQrCodeId: 'code-1',
+      });
+      // Both given: both go out, and the API keeps the code's image.
+      expect(mockHttpClient.post).toHaveBeenNthCalledWith(2, '/live/v4/channel/card-push/update', {
+        channelId: 3151318,
+        cardPushId: 123,
+        qrCodeImage,
+        weixinWordQrCodeId: 'code-2',
+      });
     });
 
     it('[P1] should throw error when cardPushId is missing', async () => {

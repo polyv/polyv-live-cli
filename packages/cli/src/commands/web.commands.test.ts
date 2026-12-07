@@ -72,4 +72,12 @@ describe('web commands', () => {
       expect(hasOption(command, '--output')).toBe(true);
     }
   });
+
+  it('names commonImage, the console type of a card\'s QR code image, in the --type help of both image-upload entries', () => {
+    for (const upload of [findCommand(program, ['web', 'image-upload']), findCommand(program, ['web', 'setting', 'image-upload'])]) {
+      const typeOption = upload.options.find((option) => option.long === '--type');
+      expect(typeOption?.description).toContain('commonImage');
+      expect(typeOption?.description).toContain('cameraImage');
+    }
+  });
 });

@@ -52,8 +52,8 @@ export interface CardPushCreateOptions {
   imageType: 'giftbox' | 'redpack' | 'custom' | 'weixinWork';
   /** Card title (max 16 chars) */
   title: string;
-  /** Card link URL */
-  link: string;
+  /** Card link URL. Required unless the card is a QR code card */
+  link?: string;
   /** Card countdown duration (0,5,10,20,30 seconds) */
   duration: number;
   /** Countdown duration position (bottom|top) */
@@ -72,6 +72,10 @@ export interface CardPushCreateOptions {
   linkEnabled?: 'Y' | 'N';
   /** Redirect type (iframe|tab) */
   redirectType?: 'iframe' | 'tab';
+  /** QR code image address, read by a QR code card (二维码图片) */
+  qrCodeImage?: string;
+  /** WeCom channel code id (企微渠道活码ID); with it the API does not store qrCodeImage */
+  weixinWordQrCodeId?: string;
   /** Output format (table|json) */
   output?: 'table' | 'json';
 }
@@ -110,6 +114,10 @@ export interface CardPushUpdateOptions {
   linkEnabled?: 'Y' | 'N';
   /** Redirect type (iframe|tab) */
   redirectType?: 'iframe' | 'tab';
+  /** QR code image address, read by a QR code card (二维码图片) */
+  qrCodeImage?: string;
+  /** WeCom channel code id (企微渠道活码ID); with it the API does not store qrCodeImage */
+  weixinWordQrCodeId?: string;
   /** Output format (table|json) */
   output?: 'table' | 'json';
 }
@@ -302,8 +310,8 @@ export interface CardPushCreateParams {
   imageType: 'giftbox' | 'redpack' | 'custom' | 'weixinWork';
   /** Card title */
   title: string;
-  /** Card link URL */
-  link: string;
+  /** Card link URL. Required unless the card is a QR code card */
+  link?: string | undefined;
   /** Card countdown duration */
   duration: number;
   /** Countdown duration position */
@@ -322,6 +330,12 @@ export interface CardPushCreateParams {
   linkEnabled?: 'Y' | 'N' | undefined;
   /** Redirect type */
   redirectType?: 'iframe' | 'tab' | undefined;
+  /** Link type the API stores: common reads link, multiplatform is what a QR code card without a link gets */
+  hrefType?: 'common' | 'multiplatform' | undefined;
+  /** QR code image address */
+  qrCodeImage?: string | undefined;
+  /** WeCom channel code id */
+  weixinWordQrCodeId?: string | undefined;
 }
 
 /**
@@ -358,6 +372,10 @@ export interface CardPushUpdateParams {
   linkEnabled?: 'Y' | 'N' | undefined;
   /** Redirect type */
   redirectType?: 'iframe' | 'tab' | undefined;
+  /** QR code image address */
+  qrCodeImage?: string | undefined;
+  /** WeCom channel code id */
+  weixinWordQrCodeId?: string | undefined;
 }
 
 /**

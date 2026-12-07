@@ -2008,7 +2008,7 @@
             "type": "string",
             "flag": "--link",
             "origin": "option",
-            "description": "Card link URL (卡片链接地址)"
+            "description": "Card link URL (卡片链接地址); required unless --cardType is qrCode"
           },
           "linkEnabled": {
             "type": "string",
@@ -2032,6 +2032,12 @@
             ],
             "enumConfidence": "medium",
             "default": "table"
+          },
+          "qrCodeImage": {
+            "type": "string",
+            "flag": "--qrCodeImage",
+            "origin": "option",
+            "description": "QR code image address 二维码图片, for --cardType qrCode; upload a local image with web image-upload first"
           },
           "redirectType": {
             "type": "string",
@@ -2061,11 +2067,16 @@
             "flag": "--title",
             "origin": "option",
             "description": "Card title (卡片标题，最多16个字符)"
+          },
+          "weixinWordQrCodeId": {
+            "type": "string",
+            "flag": "--weixinWordQrCodeId",
+            "origin": "option",
+            "description": "WeCom channel code id 企微渠道活码ID; with it the API does not store --qrCodeImage"
           }
         },
         "required": [
           "channelId",
-          "link",
           "title"
         ],
         "additionalProperties": false
@@ -2507,6 +2518,12 @@
             "enumConfidence": "medium",
             "default": "table"
           },
+          "qrCodeImage": {
+            "type": "string",
+            "flag": "--qrCodeImage",
+            "origin": "option",
+            "description": "QR code image address 二维码图片, for --cardType qrCode; upload a local image with web image-upload first"
+          },
           "redirectType": {
             "type": "string",
             "flag": "--redirectType",
@@ -2534,6 +2551,12 @@
             "flag": "--title",
             "origin": "option",
             "description": "Card title (卡片标题，最多16个字符)"
+          },
+          "weixinWordQrCodeId": {
+            "type": "string",
+            "flag": "--weixinWordQrCodeId",
+            "origin": "option",
+            "description": "WeCom channel code id 企微渠道活码ID; with it the API does not store --qrCodeImage"
           }
         },
         "required": [
@@ -34775,7 +34798,7 @@
             "type": "string",
             "flag": "--type",
             "origin": "option",
-            "description": "image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background)"
+            "description": "image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background), commonImage (the console's common images, such as a card's QR code image)"
           }
         },
         "required": [
@@ -35918,7 +35941,7 @@
             "type": "string",
             "flag": "--type",
             "origin": "option",
-            "description": "image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background)"
+            "description": "image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background), commonImage (the console's common images, such as a card's QR code image)"
           }
         },
         "required": [
@@ -36276,7 +36299,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T12:43:26.742Z",
+  "generatedAt": "2026-12-07T21:31:01.952Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
