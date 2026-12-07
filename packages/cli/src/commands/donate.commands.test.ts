@@ -128,6 +128,9 @@ describe('Donate Commands Registration (ATDD RED PHASE)', () => {
       expect(options.some(opt => opt.long === '--gift-enabled')).toBe(true);
       expect(options.some(opt => opt.long === '--tips')).toBe(false);
       expect(options.some(opt => opt.long === '--amounts')).toBe(true);
+      expect(options.some(opt => opt.long === '--pay-way')).toBe(true);
+      expect(options.some(opt => opt.long === '--point-unit')).toBe(true);
+      expect(options.some(opt => opt.long === '--point-amounts')).toBe(true);
       expect(options.some(opt => opt.long === '--force')).toBe(true);
       expect(options.some(opt => opt.long === '--output')).toBe(true);
     });

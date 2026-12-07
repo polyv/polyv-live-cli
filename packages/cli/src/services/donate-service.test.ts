@@ -235,6 +235,83 @@ describe('DonateServiceSdk', () => {
         })
       ).rejects.toThrow();
     });
+
+    it('sends the gift settings a call gives as a whole and reads nothing first', async () => {
+      mockV4ChannelService.updateDonateGift.mockResolvedValue(undefined);
+
+      await donateService.updateDonateConfig({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        donatePayWay: 'POINT',
+        donatePointUnit: '积分',
+        donatePointAmounts: [100, 500],
+      });
+
+      expect(mockV4ChannelService.getDonate).not.toHaveBeenCalled();
+      expect(mockV4ChannelService.updateDonateGift).toHaveBeenCalledWith({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        giftDonate: {
+          payWay: 'POINT',
+          pointUnit: '积分',
+          cashPays: [],
+          pointPays: [
+            { name: '100', enabled: 'Y', imgType: 'STATIC', img: '//s1.videocc.net/default-img/donate/666.png', price: 100 },
+            { name: '500', enabled: 'Y', imgType: 'STATIC', img: '//s1.videocc.net/default-img/donate/666.png', price: 500 },
+          ],
+        },
+      });
+    });
+
+    it('empties the point gifts and the point unit a call does not give', async () => {
+      mockV4ChannelService.updateDonateGift.mockResolvedValue(undefined);
+
+      await donateService.updateDonateConfig({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        donatePayWay: 'CASH',
+        donateAmounts: [1.66, 8.88],
+        donateEnabled: 'N',
+      });
+
+      expect(mockV4ChannelService.getDonate).not.toHaveBeenCalled();
+      const call = mockV4ChannelService.updateDonateGift.mock.calls[0][0];
+      expect(call.giftDonate).toEqual({
+        payWay: 'CASH',
+        cashPays: [
+          { name: '1.66', enabled: 'N', imgType: 'STATIC', img: '//s1.videocc.net/default-img/donate/666.png', price: 1.66 },
+          { name: '8.88', enabled: 'N', imgType: 'STATIC', img: '//s1.videocc.net/default-img/donate/666.png', price: 8.88 },
+        ],
+        pointPays: [],
+      });
+      expect('pointUnit' in call.giftDonate).toBe(false);
+    });
+
+    it('refuses a pay way without a gift of that kind before the request', async () => {
+      mockV4ChannelService.updateDonateGift.mockResolvedValue(undefined);
+
+      await expect(
+        donateService.updateDonateConfig({ channelId: '3151318', donateGiftEnabled: 'Y', donatePayWay: 'POINT' })
+      ).rejects.toThrow('--pay-way POINT needs at least one point gift');
+      // Point gifts alone leave the pay way at CASH, which then has no cash gift.
+      await expect(
+        donateService.updateDonateConfig({ channelId: '3151318', donateGiftEnabled: 'Y', donatePointAmounts: [100] })
+      ).rejects.toThrow('--pay-way CASH needs at least one cash gift');
+
+      expect(mockV4ChannelService.updateDonateGift).not.toHaveBeenCalled();
+    });
+
+    it('moves the switch without sending or reading gift settings when no gift option is given', async () => {
+      mockV4ChannelService.updateDonateGift.mockResolvedValue(undefined);
+
+      await donateService.updateDonateConfig({ channelId: '3151318', donateGiftEnabled: 'N' });
+
+      expect(mockV4ChannelService.getDonate).not.toHaveBeenCalled();
+      expect(mockV4ChannelService.updateDonateGift).toHaveBeenCalledWith({
+        channelId: '3151318',
+        donateGiftEnabled: 'N',
+      });
+    });
   });
 
   // ============================================================

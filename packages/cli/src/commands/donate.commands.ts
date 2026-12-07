@@ -4,9 +4,9 @@
  * @since 11.6.0
  */
 
-import { Command } from 'commander';
+import { Command, InvalidArgumentError } from 'commander';
 import { DonateHandler } from '../handlers/donate.handler';
-import { DonateServiceConfig } from '../types/donate';
+import { DonateServiceConfig, DonatePayWay } from '../types/donate';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
 import { logError } from '../utils/errors';
@@ -23,6 +23,20 @@ export function validateOutputFormat(value: string): OutputFormat {
     throw new Error('Output format must be either "table" or "json"');
   }
   return value as OutputFormat;
+}
+
+/**
+ * Parser for --pay-way on `donate config update`. The API takes CASH or POINT and answers a long
+ * deserialisation error for anything else, so the value is checked here.
+ * @param value Pay way as typed
+ * @returns CASH or POINT in upper case
+ */
+export function parsePayWay(value: string): DonatePayWay {
+  const payWay = value.trim().toUpperCase();
+  if (payWay !== 'CASH' && payWay !== 'POINT') {
+    throw new InvalidArgumentError('Value must be "CASH" or "POINT"');
+  }
+  return payWay;
 }
 
 /**
@@ -84,9 +98,12 @@ Output Formats:
     .command('update')
     .description('Update gift donate configuration')
     .requiredOption('-c, --channel-id <id>', 'channel ID')
-    .option('--cash-enabled <Y|N>', 'enable generated cash gift entries (Y/N, requires --amounts)')
-    .option('--gift-enabled <Y|N>', 'enable gift donate (Y/N)')
-    .option('--amounts <values>', 'donate amounts (comma-separated, e.g., "0.88,6.66,8.88")')
+    .option('--cash-enabled <Y|N>', 'enabled flag of the cash gift entries generated from --amounts (Y/N, requires --amounts)')
+    .option('--gift-enabled <Y|N>', 'gift donate switch (Y/N)')
+    .option('--amounts <values>', 'cash gift amounts, comma-separated (e.g., "0.88,6.66,8.88"); one cash gift per amount, replaces the stored cash gifts')
+    .option('--pay-way <CASH|POINT>', 'pay way of gift donate (CASH or POINT); it needs at least one gift of that kind', parsePayWay)
+    .option('--point-unit <name>', 'name of the point unit shown with point gifts (e.g., "积分")')
+    .option('--point-amounts <values>', 'point gift amounts, comma-separated (e.g., "100,500"); one point gift per amount, replaces the stored point gifts')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -101,6 +118,9 @@ Output Formats:
           cashEnabled: options.cashEnabled,
           giftEnabled: options.giftEnabled,
           amounts: options.amounts,
+          payWay: options.payWay,
+          pointUnit: options.pointUnit,
+          pointAmounts: options.pointAmounts,
           force: options.force,
           output: options.output,
         });
@@ -111,12 +131,22 @@ Output Formats:
     });
 
   updateCmd.addHelpText('after', `
+A call that gives a gift option (--amounts, --cash-enabled, --pay-way, --point-unit,
+--point-amounts) replaces the whole gift settings: a list or the point unit it does not
+give comes back empty, so give the lists to keep as well. --gift-enabled alone keeps them.
+
 Examples:
   # Enable gift donate
   $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y
 
-  # Update cash gift amounts
+  # Replace the cash gift amounts (the stored point gifts and point unit are emptied)
   $ polyv-live-cli donate config update -c "3151318" --amounts "0.88,6.66,8.88,18.88"
+
+  # Switch gift donate to point payment with its point gifts and unit
+  $ polyv-live-cli donate config update -c "3151318" --pay-way POINT --point-unit "积分" --point-amounts "100,500,1000"
+
+  # Switch back to cash payment and keep the point gifts by giving them again
+  $ polyv-live-cli donate config update -c "3151318" --pay-way CASH --amounts "1.66,8.88" --point-amounts "100,500,1000"
 
   # Update all gift donate settings
   $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --cash-enabled Y --amounts "1,5,10"

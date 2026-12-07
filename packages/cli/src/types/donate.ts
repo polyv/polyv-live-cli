@@ -12,6 +12,11 @@ import { OutputFormat } from '../handlers/base.handler';
 export type YNFlag = 'Y' | 'N';
 
 /**
+ * Pay way of gift donate: cash (CASH) or points (POINT)
+ */
+export type DonatePayWay = 'CASH' | 'POINT';
+
+/**
  * Options for getting donate configuration
  */
 export interface DonateConfigGetOptions {
@@ -27,12 +32,18 @@ export interface DonateConfigGetOptions {
 export interface DonateConfigUpdateOptions {
   /** Channel ID (required) */
   channelId: string;
-  /** Enable cash donate (Y/N) */
+  /** Enabled flag of the cash gift entries generated from --amounts (Y/N) */
   cashEnabled?: YNFlag;
-  /** Enable gift donate (Y/N) */
+  /** Gift donate switch (Y/N) */
   giftEnabled?: YNFlag;
-  /** Donate amounts (array or comma-separated string) */
+  /** Cash gift amounts (array or comma-separated string): one cash gift per amount */
   amounts?: number[] | string;
+  /** Pay way of gift donate */
+  payWay?: DonatePayWay;
+  /** Name of the point unit shown with point gifts */
+  pointUnit?: string;
+  /** Point gift amounts (array or comma-separated string): one point gift per amount */
+  pointAmounts?: number[] | string;
   /** Output format (table or json) */
   output?: OutputFormat;
   /** Skip confirmation prompt */
@@ -203,6 +214,12 @@ export interface UpdateDonateConfigParams {
   donateEnabled?: YNFlag;
   donateGiftEnabled?: YNFlag;
   donateAmounts?: number[];
+  /** Pay way of gift donate; left out keeps the stored one */
+  donatePayWay?: DonatePayWay;
+  /** Name of the point unit; left out keeps the stored one */
+  donatePointUnit?: string;
+  /** Amounts of the point gifts generated from them */
+  donatePointAmounts?: number[];
   giftDonate?: {
     payWay?: 'CASH' | 'POINT' | string;
     pointUnit?: string;

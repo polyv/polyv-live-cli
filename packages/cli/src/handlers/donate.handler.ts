@@ -18,6 +18,15 @@ import { PolyVValidationError } from '../utils/errors';
 import { confirmWrite } from '../utils/api-command';
 
 /**
+ * Parses a comma-separated list of amounts, or passes an array through
+ */
+function parseAmountList(value: number[] | string): number[] {
+  return typeof value === 'string'
+    ? value.split(',').map(n => parseFloat(n.trim()))
+    : value;
+}
+
+/**
  * Handler for donate-related CLI commands
  */
 export class DonateHandler extends BaseHandler {
@@ -92,11 +101,16 @@ export class DonateHandler extends BaseHandler {
         params.donateGiftEnabled = options.giftEnabled;
       }
       if (options.amounts !== undefined) {
-        if (typeof options.amounts === 'string') {
-          params.donateAmounts = options.amounts.split(',').map(n => parseFloat(n.trim()));
-        } else {
-          params.donateAmounts = options.amounts;
-        }
+        params.donateAmounts = parseAmountList(options.amounts);
+      }
+      if (options.payWay !== undefined) {
+        params.donatePayWay = options.payWay;
+      }
+      if (options.pointUnit !== undefined) {
+        params.donatePointUnit = options.pointUnit;
+      }
+      if (options.pointAmounts !== undefined) {
+        params.donatePointAmounts = parseAmountList(options.pointAmounts);
       }
 
       // Call SDK service
@@ -206,6 +220,23 @@ export class DonateHandler extends BaseHandler {
 
     if (options.cashEnabled !== undefined && options.amounts === undefined) {
       errors.push('cashEnabled requires amounts');
+    }
+
+    if (options.payWay !== undefined && options.payWay !== 'CASH' && options.payWay !== 'POINT') {
+      errors.push('payWay must be either "CASH" or "POINT"');
+    }
+
+    if (options.pointUnit !== undefined && options.pointUnit.trim() === '') {
+      errors.push('pointUnit cannot be empty');
+    }
+
+    if (options.pointAmounts !== undefined) {
+      const pointAmounts = parseAmountList(options.pointAmounts);
+      if (pointAmounts.length === 0 || pointAmounts.some(n => !Number.isFinite(n))) {
+        errors.push('pointAmounts must be numbers separated by commas');
+      } else if (pointAmounts.length > 20) {
+        errors.push('pointAmounts takes at most 20 amounts');
+      }
     }
 
     if (options.output && !['table', 'json'].includes(options.output)) {
@@ -333,6 +364,12 @@ export class DonateHandler extends BaseHandler {
       console.log(`Global Setting Enabled: ${data.globalSettingEnabled || 'N'}`);
       console.log(`Cash Donate Enabled: ${data.donateCashEnabled || 'N'}`);
       console.log(`Gift Donate Enabled: ${giftEnabled || 'N'}`);
+      if (giftDonate.payWay) {
+        console.log(`Pay Way: ${giftDonate.payWay}`);
+      }
+      if (giftDonate.pointUnit) {
+        console.log(`Point Unit: ${giftDonate.pointUnit}`);
+      }
       console.log(`Point Donate Enabled: ${data.donatePointEnabled || 'N'}`);
       console.log(`Donate Tips: ${data.donateTips || '-'}`);
       console.log(`Cash Min: ${cashMin ?? '-'}`);
@@ -364,6 +401,9 @@ export class DonateHandler extends BaseHandler {
         cashEnabled: options.cashEnabled,
         giftEnabled: options.giftEnabled,
         amounts: options.amounts,
+        payWay: options.payWay,
+        pointUnit: options.pointUnit,
+        pointAmounts: options.pointAmounts,
       }, 'json');
     } else {
       console.log(`Donate config updated successfully`);
@@ -377,6 +417,16 @@ export class DonateHandler extends BaseHandler {
       if (options.amounts !== undefined) {
         const amountsStr = typeof options.amounts === 'string' ? options.amounts : options.amounts.join(', ');
         console.log(`Amounts: ${amountsStr}`);
+      }
+      if (options.payWay !== undefined) {
+        console.log(`Pay Way: ${options.payWay}`);
+      }
+      if (options.pointUnit !== undefined) {
+        console.log(`Point Unit: ${options.pointUnit}`);
+      }
+      if (options.pointAmounts !== undefined) {
+        const pointAmountsStr = typeof options.pointAmounts === 'string' ? options.pointAmounts : options.pointAmounts.join(', ');
+        console.log(`Point Amounts: ${pointAmountsStr}`);
       }
     }
   }

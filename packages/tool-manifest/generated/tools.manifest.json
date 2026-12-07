@@ -12872,13 +12872,13 @@
             "type": "string",
             "flag": "--amounts",
             "origin": "option",
-            "description": "donate amounts (comma-separated, e.g., \"0.88,6.66,8.88\")"
+            "description": "cash gift amounts, comma-separated (e.g., \"0.88,6.66,8.88\"); one cash gift per amount, replaces the stored cash gifts"
           },
           "cashEnabled": {
             "type": "string",
             "flag": "--cash-enabled",
             "origin": "option",
-            "description": "enable generated cash gift entries (Y/N, requires --amounts)"
+            "description": "enabled flag of the cash gift entries generated from --amounts (Y/N, requires --amounts)"
           },
           "channelId": {
             "type": "string",
@@ -12896,7 +12896,7 @@
             "type": "string",
             "flag": "--gift-enabled",
             "origin": "option",
-            "description": "enable gift donate (Y/N)"
+            "description": "gift donate switch (Y/N)"
           },
           "output": {
             "type": "string",
@@ -12909,6 +12909,24 @@
             ],
             "enumConfidence": "high",
             "default": "table"
+          },
+          "payWay": {
+            "type": "string",
+            "flag": "--pay-way",
+            "origin": "option",
+            "description": "pay way of gift donate (CASH or POINT); it needs at least one gift of that kind"
+          },
+          "pointAmounts": {
+            "type": "string",
+            "flag": "--point-amounts",
+            "origin": "option",
+            "description": "point gift amounts, comma-separated (e.g., \"100,500\"); one point gift per amount, replaces the stored point gifts"
+          },
+          "pointUnit": {
+            "type": "string",
+            "flag": "--point-unit",
+            "origin": "option",
+            "description": "name of the point unit shown with point gifts (e.g., \"积分\")"
           }
         },
         "required": [
@@ -36299,7 +36317,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T22:41:28.752Z",
+  "generatedAt": "2026-12-07T23:26:20.378Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

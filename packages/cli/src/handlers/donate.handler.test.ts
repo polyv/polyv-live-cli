@@ -211,6 +211,30 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
       expect(mockConsoleLog).toHaveBeenCalled();
     });
 
+    it('prints the pay way and the point unit of the gift settings in table format', async () => {
+      mockDonateService.getDonateConfig.mockResolvedValue({
+        channelId: '3151318',
+        donateCashEnabled: 'Y',
+        donateGiftEnabled: 'Y',
+        cashDonate: { cashs: [0.88], cashMin: 0.01 },
+        giftDonate: {
+          payWay: 'POINT',
+          cashUnit: '元',
+          pointUnit: '积分',
+          cashPays: [],
+          pointPays: [{ name: '100', price: 100, enabled: 'Y' }],
+        },
+      });
+
+      await donateHandler.getConfig({ channelId: '3151318', output: 'table' });
+
+      expect(mockConsoleLog).toHaveBeenCalledWith('Gift Donate Enabled: Y');
+      expect(mockConsoleLog).toHaveBeenCalledWith('Pay Way: POINT');
+      expect(mockConsoleLog).toHaveBeenCalledWith('Point Unit: 积分');
+      expect(mockConsoleLog).toHaveBeenCalledWith('Point Pay Gifts:');
+      expect(mockConsoleLog).toHaveBeenCalledWith('  - 100 (100) - Enabled');
+    });
+
     it('11.6-UNIT-006: should handle API errors gracefully', async () => {
       const options: DonateConfigGetOptions = {
         channelId: '3151318',
@@ -405,6 +429,79 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
       mockDonateService.updateDonateConfig.mockRejectedValue(apiError);
 
       await expect(donateHandler.updateConfig(options)).rejects.toThrow(PolyVError);
+    });
+  });
+
+  describe('updateConfig pay way options', () => {
+    it('hands the pay way, the point unit and the parsed point amounts to the service', async () => {
+      mockDonateService.updateDonateConfig.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await donateHandler.updateConfig({
+        channelId: '3151318',
+        giftEnabled: 'Y',
+        payWay: 'POINT',
+        pointUnit: '积分',
+        pointAmounts: '100,500',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockDonateService.updateDonateConfig).toHaveBeenCalledWith(
+        expect.objectContaining({
+          channelId: '3151318',
+          donateGiftEnabled: 'Y',
+          donatePayWay: 'POINT',
+          donatePointUnit: '积分',
+          donatePointAmounts: [100, 500],
+        })
+      );
+    });
+
+    it('prints the pay way, the point unit and the point amounts in the JSON result', async () => {
+      mockDonateService.updateDonateConfig.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await donateHandler.updateConfig({
+        channelId: '3151318',
+        payWay: 'CASH',
+        pointUnit: '积分',
+        pointAmounts: [100, 500],
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockConsoleLog).toHaveBeenCalledWith(expect.stringContaining('"payWay": "CASH"'));
+      expect(mockConsoleLog).toHaveBeenCalledWith(expect.stringContaining('"pointUnit": "积分"'));
+      expect(mockConsoleLog).toHaveBeenCalledWith(expect.stringContaining('"pointAmounts": [\n    100,\n    500\n  ]'));
+    });
+
+    it('refuses an invalid pay way, an empty point unit and point amounts that are not numbers', async () => {
+      const base = { channelId: '3151318', force: true, output: 'json' as const };
+
+      await expect(donateHandler.updateConfig({ ...base, payWay: 'maybe' as any })).rejects.toThrow(
+        'payWay must be either "CASH" or "POINT"'
+      );
+      await expect(donateHandler.updateConfig({ ...base, pointUnit: '  ' })).rejects.toThrow(
+        'pointUnit cannot be empty'
+      );
+      await expect(donateHandler.updateConfig({ ...base, pointAmounts: '100,abc' })).rejects.toThrow(
+        'pointAmounts must be numbers separated by commas'
+      );
+      await expect(donateHandler.updateConfig({ ...base, pointAmounts: '' })).rejects.toThrow(
+        'pointAmounts must be numbers separated by commas'
+      );
+      await expect(
+        donateHandler.updateConfig({ ...base, pointAmounts: '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21' })
+      ).rejects.toThrow('pointAmounts takes at most 20 amounts');
+
+      expect(mockDonateService.updateDonateConfig).not.toHaveBeenCalled();
     });
   });
 

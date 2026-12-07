@@ -6,7 +6,7 @@
 
 import { PolyVClient } from 'polyv-live-api-sdk';
 import { AuthConfig } from '../types/auth';
-import { PolyVError } from '../utils/errors';
+import { PolyVError, PolyVValidationError } from '../utils/errors';
 import {
   DonateServiceConfig,
   GetDonateConfigParams,
@@ -18,6 +18,9 @@ import {
 } from '../types/donate';
 
 const DEFAULT_DONATE_GIFT_IMAGE = '//s1.videocc.net/default-img/donate/666.png';
+
+type GiftDonate = NonNullable<UpdateDonateConfigParams['giftDonate']>;
+type GiftPayItem = NonNullable<GiftDonate['cashPays']>[number];
 
 /**
  * SDK wrapper for donate operations
@@ -60,7 +63,7 @@ export class DonateServiceSdk {
     try {
       const donateGiftEnabled = params.donateGiftEnabled ?? 'Y';
       const giftDonate = this.normalizeGiftDonateConfig(
-        params.giftDonate ?? this.buildGiftDonateConfig(params.donateAmounts, params.donateEnabled)
+        params.giftDonate ?? this.buildGiftDonateConfig(params)
       );
 
       await this.v4Channel.updateDonateGift({
@@ -118,24 +121,63 @@ export class DonateServiceSdk {
     }
   }
 
-  private buildGiftDonateConfig(
-    amounts?: number[],
-    cashEnabled: UpdateDonateConfigParams['donateEnabled'] = 'Y'
-  ): UpdateDonateConfigParams['giftDonate'] | undefined {
-    if (!amounts || amounts.length === 0) {
+  /**
+   * Builds the gift settings for a call that changes them. The API replaces the whole giftDonate
+   * object: a list or the point unit the call does not give comes back empty, and the pay way in
+   * use needs at least one gift. The settings are not read first on purpose: for a minute or two
+   * after a write the read answer can still be an older version, and merging with it would write
+   * that older version back. So the call sends what its options say, nothing else.
+   * @param params The update parameters
+   * @returns The gift settings to send, or undefined when the call changes none of them
+   */
+  private buildGiftDonateConfig(params: UpdateDonateConfigParams): GiftDonate | undefined {
+    const changesGift =
+      params.donateAmounts !== undefined ||
+      params.donatePayWay !== undefined ||
+      params.donatePointUnit !== undefined ||
+      params.donatePointAmounts !== undefined;
+    if (!changesGift) {
       return undefined;
     }
 
-    return {
-      payWay: 'CASH',
-      cashPays: amounts.map((amount) => ({
-        name: String(amount),
-        enabled: cashEnabled,
-        imgType: 'STATIC',
-        img: DEFAULT_DONATE_GIFT_IMAGE,
-        price: amount,
-      })),
-    };
+    const payWay = params.donatePayWay ?? 'CASH';
+    const cashPays = params.donateAmounts?.length
+      ? this.buildPayItems(params.donateAmounts, params.donateEnabled ?? 'Y')
+      : [];
+    const pointPays = params.donatePointAmounts?.length
+      ? this.buildPayItems(params.donatePointAmounts, 'Y')
+      : [];
+    const pointUnit = params.donatePointUnit;
+
+    const point = payWay === 'POINT';
+    if ((point ? pointPays : cashPays).length === 0) {
+      throw new PolyVValidationError(
+        `--pay-way ${payWay} needs at least one ${point ? 'point' : 'cash'} gift: a call that gives a gift option replaces the whole gift settings, so pass --${point ? 'point-amounts' : 'amounts'} with the ${point ? 'point' : 'cash'} gifts to keep (--pay-way ${payWay} 时${point ? '积分' : '现金'}礼物至少 1 个：带礼物选项的调用会整份替换礼物设置，要保留的${point ? '积分' : '现金'}礼物用 --${point ? 'point-amounts' : 'amounts'} 一起带上)`,
+        'giftDonate',
+        payWay,
+        'validation_failed'
+      );
+    }
+
+    return this.normalizeGiftDonateConfig({
+      payWay,
+      ...(pointUnit !== undefined ? { pointUnit } : {}),
+      cashPays,
+      pointPays,
+    });
+  }
+
+  private buildPayItems(
+    amounts: number[],
+    enabled: NonNullable<UpdateDonateConfigParams['donateEnabled']>
+  ): GiftPayItem[] {
+    return amounts.map((amount) => ({
+      name: String(amount),
+      enabled,
+      imgType: 'STATIC',
+      img: DEFAULT_DONATE_GIFT_IMAGE,
+      price: amount,
+    }));
   }
 
   private normalizeGiftDonateConfig(
