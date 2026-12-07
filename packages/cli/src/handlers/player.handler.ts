@@ -231,7 +231,36 @@ export class PlayerHandler extends BaseHandler {
 
   async updateStopAdvert(options: any): Promise<void> {
     this.requireFields(options, ['channelId']);
-    const params = apiParams({ ...options, channelId: undefined });
+    const image = typeof options.stopAdvertImage === 'string' ? options.stopAdvertImage.trim() : '';
+    // The console's 设置广告 dialog refuses to save without an image
+    // (stop-advertisement-setting-dialog.vue: 请上传广告图片). updateStop answers
+    // true instead, and a write without an image deletes the stored one
+    // (update_stop.md: 图片地址，不填代表删除). The CLI cannot read the stored
+    // advert back, so refuse it here, with or without --enabled.
+    if ('stopAdvertImage' in options && !image) {
+      throw new PolyVValidationError(
+        '--stop-advert-image must not be empty: the pause advert needs an image (the console answers 请上传广告图片); to turn the advert off use --enabled N',
+        'stopAdvertImage',
+        options,
+        'validation_failed'
+      );
+    }
+    // Without --enabled the call writes the content, and an omitted image deletes it.
+    if (options.enabled === undefined && !image) {
+      throw new PolyVValidationError(
+        '--stop-advert-image is required when --enabled is not given (without an image the API deletes the stored one, and the console requires the image: 请上传广告图片)',
+        'stopAdvertImage',
+        options,
+        'validation_failed'
+      );
+    }
+    // The console's link box completes an address without a protocol as https://…;
+    // the API stores stopAdvertHref exactly as sent.
+    let stopAdvertHref = options.stopAdvertHref;
+    if (typeof stopAdvertHref === 'string' && stopAdvertHref.trim() && !/^https?:\/\//i.test(stopAdvertHref)) {
+      stopAdvertHref = `https://${stopAdvertHref}`;
+    }
+    const params = apiParams({ ...options, channelId: undefined, stopAdvertHref });
     await confirmWrite(options.force, `Update stop advert for channel ${options.channelId}?`);
     this.displayData(
       { success: true, result: await this.playerService.updateStopAdvert(options.channelId, params) },

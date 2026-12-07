@@ -163,9 +163,25 @@ Error: --head-advert-media-url is required when --head-advert-type is FLV (witho
 
 | 后台「设置广告」弹窗 | 参数 | 说明 |
 |------|------|------|
-| 广告图片 | `--stop-advert-image <图片地址>` | 可公网访问的地址。本地图先用 `web image-upload --type stopAdImage` 上传，见 web.md。不填代表删除图片：只改链接时要把图片地址一起带上 |
-| 跳转链接里的浏览器链接 | `--stop-advert-href <地址>` | |
+| 广告图片 | `--stop-advert-image <图片地址>` | 不带 `--enabled` 时必填，空值不收。可公网访问的地址，本地图先用 `web image-upload --type stopAdImage` 上传，见 web.md |
+| 跳转链接里的浏览器链接 | `--stop-advert-href <地址>` | 省略时保留原来的。地址没带 `http://` 或 `https://` 时，命令补上 `https://` 再发送，和后台弹窗一样 |
 | 电脑端链接、中转链接、跳转APP、微信小程序三项 | 没有参数 | `pcLink`、`mobileLink`、`wxMiniprogram*` 不在公开接口的参数里 |
+
+不带 `--enabled` 时这条命令只写内容：图片按传的值存，链接省略时保留原来的，开关不动（开着还是开着，关着还是关着）。带了 `--enabled` 只改开关，内容参数不生效。
+
+**广告图片不能清空。** 后台弹窗把图片设为必填，图片为空时提示「请上传广告图片」。接口本身不拦：不带 `--enabled` 的调用没带图片、或者图片是空串，接口照样返回成功，并把频道原来存的图片删掉（公开接口对 `stopAdvertImage` 的说明是「不填代表删除」）。CLI 读不回来原来的图片地址，没法替你补上，所以下面两种写法不发请求就报错退出：
+
+```
+# --stop-advert-image 传了空值，带不带 --enabled 都一样
+Error: --stop-advert-image must not be empty: the pause advert needs an image (the console answers 请上传广告图片); to turn the advert off use --enabled N
+
+# 不带 --enabled，又没有带图片：只给了链接，或者图片、链接都没给
+Error: --stop-advert-image is required when --enabled is not given (without an image the API deletes the stored one, and the console requires the image: 请上传广告图片)
+```
+
+不想用暂停广告就把开关关掉（`--enabled N`），图片和链接留着。只改链接时把图片地址一起带上。
+
+跳转链接：`--stop-advert-href abc` 发出去、存下来的是 `https://abc`，后台弹窗里填 `abc` 也是补成这个地址。地址自带 `http://` 或 `https://` 时原样发送。
 
 ### 这一页 CLI 改不了的
 

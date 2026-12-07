@@ -21503,13 +21503,13 @@
             "type": "string",
             "flag": "--stop-advert-href",
             "origin": "option",
-            "description": "stop advert click URL"
+            "description": "stop advert click URL (https:// is added when the address has no protocol)"
           },
           "stopAdvertImage": {
             "type": "string",
             "flag": "--stop-advert-image",
             "origin": "option",
-            "description": "stop advert image URL"
+            "description": "stop advert image URL (required unless --enabled is given; an empty value is refused)"
           }
         },
         "required": [
@@ -36276,7 +36276,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T07:50:24.833Z",
+  "generatedAt": "2026-12-07T12:43:26.742Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
