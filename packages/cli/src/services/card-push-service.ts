@@ -69,8 +69,12 @@ export class CardPushServiceSdk {
     if (!params.title || params.title.trim() === '') {
       throw new Error('Title is required (卡片标题是必需的)');
     }
-    if (!params.link || params.link.trim() === '') {
-      throw new Error('Link is required (卡片链接是必需的)');
+    // The console's QR code card has no jump link: its form hides 跳转外链 and submits an
+    // empty link with hrefType multiplatform, the only form the API takes without a link.
+    // Every other card still needs one.
+    const isQrCodeCard = params.cardType === 'qrCode';
+    if (!isQrCodeCard && (!params.link || params.link.trim() === '')) {
+      throw new Error('Link is required unless cardType is qrCode (二维码卡片以外的卡片必须带卡片链接)');
     }
     if (params.duration === undefined || params.duration === null) {
       throw new Error('Duration is required (卡片倒计时时长是必需的)');
@@ -84,13 +88,17 @@ export class CardPushServiceSdk {
       channelId: parseInt(params.channelId, 10),
       imageType: params.imageType,
       title: params.title,
-      link: params.link,
       duration: params.duration,
       showCondition: params.showCondition,
     };
 
     // Add optional parameters
     if (params.cardType) requestParams.cardType = params.cardType;
+    if (params.link) {
+      requestParams.link = params.link;
+    } else if (isQrCodeCard) {
+      requestParams.hrefType = 'multiplatform';
+    }
     if (params.durationPosition) requestParams.durationPosition = params.durationPosition;
     if (params.conditionValue !== undefined) requestParams.conditionValue = params.conditionValue;
     if (params.conditionUnit) requestParams.conditionUnit = params.conditionUnit;
@@ -98,6 +106,8 @@ export class CardPushServiceSdk {
     if (params.enterEnabled) requestParams.enterEnabled = params.enterEnabled;
     if (params.linkEnabled) requestParams.linkEnabled = params.linkEnabled;
     if (params.redirectType) requestParams.redirectType = params.redirectType;
+    if (params.qrCodeImage) requestParams.qrCodeImage = params.qrCodeImage;
+    if (params.weixinWordQrCodeId) requestParams.weixinWordQrCodeId = params.weixinWordQrCodeId;
 
     const result = await this.v4Channel.cardPushCreate(
       requestParams as unknown as Parameters<PolyVClient['v4Channel']['cardPushCreate']>[0]

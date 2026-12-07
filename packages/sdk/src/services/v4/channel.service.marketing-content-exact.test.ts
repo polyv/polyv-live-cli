@@ -81,6 +81,28 @@ describe('V4ChannelService marketing and content exact API paths', () => {
     });
   });
 
+  it('creates a card without a link only for the multiplatform link type', async () => {
+    mockHttpClient.get.mockResolvedValue({});
+    const base = { channelId: '123', imageType: 'weixinWork', title: 'QR Card', duration: 0, showCondition: 'PUSH' };
+
+    // The console's QR code card: its form has no 跳转外链 and submits hrefType multiplatform.
+    const qrCodeCard = {
+      ...base,
+      cardType: 'qrCode',
+      hrefType: 'multiplatform',
+      qrCodeImage: 'https://example.com/qr.png',
+      weixinWordQrCodeId: 'code-1',
+    };
+    await service.cardPushCreate(qrCodeCard);
+    expect(mockHttpClient.get).toHaveBeenCalledWith('/live/v4/channel/card-push/create', { params: qrCodeCard });
+
+    // Under the default link type the API still requires the link.
+    for (const params of [base, { ...base, link: '' }, { ...base, hrefType: 'common' }]) {
+      await expect(service.cardPushCreate(params)).rejects.toThrow('link is required and cannot be empty');
+    }
+    expect(mockHttpClient.get).toHaveBeenCalledTimes(1);
+  });
+
   it('calls coupon, product setting, tag, stats, and action exact endpoints', async () => {
     mockHttpClient.get.mockResolvedValue({ contents: [] });
     mockHttpClient.post.mockResolvedValue({});

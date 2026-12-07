@@ -141,6 +141,8 @@ export class CardPushHandler extends BaseHandler {
       enterEnabled: options.enterEnabled,
       linkEnabled: options.linkEnabled,
       redirectType: options.redirectType,
+      qrCodeImage: options.qrCodeImage?.trim(),
+      weixinWordQrCodeId: options.weixinWordQrCodeId?.trim(),
     });
 
     // Display results
@@ -402,16 +404,18 @@ export class CardPushHandler extends BaseHandler {
       );
     }
 
-    if (!options.link || options.link.trim() === '') {
+    // The console's QR code card has no 跳转外链 field. Every other card still needs the
+    // link, so a call without one is refused before the request instead of by the API.
+    if (options.cardType !== 'qrCode' && (!options.link || options.link.trim() === '')) {
       throw new PolyVValidationError(
-        'link is required (卡片链接是必需的)',
+        '--link is required unless --cardType is qrCode (二维码卡片以外的卡片必须带 --link)',
         'link',
         options.link,
         'required'
       );
     }
 
-    if (!options.link.startsWith('http://') && !options.link.startsWith('https://')) {
+    if (options.link && !options.link.startsWith('http://') && !options.link.startsWith('https://')) {
       throw new PolyVValidationError(
         'link must start with http:// or https:// (卡片链接必须以 http:// 或 https:// 开头)',
         'link',
@@ -419,6 +423,8 @@ export class CardPushHandler extends BaseHandler {
         'invalid_format'
       );
     }
+
+    this.validateQrCodeFields(options, 'create');
 
     if (options.duration === undefined || options.duration === null) {
       throw new PolyVValidationError(
@@ -485,6 +491,44 @@ export class CardPushHandler extends BaseHandler {
         'countdownMsg',
         options.countdownMsg,
         'invalid_length'
+      );
+    }
+  }
+
+  /**
+   * Refuses an empty QR code image or WeCom channel code id, and an image that is not an
+   * address, before the request. Both would otherwise be dropped from the request or stored
+   * as given while the command reports success.
+   * @param options The create or update options that carry the two fields
+   * @param command Whether an omitted field keeps the card's stored value (update)
+   */
+  private validateQrCodeFields(
+    options: Pick<CardPushCreateOptions, 'qrCodeImage' | 'weixinWordQrCodeId'>,
+    command: 'create' | 'update'
+  ): void {
+    const labels = { qrCodeImage: '二维码图片', weixinWordQrCodeId: '企微渠道活码ID' } as const;
+    for (const field of ['qrCodeImage', 'weixinWordQrCodeId'] as const) {
+      const value = options[field];
+      if (value !== undefined && value.trim() === '') {
+        const keep = command === 'update'
+          ? '; leave it out to keep the current one'
+          : '; leave it out when it is not set';
+        const keepCn = command === 'update' ? '不改这一项时不要带' : '不设这一项时不要带';
+        throw new PolyVValidationError(
+          `--${field} cannot be empty${keep} (${labels[field]}不能为空，${keepCn} --${field})`,
+          field,
+          value,
+          'invalid_value'
+        );
+      }
+    }
+    const image = options.qrCodeImage;
+    if (image !== undefined && !/^(?:https?:)?\/\//.test(image.trim())) {
+      throw new PolyVValidationError(
+        '--qrCodeImage must be an image address starting with http://, https:// or //; upload a local image with web image-upload first (二维码图片必须是图片地址，本地图先用 web image-upload 上传)',
+        'qrCodeImage',
+        image,
+        'invalid_format'
       );
     }
   }

@@ -461,6 +461,87 @@ describe('CardPushHandler', () => {
       );
     });
 
+    it('[P1] should refuse a card without a link before calling the service unless it is a QR code card', async () => {
+      const { link: _link, ...optionsWithoutLink } = validOptions;
+
+      for (const options of [optionsWithoutLink, { ...validOptions, link: '' }, { ...validOptions, link: '   ' }]) {
+        await expect(cardPushHandler.createCardPush(options as CardPushCreateOptions))
+          .rejects
+          .toThrow('--link is required unless --cardType is qrCode');
+      }
+
+      expect(mockCardPushService.createCardPush).not.toHaveBeenCalled();
+    });
+
+    it('[P1] should still refuse a malformed link on a QR code card', async () => {
+      await expect(cardPushHandler.createCardPush({ ...validOptions, cardType: 'qrCode', link: 'example.com' }))
+        .rejects
+        .toThrow('link must start with http:// or https://');
+
+      expect(mockCardPushService.createCardPush).not.toHaveBeenCalled();
+    });
+
+    it('[P1] should create a QR code card without a link, as the console does', async () => {
+      mockCardPushService.createCardPush.mockResolvedValueOnce(mockCreatedCardPush);
+
+      const { link: _link, ...optionsWithoutLink } = validOptions;
+      await cardPushHandler.createCardPush({ ...optionsWithoutLink, cardType: 'qrCode', imageType: 'weixinWork' });
+
+      expect(mockCardPushService.createCardPush).toHaveBeenCalledWith(
+        expect.objectContaining({ cardType: 'qrCode', imageType: 'weixinWork', link: undefined })
+      );
+    });
+
+    it('[P1] should pass the QR code image, trimmed, and the WeCom channel code id to the service', async () => {
+      mockCardPushService.createCardPush.mockResolvedValueOnce(mockCreatedCardPush);
+      const qrCodeImage = 'https://liveimages.videocc.net/uploaded/images/2026/12/qr.png';
+
+      const { link: _link, ...optionsWithoutLink } = validOptions;
+      await cardPushHandler.createCardPush({
+        ...optionsWithoutLink,
+        cardType: 'qrCode',
+        qrCodeImage: `  ${qrCodeImage}  `,
+        weixinWordQrCodeId: ' code-1 ',
+      });
+
+      expect(mockCardPushService.createCardPush).toHaveBeenCalledWith(
+        expect.objectContaining({ qrCodeImage, weixinWordQrCodeId: 'code-1' })
+      );
+    });
+
+    it('[P1] should take an address without a protocol for the QR code image, as web image-upload returns one', async () => {
+      mockCardPushService.createCardPush.mockResolvedValue(mockCreatedCardPush);
+
+      for (const qrCodeImage of ['//liveimages.videocc.net/uploaded/images/qr.png', 'http://example.com/qr.png']) {
+        await cardPushHandler.createCardPush({ ...validOptions, cardType: 'qrCode', qrCodeImage });
+      }
+
+      expect(mockCardPushService.createCardPush).toHaveBeenCalledTimes(2);
+    });
+
+    it('[P1] should refuse a QR code image that is not an address before calling the service', async () => {
+      // The API would store any text as the image and answer success.
+      for (const qrCodeImage of ['/tmp/qr.png', 'qr.png', 'ftp://example.com/qr.png', 'liveimages.videocc.net/qr.png']) {
+        await expect(cardPushHandler.createCardPush({ ...validOptions, cardType: 'qrCode', qrCodeImage }))
+          .rejects
+          .toThrow('--qrCodeImage must be an image address starting with http://, https:// or //; upload a local image with web image-upload first');
+      }
+
+      expect(mockCardPushService.createCardPush).not.toHaveBeenCalled();
+    });
+
+    it('[P1] should refuse an empty QR code image or WeCom channel code id before calling the service', async () => {
+      for (const field of ['qrCodeImage', 'weixinWordQrCodeId'] as const) {
+        for (const value of ['', '   ']) {
+          await expect(cardPushHandler.createCardPush({ ...validOptions, cardType: 'qrCode', [field]: value }))
+            .rejects
+            .toThrow(`--${field} cannot be empty; leave it out when it is not set`);
+        }
+      }
+
+      expect(mockCardPushService.createCardPush).not.toHaveBeenCalled();
+    });
+
     it('[P1] should validate conditionUnit enum (SECONDS/MINUTES)', async () => {
       const invalidOptions: CardPushCreateOptions = {
         ...validOptions,

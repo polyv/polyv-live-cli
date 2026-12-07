@@ -3845,7 +3845,11 @@ export class V4ChannelService {
     if (params.title.length > 16) {
       throw new PolyVValidationError('title cannot exceed 16 characters', 'title', params.title);
     }
-    this.validateRequiredString(params.link, 'link');
+    // The API requires the link only while hrefType is common, its default. The console
+    // creates a QR code card without one (hrefType multiplatform).
+    if (params.hrefType === undefined || params.hrefType === 'common') {
+      this.validateRequiredString(params.link, 'link');
+    }
     this.validateRequiredNumber(params.duration, 'duration');
     this.validateRequiredString(params.showCondition, 'showCondition');
     this.validateCardPushOptionalParams(params);

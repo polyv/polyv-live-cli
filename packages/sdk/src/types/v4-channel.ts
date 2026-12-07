@@ -2016,7 +2016,8 @@ export interface CardPushCreateParams {
   cardType?: 'common' | 'qrCode' | string;
   imageType: 'giftbox' | 'redpack' | 'custom' | 'weixinWork' | string;
   title: string;
-  link: string;
+  /** Card link URL. The API requires it unless hrefType is multiplatform */
+  link?: string;
   duration: 0 | 5 | 10 | 20 | 30 | number;
   durationPosition?: 'bottom' | 'top' | string;
   showCondition: 'PUSH' | 'WATCH' | string;
@@ -2028,7 +2029,9 @@ export interface CardPushCreateParams {
   redirectType?: 'iframe' | 'tab' | string;
   enterImage?: string;
   cardImage?: string;
+  /** WeCom channel code id. With it the API does not store qrCodeImage */
   weixinWordQrCodeId?: string;
+  /** QR code image address, read by a qrCode card */
   qrCodeImage?: string;
   hrefType?: 'common' | 'multiplatform' | string;
   pcLink?: string;
