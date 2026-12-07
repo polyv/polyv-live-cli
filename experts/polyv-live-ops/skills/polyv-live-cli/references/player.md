@@ -108,33 +108,72 @@
 | `--base-pv` | 基础访问量 | 数字 |
 | `-o, --output` | 输出格式 | table / json |
 
-## 广告开关（片头广告、暂停广告）
+## 广告（后台「营销互动 → 广告」页）
 
-后台「营销互动 → 广告」页的四个开关里，CLI 能改的是片头广告和暂停广告两个，都在 `player advert` 下。两条都是写命令，要带 `--force`（或全局 `--yes`）跳过确认。
+后台这一页有四个开关，CLI 能改的是片头广告和暂停广告两个，都在 `player advert` 下：`head-update` 管片头广告，`stop-update` 管暂停广告。两条都是写命令，要带 `--force`（或全局 `--yes`）跳过确认。
+
+**改内容和改开关分两条命令，不要写在一起。** `--enabled` 只用来改开关：带了它，接口只处理开关，同一条命令里的其它参数一律不生效（公开接口对 `enabled` 的说明是「设置开关时，其余设置参数无效」），命令却照样输出 `{"success": true, "result": true}`。
 
 ```bash
-# 关掉片头广告开关
-<CLI> player advert head-update -c <频道ID> --head-advert-type NONE --enabled N --force -o json
+# 改片头广告的内容：不带 --enabled
+<CLI> player advert head-update -c <频道ID> --head-advert-type IMAGE --head-advert-media-url <图片地址> --head-advert-duration 5 --head-advert-href <跳转地址> --force -o json
+<CLI> player advert head-update -c <频道ID> --head-advert-type FLV --head-advert-media-url <视频地址> --head-advert-duration 20 --force -o json
 
-# 关掉暂停广告开关
-<CLI> player advert stop-update -c <频道ID> --enabled N --force -o json
+# 只改片头广告开关：--head-advert-type 是必填，这时填 NONE，原来设好的内容还在
+<CLI> player advert head-update -c <频道ID> --head-advert-type NONE --enabled <Y|N> --force -o json
 
-# 设置暂停广告的图片和跳转链接
+# 改暂停广告的图片和跳转链接：不带 --enabled
 <CLI> player advert stop-update -c <频道ID> --stop-advert-image <图片地址> --stop-advert-href <跳转地址> --force -o json
+
+# 只改暂停广告开关
+<CLI> player advert stop-update -c <频道ID> --enabled <Y|N> --force -o json
 ```
 
-| 后台「广告」页 | 命令和参数 | 说明 |
-|------|------|------|
-| 片头广告开关 | `player advert head-update -c <频道ID> --enabled <Y\|N>` | `--head-advert-type` 是必填，只改开关时也要带：`NONE` 无广告、`IMAGE` 图片广告、`FLV` 视频广告。片头广告的图片或视频地址、跳转地址、时长、宽高用同一命令的 `--head-advert-*` 参数 |
-| 暂停广告开关 | `player advert stop-update -c <频道ID> --enabled <Y\|N>` | 带了 `--enabled` 时只改开关，`--stop-advert-image`、`--stop-advert-href` 不生效 |
-| 暂停广告的图片和链接 | `player advert stop-update -c <频道ID> --stop-advert-image <地址> --stop-advert-href <地址>` | 不带 `--enabled`。接口约定 `stopAdvertImage` 不填代表删除，只改链接时要把图片地址一起带上 |
-| 横幅广告的内容列表 | `channel advert-list --channel-id <频道ID> -o json` | 只读 |
-| 横幅广告开关、图标广告开关 | 没有命令 | 后台用的是登录态接口，不在公开接口清单里，CLI 改不了 |
-| 「允许关闭广告」两个开关 | 没有命令 | 公开接口清单没有列这两个开关，CLI 改不了 |
+### 片头广告（`player advert head-update`）
 
-> 开关是开是关，CLI 读不回来：`channel get`、`player config get` 的返回里没有广告字段，`channel advert-list` 只返回横幅广告的内容列表。要知道开关的状态，到后台「营销互动 → 广告」页看。
+| 后台「设置广告」弹窗 | 参数 | 说明 |
+|------|------|------|
+| 广告类型 | `--head-advert-type <NONE\|IMAGE\|FLV>` | 必填。`IMAGE` 图片广告，`FLV` 视频广告，`NONE` 无广告，只在改开关时用 |
+| 广告图片 | `--head-advert-media-url <图片地址>` | 可公网访问的地址。本地图先用 `web image-upload --type startAdImage` 上传，见 web.md |
+| 广告视频 | `--head-advert-media-url <视频地址>` | `FLV` 必须带，见下面的报错 |
+| 广告时长 | `--head-advert-duration <秒>` | 正整数。每次写内容都带上：省略时接口会把时长清空 |
+| 跳转链接里的浏览器链接 | `--head-advert-href <地址>` | 省略时保留原来的 |
+| 宽、高 | `--head-advert-width <像素>`、`--head-advert-height <像素>` | 正整数 |
+| 视频来源「本地视频」 | 没有命令 | 后台是先上传视频拿到 vid。`videoSource`、`vid` 不在公开接口的参数里，CLI 也没有上传视频的命令 |
+| 视频来源「网络视频」 | `--head-advert-media-url <视频地址>` | 地址能存上，但后台把它当作「本地视频」的视频，弹窗里看不到这个地址 |
+| 电脑端链接、微信小程序三项 | 没有参数 | `pcLink`、`wxMiniprogram*` 不在公开接口的参数里 |
+
+`--head-advert-type FLV` 不带 `--head-advert-media-url` 时，命令不发请求就报错退出：
+
+```
+Error: --head-advert-media-url is required when --head-advert-type is FLV (without it the API keeps the stored address, such as an image, as the video address)
+```
+
+后台对同样的操作提示「请上传广告视频」或「请输入视频链接」，接口本身不拦：它会返回成功，把频道原来存的地址（比如图片广告的那张图片）当成视频地址存下来，并把广告时长清空。`IMAGE` 没有这道校验，改类型时记得把图片地址一起给，否则同样沿用原来的地址。
+
+`--head-advert-media-url` 只收地址，不会上传本地文件：填本地路径，接口会把路径原样存成广告地址。
+
+> 片头广告、暂停广告的内容和开关状态，CLI 都读不回来：`channel get`、`player config get` 的返回里没有广告字段，`channel advert-list` 只返回横幅广告的内容列表，和 `player advert` 写的不是同一份数据。要知道现在的设置，到后台「营销互动 → 广告」页看。
 >
-> 两条命令成功时 `-o json` 输出 `{"success": true, "result": true}`，说明接口接受了这次修改。频道已经配置了片头广告时，带上 `--head-advert-type NONE` 对原有片头广告有什么影响没有验证过，改完到后台核对。
+> 用 CLI 设过的片头广告，后台列表的「广告类型」一栏显示「视频广告」、「广告内容」一栏是空的，点「设置广告」弹窗也停在「视频广告」、看不到图片：接口把类型存成小写的 `image` / `flv`，后台按大写比较。广告时长和跳转链接显示正常，不要因此以为没写进去。
+>
+> 两条命令成功时 `-o json` 输出 `{"success": true, "result": true}`，只说明接口接受了这次修改。
+
+### 暂停广告（`player advert stop-update`）
+
+| 后台「设置广告」弹窗 | 参数 | 说明 |
+|------|------|------|
+| 广告图片 | `--stop-advert-image <图片地址>` | 不填代表删除图片：只改链接时要把图片地址一起带上 |
+| 跳转链接里的浏览器链接 | `--stop-advert-href <地址>` | |
+| 电脑端链接、中转链接、跳转APP、微信小程序三项 | 没有参数 | `pcLink`、`mobileLink`、`wxMiniprogram*` 不在公开接口的参数里 |
+
+### 这一页 CLI 改不了的
+
+| 后台「广告」页 | 说明 |
+|------|------|
+| 横幅广告的内容列表 | 只读：`channel advert-list --channel-id <频道ID> -o json` |
+| 横幅广告开关、图标广告开关 | 后台用的是登录态接口，不在公开接口清单里 |
+| 「允许关闭广告」两个开关 | 公开接口清单没有列这两个开关 |
 
 ## 常用工作流程
 

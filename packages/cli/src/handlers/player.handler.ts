@@ -208,6 +208,19 @@ export class PlayerHandler extends BaseHandler {
 
   async updateHeadAdvert(options: any): Promise<void> {
     this.requireFields(options, ['channelId', 'headAdvertType']);
+    // The console refuses a video advert without a video (请上传广告视频 /
+    // 请输入视频链接). updateHead accepts headAdvertType=FLV without
+    // headAdvertMediaUrl, answers true, and keeps the stored address, e.g. the
+    // image of an image advert, as the video address while clearing the
+    // duration. The CLI cannot read the stored advert back, so refuse it here.
+    if (String(options.headAdvertType).toUpperCase() === 'FLV' && !options.headAdvertMediaUrl) {
+      throw new PolyVValidationError(
+        '--head-advert-media-url is required when --head-advert-type is FLV (without it the API keeps the stored address, such as an image, as the video address)',
+        'headAdvertMediaUrl',
+        options,
+        'validation_failed'
+      );
+    }
     const params = apiParams({ ...options, channelId: undefined });
     await confirmWrite(options.force, `Update head advert for channel ${options.channelId}?`);
     this.displayData(

@@ -21361,7 +21361,7 @@
             "type": "string",
             "flag": "--enabled",
             "origin": "option",
-            "description": "enabled (Y|N)",
+            "description": "enabled (Y|N); when given, the --head-advert-* options are ignored",
             "enum": [
               "Y",
               "N"
@@ -21414,7 +21414,7 @@
             "type": "string",
             "flag": "--head-advert-type",
             "origin": "option",
-            "description": "head advert type (NONE|IMAGE|FLV)",
+            "description": "head advert type (NONE|IMAGE|FLV; FLV requires --head-advert-media-url)",
             "enum": [
               "NONE",
               "IMAGE",
@@ -36276,7 +36276,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-06T11:37:08.121Z",
+  "generatedAt": "2026-12-07T07:30:05.157Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

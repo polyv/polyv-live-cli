@@ -469,7 +469,7 @@ Output Formats:
   advertCmd.command('head-update')
     .description('Update player head advert')
     .requiredOption('-c, --channel-id <channelId>', 'channel ID')
-    .requiredOption('--head-advert-type <type>', 'head advert type (NONE|IMAGE|FLV)', validateHeadAdvertType)
+    .requiredOption('--head-advert-type <type>', 'head advert type (NONE|IMAGE|FLV; FLV requires --head-advert-media-url)', validateHeadAdvertType)
     .option('--head-advert-media-url <url>', 'head advert media URL (image or video address)')
     .option('--head-advert-image <url>', 'deprecated: use --head-advert-media-url')
     .option('--head-advert-flv <url>', 'deprecated: use --head-advert-media-url')
@@ -477,7 +477,7 @@ Output Formats:
     .option('--head-advert-duration <seconds>', 'duration seconds', parsePositiveInteger)
     .option('--head-advert-width <width>', 'advert width', parsePositiveInteger)
     .option('--head-advert-height <height>', 'advert height', parsePositiveInteger)
-    .option('--enabled <value>', 'enabled (Y|N)', validateYNValue)
+    .option('--enabled <value>', 'enabled (Y|N); when given, the --head-advert-* options are ignored', validateYNValue)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
