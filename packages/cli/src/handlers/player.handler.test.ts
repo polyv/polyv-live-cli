@@ -325,6 +325,142 @@ describe('PlayerHandler', () => {
   });
 
   // ============================================================
+  // updateHeadAdvert: a video advert must carry its media address
+  // ============================================================
+
+  describe('updateHeadAdvert', () => {
+    const requiredMessage = '--head-advert-media-url is required when --head-advert-type is FLV';
+
+    beforeEach(() => {
+      mockPlayerService.updateHeadAdvert = jest.fn().mockResolvedValue(true);
+    });
+
+    it('should refuse a video advert without a media address before the request', async () => {
+      await expect(
+        playerHandler.updateHeadAdvert({ channelId: '3151318', headAdvertType: 'FLV', force: true })
+      ).rejects.toThrow(requiredMessage);
+
+      expect(mockPlayerService.updateHeadAdvert).not.toHaveBeenCalled();
+    });
+
+    it('should refuse it together with --enabled as well', async () => {
+      await expect(
+        playerHandler.updateHeadAdvert({
+          channelId: '3151318',
+          headAdvertType: 'FLV',
+          enabled: 'Y',
+          force: true,
+        })
+      ).rejects.toThrow(requiredMessage);
+
+      expect(mockPlayerService.updateHeadAdvert).not.toHaveBeenCalled();
+    });
+
+    it('should refuse an empty media address', async () => {
+      await expect(
+        playerHandler.updateHeadAdvert({
+          channelId: '3151318',
+          headAdvertType: 'FLV',
+          headAdvertMediaUrl: '',
+          force: true,
+        })
+      ).rejects.toThrow(requiredMessage);
+
+      expect(mockPlayerService.updateHeadAdvert).not.toHaveBeenCalled();
+    });
+
+    it('should send a video advert that carries its media address', async () => {
+      await playerHandler.updateHeadAdvert({
+        channelId: '3151318',
+        headAdvertType: 'FLV',
+        headAdvertMediaUrl: 'https://example.com/ad.mp4',
+        headAdvertDuration: 20,
+        headAdvertHref: 'https://example.com/landing',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlayerService.updateHeadAdvert).toHaveBeenCalledWith('3151318', {
+        headAdvertType: 'FLV',
+        headAdvertMediaUrl: 'https://example.com/ad.mp4',
+        headAdvertDuration: 20,
+        headAdvertHref: 'https://example.com/landing',
+      });
+    });
+
+    it('should leave an image advert without a media address alone', async () => {
+      await playerHandler.updateHeadAdvert({
+        channelId: '3151318',
+        headAdvertType: 'IMAGE',
+        headAdvertDuration: 10,
+        force: true,
+      });
+
+      expect(mockPlayerService.updateHeadAdvert).toHaveBeenCalledWith('3151318', {
+        headAdvertType: 'IMAGE',
+        headAdvertDuration: 10,
+      });
+    });
+
+    it('should leave a switch-only update alone', async () => {
+      await playerHandler.updateHeadAdvert({
+        channelId: '3151318',
+        headAdvertType: 'NONE',
+        enabled: 'N',
+        force: true,
+      });
+
+      expect(mockPlayerService.updateHeadAdvert).toHaveBeenCalledWith('3151318', {
+        headAdvertType: 'NONE',
+        enabled: 'N',
+      });
+    });
+  });
+
+  // ============================================================
+  // updateStopAdvert: the content and the switch travel as given
+  // ============================================================
+
+  describe('updateStopAdvert', () => {
+    beforeEach(() => {
+      mockPlayerService.updateStopAdvert = jest.fn().mockResolvedValue(true);
+    });
+
+    it('should send the image and the link without --enabled', async () => {
+      await playerHandler.updateStopAdvert({
+        channelId: '3151318',
+        stopAdvertImage: 'https://example.com/pause-ad.jpg',
+        stopAdvertHref: 'https://example.com/landing',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlayerService.updateStopAdvert).toHaveBeenCalledWith('3151318', {
+        stopAdvertImage: 'https://example.com/pause-ad.jpg',
+        stopAdvertHref: 'https://example.com/landing',
+      });
+    });
+
+    it('should send a switch-only update alone', async () => {
+      await playerHandler.updateStopAdvert({ channelId: '3151318', enabled: 'N', force: true });
+
+      expect(mockPlayerService.updateStopAdvert).toHaveBeenCalledWith('3151318', { enabled: 'N' });
+    });
+
+    it('should send a link-only update without an image (the API then deletes the image)', async () => {
+      await playerHandler.updateStopAdvert({
+        channelId: '3151318',
+        stopAdvertHref: 'https://example.com/next',
+        force: true,
+      });
+
+      expect(mockPlayerService.updateStopAdvert).toHaveBeenCalledWith('3151318', {
+        stopAdvertHref: 'https://example.com/next',
+      });
+    });
+  });
+
+  // ============================================================
   // Edge cases
   // ============================================================
 

@@ -202,17 +202,21 @@ export function registerCardPushCommands(program: Command): void {
     .description('Create a new card-push (创建新的卡片推送)')
     .requiredOption('--channelId <id>', 'Channel ID (频道ID)')
     .option('--channel-id <id>', 'alias of --channelId')
-    .requiredOption('--imageType <type>', 'Image type (giftbox|redpack|custom|weixinWork)', validateImageType)
+    // The console's new-card form requires only the title and the link; the style,
+    // the countdown and the claim time start at the values below (defaultForm in
+    // card-push-add.vue).
+    .option('--imageType <type>', 'Card style (giftbox 礼盒|redpack 红包|custom 自定义|weixinWork 企微)', validateImageType, 'redpack')
     .requiredOption('--title <title>', 'Card title (卡片标题，最多16个字符)')
     .requiredOption('--link <url>', 'Card link URL (卡片链接地址)')
-    .requiredOption('--duration <seconds>', 'Card countdown duration (0,5,10,20,30秒)', validateDuration)
-    .requiredOption('--showCondition <condition>', 'Show condition (PUSH|WATCH)', validateShowCondition)
+    .option('--duration <seconds>', 'Card countdown (0,5,10,20,30秒; 0 不显示倒计时)', validateDuration, 0)
+    .option('--showCondition <condition>', 'Claim time 领取时间 (PUSH 推送后可立即领取|WATCH 观看时长后领取)', validateShowCondition, 'PUSH')
     .option('--cardType <type>', 'Card type (common|qrCode)', 'common')
     .option('--durationPosition <position>', 'Duration position (bottom|top)')
     .option('--conditionValue <value>', 'Watch duration value (观看时长)', (val) => parseInt(val, 10))
     .option('--conditionUnit <unit>', 'Watch duration unit (SECONDS|MINUTES)')
     .option('--countdownMsg <message>', 'Countdown message (倒计时文案，最多8个字符)')
-    .option('--enterEnabled <enabled>', 'Card entry enabled (Y|N)')
+    // The API stores N when enterEnabled is left out; the console's form starts at Y.
+    .option('--enterEnabled <enabled>', 'Card entry 卡片入口 (Y|N)', 'Y')
     .option('--linkEnabled <enabled>', 'Card link enabled (Y|N)')
     .option('--redirectType <type>', 'Redirect type (iframe|tab)')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')

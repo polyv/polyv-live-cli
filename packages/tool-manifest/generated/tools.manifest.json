@@ -1963,8 +1963,9 @@
             "type": "integer",
             "flag": "--duration",
             "origin": "option",
-            "description": "Card countdown duration (0,5,10,20,30秒)",
-            "enumConfidence": "low"
+            "description": "Card countdown (0,5,10,20,30秒; 0 不显示倒计时)",
+            "enumConfidence": "low",
+            "default": 0
           },
           "durationPosition": {
             "type": "string",
@@ -1981,25 +1982,27 @@
             "type": "string",
             "flag": "--enterEnabled",
             "origin": "option",
-            "description": "Card entry enabled (Y|N)",
+            "description": "Card entry 卡片入口 (Y|N)",
             "enum": [
               "Y",
               "N"
             ],
-            "enumConfidence": "medium"
+            "enumConfidence": "medium",
+            "default": "Y"
           },
           "imageType": {
             "type": "string",
             "flag": "--imageType",
             "origin": "option",
-            "description": "Image type (giftbox|redpack|custom|weixinWork)",
+            "description": "Card style (giftbox 礼盒|redpack 红包|custom 自定义|weixinWork 企微)",
             "enum": [
               "giftbox",
               "redpack",
               "custom",
               "weixinWork"
             ],
-            "enumConfidence": "high"
+            "enumConfidence": "high",
+            "default": "redpack"
           },
           "link": {
             "type": "string",
@@ -2045,12 +2048,13 @@
             "type": "string",
             "flag": "--showCondition",
             "origin": "option",
-            "description": "Show condition (PUSH|WATCH)",
+            "description": "Claim time 领取时间 (PUSH 推送后可立即领取|WATCH 观看时长后领取)",
             "enum": [
               "PUSH",
               "WATCH"
             ],
-            "enumConfidence": "high"
+            "enumConfidence": "high",
+            "default": "PUSH"
           },
           "title": {
             "type": "string",
@@ -2061,10 +2065,7 @@
         },
         "required": [
           "channelId",
-          "duration",
-          "imageType",
           "link",
-          "showCondition",
           "title"
         ],
         "additionalProperties": false
@@ -21360,7 +21361,7 @@
             "type": "string",
             "flag": "--enabled",
             "origin": "option",
-            "description": "enabled (Y|N)",
+            "description": "enabled (Y|N); when given, the --head-advert-* options are ignored",
             "enum": [
               "Y",
               "N"
@@ -21413,7 +21414,7 @@
             "type": "string",
             "flag": "--head-advert-type",
             "origin": "option",
-            "description": "head advert type (NONE|IMAGE|FLV)",
+            "description": "head advert type (NONE|IMAGE|FLV; FLV requires --head-advert-media-url)",
             "enum": [
               "NONE",
               "IMAGE",
@@ -21473,7 +21474,7 @@
             "type": "string",
             "flag": "--enabled",
             "origin": "option",
-            "description": "enabled (Y|N)",
+            "description": "enabled (Y|N); when given, --stop-advert-image and --stop-advert-href are ignored",
             "enum": [
               "Y",
               "N"
@@ -36275,7 +36276,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-06T10:50:11.537Z",
+  "generatedAt": "2026-12-07T07:50:24.833Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

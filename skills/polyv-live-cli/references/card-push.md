@@ -32,9 +32,20 @@
 
 ## 创建卡片
 
-手动推送卡片：
+后台「新建卡片」只要求卡片标题和跳转外链，其余项不带参数时按后台的默认值建卡：红包样式、不显示倒计时、领取时间为推送后可立即领取、卡片入口开启。
 
 ```bash
+# 只给标题和链接，其余按后台默认
+<CLI> card-push create \
+  --channelId <频道ID> \
+  --title "限时优惠" \
+  --link "https://shop.example.com/promo"
+```
+
+要改哪一项就带哪个参数：
+
+```bash
+# 礼盒样式、10 秒倒计时、推送后可立即领取
 <CLI> card-push create \
   --channelId <频道ID> \
   --cardType common \
@@ -43,22 +54,47 @@
   --link "https://shop.example.com/promo" \
   --duration 10 \
   --showCondition PUSH
-```
 
-观看时长触发卡片：
-
-```bash
+# 观看 30 秒后领取，20 秒倒计时
 <CLI> card-push create \
   --channelId <频道ID> \
   --cardType common \
   --imageType redpack \
   --title "新手红包" \
   --link "https://shop.example.com/redpack" \
-  --duration 15 \
+  --duration 20 \
   --showCondition WATCH \
   --conditionValue 30 \
   --conditionUnit SECONDS
+
+# 跳转方式用当前页打开（后台默认是新页面打开，不带参数就是它）
+<CLI> card-push create \
+  --channelId <频道ID> \
+  --title "限时优惠" \
+  --link "https://shop.example.com/promo" \
+  --redirectType current
 ```
+
+> 后台表单项和参数的对应：
+>
+> | 后台表单项 | 不带参数时 | 参数 | 取值 |
+> | --- | --- | --- | --- |
+> | 卡片类型 | 普通卡片 | `--cardType` | `common` 普通卡片、`qrCode` 二维码卡片 |
+> | 卡片样式 | 红包 | `--imageType` | `redpack` 红包、`giftbox` 礼盒、`custom` 自定义、`weixinWork` 企业微信 |
+> | 卡片标题 | 必填 | `--title` | 最多 16 个字符 |
+> | 跳转外链 | 必填 | `--link` | 以 `http://` 或 `https://` 开头 |
+> | 跳转方式 | 新页面打开 | `--redirectType` | `iframe` 弹窗打开、`current` 当前页打开、`tab` 新页面打开 |
+> | 卡片倒计时 | 不显示倒计时 | `--duration` | `0` 不显示倒计时，`5`、`10`、`20`、`30` 秒 |
+> | 领取时间 | 推送后可立即领取 | `--showCondition` | `PUSH` 推送后可立即领取；`WATCH` 观看满 `--conditionValue` `--conditionUnit` 后领取 |
+> | 卡片入口 | 开启 | `--enterEnabled` | `Y` 开启、`N` 关闭 |
+>
+> 必填的只有 `--channelId`、`--title`、`--link`。带了 `--imageType`、`--duration`、`--showCondition` 就必须是上表里的取值，否则在发请求前报错退出，退出码 1。
+>
+> 后台叫「领取时间」的是 `--showCondition`：`card-push list` 读回的 `showCondition`、`conditionValue`、`conditionUnit` 就是这一项，`PUSH` 是推送后可立即领取。
+>
+> 后台叫「跳转方式」的是 `--redirectType`。三个选项和取值的对应不要按字面猜：**弹窗打开是 `iframe`，当前页打开是 `current`，新页面打开是 `tab`**。`--help` 只写了 `iframe|tab`，`current` 同样可用。不带时按后台默认的 `tab` 建卡；表外的值接口会拒绝（`跳转方式值不正确`，退出码 1）。建完、改完用 `card-push list` 读回 `redirectType` 核对。
+>
+> 二维码卡片（`--cardType qrCode`）在后台没有跳转外链这一栏，`create` 目前同样要求 `--link`。
 
 ## 更新卡片
 
@@ -70,7 +106,7 @@
   --duration 20
 ```
 
-> 只带要改的项，没带的保持原值。卡片标题不能清空，后台同样要求必须有标题（提示「请输入卡片标题」）：`--title ""` 或 `--title=` 会在发请求前报错退出，退出码 1，报 `Error: title cannot be empty; leave --title out to keep the current title (卡片标题不能为空，不改标题时不要带 --title)`，卡片不变。不改标题就不要带 `--title`。改完用 `card-push list` 读回核对，没有读单张卡片的命令。
+> 只带要改的项，没带的保持原值。改跳转方式带 `--redirectType <iframe|current|tab>`，取值对照见上面「创建卡片」里的「跳转方式」。卡片标题不能清空，后台同样要求必须有标题（提示「请输入卡片标题」）：`--title ""` 或 `--title=` 会在发请求前报错退出，退出码 1，报 `Error: title cannot be empty; leave --title out to keep the current title (卡片标题不能为空，不改标题时不要带 --title)`，卡片不变。不改标题就不要带 `--title`。改完用 `card-push list` 读回核对，没有读单张卡片的命令。
 
 ## 推送、取消、删除
 
@@ -80,6 +116,16 @@
 <CLI> card-push delete --channelId <频道ID> --cardPushId 123
 ```
 
+> 后台的「保存并推送」是两步：`create` 建出的卡片是未推送状态，要再 `push` 一次才是推送中。
+>
+> ```bash
+> <CLI> card-push create --channelId <频道ID> --title "限时优惠" --link "https://shop.example.com/promo" -o json
+> <CLI> card-push push --channelId <频道ID> --cardPushId <上一步返回的 id> -o json
+> <CLI> card-push list --channelId <频道ID> -o json
+> ```
+>
+> 用 `card-push list` 读回 `pushStatus` 核对：`N` 未推送，`Y` 推送中，`L` 上次推送。设了倒计时的卡片会在倒计时结束后自己离开推送中，时刻不固定，所以判断「是不是推送中」要看紧跟在 `push` 之后的那次读回。
+
 ## 常用参数
 
 | 参数 | 说明 |
@@ -88,19 +134,19 @@
 | `--page` | `card-push list` 的页码，从 1 开始 |
 | `--pageSize` | `card-push list` 的每页条数，1–1000，别名 `--page-size`，默认 10 |
 | `--cardPushId` | 卡片推送 ID，更新、推送、取消、删除时使用 |
-| `--cardType` | `common` 或 `qrCode` |
-| `--imageType` | `giftbox`、`redpack`、`custom`、`weixinWork` |
-| `--title` | 卡片标题，最多 16 个字符，不能为空 |
-| `--link` | 点击跳转链接 |
-| `--duration` | 倒计时秒数，支持 `0`、`5`、`10`、`20`、`30` |
+| `--cardType` | 卡片类型，`common` 普通卡片 或 `qrCode` 二维码卡片，`create` 不带时为 `common` |
+| `--imageType` | 卡片样式，`giftbox` 礼盒、`redpack` 红包、`custom` 自定义、`weixinWork` 企业微信；`create` 不带时为后台默认的 `redpack` |
+| `--title` | 卡片标题，最多 16 个字符，不能为空；`create` 必填 |
+| `--link` | 点击跳转链接，以 `http://` 或 `https://` 开头；`create` 必填 |
+| `--duration` | 卡片倒计时，`0` 不显示倒计时，`5`、`10`、`20`、`30` 秒；`create` 不带时为后台默认的 `0` |
 | `--durationPosition` | `bottom` 或 `top` |
-| `--showCondition` | `PUSH` 手动推送，`WATCH` 观看时长触发 |
-| `--conditionValue` | 观看时长触发值 |
-| `--conditionUnit` | `SECONDS` 或 `MINUTES` |
+| `--showCondition` | 领取时间，`PUSH` 推送后可立即领取，`WATCH` 观看满 `--conditionValue` `--conditionUnit` 后领取；`create` 不带时为后台默认的 `PUSH` |
+| `--conditionValue` | `WATCH` 时的观看时长 |
+| `--conditionUnit` | `SECONDS` 秒 或 `MINUTES` 分钟，`--showCondition WATCH` 时必带 |
 | `--countdownMsg` | 倒计时文案，最多 8 个字符 |
-| `--enterEnabled` | `Y` 或 `N` |
+| `--enterEnabled` | 卡片入口，`Y` 开启、`N` 关闭；`create` 不带时为后台默认的 `Y` |
 | `--linkEnabled` | `Y` 或 `N` |
-| `--redirectType` | `iframe` 或 `tab` |
+| `--redirectType` | 跳转方式：`iframe` 弹窗打开、`current` 当前页打开、`tab` 新页面打开；`create` 不带时为后台默认的 `tab` |
 
 ## 使用注意
 

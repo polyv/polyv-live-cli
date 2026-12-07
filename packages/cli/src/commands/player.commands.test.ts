@@ -683,5 +683,57 @@ describe('Player Commands', () => {
         program.parseAsync(['node', 'test', 'player', 'config', 'get', '-c', '123456'])
       ).rejects.toThrow();
     });
+
+    // The real handler around a fake service, so the check runs where the CLI runs it
+    async function createProgramWithRealHeadAdvertHandler(updateHeadAdvert: jest.Mock): Promise<Command> {
+      const { PlayerHandler: RealPlayerHandler } = jest.requireActual('../handlers/player.handler');
+      const { PlayerHandler: MockedPlayerHandler } = await import('../handlers/player.handler');
+      (MockedPlayerHandler as jest.Mock).mockImplementation(
+        () => new RealPlayerHandler({} as never, {} as never, { updateHeadAdvert })
+      );
+      return createProgramWithPlayer();
+    }
+
+    it('[P0] should exit 1 when head-update gets FLV without a media address', async () => {
+      const updateHeadAdvert = jest.fn().mockResolvedValue(true);
+      const program = await createProgramWithRealHeadAdvertHandler(updateHeadAdvert);
+
+      await expect(
+        program.parseAsync([
+          'node', 'test', 'player', 'advert', 'head-update',
+          '-c', '123456',
+          '--head-advert-type', 'FLV',
+          '--force',
+          '-o', 'json',
+        ])
+      ).rejects.toThrow('process.exit:1');
+
+      expect(updateHeadAdvert).not.toHaveBeenCalled();
+      expect(console.error).toHaveBeenCalledWith(
+        expect.stringContaining('--head-advert-media-url is required when --head-advert-type is FLV')
+      );
+    });
+
+    it('[P1] should accept the deprecated --head-advert-flv as the media address of a video advert', async () => {
+      const updateHeadAdvert = jest.fn().mockResolvedValue(true);
+      const program = await createProgramWithRealHeadAdvertHandler(updateHeadAdvert);
+
+      await program.parseAsync([
+        'node', 'test', 'player', 'advert', 'head-update',
+        '-c', '123456',
+        '--head-advert-type', 'FLV',
+        '--head-advert-flv', 'https://example.com/ad.flv',
+        '--force',
+        '-o', 'json',
+      ]);
+
+      expect(updateHeadAdvert).toHaveBeenCalledWith(
+        '123456',
+        expect.objectContaining({
+          headAdvertType: 'FLV',
+          headAdvertMediaUrl: 'https://example.com/ad.flv',
+        })
+      );
+    });
   });
 });

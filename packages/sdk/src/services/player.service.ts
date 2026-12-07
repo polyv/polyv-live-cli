@@ -305,9 +305,11 @@ export class PlayerService {
    *
    * @example
    * ```typescript
+   * // Set the pause advert's image and link. Send `enabled` in a call of its
+   * // own: with it the API handles the switch alone and ignores the rest.
    * await client.player.updateStopAdvert(123456, {
-   *   enabled: 'Y',
    *   stopAdvertImage: 'https://example.com/pause-ad.jpg',
+   *   stopAdvertHref: 'https://example.com/landing',
    * });
    * ```
    */
@@ -320,21 +322,27 @@ export class PlayerService {
       this.validateYNValue(params.enabled, 'enabled');
     }
 
-    const body: Record<string, unknown> = {};
+    // The PHP example in update_stop.md signs ALL business params (enabled,
+    // stopAdvertImage, stopAdvertHref), so they must travel as signed query
+    // params like updateHead's: the signing interceptor only signs config.params,
+    // not the body. Sent as an unsigned JSON body the server never read them and
+    // answered true while the channel's pause advert stayed as it was.
+    const requestParams: Record<string, unknown> = {};
 
     if (params.enabled !== undefined) {
-      body.enabled = params.enabled;
+      requestParams.enabled = params.enabled;
     }
     if (params.stopAdvertImage !== undefined) {
-      body.stopAdvertImage = params.stopAdvertImage;
+      requestParams.stopAdvertImage = params.stopAdvertImage;
     }
     if (params.stopAdvertHref !== undefined) {
-      body.stopAdvertHref = params.stopAdvertHref;
+      requestParams.stopAdvertHref = params.stopAdvertHref;
     }
 
     const response = await this.client.httpClient.post<boolean>(
       `/live/v2/channelAdvert/${channelId}/updateStop`,
-      body
+      null,
+      { params: requestParams }
     );
     return response as unknown as boolean;
   }
