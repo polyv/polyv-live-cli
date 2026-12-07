@@ -735,5 +735,76 @@ describe('Player Commands', () => {
         })
       );
     });
+
+    // The same real handler around a fake service, for the pause advert
+    async function createProgramWithRealStopAdvertHandler(updateStopAdvert: jest.Mock): Promise<Command> {
+      const { PlayerHandler: RealPlayerHandler } = jest.requireActual('../handlers/player.handler');
+      const { PlayerHandler: MockedPlayerHandler } = await import('../handlers/player.handler');
+      (MockedPlayerHandler as jest.Mock).mockImplementation(
+        () => new RealPlayerHandler({} as never, {} as never, { updateStopAdvert })
+      );
+      return createProgramWithPlayer();
+    }
+
+    it('[P0] should exit 1 when stop-update gets an empty image', async () => {
+      const updateStopAdvert = jest.fn().mockResolvedValue(true);
+      const program = await createProgramWithRealStopAdvertHandler(updateStopAdvert);
+
+      await expect(
+        program.parseAsync([
+          'node', 'test', 'player', 'advert', 'stop-update',
+          '-c', '123456',
+          '--enabled', 'Y',
+          '--stop-advert-image', '',
+          '--stop-advert-href', 'https://example.com/landing',
+          '--force',
+          '-o', 'json',
+        ])
+      ).rejects.toThrow('process.exit:1');
+
+      expect(updateStopAdvert).not.toHaveBeenCalled();
+      expect(console.error).toHaveBeenCalledWith(
+        expect.stringContaining('--stop-advert-image must not be empty')
+      );
+    });
+
+    it('[P0] should exit 1 when stop-update writes a link without an image', async () => {
+      const updateStopAdvert = jest.fn().mockResolvedValue(true);
+      const program = await createProgramWithRealStopAdvertHandler(updateStopAdvert);
+
+      await expect(
+        program.parseAsync([
+          'node', 'test', 'player', 'advert', 'stop-update',
+          '-c', '123456',
+          '--stop-advert-href', 'https://example.com/next',
+          '--force',
+          '-o', 'json',
+        ])
+      ).rejects.toThrow('process.exit:1');
+
+      expect(updateStopAdvert).not.toHaveBeenCalled();
+      expect(console.error).toHaveBeenCalledWith(
+        expect.stringContaining('--stop-advert-image is required when --enabled is not given')
+      );
+    });
+
+    it('[P1] should send a stop advert link without a protocol as https://…', async () => {
+      const updateStopAdvert = jest.fn().mockResolvedValue(true);
+      const program = await createProgramWithRealStopAdvertHandler(updateStopAdvert);
+
+      await program.parseAsync([
+        'node', 'test', 'player', 'advert', 'stop-update',
+        '-c', '123456',
+        '--stop-advert-image', 'https://example.com/pause-ad.jpg',
+        '--stop-advert-href', 'abc',
+        '--force',
+        '-o', 'json',
+      ]);
+
+      expect(updateStopAdvert).toHaveBeenCalledWith(
+        '123456',
+        expect.objectContaining({ stopAdvertHref: 'https://abc' })
+      );
+    });
   });
 });

@@ -497,8 +497,8 @@ Output Formats:
     .description('Update player stop advert')
     .requiredOption('-c, --channel-id <channelId>', 'channel ID')
     .option('--enabled <value>', 'enabled (Y|N); when given, --stop-advert-image and --stop-advert-href are ignored', validateYNValue)
-    .option('--stop-advert-image <url>', 'stop advert image URL')
-    .option('--stop-advert-href <url>', 'stop advert click URL')
+    .option('--stop-advert-image <url>', 'stop advert image URL (required unless --enabled is given; an empty value is refused)')
+    .option('--stop-advert-href <url>', 'stop advert click URL (https:// is added when the address has no protocol)')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {

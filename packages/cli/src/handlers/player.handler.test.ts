@@ -418,10 +418,13 @@ describe('PlayerHandler', () => {
   });
 
   // ============================================================
-  // updateStopAdvert: the content and the switch travel as given
+  // updateStopAdvert: the image is required, a link gets its protocol
   // ============================================================
 
   describe('updateStopAdvert', () => {
+    const emptyMessage = '--stop-advert-image must not be empty';
+    const requiredMessage = '--stop-advert-image is required when --enabled is not given';
+
     beforeEach(() => {
       mockPlayerService.updateStopAdvert = jest.fn().mockResolvedValue(true);
     });
@@ -447,17 +450,90 @@ describe('PlayerHandler', () => {
       expect(mockPlayerService.updateStopAdvert).toHaveBeenCalledWith('3151318', { enabled: 'N' });
     });
 
-    it('should send a link-only update without an image (the API then deletes the image)', async () => {
+    it.each([
+      ['an empty image', { stopAdvertImage: '' }],
+      ['a whitespace-only image', { stopAdvertImage: '   ' }],
+      ['an empty image together with a link', { stopAdvertImage: '', stopAdvertHref: 'https://example.com/landing' }],
+    ])('should refuse %s before the request', async (_case, content) => {
+      await expect(
+        playerHandler.updateStopAdvert({ channelId: '3151318', ...content, force: true })
+      ).rejects.toThrow(emptyMessage);
+
+      expect(mockPlayerService.updateStopAdvert).not.toHaveBeenCalled();
+    });
+
+    it('should refuse an empty image together with --enabled as well', async () => {
+      await expect(
+        playerHandler.updateStopAdvert({
+          channelId: '3151318',
+          enabled: 'Y',
+          stopAdvertImage: '',
+          stopAdvertHref: 'https://example.com/landing',
+          force: true,
+        })
+      ).rejects.toThrow(emptyMessage);
+
+      expect(mockPlayerService.updateStopAdvert).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['nothing', {}],
+      ['a link only', { stopAdvertHref: 'https://example.com/next' }],
+    ])('should refuse a content write with %s and no image (the API deletes the stored image)', async (_case, content) => {
+      await expect(
+        playerHandler.updateStopAdvert({ channelId: '3151318', ...content, force: true })
+      ).rejects.toThrow(requiredMessage);
+
+      expect(mockPlayerService.updateStopAdvert).not.toHaveBeenCalled();
+    });
+
+    it('should send --enabled with a link and no image as before (the API ignores the link)', async () => {
       await playerHandler.updateStopAdvert({
         channelId: '3151318',
+        enabled: 'Y',
         stopAdvertHref: 'https://example.com/next',
         force: true,
       });
 
       expect(mockPlayerService.updateStopAdvert).toHaveBeenCalledWith('3151318', {
+        enabled: 'Y',
         stopAdvertHref: 'https://example.com/next',
       });
     });
+
+    it.each([
+      ['abc', 'https://abc'],
+      ['example.com/landing', 'https://example.com/landing'],
+    ])('should complete the link %s as %s, as the console does', async (given, sent) => {
+      await playerHandler.updateStopAdvert({
+        channelId: '3151318',
+        stopAdvertImage: 'https://example.com/pause-ad.jpg',
+        stopAdvertHref: given,
+        force: true,
+      });
+
+      expect(mockPlayerService.updateStopAdvert).toHaveBeenCalledWith('3151318', {
+        stopAdvertImage: 'https://example.com/pause-ad.jpg',
+        stopAdvertHref: sent,
+      });
+    });
+
+    it.each(['http://example.com/landing', 'https://example.com/landing', 'HTTPS://example.com/landing'])(
+      'should leave the link %s as given',
+      async (given) => {
+        await playerHandler.updateStopAdvert({
+          channelId: '3151318',
+          stopAdvertImage: 'https://example.com/pause-ad.jpg',
+          stopAdvertHref: given,
+          force: true,
+        });
+
+        expect(mockPlayerService.updateStopAdvert).toHaveBeenCalledWith('3151318', {
+          stopAdvertImage: 'https://example.com/pause-ad.jpg',
+          stopAdvertHref: given,
+        });
+      }
+    );
   });
 
   // ============================================================
