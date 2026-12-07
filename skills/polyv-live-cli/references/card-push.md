@@ -111,7 +111,7 @@
 > | 渠道活码（企业微信） | `--weixinWordQrCodeId <渠道活码ID>` | `weixinWordQrCodeId` 是这个 ID，`weixinwordQrCodeName` 是渠道活码的名称，`qrCodeImage` 是渠道活码的图 |
 >
 > - 二维码卡片不带 `--link` 时按后台的做法建卡，读回 `hrefType` 是 `multiplatform`，`link` 是空的。带了 `--link` 照旧存上，读回 `hrefType` 是 `common`。
-> - `--qrCodeImage` 必须是图片地址，以 `http://`、`https://` 或 `//` 开头；是本地图的路径时在发请求前报错退出，退出码 1。本地图先上传成地址：`<CLI> web image-upload --type <图片类型> --files <本地图> --force -o json`，返回地址数组，取第一项（类型见 web.md「通用图片上传」；上传的图片是账号级的对象，没有删除命令）。`web image-upload` 可能返回 `//liveimages.videocc.net/...` 这种不带协议的地址，原样可用，补上 `https:` 也行。
+> - `--qrCodeImage` 必须是图片地址，以 `http://`、`https://` 或 `//` 开头；是本地图的路径时在发请求前报错退出，退出码 1。本地图先上传成地址：`<CLI> web image-upload --type commonImage --files <本地图> --force -o json`，返回地址数组，取第一项（后台给卡片图片用的就是 `commonImage` 这个类型，尺寸和限制见 web.md「通用图片上传」；上传的图片是账号级的对象，没有删除命令）。`web image-upload` 可能返回 `//liveimages.videocc.net/...` 这种不带协议的地址，原样可用，补上 `https:` 也行。
 > - 后台要求二维码卡片必须有二维码图片或渠道活码（否则提示「保存失败，请上传二维码」）。公开接口不查这一条，CLI 也不拦：两样都不带照样建出卡片，只是读回 `qrCodeImage` 是 `null`。
 > - 两样都带时接口不保存 `--qrCodeImage`，二维码图片以渠道活码的为准。
 > - `--weixinWordQrCodeId` 的 ID 不存在时，接口报 `Unexpected error: 渠道码不存在`，退出码 1，**但卡片已经建出来了**：读回能看到它带着这个 ID，`weixinwordQrCodeName` 是 `null`。CLI 没有列出渠道活码的命令，ID 从后台「新建卡片 → 扫码类型 → 渠道活码」的下拉里取；建完用 `card-push list` 核对，不要的卡片用 `card-push delete` 删掉。

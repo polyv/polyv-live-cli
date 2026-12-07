@@ -34798,7 +34798,7 @@
             "type": "string",
             "flag": "--type",
             "origin": "option",
-            "description": "image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background)"
+            "description": "image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background), commonImage (the console's common images, such as a card's QR code image)"
           }
         },
         "required": [
@@ -35941,7 +35941,7 @@
             "type": "string",
             "flag": "--type",
             "origin": "option",
-            "description": "image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background)"
+            "description": "image type: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage (AI cut-out background), commonImage (the console's common images, such as a card's QR code image)"
           }
         },
         "required": [
@@ -36299,7 +36299,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T21:26:27.817Z",
+  "generatedAt": "2026-12-07T21:31:01.952Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

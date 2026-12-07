@@ -1029,11 +1029,13 @@ export class WebService {
    */
   async uploadImage(params: UploadImageParams): Promise<UploadImageResponse> {
     // Validate type. The first thirteen are the public API doc's list; cameraImage is
-    // the AI cut-out background that the console's role config uploads with this type.
+    // the AI cut-out background that the console's role config uploads with this type,
+    // and commonImage is the console's generic image, the card push's QR code image
+    // among others.
     const validTypes: string[] = [
       'coverImage', 'splashImage', 'logoImage', 'adminAvatar', 'assistantAvatar',
       'authCodeImage', 'warmImage', 'adImage', 'startAdImage', 'stopAdImage',
-      'goodImage', 'invitationImage', 'menuImage', 'cameraImage'
+      'goodImage', 'invitationImage', 'menuImage', 'cameraImage', 'commonImage'
     ];
     if (!params.type || !validTypes.includes(params.type)) {
       throw new PolyVValidationError(

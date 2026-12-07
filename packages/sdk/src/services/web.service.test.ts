@@ -891,9 +891,9 @@ describe('WebService', () => {
       mockClient.httpClient.post.mockClear();
 
       await expect(service.uploadImage({
-        type: 'commonImage' as 'coverImage',
+        type: 'followImage' as 'coverImage',
         files: [new Blob(['png-bytes'], { type: 'image/png' })],
-      })).rejects.toThrow('type must be one of: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage');
+      })).rejects.toThrow('type must be one of: coverImage, splashImage, logoImage, adminAvatar, assistantAvatar, authCodeImage, warmImage, adImage, startAdImage, stopAdImage, goodImage, invitationImage, menuImage, cameraImage, commonImage');
 
       expect(mockClient.httpClient.post).not.toHaveBeenCalled();
     });
@@ -949,6 +949,21 @@ describe('WebService', () => {
       const [url, formData] = mockClient.httpClient.post.mock.calls[0];
       expect(url).toBe('/live/v3/common/upload-image');
       expect(formData.get('type')).toBe('cameraImage');
+      expect(formData.get('sign')).toBeTruthy();
+      expect(result).toBe(urls);
+    });
+
+    it('should send a card\'s QR code image with the commonImage type', async () => {
+      const urls = ['//liveimages.videocc.net/uploaded/images/2026/12/qr.png'];
+      mockClient.httpClient.post.mockResolvedValue(urls);
+      const file = new Blob(['png-bytes'], { type: 'image/png' });
+
+      const result = await service.uploadImage({ type: 'commonImage', files: [file] });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledTimes(1);
+      const [url, formData] = mockClient.httpClient.post.mock.calls[0];
+      expect(url).toBe('/live/v3/common/upload-image');
+      expect(formData.get('type')).toBe('commonImage');
       expect(formData.get('sign')).toBeTruthy();
       expect(result).toBe(urls);
     });

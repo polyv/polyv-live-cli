@@ -24,7 +24,7 @@ help 描述：Manage watch page configuration
 
 ## 通用图片上传
 
-`web image-upload` 对应 `/live/v3/common/upload-image`，用于上传频道图标、直播封面、播放器 logo、管理员/助教头像、授权二维码、暖场图、广告图、打赏图标、邀请卡、菜单图片、AI 抠像背景图等通用图片资源。旧入口 `web setting image-upload` 仅作为兼容别名保留，新任务优先使用 `web image-upload`。
+`web image-upload` 对应 `/live/v3/common/upload-image`，用于上传频道图标、直播封面、播放器 logo、管理员/助教头像、授权二维码、暖场图、广告图、打赏图标、邀请卡、菜单图片、AI 抠像背景图、卡片推送的二维码图片等通用图片资源。旧入口 `web setting image-upload` 仅作为兼容别名保留，新任务优先使用 `web image-upload`。
 
 ```bash
 <CLI> web image-upload --type logoImage --files /path/to/logo.png --force -o json
@@ -48,8 +48,15 @@ help 描述：Manage watch page configuration
 | `invitationImage` | 邀请卡图片 | 750×1334，jpg / jpeg / png，不超过 4M |
 | `menuImage` | 频道菜单图片 | 不超过 2M |
 | `cameraImage` | AI 抠像背景图（开播端功能配置里的「设置AI抠像背景图」） | 1280×720，png / jpg，不超过 2M |
+| `commonImage` | 后台的通用图片：卡片推送的二维码图片（以及卡片入口图、卡片图、意见反馈图片、席位头像、分享图片等） | 二维码图片建议 400×400，不超过 1M；卡片入口图 300×300，不超过 2M；卡片图 376×512，不超过 10M |
 
 > 前 13 行的取值和限制来自公开接口文档。`cameraImage` 公开接口文档没有列，取自后台「角色权限 → 功能配置」上传 AI 抠像背景图时用的类型和限制。上传后把返回的图片地址写进 `channel role config-update` 的 `aiVirtualBgUrl`，恢复默认图的做法见 channel-management.md「角色权限-功能配置」。
+>
+> `commonImage` 同样不在公开接口文档里，取自后台上传卡片推送的二维码图片时用的类型和限制。二维码卡片要用的本地图先用它上传，再把返回的地址写进 `card-push create|update` 的 `--qrCodeImage`，见 card-push.md「二维码卡片」：
+
+```bash
+<CLI> web image-upload --type commonImage --files /path/to/qr.png --force -o json
+```
 
 - `-o json` 返回图片地址数组，`--files` 里有几个文件就有几项，单图取第一项。地址可能是 `//liveimages.videocc.net/...` 这种协议相对地址，补上 `https:` 再用。
 - `--files` 逗号分隔，一次最多 6 个文件。
