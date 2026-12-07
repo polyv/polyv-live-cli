@@ -496,7 +496,7 @@ Output Formats:
   advertCmd.command('stop-update')
     .description('Update player stop advert')
     .requiredOption('-c, --channel-id <channelId>', 'channel ID')
-    .option('--enabled <value>', 'enabled (Y|N)', validateYNValue)
+    .option('--enabled <value>', 'enabled (Y|N); when given, --stop-advert-image and --stop-advert-href are ignored', validateYNValue)
     .option('--stop-advert-image <url>', 'stop advert image URL')
     .option('--stop-advert-href <url>', 'stop advert click URL')
     .option('-f, --force', 'skip confirmation prompt')

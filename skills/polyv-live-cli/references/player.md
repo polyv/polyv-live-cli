@@ -163,7 +163,7 @@ Error: --head-advert-media-url is required when --head-advert-type is FLV (witho
 
 | 后台「设置广告」弹窗 | 参数 | 说明 |
 |------|------|------|
-| 广告图片 | `--stop-advert-image <图片地址>` | 不填代表删除图片：只改链接时要把图片地址一起带上 |
+| 广告图片 | `--stop-advert-image <图片地址>` | 可公网访问的地址。本地图先用 `web image-upload --type stopAdImage` 上传，见 web.md。不填代表删除图片：只改链接时要把图片地址一起带上 |
 | 跳转链接里的浏览器链接 | `--stop-advert-href <地址>` | |
 | 电脑端链接、中转链接、跳转APP、微信小程序三项 | 没有参数 | `pcLink`、`mobileLink`、`wxMiniprogram*` 不在公开接口的参数里 |
 

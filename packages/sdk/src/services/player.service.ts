@@ -305,9 +305,11 @@ export class PlayerService {
    *
    * @example
    * ```typescript
+   * // Set the pause advert's image and link. Send `enabled` in a call of its
+   * // own: with it the API handles the switch alone and ignores the rest.
    * await client.player.updateStopAdvert(123456, {
-   *   enabled: 'Y',
    *   stopAdvertImage: 'https://example.com/pause-ad.jpg',
+   *   stopAdvertHref: 'https://example.com/landing',
    * });
    * ```
    */

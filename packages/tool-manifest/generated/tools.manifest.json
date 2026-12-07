@@ -21474,7 +21474,7 @@
             "type": "string",
             "flag": "--enabled",
             "origin": "option",
-            "description": "enabled (Y|N)",
+            "description": "enabled (Y|N); when given, --stop-advert-image and --stop-advert-href are ignored",
             "enum": [
               "Y",
               "N"
@@ -36276,7 +36276,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T07:30:05.157Z",
+  "generatedAt": "2026-12-07T07:50:24.833Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

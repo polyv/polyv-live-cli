@@ -418,6 +418,49 @@ describe('PlayerHandler', () => {
   });
 
   // ============================================================
+  // updateStopAdvert: the content and the switch travel as given
+  // ============================================================
+
+  describe('updateStopAdvert', () => {
+    beforeEach(() => {
+      mockPlayerService.updateStopAdvert = jest.fn().mockResolvedValue(true);
+    });
+
+    it('should send the image and the link without --enabled', async () => {
+      await playerHandler.updateStopAdvert({
+        channelId: '3151318',
+        stopAdvertImage: 'https://example.com/pause-ad.jpg',
+        stopAdvertHref: 'https://example.com/landing',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlayerService.updateStopAdvert).toHaveBeenCalledWith('3151318', {
+        stopAdvertImage: 'https://example.com/pause-ad.jpg',
+        stopAdvertHref: 'https://example.com/landing',
+      });
+    });
+
+    it('should send a switch-only update alone', async () => {
+      await playerHandler.updateStopAdvert({ channelId: '3151318', enabled: 'N', force: true });
+
+      expect(mockPlayerService.updateStopAdvert).toHaveBeenCalledWith('3151318', { enabled: 'N' });
+    });
+
+    it('should send a link-only update without an image (the API then deletes the image)', async () => {
+      await playerHandler.updateStopAdvert({
+        channelId: '3151318',
+        stopAdvertHref: 'https://example.com/next',
+        force: true,
+      });
+
+      expect(mockPlayerService.updateStopAdvert).toHaveBeenCalledWith('3151318', {
+        stopAdvertHref: 'https://example.com/next',
+      });
+    });
+  });
+
+  // ============================================================
   // Edge cases
   // ============================================================
 
