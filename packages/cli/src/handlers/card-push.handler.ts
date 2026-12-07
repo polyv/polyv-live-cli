@@ -181,6 +181,8 @@ export class CardPushHandler extends BaseHandler {
       enterEnabled: options.enterEnabled,
       linkEnabled: options.linkEnabled,
       redirectType: options.redirectType,
+      qrCodeImage: options.qrCodeImage?.trim(),
+      weixinWordQrCodeId: options.weixinWordQrCodeId?.trim(),
     });
 
     // Display success message
@@ -625,6 +627,8 @@ export class CardPushHandler extends BaseHandler {
         'invalid_length'
       );
     }
+
+    this.validateQrCodeFields(options, 'update');
   }
 
   private validatePushOptions(options: CardPushPushOptions): void {

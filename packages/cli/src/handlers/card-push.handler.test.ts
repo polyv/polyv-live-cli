@@ -681,6 +681,44 @@ describe('CardPushHandler', () => {
       });
     });
 
+    it('[P1] should pass the QR code image, trimmed, and the WeCom channel code id of an update to the service', async () => {
+      mockCardPushService.updateCardPush.mockResolvedValueOnce(mockUpdatedCardPush);
+      const qrCodeImage = 'https://liveimages.videocc.net/uploaded/images/2026/12/qr.png';
+
+      await cardPushHandler.updateCardPush({
+        ...validOptions,
+        cardType: 'qrCode',
+        qrCodeImage: `  ${qrCodeImage}  `,
+        weixinWordQrCodeId: ' code-1 ',
+      });
+
+      expect(mockCardPushService.updateCardPush).toHaveBeenCalledWith(
+        expect.objectContaining({ cardType: 'qrCode', qrCodeImage, weixinWordQrCodeId: 'code-1' })
+      );
+    });
+
+    it('[P1] should refuse a QR code image that is empty or not an address on update before calling the service', async () => {
+      for (const qrCodeImage of ['', '   ', '/tmp/qr.png', 'liveimages.videocc.net/qr.png']) {
+        await expect(cardPushHandler.updateCardPush({ ...validOptions, cardType: 'qrCode', qrCodeImage }))
+          .rejects
+          .toThrow(qrCodeImage.trim() === ''
+            ? '--qrCodeImage cannot be empty; leave it out to keep the current one'
+            : '--qrCodeImage must be an image address starting with http://, https:// or //');
+      }
+
+      expect(mockCardPushService.updateCardPush).not.toHaveBeenCalled();
+    });
+
+    it('[P1] should refuse an empty WeCom channel code id on update before calling the service', async () => {
+      for (const weixinWordQrCodeId of ['', '   ']) {
+        await expect(cardPushHandler.updateCardPush({ ...validOptions, cardType: 'qrCode', weixinWordQrCodeId }))
+          .rejects
+          .toThrow('--weixinWordQrCodeId cannot be empty; leave it out to keep the current one');
+      }
+
+      expect(mockCardPushService.updateCardPush).not.toHaveBeenCalled();
+    });
+
     it('[P1] should output updated card push info', async () => {
       mockCardPushService.updateCardPush.mockResolvedValueOnce(mockUpdatedCardPush);
 

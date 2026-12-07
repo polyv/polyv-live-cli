@@ -349,6 +349,48 @@ describe('CardPushServiceSdk', () => {
       expect(result).toEqual({ id: 123, title: 'Updated Card' });
     });
 
+    it('[P1] should send the QR code image of an update and clear the channel code id with it', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ data: { id: 123, title: 'Updated Card' } });
+      const qrCodeImage = 'https://liveimages.videocc.net/uploaded/images/2026/12/qr.png';
+
+      await service.updateCardPush({ channelId: '3151318', cardPushId: '123', cardType: 'qrCode', qrCodeImage });
+
+      // '' is what the console submits for the channel code id when a custom image is chosen;
+      // left as stored, the id makes the API read the code's image back instead of the new one.
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/card-push/update',
+        {
+          channelId: 3151318,
+          cardPushId: 123,
+          cardType: 'qrCode',
+          qrCodeImage,
+          weixinWordQrCodeId: '',
+        }
+      );
+    });
+
+    it('[P1] should send a WeCom channel code id of an update as given, next to the image when both are given', async () => {
+      mockHttpClient.post.mockResolvedValue({ data: { id: 123, title: 'Updated Card' } });
+      const qrCodeImage = 'https://liveimages.videocc.net/uploaded/images/2026/12/qr.png';
+
+      await service.updateCardPush({ channelId: '3151318', cardPushId: '123', cardType: 'qrCode', weixinWordQrCodeId: 'code-1' });
+      await service.updateCardPush({ channelId: '3151318', cardPushId: '123', qrCodeImage, weixinWordQrCodeId: 'code-2' });
+
+      expect(mockHttpClient.post).toHaveBeenNthCalledWith(1, '/live/v4/channel/card-push/update', {
+        channelId: 3151318,
+        cardPushId: 123,
+        cardType: 'qrCode',
+        weixinWordQrCodeId: 'code-1',
+      });
+      // Both given: both go out, and the API keeps the code's image.
+      expect(mockHttpClient.post).toHaveBeenNthCalledWith(2, '/live/v4/channel/card-push/update', {
+        channelId: 3151318,
+        cardPushId: 123,
+        qrCodeImage,
+        weixinWordQrCodeId: 'code-2',
+      });
+    });
+
     it('[P1] should throw error when cardPushId is missing', async () => {
       await expect(
         service.updateCardPush({

@@ -147,6 +147,15 @@ export class CardPushServiceSdk {
     if (params.enterEnabled) requestBody.enterEnabled = params.enterEnabled;
     if (params.linkEnabled) requestBody.linkEnabled = params.linkEnabled;
     if (params.redirectType) requestBody.redirectType = params.redirectType;
+    if (params.qrCodeImage) requestBody.qrCodeImage = params.qrCodeImage;
+    if (params.weixinWordQrCodeId) {
+      requestBody.weixinWordQrCodeId = params.weixinWordQrCodeId;
+    } else if (params.qrCodeImage) {
+      // The console clears the channel code id when a custom QR image is chosen (the two
+      // are its 扫码类型 choices). Left in place, the id makes the API read the code's
+      // image back instead of the image just set.
+      requestBody.weixinWordQrCodeId = '';
+    }
 
     const result = await this.v4Channel.cardPushUpdate(
       requestBody as unknown as Parameters<PolyVClient['v4Channel']['cardPushUpdate']>[0]

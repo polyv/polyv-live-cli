@@ -2069,6 +2069,10 @@ export interface CardPushUpdateParams {
   countdownMsg?: string;
   enterEnabled?: YNFlag;
   linkEnabled?: YNFlag;
+  /** WeCom channel code id. With it the API does not store qrCodeImage */
+  weixinWordQrCodeId?: string;
+  /** QR code image address, read by a qrCode card */
+  qrCodeImage?: string;
   [key: string]: unknown;
 }
 

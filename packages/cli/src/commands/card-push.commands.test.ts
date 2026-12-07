@@ -1078,8 +1078,44 @@ describe('action execution', () => {
         enterEnabled: undefined,
         linkEnabled: undefined,
         redirectType: undefined,
+        qrCodeImage: undefined,
+        weixinWordQrCodeId: undefined,
         output: 'table',
       });
+    });
+
+    it('[P1] should register the QR code image and the WeCom channel code id as optional options of update', () => {
+      const program = new Command();
+      registerCardPushCommands(program);
+      const updateCmd = program.commands.find(cmd => cmd.name() === 'card-push')?.commands.find(cmd => cmd.name() === 'update');
+      const options = updateCmd?.options || [];
+
+      for (const name of ['--qrCodeImage', '--weixinWordQrCodeId']) {
+        const option = options.find(opt => opt.long === name);
+        expect(option).toBeDefined();
+        expect(option?.mandatory).toBe(false);
+      }
+    });
+
+    it('[P1] should hand the QR code image and the WeCom channel code id to the update handler', async () => {
+      const mockHandler = { updateCardPush: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerCardPushCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'card-push', 'update',
+        '--channelId', '123456',
+        '--cardPushId', 'cp789',
+        '--cardType', 'qrCode',
+        '--qrCodeImage', 'https://liveimages.videocc.net/uploaded/images/qr.png',
+      ]);
+
+      expect(mockHandler.updateCardPush).toHaveBeenCalledWith(expect.objectContaining({
+        cardType: 'qrCode',
+        qrCodeImage: 'https://liveimages.videocc.net/uploaded/images/qr.png',
+        weixinWordQrCodeId: undefined,
+      }));
     });
 
     it('[P1] should hand an empty --title to the handler as an empty string', async () => {

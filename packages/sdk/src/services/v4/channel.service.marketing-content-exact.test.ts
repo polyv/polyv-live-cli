@@ -103,6 +103,24 @@ describe('V4ChannelService marketing and content exact API paths', () => {
     expect(mockHttpClient.get).toHaveBeenCalledTimes(1);
   });
 
+  it('updates a card with the QR code image and the WeCom channel code id in the body', async () => {
+    mockHttpClient.post.mockResolvedValue({});
+
+    await service.cardPushUpdate({
+      channelId: '123',
+      cardPushId: '1',
+      cardType: 'qrCode',
+      qrCodeImage: 'https://example.com/qr.png',
+      weixinWordQrCodeId: 'code-1',
+    });
+
+    expect(mockHttpClient.post).toHaveBeenCalledWith(
+      '/live/v4/channel/card-push/update',
+      { cardType: 'qrCode', qrCodeImage: 'https://example.com/qr.png', weixinWordQrCodeId: 'code-1' },
+      { params: { channelId: '123', cardPushId: '1' } }
+    );
+  });
+
   it('calls coupon, product setting, tag, stats, and action exact endpoints', async () => {
     mockHttpClient.get.mockResolvedValue({ contents: [] });
     mockHttpClient.post.mockResolvedValue({});

@@ -114,6 +114,10 @@ export interface CardPushUpdateOptions {
   linkEnabled?: 'Y' | 'N';
   /** Redirect type (iframe|tab) */
   redirectType?: 'iframe' | 'tab';
+  /** QR code image address, read by a QR code card (二维码图片) */
+  qrCodeImage?: string;
+  /** WeCom channel code id (企微渠道活码ID); with it the API does not store qrCodeImage */
+  weixinWordQrCodeId?: string;
   /** Output format (table|json) */
   output?: 'table' | 'json';
 }
@@ -368,6 +372,10 @@ export interface CardPushUpdateParams {
   linkEnabled?: 'Y' | 'N' | undefined;
   /** Redirect type */
   redirectType?: 'iframe' | 'tab' | undefined;
+  /** QR code image address */
+  qrCodeImage?: string | undefined;
+  /** WeCom channel code id */
+  weixinWordQrCodeId?: string | undefined;
 }
 
 /**

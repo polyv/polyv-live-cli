@@ -2518,6 +2518,12 @@
             "enumConfidence": "medium",
             "default": "table"
           },
+          "qrCodeImage": {
+            "type": "string",
+            "flag": "--qrCodeImage",
+            "origin": "option",
+            "description": "QR code image address 二维码图片, for --cardType qrCode; upload a local image with web image-upload first"
+          },
           "redirectType": {
             "type": "string",
             "flag": "--redirectType",
@@ -2545,6 +2551,12 @@
             "flag": "--title",
             "origin": "option",
             "description": "Card title (卡片标题，最多16个字符)"
+          },
+          "weixinWordQrCodeId": {
+            "type": "string",
+            "flag": "--weixinWordQrCodeId",
+            "origin": "option",
+            "description": "WeCom channel code id 企微渠道活码ID; with it the API does not store --qrCodeImage"
           }
         },
         "required": [
@@ -36287,7 +36299,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T21:17:53.308Z",
+  "generatedAt": "2026-12-07T21:26:27.817Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
