@@ -174,7 +174,7 @@ The donate commands allow you to:
 
 | 字段 | 必填 | 取值 |
 |---|---|---|
-| `name` | 是 | 礼物名称。接口不限长度：后台的输入框最多 5 个字，更长的名称（如新频道默认的「积分礼物测试1」）可以原样带回；新建时建议不超过 5 个字，后台输入框里才显示得全 |
+| `name` | 是 | 礼物名称，新加或改名最多 5 个字（和后台输入框上限一致），超过 5 个字时 CLI 在发请求前拦下并报 `gifts[0].name must be at most 5 characters`（积分礼物是 `pointGifts[0].name …`）。频道上已有的更长名称（如新频道默认的「积分礼物测试1」）原样带回时放行 |
 | `price` | 是 | 价格，0 或正数，现金礼物的单位是元。写数字，或写成字符串的数字（`"66"`）都可以，发出去的是数字 |
 | `img` | 静态礼物必填 | 礼物图片地址，要以 `https://`、`http://` 或 `//` 开头。本地图先用 `web image-upload --type goodImage` 上传（建议 180×180，不超过 300K），把返回的地址写进来 |
 | `enabled` | 否 | `Y` 启用、`N` 停用，不分大小写。不带时 CLI 按 `Y` 发，和后台「添加礼物」默认启用一致；接口自己的默认是 `N`，所以 CLI 总是把它写明 |
@@ -185,7 +185,7 @@ The donate commands allow you to:
 - **顺序就是数组里的顺序。** 读回的 `sequence` 是接口按这个顺序从 1 起编的号。
 - 读回的礼物对象（`donate config get` 的 `cashPays`、`pointPays`）里还有 `unit`、`sequence`，以及值为 `null` 的 `dynamicImg`、`dynamicFile`、`imgType`，放进数组里会被忽略，所以**读回的列表可以直接改一改再写回去**。
 - 一个列表最多 20 个礼物。空数组 `[]` 表示清空这一侧的礼物，支付方式正在用的那一侧不能空（见上面「写入规则」）。
-- 取值的检查都在发请求前，退出码 1，报 `Error: Donate config update options validation failed: gifts[0].…`（积分礼物是 `pointGifts[0].…`），一次列出所有问题。几种原话：缺图片 `gifts[0].img is required: upload it with web image-upload --type goodImage and give the address it returns`；图片是本地路径 `gifts[0].img must be an address that starts with https://, http:// or //, not a local path: upload it with web image-upload --type goodImage and give the address it returns`；`gifts[0].name is required`、`gifts[0].price is required and must be a number from 0 up`、`gifts[0].enabled must be "Y" or "N"`、`gifts takes at most 20 gifts`；用了 `web donate good-update` 的字段名时 `gifts[0] has goodName: the fields of a gift are name, price, img and enabled (the good* names belong to web donate good-update, which writes the old storage the new console does not show)`。`--gifts` 和 `--amounts` 一起带时报 `--gifts and --amounts both give the cash gifts: give one of them`（`--point-gifts` 和 `--point-amounts` 同理）。值不是 JSON 数组时报 `error: option '--gifts <json>' argument '...' is invalid. Value must be a JSON array of gifts`。
+- 取值的检查都在发请求前，退出码 1，报 `Error: Donate config update options validation failed: gifts[0].…`（积分礼物是 `pointGifts[0].…`），一次列出所有问题。几种原话：缺图片 `gifts[0].img is required: upload it with web image-upload --type goodImage and give the address it returns`；图片是本地路径 `gifts[0].img must be an address that starts with https://, http:// or //, not a local path: upload it with web image-upload --type goodImage and give the address it returns`；`gifts[0].name is required`、`gifts[0].name must be at most 5 characters`、`gifts[0].price is required and must be a number from 0 up`、`gifts[0].enabled must be "Y" or "N"`、`gifts takes at most 20 gifts`；用了 `web donate good-update` 的字段名时 `gifts[0] has goodName: the fields of a gift are name, price, img and enabled (the good* names belong to web donate good-update, which writes the old storage the new console does not show)`。`--gifts` 和 `--amounts` 一起带时报 `--gifts and --amounts both give the cash gifts: give one of them`（`--point-gifts` 和 `--point-amounts` 同理）。值不是 JSON 数组时报 `error: option '--gifts <json>' argument '...' is invalid. Value must be a JSON array of gifts`。
 - JSON 里有双引号，整段用单引号括起来；名称里有单引号时写成 `'\''`。
 
 **怎么添加一个礼物：**
