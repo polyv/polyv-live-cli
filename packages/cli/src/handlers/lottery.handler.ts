@@ -91,6 +91,9 @@ export class LotteryHandler extends BaseHandler {
         lotteryCondition: options.type,
         amount: options.amount,
         prizeName: options.prizeName,
+        ...(options.repeatWinEnabled !== undefined ? { repeatWinEnabled: options.repeatWinEnabled } : {}),
+        ...(options.showWinnerCode !== undefined ? { showWinnerCode: options.showWinnerCode } : {}),
+        ...(options.showWinners !== undefined ? { showWinners: options.showWinners } : {}),
         ...pickRangeParams(options),
         ...pickAcceptParams(options),
       };
@@ -103,7 +106,10 @@ export class LotteryHandler extends BaseHandler {
 
       // Add type-specific parameters
       if (options.type !== 'none') {
-        if (options.duration !== undefined) {
+        if (options.activityDuration !== undefined) {
+          params.activityDuration = options.activityDuration;
+        }
+        if (options.type === 'duration' && options.duration !== undefined) {
           params.duration = options.duration;
         }
         if (options.type === 'invite' && options.inviteNum !== undefined) {
@@ -570,14 +576,65 @@ export class LotteryHandler extends BaseHandler {
       errors.push('prizeName is required');
     }
 
-    if (options.type === 'comment') {
-      if (options.duration === undefined) {
-        errors.push('duration is required for comment lottery');
+    const needsActivityDuration =
+      options.type === 'invite' || options.type === 'duration' || options.type === 'comment';
+
+    if (options.activityDuration !== undefined) {
+      if (options.type === 'none') {
+        errors.push('--activity-duration is only valid with a --type other than none');
+      } else if (!Number.isInteger(options.activityDuration) || options.activityDuration < 1) {
+        errors.push('activityDuration must be a positive integer');
+      } else if (options.activityDuration > LOTTERY_ACTIVITY_DURATION_MAX_MINUTES) {
+        errors.push(`activityDuration must be at most ${LOTTERY_ACTIVITY_DURATION_MAX_MINUTES} minutes`);
       }
-      if (!options.comment || options.comment.trim() === '') {
-        errors.push('comment is required for comment lottery');
-      }
+    } else if (needsActivityDuration) {
+      errors.push('--activity-duration is required for invite, duration and comment lotteries');
     }
+
+    if (options.duration !== undefined) {
+      if (options.type !== 'duration') {
+        errors.push('--duration is only valid with --type duration');
+      } else if (
+        !Number.isInteger(options.duration) ||
+        options.duration < LOTTERY_WATCH_TIME_MIN_MINUTES ||
+        options.duration > LOTTERY_WATCH_TIME_MAX_MINUTES
+      ) {
+        errors.push(`duration must be an integer from ${LOTTERY_WATCH_TIME_MIN_MINUTES} to ${LOTTERY_WATCH_TIME_MAX_MINUTES} minutes`);
+      } else if (options.activityDuration !== undefined && options.duration > options.activityDuration) {
+        errors.push('--duration is longer than --activity-duration, so nobody can watch long enough to enter');
+      }
+    } else if (options.type === 'duration') {
+      errors.push('--duration is required for duration lottery');
+    }
+
+    if (options.inviteNum !== undefined) {
+      if (options.type !== 'invite') {
+        errors.push('--invite-num is only valid with --type invite');
+      } else if (!Number.isInteger(options.inviteNum) || options.inviteNum < 1) {
+        errors.push('inviteNum must be at least 1');
+      }
+    } else if (options.type === 'invite') {
+      errors.push('--invite-num is required for invite lottery');
+    }
+
+    if (options.comment !== undefined) {
+      if (options.type !== 'comment') {
+        errors.push('--comment is only valid with --type comment');
+      } else if (options.comment.trim() === '') {
+        errors.push('comment is required for comment lottery');
+      } else if (options.comment.trim().length > LOTTERY_COMMENT_MAX_LENGTH) {
+        errors.push(`comment must be at most ${LOTTERY_COMMENT_MAX_LENGTH} characters`);
+      }
+    } else if (options.type === 'comment') {
+      errors.push('comment is required for comment lottery');
+    }
+
+    (['repeatWinEnabled', 'showWinnerCode', 'showWinners'] as const).forEach((key) => {
+      const value = options[key];
+      if (value !== undefined && value !== 'Y' && value !== 'N') {
+        errors.push(`${key} must be Y or N`);
+      }
+    });
 
     if (options.output && !['table', 'json'].includes(options.output)) {
       errors.push('output must be either "table" or "json"');

@@ -102,6 +102,11 @@ describe('Lottery Commands', () => {
       expect(options.some(opt => opt.long === '--amount')).toBe(true);
       expect(options.some(opt => opt.long === '--prize-name')).toBe(true);
       expect(options.some(opt => opt.long === '--receive-info')).toBe(true);
+      expect(options.some(opt => opt.long === '--activity-duration')).toBe(true);
+      expect(options.some(opt => opt.long === '--duration')).toBe(true);
+      expect(options.some(opt => opt.long === '--repeat-win-enabled')).toBe(true);
+      expect(options.some(opt => opt.long === '--show-winner-code')).toBe(true);
+      expect(options.some(opt => opt.long === '--show-winners')).toBe(true);
       expect(options.some(opt => opt.long === '--output')).toBe(true);
     });
 
@@ -553,6 +558,99 @@ describe('Lottery Commands', () => {
           prizeName: 'Gift',
         })
       );
+    });
+
+    it('[P1] should pass activityDuration and duration in minutes to createLottery and refuse decimals', async () => {
+      const { LotteryHandler } = await import('../handlers/lottery.handler');
+      const mockHandler = {
+        createLottery: jest.fn().mockResolvedValue(undefined),
+      };
+      (LotteryHandler as jest.Mock).mockImplementation(() => mockHandler);
+
+      const prog = createProgramWithLottery();
+      await prog.parseAsync([
+        'node', 'test', 'lottery', 'create',
+        '-c', '123456',
+        '--name', 'Watch Lottery',
+        '--type', 'duration',
+        '--amount', '5',
+        '--prize-name', 'Cup',
+        '--duration', '10',
+        '--activity-duration', '30',
+      ]);
+
+      expect(mockHandler.createLottery).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'duration',
+          duration: 10,
+          activityDuration: 30,
+        })
+      );
+
+      await expect(prog.parseAsync([
+        'node', 'test', 'lottery', 'create',
+        '-c', '123456',
+        '--name', 'Watch Lottery',
+        '--type', 'duration',
+        '--amount', '5',
+        '--prize-name', 'Cup',
+        '--duration', '10',
+        '--activity-duration', '1.5',
+      ])).rejects.toThrow('Value must be a whole number');
+
+      await expect(prog.parseAsync([
+        'node', 'test', 'lottery', 'create',
+        '-c', '123456',
+        '--name', 'Watch Lottery',
+        '--type', 'duration',
+        '--amount', '5',
+        '--prize-name', 'Cup',
+        '--duration', '2.5',
+        '--activity-duration', '30',
+      ])).rejects.toThrow('Value must be a whole number');
+
+      expect(mockHandler.createLottery).toHaveBeenCalledTimes(1);
+    });
+
+    it('[P1] should pass the three switches to createLottery and refuse a value other than Y or N', async () => {
+      const { LotteryHandler } = await import('../handlers/lottery.handler');
+      const mockHandler = {
+        createLottery: jest.fn().mockResolvedValue(undefined),
+      };
+      (LotteryHandler as jest.Mock).mockImplementation(() => mockHandler);
+
+      const prog = createProgramWithLottery();
+      await prog.parseAsync([
+        'node', 'test', 'lottery', 'create',
+        '-c', '123456',
+        '--name', 'Switch Lottery',
+        '--type', 'none',
+        '--amount', '3',
+        '--prize-name', 'Gift',
+        '--repeat-win-enabled', 'Y',
+        '--show-winner-code', 'N',
+        '--show-winners', 'N',
+      ]);
+
+      expect(mockHandler.createLottery).toHaveBeenCalledWith(
+        expect.objectContaining({
+          repeatWinEnabled: 'Y',
+          showWinnerCode: 'N',
+          showWinners: 'N',
+        })
+      );
+
+      await expect(prog.parseAsync([
+        'node', 'test', 'lottery', 'create',
+        '-c', '123456',
+        '--name', 'Switch Lottery',
+        '--type', 'none',
+        '--amount', '3',
+        '--prize-name', 'Gift',
+        '--show-winners', 'yes',
+      ])).rejects.toThrow('value must be Y or N');
+
+      expect(mockHandler.createLottery).toHaveBeenCalledTimes(1);
     });
 
     it('[P0] should call listLottery handler with correct params', async () => {

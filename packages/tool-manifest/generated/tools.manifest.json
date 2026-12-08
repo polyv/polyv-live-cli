@@ -17108,6 +17108,12 @@
             "description": "how winners claim the prize: none (no claim step) | form | link | qrCode; form for every --type but none when omitted",
             "enumConfidence": "low"
           },
+          "activityDuration": {
+            "type": "number",
+            "flag": "--activity-duration",
+            "origin": "option",
+            "description": "activity length in minutes, 1-999 (required for invite, duration and comment)"
+          },
           "amount": {
             "type": "integer",
             "flag": "--amount",
@@ -17124,7 +17130,7 @@
             "type": "string",
             "flag": "--comment",
             "origin": "option",
-            "description": "comment content required for comment type"
+            "description": "comment content, at most 20 characters (requires --type comment)"
           },
           "customGroupIds": {
             "type": "integer",
@@ -17152,10 +17158,10 @@
             "enumConfidence": "low"
           },
           "duration": {
-            "type": "integer",
+            "type": "number",
             "flag": "--duration",
             "origin": "option",
-            "description": "duration in seconds (for conditional lottery types)"
+            "description": "watch time in minutes, 2-999 (requires --type duration)"
           },
           "force": {
             "type": "boolean",
@@ -17164,7 +17170,7 @@
             "description": "skip confirmation prompt"
           },
           "inviteNum": {
-            "type": "integer",
+            "type": "number",
             "flag": "--invite-num",
             "origin": "option",
             "description": "number of invites required (for invite type)"
@@ -17223,6 +17229,24 @@
             "flag": "--receive-info",
             "origin": "option",
             "description": "receive info JSON string"
+          },
+          "repeatWinEnabled": {
+            "type": "string",
+            "flag": "--repeat-win-enabled",
+            "origin": "option",
+            "description": "whether a viewer may win more than once"
+          },
+          "showWinnerCode": {
+            "type": "string",
+            "flag": "--show-winner-code",
+            "origin": "option",
+            "description": "whether winners get a redemption code"
+          },
+          "showWinners": {
+            "type": "string",
+            "flag": "--show-winners",
+            "origin": "option",
+            "description": "whether the winner list is shown"
           },
           "type": {
             "type": "string",
@@ -36378,7 +36402,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-08T12:47:56.040Z",
+  "generatedAt": "2026-12-08T14:58:46.493Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

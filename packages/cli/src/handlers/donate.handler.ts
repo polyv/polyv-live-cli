@@ -25,6 +25,12 @@ import { confirmWrite } from '../utils/api-command';
 const GIFT_LIST_MAX = 20;
 
 /**
+ * The console's gift name input maxlength is 5; existing longer names on the channel (such as the
+ * default point gift "积分礼物测试1") are still allowed through when carried back unchanged
+ */
+const GIFT_NAME_MAX = 5;
+
+/**
  * The field names of web donate good-update, the old command whose gifts are mixed up with these
  */
 const LEGACY_GIFT_KEYS = ['goodName', 'goodImg', 'goodPrice', 'goodEnabled'];
@@ -141,6 +147,7 @@ export class DonateHandler extends BaseHandler {
     return this.executeWithErrorHandling(async () => {
       // Validate input options
       this.validateConfigUpdateOptions(options);
+      await this.validateNewGiftNameLengths(options);
 
       await confirmWrite(options.force, `Update donate configuration for channel ${options.channelId}?`);
 
@@ -432,6 +439,56 @@ export class DonateHandler extends BaseHandler {
         errors
       );
     });
+  }
+
+  /**
+   * Refuses new or renamed gifts whose name exceeds the console's 5-character limit while letting
+   * longer names already stored on the channel (such as the default point gift) pass unchanged.
+   * Only reads the current config when at least one gift name is over 5 characters.
+   */
+  private async validateNewGiftNameLengths(options: DonateConfigUpdateOptions): Promise<void> {
+    const cashGifts = options.gifts !== undefined ? parseGiftList(options.gifts) : [];
+    const pointGifts = options.pointGifts !== undefined ? parseGiftList(options.pointGifts) : [];
+
+    const hasOverLimit =
+      cashGifts.some((gift) => Array.from((gift.name ?? '').trim()).length > GIFT_NAME_MAX) ||
+      pointGifts.some((gift) => Array.from((gift.name ?? '').trim()).length > GIFT_NAME_MAX);
+    if (!hasOverLimit) {
+      return;
+    }
+
+    const current = await this.donateService.getDonateConfig({ channelId: options.channelId });
+    const data = (current as any)?.data ?? current ?? {};
+    const giftDonate = data.giftDonate;
+    const existingCashNames = new Set(
+      (giftDonate?.cashPays ?? []).map((item: { name?: string }) => (item?.name ?? '').trim()).filter(Boolean)
+    );
+    const existingPointNames = new Set(
+      (giftDonate?.pointPays ?? []).map((item: { name?: string }) => (item?.name ?? '').trim()).filter(Boolean)
+    );
+
+    const errors: string[] = [];
+    cashGifts.forEach((gift, index) => {
+      const trimmed = (gift.name ?? '').trim();
+      if (Array.from(trimmed).length > GIFT_NAME_MAX && !existingCashNames.has(trimmed)) {
+        errors.push(`gifts[${index}].name must be at most ${GIFT_NAME_MAX} characters`);
+      }
+    });
+    pointGifts.forEach((gift, index) => {
+      const trimmed = (gift.name ?? '').trim();
+      if (Array.from(trimmed).length > GIFT_NAME_MAX && !existingPointNames.has(trimmed)) {
+        errors.push(`pointGifts[${index}].name must be at most ${GIFT_NAME_MAX} characters`);
+      }
+    });
+
+    if (errors.length > 0) {
+      throw new PolyVValidationError(
+        `Donate config update options validation failed: ${errors.join(', ')}`,
+        'options',
+        options,
+        'validation_failed'
+      );
+    }
   }
 
   /**

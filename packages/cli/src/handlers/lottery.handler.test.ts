@@ -159,7 +159,7 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
         type: 'invite',
         amount: 5,
         prizeName: 'Invite Prize',
-        duration: 30,
+        activityDuration: 30,
         inviteNum: 3,
         force: true,
         output: 'table',
@@ -176,10 +176,11 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       expect(mockLotteryService.createLotteryActivity).toHaveBeenCalledWith(
         expect.objectContaining({
           lotteryCondition: 'invite',
-          duration: 30,
+          activityDuration: 30,
           inviteNum: 3,
         })
       );
+      expect(mockLotteryService.createLotteryActivity.mock.calls[0][0]).not.toHaveProperty('duration');
     });
 
     it('11.5-UNIT-004: should create duration-type lottery activity', async () => {
@@ -190,6 +191,7 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
         amount: 2,
         prizeName: 'Duration Prize',
         duration: 10,
+        activityDuration: 30,
         force: true,
         output: 'table',
       };
@@ -206,6 +208,7 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
         expect.objectContaining({
           lotteryCondition: 'duration',
           duration: 10,
+          activityDuration: 30,
         })
       );
     });
@@ -217,7 +220,7 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
         type: 'comment',
         amount: 3,
         prizeName: 'Comment Prize',
-        duration: 60,
+        activityDuration: 20,
         comment: '参与抽奖',
         force: true,
         output: 'table',
@@ -234,10 +237,11 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       expect(mockLotteryService.createLotteryActivity).toHaveBeenCalledWith(
         expect.objectContaining({
           lotteryCondition: 'comment',
-          duration: 60,
+          activityDuration: 20,
           comment: '参与抽奖',
         })
       );
+      expect(mockLotteryService.createLotteryActivity.mock.calls[0][0]).not.toHaveProperty('duration');
     });
 
     it('should require comment text for comment-type lottery activity', async () => {
@@ -247,7 +251,7 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
         type: 'comment',
         amount: 3,
         prizeName: 'Comment Prize',
-        duration: 60,
+        activityDuration: 20,
         force: true,
         output: 'table',
       };
@@ -255,6 +259,149 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       await expect(lotteryHandler.createLottery(options)).rejects.toThrow(
         'comment is required for comment lottery'
       );
+    });
+
+    it('should reject invalid activityDuration, duration, inviteNum and comment combinations', async () => {
+      const base = {
+        channelId: '3151318',
+        name: 'Test Lottery',
+        amount: 3,
+        prizeName: 'Test Prize',
+        force: true,
+        output: 'json' as const,
+      };
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'none',
+        activityDuration: 10,
+      })).rejects.toThrow('--activity-duration is only valid with a --type other than none');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'invite',
+        inviteNum: 3,
+      })).rejects.toThrow('--activity-duration is required for invite, duration and comment lotteries');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'invite',
+        inviteNum: 3,
+        activityDuration: 0,
+      })).rejects.toThrow('activityDuration must be a positive integer');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'invite',
+        inviteNum: 3,
+        activityDuration: 1000,
+      })).rejects.toThrow('activityDuration must be at most 999 minutes');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'invite',
+        activityDuration: 15,
+      })).rejects.toThrow('--invite-num is required for invite lottery');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'invite',
+        inviteNum: 0,
+        activityDuration: 15,
+      })).rejects.toThrow('inviteNum must be at least 1');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'comment',
+        comment: '参与抽奖',
+        activityDuration: 20,
+        duration: 10,
+      })).rejects.toThrow('--duration is only valid with --type duration');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'duration',
+        activityDuration: 30,
+      })).rejects.toThrow('--duration is required for duration lottery');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'duration',
+        duration: 1,
+        activityDuration: 30,
+      })).rejects.toThrow('duration must be an integer from 2 to 999 minutes');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'duration',
+        duration: 40,
+        activityDuration: 30,
+      })).rejects.toThrow('--duration is longer than --activity-duration, so nobody can watch long enough to enter');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'none',
+        inviteNum: 2,
+      })).rejects.toThrow('--invite-num is only valid with --type invite');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'none',
+        comment: '参与抽奖',
+      })).rejects.toThrow('--comment is only valid with --type comment');
+
+      await expect(lotteryHandler.createLottery({
+        ...base,
+        type: 'comment',
+        comment: '一二三四五六七八九十一二三四五六七八九十一',
+        activityDuration: 20,
+      })).rejects.toThrow('comment must be at most 20 characters');
+
+      expect(mockLotteryService.createLotteryActivity).not.toHaveBeenCalled();
+    });
+
+    it('should forward repeatWinEnabled, showWinnerCode and showWinners and reject invalid values', async () => {
+      mockLotteryService.createLotteryActivity.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { id: '20529' },
+      });
+
+      await lotteryHandler.createLottery({
+        channelId: '3151318',
+        name: 'Switch Lottery',
+        type: 'duration',
+        amount: 5,
+        prizeName: 'Cup',
+        duration: 10,
+        activityDuration: 30,
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockLotteryService.createLotteryActivity).toHaveBeenCalledWith(
+        expect.objectContaining({
+          repeatWinEnabled: 'Y',
+          showWinnerCode: 'N',
+          showWinners: 'N',
+        })
+      );
+
+      await expect(lotteryHandler.createLottery({
+        channelId: '3151318',
+        name: 'Bad Switch Lottery',
+        type: 'none',
+        amount: 1,
+        prizeName: 'Cup',
+        repeatWinEnabled: 'yes' as 'Y',
+        force: true,
+        output: 'json',
+      })).rejects.toThrow('repeatWinEnabled must be Y or N');
+
+      expect(mockLotteryService.createLotteryActivity).toHaveBeenCalledTimes(1);
     });
 
     it('11.5-UNIT-006: should create question-type lottery activity', async () => {
@@ -353,7 +500,7 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
         type: 'comment',
         amount: 3,
         prizeName: 'Test Prize',
-        duration: 60,
+        activityDuration: 20,
         comment: '参与抽奖',
         force: true,
         output: 'json',
@@ -381,13 +528,13 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
         type: 'comment',
         amount: 3,
         prizeName: 'Test Prize',
-        duration: 60,
+        activityDuration: 20,
         comment: '参与抽奖',
         force: true,
         output: 'json',
       };
 
-      await expect(lotteryHandler.createLottery({ ...base, type: 'none', acceptType: 'none' })).rejects.toThrow(
+      await expect(lotteryHandler.createLottery({ ...base, type: 'none', activityDuration: undefined, comment: undefined, acceptType: 'none' })).rejects.toThrow(
         '--accept-type applies only to a --type other than none'
       );
       await expect(lotteryHandler.createLottery({ ...base, acceptType: 'link' })).rejects.toThrow(

@@ -759,6 +759,66 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
       expect(last).not.toContain('"gifts"');
       expect(last).toContain('"giftSettings": {\n    "payWay": "POINT",\n    "cashGifts": 0,\n    "pointGifts": 1,\n    "pointUnit": "积分"\n  }');
     });
+
+    it('should refuse a new or renamed gift name over 5 characters while keeping existing longer names', async () => {
+      mockDonateService.getDonateConfig.mockResolvedValue({
+        giftDonate: {
+          cashPays: [{ name: '玫瑰', price: 6.6, img: IMG, enabled: 'Y' }],
+          pointPays: [{ name: '积分礼物测试1', price: 888, img: IMG, enabled: 'Y' }],
+        },
+      } as any);
+      mockDonateService.updateDonateConfig.mockResolvedValue(undefined);
+
+      // New cash gift with 6 characters is refused; existing 7-character point gift is allowed
+      await expect(
+        donateHandler.updateConfig({
+          channelId: '3151318',
+          giftEnabled: 'Y',
+          gifts: [
+            { name: '小小的鲜花朵', price: 6.6, img: IMG },
+            { name: '玫瑰', price: 6.6, img: IMG },
+          ],
+          pointUnit: '积分',
+          pointGifts: [{ name: '积分礼物测试1', price: 888, img: IMG }],
+          force: true,
+        })
+      ).rejects.toThrow(/gifts\[0\]\.name must be at most 5 characters/);
+      expect(mockDonateService.updateDonateConfig).not.toHaveBeenCalled();
+
+      // New point gift with 6 characters is also refused
+      await expect(
+        donateHandler.updateConfig({
+          channelId: '3151318',
+          giftEnabled: 'Y',
+          payWay: 'POINT',
+          pointUnit: '积分',
+          pointGifts: [{ name: '超级大礼盒装', price: 100, img: IMG }],
+          force: true,
+        })
+      ).rejects.toThrow(/pointGifts\[0\]\.name must be at most 5 characters/);
+      expect(mockDonateService.updateDonateConfig).not.toHaveBeenCalled();
+
+      // Carrying back the existing 7-character point gift alongside valid cash gifts succeeds
+      await donateHandler.updateConfig({
+        channelId: '3151318',
+        giftEnabled: 'Y',
+        gifts: [{ name: '玫瑰', price: 6.6, img: IMG }],
+        pointUnit: '积分',
+        pointGifts: [{ name: '积分礼物测试1', price: 888, img: IMG }],
+        force: true,
+      });
+      expect(mockDonateService.updateDonateConfig).toHaveBeenCalledTimes(1);
+
+      // When all gift names are 5 characters or fewer, getDonateConfig is not called
+      mockDonateService.getDonateConfig.mockClear();
+      await donateHandler.updateConfig({
+        channelId: '3151318',
+        giftEnabled: 'Y',
+        gifts: [{ name: '五字小礼物', price: 6.6, img: IMG }],
+        force: true,
+      });
+      expect(mockDonateService.getDonateConfig).not.toHaveBeenCalled();
+    });
   });
 
   // ============================================================

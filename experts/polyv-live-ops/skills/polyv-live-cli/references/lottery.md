@@ -10,17 +10,14 @@
 # 创建无条件抽奖（默认）
 <CLI> lottery create -c <频道ID> --name "幸运抽奖" --type none --amount 3 --prize-name "神秘礼品" --force
 
-# 创建邀请抽奖（观众邀请3人参与）
-<CLI> lottery create -c <频道ID> --name "邀请抽奖" --type invite --amount 5 --prize-name "优惠券" --duration 30 --invite-num 3 --force
+# 创建邀请抽奖（观众邀请3人参与，活动时长30分钟）
+<CLI> lottery create -c <频道ID> --name "邀请抽奖" --type invite --amount 5 --prize-name "优惠券" --invite-num 3 --activity-duration 30 --force
 
-# 创建观看时长抽奖（观看10秒后可参与）
-<CLI> lottery create -c <频道ID> --name "时长抽奖" --type duration --amount 2 --prize-name "红包" --duration 10 --force
+# 创建观看时长抽奖（观看10分钟后可参与，活动时长30分钟）
+<CLI> lottery create -c <频道ID> --name "时长抽奖" --type duration --amount 2 --prize-name "红包" --duration 10 --activity-duration 30 --force
 
-# 创建评论抽奖（发送指定评论后可参与）
-<CLI> lottery create -c <频道ID> --name "评论抽奖" --type comment --amount 3 --prize-name "积分" --duration 60 --comment "参与抽奖" --force
-
-# 创建答题抽奖（回答问题后可参与）
-<CLI> lottery create -c <频道ID> --name "答题抽奖" --type question --amount 1 --prize-name "大奖" --duration 30 --force
+# 创建评论抽奖（发送指定评论后可参与，活动时长20分钟）
+<CLI> lottery create -c <频道ID> --name "评论抽奖" --type comment --amount 3 --prize-name "积分" --comment "参与抽奖" --activity-duration 20 --force
 
 # 只让带指定标签的观众参与（标签ID最多10个）
 <CLI> lottery create -c <频道ID> --name "标签抽奖" --type none --amount 3 --prize-name "礼品" --lottery-range userLabel --user-labels 1049,1408 --force
@@ -29,10 +26,13 @@
 <CLI> lottery create -c <频道ID> --name "分组抽奖" --type none --amount 30 --prize-name "礼品" --lottery-range customGroup --custom-group-ids 10001,10002 --custom-group-lottery-type specified --custom-group-lottery-specified '[{"customGroupId":10001,"amount":10},{"customGroupId":10002,"amount":20}]' --force
 
 # 有条件的抽奖默认让中奖者填表单领奖；改成不需要领取
-<CLI> lottery create -c <频道ID> --name "评论抽奖" --type comment --amount 3 --prize-name "积分" --duration 60 --comment "参与抽奖" --accept-type none --force
+<CLI> lottery create -c <频道ID> --name "评论抽奖" --type comment --amount 3 --prize-name "积分" --comment "参与抽奖" --activity-duration 20 --accept-type none --force
 
 # 中奖者通过外链领奖
-<CLI> lottery create -c <频道ID> --name "评论抽奖" --type comment --amount 3 --prize-name "积分" --duration 60 --comment "参与抽奖" --accept-type link --prize-url https://example.com/prize --force
+<CLI> lottery create -c <频道ID> --name "评论抽奖" --type comment --amount 3 --prize-name "积分" --comment "参与抽奖" --activity-duration 20 --accept-type link --prize-url https://example.com/prize --force
+
+# 创建时一并设三个开关：允许重复中奖开，兑换码、中奖名单关
+<CLI> lottery create -c <频道ID> --name "时长抽奖" --type duration --amount 5 --prize-name "定制保温杯" --duration 10 --activity-duration 30 --lottery-range all --repeat-win-enabled Y --show-winner-code N --show-winners N --force
 
 # JSON输出
 <CLI> lottery create -c <频道ID> --name "测试抽奖" --type none --amount 3 --prize-name "奖品" --force -o json
@@ -166,9 +166,13 @@
 | `--type` | 抽奖条件类型（必填） | none/invite/duration/comment/question |
 | `--amount` | 中奖人数（必填） | 数字 |
 | `--prize-name` | 奖品名称（必填） | - |
-| `--duration` | 抽奖时长（秒） | 数字 |
-| `--invite-num` | 邀请人数（仅invite类型） | 数字 |
-| `--comment` | 评论内容（仅comment类型必填） | 字符串 |
+| `--activity-duration` | 活动时长，单位分钟，1–999；`invite`、`duration`、`comment` 类型必填，`none` 类型不能传 | 数字 |
+| `--duration` | 观看时长，单位分钟，2–999，不能大于活动时长；仅 `duration` 类型必填，其它类型不能传 | 数字 |
+| `--invite-num` | 邀请人数，至少 1；仅 `invite` 类型必填，其它类型不能传 | 数字 |
+| `--comment` | 评论内容，最多 20 个字；仅 `comment` 类型必填，其它类型不能传 | 字符串 |
+| `--repeat-win-enabled` | 允许重复中奖：Y 开、N 关；不传时读回为 `null`（后台显示「关」） | Y/N |
+| `--show-winner-code` | 兑换码（是否展示兑奖码）：Y 开、N 关；不传时读回为 `null`（后台显示「开」） | Y/N |
+| `--show-winners` | 中奖名单（是否展示中奖名单）：Y 开、N 关；不传时读回为 `null`（后台显示「开」） | Y/N |
 | `--receive-info` | 中奖者信息收集配置 | JSON字符串 |
 | `--lottery-range` | 参与抽奖的观众：all（全部）、notWinning（未中奖用户）、customGroup（自定义分组）、userLabel（用户标签） | - |
 | `--user-labels` | 用户标签ID（`platform label list` 列出的数字ID，不是频道观众标签），最多10个；需要 `--lottery-range userLabel` | 逗号分隔的数字ID |
@@ -278,10 +282,10 @@
 | 类型 | 说明 | 必需参数 |
 |------|------|----------|
 | `none` | 无条件抽奖（默认） | - |
-| `invite` | 邀请好友参与 | `--invite-num`（邀请人数） |
-| `duration` | 观看时长抽奖 | `--duration`（观看秒数） |
-| `comment` | 发送指定评论参与抽奖 | `--duration`（活动秒数）、`--comment`（评论内容） |
-| `question` | 回答问题抽奖 | `--duration`（答题秒数） |
+| `invite` | 邀请好友参与 | `--invite-num`（邀请人数，至少 1）、`--activity-duration`（活动时长，单位分钟，1–999） |
+| `duration` | 观看时长抽奖 | `--duration`（观看时长，单位分钟，2–999，不能大于活动时长）、`--activity-duration`（活动时长，单位分钟，1–999） |
+| `comment` | 发送指定评论参与抽奖 | `--comment`（评论内容，最多 20 个字）、`--activity-duration`（活动时长，单位分钟，1–999） |
+| `question` | 回答问题抽奖 | 当前 CLI 无法建成：`lottery create` 未提供题目模板（`questionGroupId`）、答题方式（`answerType`）、每题答题时长（`perAnswerDuration`）和奖项奖品列表（`prizeInfo`）选项，且公开 OpenAPI 没有新建答题抽奖问卷模板的接口 |
 
 ## 读回里的设置项
 
@@ -292,14 +296,15 @@
 | `lotteryCondition` | 参与条件 | none / invite / duration / comment / question |
 | `comment` | 评论内容 | 评论类型才有 |
 | `inviteNum`、`inviteType` | 邀请人数、邀请方式 | 邀请好友类型才有 |
-| `duration` | 观看时长 | 单位分钟，同后台的输入框。其它条件的抽奖读回里也可能带着一个数（建它时 `--duration` 的值），不生效 |
-| `activityDuration`、`activityDurationType` | 活动时长 | 数值加单位（minute / hour / second）；`lottery update --activity-duration` 写的是分钟 |
+| `duration` | 观看时长 | 单位分钟，同后台的输入框（2–999）。只有观看时长抽奖会设置它 |
+| `activityDuration`、`activityDurationType` | 活动时长 | 数值加单位（minute / hour / second）；`lottery create --activity-duration` 和 `lottery update --activity-duration` 写的都是分钟 |
+| `lotteryRange`、`lotteryOnlineEnabled` | 参与用户 | `lotteryRange` 为参与范围（all / notWinning / customGroup / userLabel）；`lotteryOnlineEnabled` 表示开奖时观众需在线，服务端默认 `Y` |
 | `acceptType`、`formInfo`、`prizeUrl`、`qrCode`、`qrCodeTips` | 领奖方式及其设置 | |
-| `repeatWinEnabled` | 允许重复中奖 | `Y` 开、`N` 关，用 `lottery update --repeat-win-enabled` 设置；`null` 是没设置过，后台显示「关」 |
-| `showWinnerCode` | 兑换码 | `Y` 开、`N` 关，用 `lottery update --show-winner-code` 设置；`null` 是没设置过，后台显示「开」 |
-| `showWinners` | 中奖名单 | `Y` 开、`N` 关，用 `lottery update --show-winners` 设置；`null` 是没设置过，后台显示「开」 |
+| `repeatWinEnabled` | 允许重复中奖 | `Y` 开、`N` 关，可用 `lottery create` 或 `lottery update` 的 `--repeat-win-enabled` 设置；`null` 是没设置过，后台显示「关」 |
+| `showWinnerCode` | 兑换码 | `Y` 开、`N` 关，可用 `lottery create` 或 `lottery update` 的 `--show-winner-code` 设置；`null` 是没设置过，后台显示「开」 |
+| `showWinners` | 中奖名单 | `Y` 开、`N` 关，可用 `lottery create` 或 `lottery update` 的 `--show-winners` 设置；`null` 是没设置过，后台显示「开」 |
 
-这三个开关 `lottery create` 还没有选项，建完读回是 `null`；要和后台的显示一致，建完用 `lottery update` 设一次。
+不传这三个开关时建完读回是 `null`，后台按默认显示（允许重复中奖关、兑换码开、中奖名单开）；创建或更新时传入 `Y` 或 `N` 即按传入值保存。
 
 ## 输出格式
 

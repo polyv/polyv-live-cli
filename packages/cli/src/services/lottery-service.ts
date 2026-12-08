@@ -527,8 +527,8 @@ export class LotteryServiceSdk {
   private buildLotteryActivityCreate(params: CreateLotteryActivityParams): Record<string, unknown> {
     const createParams: Record<string, unknown> = { ...params };
 
-    if (params.lotteryCondition !== 'none' && params.duration !== undefined) {
-      createParams['activityDuration'] = String(Math.max(1, Math.ceil(params.duration / 60)));
+    if (params.lotteryCondition !== 'none' && params.activityDuration !== undefined) {
+      createParams['activityDuration'] = params.activityDuration;
       createParams['activityDurationType'] = 'minute';
     }
 

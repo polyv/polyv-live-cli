@@ -182,7 +182,7 @@ describe('LotteryServiceSdk', () => {
         lotteryCondition: 'invite',
         amount: 5,
         prizeName: 'Invite Prize',
-        duration: 30,
+        activityDuration: 30,
         inviteNum: 3,
       };
 
@@ -197,10 +197,13 @@ describe('LotteryServiceSdk', () => {
       expect(mockV4ChannelService.lotteryActivityCreate).toHaveBeenCalledWith(
         expect.objectContaining({
           lotteryCondition: 'invite',
-          duration: 30,
+          activityDuration: 30,
+          activityDurationType: 'minute',
+          inviteType: 'poster',
           inviteNum: 3,
         })
       );
+      expect(mockV4ChannelService.lotteryActivityCreate.mock.calls[0][0]).not.toHaveProperty('duration');
     });
 
     it('11.5-SVC-005: should create duration-type lottery activity', async () => {
@@ -211,6 +214,7 @@ describe('LotteryServiceSdk', () => {
         amount: 2,
         prizeName: 'Duration Prize',
         duration: 10,
+        activityDuration: 30,
       };
 
       mockV4ChannelService.lotteryActivityCreate.mockResolvedValue({
@@ -225,18 +229,20 @@ describe('LotteryServiceSdk', () => {
         expect.objectContaining({
           lotteryCondition: 'duration',
           duration: 10,
+          activityDuration: 30,
+          activityDurationType: 'minute',
         })
       );
     });
 
-    it('should derive activity duration for comment-type lottery activity', async () => {
+    it('should send activityDuration in minutes for comment-type lottery activity', async () => {
       const params: CreateLotteryActivityParams = {
         channelId: '3151318',
         activityName: 'Comment Lottery',
         lotteryCondition: 'comment',
         amount: 3,
         prizeName: 'Comment Prize',
-        duration: 60,
+        activityDuration: 20,
         comment: '参与抽奖',
       };
 
@@ -251,10 +257,41 @@ describe('LotteryServiceSdk', () => {
       expect(mockV4ChannelService.lotteryActivityCreate).toHaveBeenCalledWith(
         expect.objectContaining({
           lotteryCondition: 'comment',
-          duration: 60,
           comment: '参与抽奖',
-          activityDuration: '1',
+          activityDuration: 20,
           activityDurationType: 'minute',
+        })
+      );
+      expect(mockV4ChannelService.lotteryActivityCreate.mock.calls[0][0]).not.toHaveProperty('duration');
+    });
+
+    it('should pass repeatWinEnabled, showWinnerCode and showWinners when provided', async () => {
+      const params: CreateLotteryActivityParams = {
+        channelId: '3151318',
+        activityName: 'Switch Lottery',
+        lotteryCondition: 'duration',
+        amount: 5,
+        prizeName: 'Cup',
+        duration: 10,
+        activityDuration: 30,
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+      };
+
+      mockV4ChannelService.lotteryActivityCreate.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { id: '20529' },
+      });
+
+      await lotteryService.createLotteryActivity(params);
+
+      expect(mockV4ChannelService.lotteryActivityCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          repeatWinEnabled: 'Y',
+          showWinnerCode: 'N',
+          showWinners: 'N',
         })
       );
     });
