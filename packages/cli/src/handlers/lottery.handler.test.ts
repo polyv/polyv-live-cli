@@ -360,6 +360,50 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       expect(mockLotteryService.createLotteryActivity).not.toHaveBeenCalled();
     });
 
+    it('should forward repeatWinEnabled, showWinnerCode and showWinners and reject invalid values', async () => {
+      mockLotteryService.createLotteryActivity.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { id: '20529' },
+      });
+
+      await lotteryHandler.createLottery({
+        channelId: '3151318',
+        name: 'Switch Lottery',
+        type: 'duration',
+        amount: 5,
+        prizeName: 'Cup',
+        duration: 10,
+        activityDuration: 30,
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockLotteryService.createLotteryActivity).toHaveBeenCalledWith(
+        expect.objectContaining({
+          repeatWinEnabled: 'Y',
+          showWinnerCode: 'N',
+          showWinners: 'N',
+        })
+      );
+
+      await expect(lotteryHandler.createLottery({
+        channelId: '3151318',
+        name: 'Bad Switch Lottery',
+        type: 'none',
+        amount: 1,
+        prizeName: 'Cup',
+        repeatWinEnabled: 'yes' as 'Y',
+        force: true,
+        output: 'json',
+      })).rejects.toThrow('repeatWinEnabled must be Y or N');
+
+      expect(mockLotteryService.createLotteryActivity).toHaveBeenCalledTimes(1);
+    });
+
     it('11.5-UNIT-006: should create question-type lottery activity', async () => {
       const options: LotteryCreateOptions = {
         channelId: '3151318',

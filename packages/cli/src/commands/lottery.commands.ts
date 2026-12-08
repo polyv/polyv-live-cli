@@ -172,7 +172,10 @@ export function registerLotteryCommands(program: Command): void {
       .option('--activity-duration <minutes>', 'activity length in minutes, 1-999 (required for invite, duration and comment)', parseWholeNumber)
       .option('--duration <minutes>', 'watch time in minutes, 2-999 (requires --type duration)', parseWholeNumber)
       .option('--invite-num <number>', 'number of invites required (for invite type)', parseWholeNumber)
-      .option('--comment <text>', 'comment content, at most 20 characters (requires --type comment)'),
+      .option('--comment <text>', 'comment content, at most 20 characters (requires --type comment)')
+      .option('--repeat-win-enabled <Y|N>', 'whether a viewer may win more than once', validateYn)
+      .option('--show-winner-code <Y|N>', 'whether winners get a redemption code', validateYn)
+      .option('--show-winners <Y|N>', 'whether the winner list is shown', validateYn),
   )
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
@@ -194,6 +197,9 @@ export function registerLotteryCommands(program: Command): void {
           duration: options.duration,
           inviteNum: options.inviteNum,
           comment: options.comment,
+          repeatWinEnabled: options.repeatWinEnabled,
+          showWinnerCode: options.showWinnerCode,
+          showWinners: options.showWinners,
           lotteryRange: options.lotteryRange,
           userLabels: options.userLabels,
           customGroupIds: options.customGroupIds,
@@ -235,6 +241,9 @@ Examples:
 
   # Draw a set number of winners from each custom group
   $ polyv-live-cli lottery create -c "3151318" --name "Group Lottery" --type none --amount 30 --prize-name "Gift Pack" --lottery-range customGroup --custom-group-ids 10001,10002 --custom-group-lottery-type specified --custom-group-lottery-specified '[{"customGroupId":10001,"amount":10},{"customGroupId":10002,"amount":20}]'
+
+  # Set the switches: repeat wins on, redemption codes and the winner list off
+  $ polyv-live-cli lottery create -c "3151318" --name "Watch Duration Lottery" --type duration --duration 10 --activity-duration 30 --amount 5 --prize-name "Gift Pack" --repeat-win-enabled Y --show-winner-code N --show-winners N
 
 Output Formats:
   table       - Formatted table output (default)

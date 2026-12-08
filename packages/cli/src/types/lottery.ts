@@ -111,6 +111,12 @@ export interface LotteryCreateOptions extends LotteryRangeOptions, LotteryAccept
   inviteNum?: number;
   /** Comment content required for comment type */
   comment?: string;
+  /** Whether a viewer may win more than once */
+  repeatWinEnabled?: LotterySwitch;
+  /** Whether winners get a redemption code */
+  showWinnerCode?: LotterySwitch;
+  /** Whether the winner list is shown */
+  showWinners?: LotterySwitch;
   /** Output format (table or json) */
   output?: OutputFormat;
   /** Skip confirmation prompt */
@@ -330,6 +336,9 @@ export interface CreateLotteryActivityParams extends LotteryRangeOptions, Lotter
   duration?: number;
   inviteNum?: number;
   comment?: string;
+  repeatWinEnabled?: LotterySwitch;
+  showWinnerCode?: LotterySwitch;
+  showWinners?: LotterySwitch;
 }
 
 /**

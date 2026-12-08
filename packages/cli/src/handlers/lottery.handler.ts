@@ -91,6 +91,9 @@ export class LotteryHandler extends BaseHandler {
         lotteryCondition: options.type,
         amount: options.amount,
         prizeName: options.prizeName,
+        ...(options.repeatWinEnabled !== undefined ? { repeatWinEnabled: options.repeatWinEnabled } : {}),
+        ...(options.showWinnerCode !== undefined ? { showWinnerCode: options.showWinnerCode } : {}),
+        ...(options.showWinners !== undefined ? { showWinners: options.showWinners } : {}),
         ...pickRangeParams(options),
         ...pickAcceptParams(options),
       };
@@ -625,6 +628,13 @@ export class LotteryHandler extends BaseHandler {
     } else if (options.type === 'comment') {
       errors.push('comment is required for comment lottery');
     }
+
+    (['repeatWinEnabled', 'showWinnerCode', 'showWinners'] as const).forEach((key) => {
+      const value = options[key];
+      if (value !== undefined && value !== 'Y' && value !== 'N') {
+        errors.push(`${key} must be Y or N`);
+      }
+    });
 
     if (options.output && !['table', 'json'].includes(options.output)) {
       errors.push('output must be either "table" or "json"');

@@ -265,6 +265,37 @@ describe('LotteryServiceSdk', () => {
       expect(mockV4ChannelService.lotteryActivityCreate.mock.calls[0][0]).not.toHaveProperty('duration');
     });
 
+    it('should pass repeatWinEnabled, showWinnerCode and showWinners when provided', async () => {
+      const params: CreateLotteryActivityParams = {
+        channelId: '3151318',
+        activityName: 'Switch Lottery',
+        lotteryCondition: 'duration',
+        amount: 5,
+        prizeName: 'Cup',
+        duration: 10,
+        activityDuration: 30,
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+      };
+
+      mockV4ChannelService.lotteryActivityCreate.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { id: '20529' },
+      });
+
+      await lotteryService.createLotteryActivity(params);
+
+      expect(mockV4ChannelService.lotteryActivityCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          repeatWinEnabled: 'Y',
+          showWinnerCode: 'N',
+          showWinners: 'N',
+        })
+      );
+    });
+
     it('11.5-SVC-006: should handle API errors', async () => {
       const params: CreateLotteryActivityParams = {
         channelId: '3151318',
