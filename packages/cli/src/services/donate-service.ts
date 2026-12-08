@@ -13,6 +13,7 @@ import {
   UpdateDonateConfigParams,
   ListRewardGiftParams,
   ListRewardLikeParams,
+  DonateGiftInput,
   DonateRecordApiResponse,
   DonateUpdateApiResponse,
 } from '../types/donate';
@@ -143,26 +144,36 @@ export class DonateServiceSdk {
   private buildGiftDonateConfig(params: UpdateDonateConfigParams): GiftDonate | undefined {
     const changesGift =
       params.donateAmounts !== undefined ||
+      params.donateGifts !== undefined ||
       params.donatePayWay !== undefined ||
       params.donatePointUnit !== undefined ||
-      params.donatePointAmounts !== undefined;
+      params.donatePointAmounts !== undefined ||
+      params.donatePointGifts !== undefined;
     if (!changesGift) {
       return undefined;
     }
 
     const payWay = params.donatePayWay ?? 'CASH';
-    const cashPays = params.donateAmounts?.length
-      ? this.buildPayItems(params.donateAmounts, params.donateEnabled ?? 'Y')
-      : [];
-    const pointPays = params.donatePointAmounts?.length
-      ? this.buildPayItems(params.donatePointAmounts, 'Y')
-      : [];
+    const cashPays =
+      params.donateGifts !== undefined
+        ? this.buildGiftItems(params.donateGifts)
+        : params.donateAmounts?.length
+          ? this.buildPayItems(params.donateAmounts, params.donateEnabled ?? 'Y')
+          : [];
+    const pointPays =
+      params.donatePointGifts !== undefined
+        ? this.buildGiftItems(params.donatePointGifts)
+        : params.donatePointAmounts?.length
+          ? this.buildPayItems(params.donatePointAmounts, 'Y')
+          : [];
     const pointUnit = params.donatePointUnit;
 
     const point = payWay === 'POINT';
     if ((point ? pointPays : cashPays).length === 0) {
+      const kind = point ? 'point' : 'cash';
+      const options = point ? '--point-amounts or --point-gifts' : '--amounts or --gifts';
       throw new PolyVValidationError(
-        `--pay-way ${payWay} needs at least one ${point ? 'point' : 'cash'} gift: a call that gives a gift option replaces the whole gift settings, so pass --${point ? 'point-amounts' : 'amounts'} with the ${point ? 'point' : 'cash'} gifts to keep (--pay-way ${payWay} 时${point ? '积分' : '现金'}礼物至少 1 个：带礼物选项的调用会整份替换礼物设置，要保留的${point ? '积分' : '现金'}礼物用 --${point ? 'point-amounts' : 'amounts'} 一起带上)`,
+        `--pay-way ${payWay} needs at least one ${kind} gift: a call that gives a gift option replaces the whole gift settings, so pass ${options} with the ${kind} gifts to keep (--pay-way ${payWay} 时${point ? '积分' : '现金'}礼物至少 1 个：带礼物选项的调用会整份替换礼物设置，要保留的${point ? '积分' : '现金'}礼物用 ${options} 一起带上)`,
         'giftDonate',
         payWay,
         'validation_failed'
@@ -188,6 +199,28 @@ export class DonateServiceSdk {
       img: DEFAULT_DONATE_GIFT_IMAGE,
       price: amount,
     }));
+  }
+
+  /**
+   * Builds the gifts of --gifts or --point-gifts as the console's gift form sends them: the
+   * fields the call left out get the form's defaults (the gift is on, it is static), and the
+   * fields the other gift type needs are left empty. The API numbers the gifts itself, in the
+   * order of the array.
+   */
+  private buildGiftItems(gifts: DonateGiftInput[]): GiftPayItem[] {
+    return gifts.map((gift) => {
+      const dynamic =
+        typeof gift.imgType === 'string' && gift.imgType.trim().toUpperCase() === 'DYNAMIC';
+      return {
+        name: String(gift.name).trim(),
+        img: dynamic ? '' : String(gift.img).trim(),
+        price: typeof gift.price === 'number' ? gift.price : Number(gift.price),
+        enabled: String(gift.enabled ?? 'Y').trim().toUpperCase() === 'N' ? 'N' : 'Y',
+        dynamicFile: dynamic ? String(gift.dynamicFile).trim() : '',
+        dynamicImg: dynamic ? String(gift.dynamicImg).trim() : '',
+        imgType: dynamic ? 'DYNAMIC' : 'STATIC',
+      };
+    });
   }
 
   private normalizeGiftDonateConfig(

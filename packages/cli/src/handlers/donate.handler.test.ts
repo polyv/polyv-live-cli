@@ -609,6 +609,158 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
     });
   });
 
+  describe('updateConfig gift lists', () => {
+    const IMG = 'https://liveimages.videocc.net/uploaded/images/2026/12/flower.png';
+    const UPLOAD = 'upload it with web image-upload --type goodImage and give the address it returns';
+
+    beforeEach(() => {
+      mockDonateService.updateDonateConfig.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+    });
+
+    it('hands both gift lists to the service, and a list alone is a gift option', async () => {
+      const gifts = [{ name: '鲜花', price: 1.99, img: IMG }];
+      const pointGifts = [{ name: '咖啡', price: 5, img: IMG, enabled: 'N' }];
+
+      await donateHandler.updateConfig({
+        channelId: '3151318',
+        giftEnabled: 'Y',
+        gifts,
+        pointUnit: '积分',
+        pointGifts,
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockDonateService.updateDonateConfig).toHaveBeenLastCalledWith({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        donateGifts: gifts,
+        donatePointUnit: '积分',
+        donatePointGifts: pointGifts,
+      });
+
+      // A gift list typed as a JSON string is parsed the same way
+      await donateHandler.updateConfig({
+        channelId: '3151318',
+        giftEnabled: 'Y',
+        pointGifts: JSON.stringify(pointGifts),
+        force: true,
+        output: 'json',
+      });
+      expect(mockDonateService.updateDonateConfig).toHaveBeenLastCalledWith({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        donatePointGifts: pointGifts,
+      });
+    });
+
+    it('refuses a gift that lacks its name, price or image, or that cannot be sent as typed, before the service', async () => {
+      const base = { channelId: '3151318', giftEnabled: 'Y' as const, force: true, output: 'json' as const };
+      const cases: Array<[unknown[], string]> = [
+        [[{ price: 1.99, img: IMG }], 'gifts[0].name is required'],
+        [[{ name: '  ', price: 1.99, img: IMG }], 'gifts[0].name is required'],
+        [[{ name: '鲜花', img: IMG }], 'gifts[0].price is required and must be a number from 0 up'],
+        [[{ name: '鲜花', price: -1, img: IMG }], 'gifts[0].price is required and must be a number from 0 up'],
+        [[{ name: '鲜花', price: '1,99', img: IMG }], 'gifts[0].price is required and must be a number from 0 up'],
+        [[{ name: '鲜花', price: 1.99 }], `gifts[0].img is required: ${UPLOAD}`],
+        [[{ name: '鲜花', price: 1.99, img: '/tmp/gift.png' }], `gifts[0].img must be an address that starts with https://, http:// or //, not a local path: ${UPLOAD}`],
+        [[{ name: '鲜花', price: 1.99, img: IMG, enabled: 'maybe' }], 'gifts[0].enabled must be "Y" or "N"'],
+        [[{ name: '鲜花', price: 1.99, img: IMG, imgType: 'GIF' }], 'gifts[0].imgType must be "STATIC" or "DYNAMIC"'],
+        [
+          [{ name: '鲜花', price: 1.99, imgType: 'DYNAMIC' }],
+          `gifts[0].dynamicImg is required for a dynamic gift (a PNG thumbnail of 500 x 500): ${UPLOAD}`,
+        ],
+        [
+          [{ name: '鲜花', price: 1.99, imgType: 'DYNAMIC', dynamicImg: IMG }],
+          'gifts[0].dynamicFile is required for a dynamic gift (an SVGA file): the public API has no upload for SVGA files: add the gift in the console, then give the addresses back as donate config get reads them',
+        ],
+        [['鲜花'], 'gifts[0] must be an object with name, price, img and enabled'],
+        [[null], 'gifts[0] must be an object with name, price, img and enabled'],
+        [
+          [{ goodName: '鲜花', goodImg: IMG, goodPrice: 1.99, goodEnabled: 'Y' }],
+          'gifts[0] has goodName: the fields of a gift are name, price, img and enabled (the good* names belong to web donate good-update, which writes the old storage the new console does not show)',
+        ],
+      ];
+
+      for (const [gifts, message] of cases) {
+        await expect(donateHandler.updateConfig({ ...base, gifts })).rejects.toThrow(
+          `Donate config update options validation failed: ${message}`
+        );
+      }
+      await expect(
+        donateHandler.updateConfig({ ...base, pointGifts: [{ name: '咖啡', price: 5 }] })
+      ).rejects.toThrow(`Donate config update options validation failed: pointGifts[0].img is required: ${UPLOAD}`);
+
+      const tooMany = Array.from({ length: 21 }, (_, index) => ({ name: `礼物${index}`, price: index, img: IMG }));
+      await expect(donateHandler.updateConfig({ ...base, gifts: tooMany })).rejects.toThrow(
+        'Donate config update options validation failed: gifts takes at most 20 gifts'
+      );
+
+      expect(mockDonateService.updateDonateConfig).not.toHaveBeenCalled();
+    });
+
+    it('refuses a gift list with the option that builds the same gifts, with N, without the switch, or not as a JSON array, before the service', async () => {
+      const gift = [{ name: '鲜花', price: 1.99, img: IMG }];
+      const base = { channelId: '3151318', force: true, output: 'json' as const };
+
+      await expect(
+        donateHandler.updateConfig({ ...base, giftEnabled: 'Y', gifts: gift, amounts: '1,5' })
+      ).rejects.toThrow('Donate config update options validation failed: --gifts and --amounts both give the cash gifts: give one of them');
+      await expect(
+        donateHandler.updateConfig({ ...base, giftEnabled: 'Y', pointGifts: gift, pointAmounts: '100' })
+      ).rejects.toThrow('Donate config update options validation failed: --point-gifts and --point-amounts both give the point gifts: give one of them');
+
+      const refused = 'Donate config update options validation failed: --gift-enabled N cannot be combined with a gift option: the API turns gift donate on whenever gifts are written';
+      await expect(donateHandler.updateConfig({ ...base, giftEnabled: 'N', gifts: gift })).rejects.toThrow(refused);
+      await expect(donateHandler.updateConfig({ ...base, giftEnabled: 'N', pointGifts: gift })).rejects.toThrow(refused);
+
+      const required = 'Donate config update options validation failed: --gift-enabled is required on every call: Y turns gift donate on, N keeps it off';
+      await expect(donateHandler.updateConfig({ ...base, gifts: gift })).rejects.toThrow(required);
+      await expect(donateHandler.updateConfig({ ...base, pointGifts: gift })).rejects.toThrow(required);
+
+      const notAnArray = 'Donate config update options validation failed: gifts must be a JSON array of gifts';
+      await expect(donateHandler.updateConfig({ ...base, giftEnabled: 'Y', gifts: 'not json' })).rejects.toThrow(notAnArray);
+      await expect(donateHandler.updateConfig({ ...base, giftEnabled: 'Y', gifts: '{"name":"鲜花"}' })).rejects.toThrow(notAnArray);
+
+      expect(mockDonateService.updateDonateConfig).not.toHaveBeenCalled();
+    });
+
+    it('reports the stored gift lists in table form and in the JSON result', async () => {
+      await donateHandler.updateConfig({
+        channelId: '3151318',
+        giftEnabled: 'Y',
+        gifts: [{ name: '鲜花', price: 1.99, img: IMG }, { name: '火箭', price: 66, img: IMG, enabled: 'N' }],
+        pointGifts: [],
+        force: true,
+        output: 'table',
+      });
+
+      expect(mockConsoleLog).toHaveBeenCalledWith('Cash Gifts: 鲜花 (1.99) enabled, 火箭 (66) disabled');
+      expect(mockConsoleLog).toHaveBeenCalledWith('Point Gifts: -');
+      expect(mockConsoleLog).toHaveBeenCalledWith(
+        'Gift settings replaced as a whole: pay way CASH, cash gifts 2, point gifts 0, point unit none'
+      );
+
+      await donateHandler.updateConfig({
+        channelId: '3151318',
+        giftEnabled: 'Y',
+        payWay: 'POINT',
+        pointUnit: '积分',
+        pointGifts: [{ name: '咖啡', price: 5, img: IMG }],
+        force: true,
+        output: 'json',
+      });
+      const last = mockConsoleLog.mock.calls[mockConsoleLog.mock.calls.length - 1][0] as string;
+      expect(last).toContain('"pointGifts": [\n    {\n      "name": "咖啡",\n      "price": 5,\n      "img": "https://liveimages.videocc.net/uploaded/images/2026/12/flower.png"\n    }\n  ]');
+      expect(last).not.toContain('"gifts"');
+      expect(last).toContain('"giftSettings": {\n    "payWay": "POINT",\n    "cashGifts": 0,\n    "pointGifts": 1,\n    "pointUnit": "积分"\n  }');
+    });
+  });
+
   // ============================================================
   // AC #3: donate list command
   // ============================================================

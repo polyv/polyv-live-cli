@@ -17,6 +17,29 @@ export type YNFlag = 'Y' | 'N';
 export type DonatePayWay = 'CASH' | 'POINT';
 
 /**
+ * One gift of `donate config update --gifts` / `--point-gifts`, as it is written in the JSON array.
+ * The field names are those of the API's gift item.
+ */
+export interface DonateGiftInput {
+  /** Gift name (required) */
+  name?: string;
+  /** Gift price (required): a number from 0 up, or a numeric string */
+  price?: number | string;
+  /** Address of the image of a static gift (required unless imgType is DYNAMIC) */
+  img?: string;
+  /** Whether the gift can be sent: Y (the default when left out) or N */
+  enabled?: string;
+  /** STATIC (the default when left out) or DYNAMIC */
+  imgType?: string | null;
+  /** Thumbnail of a dynamic gift, a PNG of 500 x 500 (required for a dynamic gift) */
+  dynamicImg?: string | null;
+  /** SVGA file of a dynamic gift (required for a dynamic gift) */
+  dynamicFile?: string | null;
+  /** The other keys of a gift read back with donate config get are ignored */
+  [key: string]: unknown;
+}
+
+/**
  * What a call that gives a gift option stores, reported in the result of donate config update
  */
 export interface DonateGiftSettingsSummary {
@@ -54,6 +77,10 @@ export interface DonateConfigUpdateOptions {
   pointUnit?: string;
   /** Point gift amounts (array or comma-separated string): one point gift per amount */
   pointAmounts?: number[] | string;
+  /** Cash gifts with their own name, image, price and switch: the whole cash gift list to store */
+  gifts?: DonateGiftInput[] | string;
+  /** Point gifts with their own name, image, price and switch: the whole point gift list to store */
+  pointGifts?: DonateGiftInput[] | string;
   /** Output format (table or json) */
   output?: OutputFormat;
   /** Skip confirmation prompt */
@@ -230,28 +257,29 @@ export interface UpdateDonateConfigParams {
   donatePointUnit?: string;
   /** Amounts of the point gifts generated from them */
   donatePointAmounts?: number[];
+  /** The whole cash gift list to store, given with --gifts */
+  donateGifts?: DonateGiftInput[];
+  /** The whole point gift list to store, given with --point-gifts */
+  donatePointGifts?: DonateGiftInput[];
   giftDonate?: {
     payWay?: 'CASH' | 'POINT' | string;
     pointUnit?: string;
-    cashPays?: Array<{
-      name?: string;
-      enabled?: YNFlag;
-      imgType?: 'STATIC' | 'DYNAMIC' | string;
-      img?: string;
-      dynamicImg?: string;
-      dynamicFile?: string;
-      price?: number | string;
-    }>;
-    pointPays?: Array<{
-      name?: string;
-      enabled?: YNFlag;
-      imgType?: 'STATIC' | 'DYNAMIC' | string;
-      img?: string;
-      dynamicImg?: string;
-      dynamicFile?: string;
-      price?: number | string;
-    }>;
+    cashPays?: DonateGiftItem[];
+    pointPays?: DonateGiftItem[];
   };
+}
+
+/**
+ * A gift as it is sent to the API
+ */
+export interface DonateGiftItem {
+  name?: string;
+  enabled?: YNFlag;
+  imgType?: 'STATIC' | 'DYNAMIC' | string;
+  img?: string;
+  dynamicImg?: string;
+  dynamicFile?: string;
+  price?: number | string;
 }
 
 /**

@@ -12898,6 +12898,12 @@
             "origin": "option",
             "description": "gift donate switch (Y/N); required on every call: Y turns it on, N keeps it off; N cannot be combined with a gift option"
           },
+          "gifts": {
+            "type": "string",
+            "flag": "--gifts",
+            "origin": "option",
+            "description": "cash gifts as a JSON array of {name, price, img, enabled}, the whole cash gift list to store; replaces the stored cash gifts and cannot be combined with --amounts"
+          },
           "output": {
             "type": "string",
             "flag": "--output",
@@ -12921,6 +12927,12 @@
             "flag": "--point-amounts",
             "origin": "option",
             "description": "point gift amounts, comma-separated (e.g., \"100,500\"); one point gift per amount, replaces the stored point gifts"
+          },
+          "pointGifts": {
+            "type": "string",
+            "flag": "--point-gifts",
+            "origin": "option",
+            "description": "point gifts as a JSON array of {name, price, img, enabled}, the whole point gift list to store; replaces the stored point gifts and cannot be combined with --point-amounts"
           },
           "pointUnit": {
             "type": "string",
@@ -36317,7 +36329,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T23:53:38.867Z",
+  "generatedAt": "2026-12-08T03:23:24.900Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

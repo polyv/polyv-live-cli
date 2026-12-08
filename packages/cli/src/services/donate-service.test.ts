@@ -14,6 +14,8 @@ import { PolyVError } from '../utils/errors';
 jest.mock('polyv-live-api-sdk');
 const MockedPolyVClient = PolyVClient as jest.MockedClass<typeof PolyVClient>;
 
+const IMG = 'https://liveimages.videocc.net/uploaded/images/2026/12/flower.png';
+
 describe('DonateServiceSdk', () => {
   let donateService: DonateServiceSdk;
   let mockAuthConfig: AuthConfig;
@@ -325,6 +327,100 @@ describe('DonateServiceSdk', () => {
       ).rejects.toThrow('donateGiftEnabled is required: Y turns gift donate on, N keeps it off');
 
       expect(mockV4ChannelService.updateDonateGift).not.toHaveBeenCalled();
+    });
+
+    it('sends the gift lists as the console form does, with the defaults of that form, and reads nothing first', async () => {
+      mockV4ChannelService.updateDonateGift.mockResolvedValue(undefined);
+
+      await donateService.updateDonateConfig({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        donateGifts: [
+          { name: ' 鲜花 ', price: 1.99, img: IMG },
+          { name: '火箭', price: '66', img: IMG, enabled: 'n' },
+        ],
+        donatePointUnit: '积分',
+        donatePointGifts: [{ name: '咖啡', price: 5, img: IMG, enabled: 'Y' }],
+      });
+
+      expect(mockV4ChannelService.getDonate).not.toHaveBeenCalled();
+      expect(mockV4ChannelService.updateDonateGift).toHaveBeenCalledWith({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        giftDonate: {
+          payWay: 'CASH',
+          pointUnit: '积分',
+          cashPays: [
+            { name: '鲜花', img: IMG, price: 1.99, enabled: 'Y', dynamicFile: '', dynamicImg: '', imgType: 'STATIC' },
+            { name: '火箭', img: IMG, price: 66, enabled: 'N', dynamicFile: '', dynamicImg: '', imgType: 'STATIC' },
+          ],
+          pointPays: [
+            { name: '咖啡', img: IMG, price: 5, enabled: 'Y', dynamicFile: '', dynamicImg: '', imgType: 'STATIC' },
+          ],
+        },
+      });
+    });
+
+    it('sends a dynamic gift with its thumbnail and file and without a static image', async () => {
+      mockV4ChannelService.updateDonateGift.mockResolvedValue(undefined);
+      const dynamicFile = 'https://liveassets.videocc.net/uploaded/gift/car.svga';
+
+      await donateService.updateDonateConfig({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        donateGifts: [{ name: '跑车', price: 29.99, imgType: 'dynamic', dynamicImg: IMG, dynamicFile }],
+      });
+
+      expect(mockV4ChannelService.updateDonateGift).toHaveBeenCalledWith({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        giftDonate: {
+          payWay: 'CASH',
+          cashPays: [
+            { name: '跑车', img: '', price: 29.99, enabled: 'Y', dynamicFile, dynamicImg: IMG, imgType: 'DYNAMIC' },
+          ],
+          pointPays: [],
+        },
+      });
+    });
+
+    it('counts a gift list for the pay way rule, and an empty list clears the gifts of the other kind', async () => {
+      mockV4ChannelService.updateDonateGift.mockResolvedValue(undefined);
+      const gift = { name: '鲜花', price: 1.99, img: IMG };
+
+      await donateService.updateDonateConfig({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        donatePayWay: 'POINT',
+        donatePointGifts: [{ name: '咖啡', price: 5, img: IMG }],
+      });
+      expect(mockV4ChannelService.updateDonateGift).toHaveBeenLastCalledWith({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        giftDonate: { payWay: 'POINT', cashPays: [], pointPays: [{ name: '咖啡', img: IMG, price: 5, enabled: 'Y', dynamicFile: '', dynamicImg: '', imgType: 'STATIC' }] },
+      });
+
+      await donateService.updateDonateConfig({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        donateGifts: [gift],
+        donatePointGifts: [],
+      });
+      expect(mockV4ChannelService.updateDonateGift).toHaveBeenLastCalledWith({
+        channelId: '3151318',
+        donateGiftEnabled: 'Y',
+        giftDonate: { payWay: 'CASH', cashPays: [{ name: '鲜花', img: IMG, price: 1.99, enabled: 'Y', dynamicFile: '', dynamicImg: '', imgType: 'STATIC' }], pointPays: [] },
+      });
+
+      await expect(
+        donateService.updateDonateConfig({ channelId: '3151318', donateGiftEnabled: 'Y', donateGifts: [] })
+      ).rejects.toThrow('--pay-way CASH needs at least one cash gift: a call that gives a gift option replaces the whole gift settings, so pass --amounts or --gifts with the cash gifts to keep');
+      await expect(
+        donateService.updateDonateConfig({ channelId: '3151318', donateGiftEnabled: 'Y', donatePayWay: 'POINT', donatePointGifts: [] })
+      ).rejects.toThrow('--pay-way POINT needs at least one point gift: a call that gives a gift option replaces the whole gift settings, so pass --point-amounts or --point-gifts with the point gifts to keep');
+
+      expect(mockV4ChannelService.getDonate).not.toHaveBeenCalled();
+      expect(mockV4ChannelService.updateDonateGift).toHaveBeenCalledTimes(2);
     });
   });
 
