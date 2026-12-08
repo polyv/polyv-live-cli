@@ -453,7 +453,7 @@ describe('action execution', () => {
         'node', 'test', 'donate', 'config', 'update',
         '-c', '123456',
         '--cash-enabled', 'Y',
-        '--gift-enabled', 'N',
+        '--gift-enabled', 'Y',
         '--amounts', '1,5,10',
         '-o', 'json',
       ]);
@@ -461,7 +461,7 @@ describe('action execution', () => {
       expect(mockHandler.updateConfig).toHaveBeenCalledWith({
         channelId: '123456',
         cashEnabled: 'Y',
-        giftEnabled: 'N',
+        giftEnabled: 'Y',
         amounts: '1,5,10',
         output: 'json',
       });

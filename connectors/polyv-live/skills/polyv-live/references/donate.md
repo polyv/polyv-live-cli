@@ -14,8 +14,8 @@ The donate commands allow you to:
 
 | 后台「打赏」页 | 字段 | 写它的命令 |
 |---|---|---|
-| 现金打赏开关 | `donateCashEnabled` | 没有命令（公开接口里没有按频道改它的接口） |
-| 六个红包金额、最低打赏金额 | `cashDonate.cashs`、`cashDonate.cashMin` | CLI 现在做不到：`web donate cash-update` 带不带频道号改的都是账号级的全局打赏设置，不要用 |
+| 现金打赏开关 | `donateCashEnabled` | 没有命令（公开接口里没有按频道改它的接口），见「现金打赏开关」 |
+| 六个红包金额、最低打赏金额 | `cashDonate.cashs`、`cashDonate.cashMin` | 没有可靠的命令：`web donate cash-update` 现在带不带频道号改的都是账号级的全局打赏设置，见「红包打赏设置」 |
 | 礼物打赏开关、支付方式、礼物单位、现金礼物、积分礼物 | `donateGiftEnabled`、`giftDonate.*` | `donate config update` |
 
 ## Commands
@@ -101,7 +101,7 @@ The donate commands allow you to:
 
 ### donate config update
 
-改频道的礼物打赏设置：礼物打赏开关、支付方式、礼物单位、现金礼物和积分礼物。调用新版接口 `/live/v4/channel/donate/gift/update`，对应后台「打赏」页的礼物打赏部分。红包打赏的六个金额和最低金额、现金打赏开关不在这条命令里，见上面「打赏设置分两份」的表。
+改频道的礼物打赏设置：礼物打赏开关、支付方式、礼物单位、现金礼物和积分礼物。调用新版接口 `/live/v4/channel/donate/gift/update`，对应后台「打赏」页的礼物打赏部分。红包打赏的六个金额和最低金额、现金打赏开关不在这条命令里，见下面「红包打赏设置」和「现金打赏开关」两节。
 
 ```bash
 <CLI> donate config update -c <channelId> [options]
@@ -113,7 +113,7 @@ The donate commands allow you to:
 
 **Optional Options:**
 
-- `--gift-enabled <Y|N>` - 礼物打赏开关
+- `--gift-enabled <Y|N>` - 礼物打赏开关，每次调用都要带：`Y` 打开，`N` 关闭（本来就关着就保持关闭）。`N` 只能单独用，不能和礼物选项一起带（接口写入礼物时会把礼物打赏打开，CLI 在发请求前拦下，见下面「写入规则」）
 - `--pay-way <CASH|POINT>` - 支付方式：`CASH` 现金支付、`POINT` 积分支付（不分大小写）
 - `--point-unit <name>` - 礼物单位，积分礼物后面的单位名，如 `"积分"`
 - `--amounts <values>` - 现金礼物的金额列表，逗号分隔（如 `"0.88,6.66,8.88"`）：每个金额生成一个现金礼物，名称等于金额，图片是系统默认图，价格等于金额
@@ -129,29 +129,53 @@ The donate commands allow you to:
 <CLI> donate config update -c "<频道ID>" --gift-enabled Y --force
 
 # 切到积分支付：同时给出积分礼物和礼物单位
-<CLI> donate config update -c "<频道ID>" --pay-way POINT --point-unit "积分" --point-amounts "100,500,1000" --force
+<CLI> donate config update -c "<频道ID>" --gift-enabled Y --pay-way POINT --point-unit "积分" --point-amounts "100,500,1000" --force
 
 # 切回现金支付：现金礼物和要保留的积分礼物、礼物单位一起带上
-<CLI> donate config update -c "<频道ID>" --pay-way CASH --amounts "1.66,8.88,88.8" --point-unit "积分" --point-amounts "100,500,1000" --force
+<CLI> donate config update -c "<频道ID>" --gift-enabled Y --pay-way CASH --amounts "1.66,8.88,88.8" --point-unit "积分" --point-amounts "100,500,1000" --force
 
 # 换一组现金礼物。这条没带积分礼物和礼物单位，它们会被清空
-<CLI> donate config update -c "<频道ID>" --amounts "0.88,6.66,8.88,18.88" --force
+<CLI> donate config update -c "<频道ID>" --gift-enabled Y --amounts "0.88,6.66,8.88,18.88" --force
 
 # 生成停用的现金礼物
-<CLI> donate config update -c "<频道ID>" --amounts "1,5,10" --cash-enabled N --force
+<CLI> donate config update -c "<频道ID>" --gift-enabled Y --amounts "1,5,10" --cash-enabled N --force
+
+# 换一组礼物，礼物打赏保持关闭：分两次调用（写入礼物会把礼物打赏打开）
+<CLI> donate config update -c "<频道ID>" --gift-enabled Y --amounts "1,5,10" --force
+<CLI> donate config update -c "<频道ID>" --gift-enabled N --force
 ```
 
 **写入规则：**
 
-- **只带 `--gift-enabled`：只改开关**，支付方式、礼物单位、两个礼物列表保持原值。
+- **只带 `--gift-enabled`：只改开关**，支付方式、礼物单位、两个礼物列表保持原值。`N` 只能这样用。
 - **带了任何一个礼物选项（`--amounts`、`--cash-enabled`、`--pay-way`、`--point-unit`、`--point-amounts`）：整份替换礼物设置。** 接口收到的 `giftDonate` 是什么就存什么：这次给了的列表存进去，没给的那一侧礼物列表被清空；没给 `--point-unit` 时礼物单位变成 `null`；没给 `--pay-way` 时支付方式是现金支付。所以**要保留的列表和礼物单位，请在同一条命令里一起带上**。CLI 不会替你把现有设置带上：写入前读到的可能是旧版本（见 `donate config get` 一节），照它拼会把旧数据写回去。
+- **写入礼物会把礼物打赏打开。** 接口收到礼物设置时不保留开关的 `N`，存下来是 `Y`，实测现金礼物、积分礼物、停用的礼物都一样。所以 `--gift-enabled N` 不能和礼物选项一起带：CLI 在发请求前拦下，退出码 1，报 `Error: Donate config update options validation failed: --gift-enabled N cannot be combined with a gift option: the API turns gift donate on whenever gifts are written. Change the gifts with --gift-enabled Y, then turn gift donate off with a second call that gives --gift-enabled N alone (--gift-enabled N 不能和礼物选项一起用：接口写入礼物时会把礼物打赏打开。要换礼物又保持关闭，先用 --gift-enabled Y 写入礼物，再单独执行一次只带 --gift-enabled N 的调用)`。要换礼物又保持关闭，照报错说的分两次：先带 `--gift-enabled Y` 和礼物选项写入，再单独执行一次只带 `--gift-enabled N` 的调用（它不改礼物设置）。正在直播的频道在这两次调用之间礼物打赏是开着的，先把两次命令准备好再执行。
 - **正在使用的支付方式那一侧至少要有 1 个礼物**，这是接口的规则（报 `积分支付礼物数量应在1~20之间`、`现金支付礼物数量应在1~20之间`）。所以 `--pay-way POINT` 而这次没给 `--point-amounts` 时，CLI 在发请求前就拦下，退出码 1，报 `Error: --pay-way POINT needs at least one point gift: a call that gives a gift option replaces the whole gift settings, so pass --point-amounts with the point gifts to keep (--pay-way POINT 时积分礼物至少 1 个：带礼物选项的调用会整份替换礼物设置，要保留的积分礼物用 --point-amounts 一起带上)`；现金那一侧同理（`--pay-way CASH needs at least one cash gift`，要带 `--amounts`）。新频道默认没有现金礼物，所以只带 `--point-amounts` 不带 `--pay-way POINT` 也会被这样拦下。新频道是「现金支付、没有现金礼物」，带礼物选项的调用回不到这种状态：支付方式是现金支付时必须带 `--amounts`，频道上至少会多一个现金礼物。
-- 不带 `--gift-enabled` 时，CLI 把礼物打赏开关发成 `Y`，也就是打开。礼物打赏关着的频道只改礼物设置时，要保住关闭状态就带上 `--gift-enabled N`。
+- **`--gift-enabled` 每次调用都要带**：`Y` 打开礼物打赏，`N` 关闭（本来就关着就保持关闭；只换礼物时按上一条分两次）。不带时 CLI 在发请求前拦下，退出码 1，报 `Error: Donate config update options validation failed: --gift-enabled is required on every call: Y turns gift donate on, N keeps it off`。CLI 不替你读当前的开关：写入后一两分钟内的读回可能是旧版本（见 `donate config get` 一节），照它带会把开关改错。以前不带时 CLI 默认把开关发成 `Y`，只改礼物设置的调用会把礼物打赏打开。
 - 取值的检查，都在发请求前：`--pay-way` 只收 `CASH`、`POINT`，别的值报 `error: option '--pay-way <CASH|POINT>' argument 'maybe' is invalid. Value must be "CASH" or "POINT"`；`--point-unit` 不能是空串或纯空格（`pointUnit cannot be empty`）；`--point-amounts` 要是逗号分隔的数字，1 到 20 个（`pointAmounts must be numbers separated by commas`、`pointAmounts takes at most 20 amounts`）；`--cash-enabled` 必须和 `--amounts` 一起给（`cashEnabled requires amounts`）。退出码都是 1。
 - 写入命令在非交互环境要带 `--force`，不带报 `Unexpected error: Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.`（退出码 1），不发请求。
-- 成功时 `-o json` 只是把传入的选项原样打印（如 `{"channelId": "3151318", "payWay": "POINT", "pointUnit": "积分", "pointAmounts": "100,500,1000"}`），不是接口的回显。改完用 `donate config get` 读回确认，读回可能有延迟，见 `donate config get` 一节。
+- 成功时 `-o json` 打印的是传入的选项（如 `{"channelId": "3151318", "giftEnabled": "Y", "payWay": "POINT", "pointUnit": "积分", "pointAmounts": "100,500,1000"}`），不是接口的回显。带了礼物选项时多一项 `giftSettings`，写的是这次调用整份替换后存进去的礼物设置，如 `"giftSettings": {"payWay": "POINT", "cashGifts": 0, "pointGifts": 2, "pointUnit": "积分"}`（没给礼物单位时 `"pointUnit": null`）；表格输出里对应一行 `Gift settings replaced as a whole: pay way POINT, cash gifts 0, point gifts 2, point unit 积分`，后面跟一句 `(a gift list or the point unit this call did not give is now empty)`。改完用 `donate config get` 读回确认，读回可能有延迟，见 `donate config get` 一节。
 - 频道不存在时报 `Error: updateDonateConfig failed: 找不到频道`（退出码 1）。
 - 用积分支付之前，账号要先在后台「开发设置」里配好积分接口链接；后台页面选「积分支付」时没配会被拦下（提示「使用积分支付，需要设置积分接口链接」）。公开接口不检查这一项，没配的账号也能通过 CLI 把支付方式写成 `POINT` 并读回。
+
+---
+
+### 红包打赏设置（六个红包金额、最低打赏金额）
+
+后台「打赏」页的红包打赏部分：六个固定红包金额和自定义打赏的最低金额，读回在 `donate config get` 的 `cashDonate.cashs`、`cashDonate.cashMin`。**CLI 现在没有可靠的命令能改它们。**
+
+- `donate config update --amounts` 改的不是它们：它写的是礼物打赏里按金额生成的现金礼物（`giftDonate.cashPays`），见上一节。
+- `web donate cash-update` 是唯一带 `--cash-min` 的命令，调旧版接口 `/live/v3/channel/donate/update-cash`，**现在不要执行**：它带频道号时改的也是账号级的全局打赏设置（六个红包金额、最低金额、现金打赏开关），返回成功，频道的红包金额不变。原因在 SDK：频道号被放在请求体里，而接口从 URL 参数读频道号，读不到就按「不带频道号 = 改全局设置」处理。修好之前，它带不带频道号都只用来改全局设置。要改红包金额，现在请在后台「打赏」页改。
+
+---
+
+### 现金打赏开关
+
+后台「打赏」页页首的「现金打赏」开关，读回是 `donate config get` 的 `donateCashEnabled`。**CLI 现在关不掉它**：公开接口里没有按频道改它的接口（后台走的是登录态接口 `/channel/donate-setting/update-donate-switch`）。
+
+- `donate config update --cash-enabled` 不是它：那是按金额生成的现金礼物条目是否启用，带了 `--amounts` 还会改写礼物设置。
+- `web donate cash-update --enabled N` 返回成功，但改的是账号级的全局设置（见上一节），页面上这个开关不变；它的 `--cashes` 是必填的，没法只改开关。
+- 用户要关现金打赏时如实说明 CLI 做不到，让他在后台「打赏」页关。不要拿上面两条去试。
 
 ---
 

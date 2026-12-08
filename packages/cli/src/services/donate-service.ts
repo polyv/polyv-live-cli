@@ -61,7 +61,17 @@ export class DonateServiceSdk {
    */
   async updateDonateConfig(params: UpdateDonateConfigParams): Promise<DonateUpdateApiResponse> {
     try {
-      const donateGiftEnabled = params.donateGiftEnabled ?? 'Y';
+      // The API needs the switch on every call. It is not defaulted to Y any more: that turned
+      // gift donate on in a call that only meant to change the gifts.
+      if (params.donateGiftEnabled === undefined) {
+        throw new PolyVValidationError(
+          'donateGiftEnabled is required: Y turns gift donate on, N keeps it off',
+          'donateGiftEnabled',
+          params.donateGiftEnabled,
+          'required'
+        );
+      }
+      const donateGiftEnabled = params.donateGiftEnabled;
       const giftDonate = this.normalizeGiftDonateConfig(
         params.giftDonate ?? this.buildGiftDonateConfig(params)
       );

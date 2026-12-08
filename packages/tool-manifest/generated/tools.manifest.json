@@ -12896,7 +12896,7 @@
             "type": "string",
             "flag": "--gift-enabled",
             "origin": "option",
-            "description": "gift donate switch (Y/N)"
+            "description": "gift donate switch (Y/N); required on every call: Y turns it on, N keeps it off; N cannot be combined with a gift option"
           },
           "output": {
             "type": "string",
@@ -34631,7 +34631,7 @@
             "type": "string",
             "flag": "--channel-id",
             "origin": "option",
-            "description": "channel ID; omit for global settings"
+            "description": "channel ID; at present the command writes the account-level global settings whether or not it is given, so do not use it on an account with data"
           },
           "enabled": {
             "type": "string",
@@ -36317,7 +36317,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T23:26:20.378Z",
+  "generatedAt": "2026-12-07T23:53:38.867Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

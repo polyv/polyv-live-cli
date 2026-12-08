@@ -17,6 +17,16 @@ export type YNFlag = 'Y' | 'N';
 export type DonatePayWay = 'CASH' | 'POINT';
 
 /**
+ * What a call that gives a gift option stores, reported in the result of donate config update
+ */
+export interface DonateGiftSettingsSummary {
+  payWay: DonatePayWay;
+  cashGifts: number;
+  pointGifts: number;
+  pointUnit: string | null;
+}
+
+/**
  * Options for getting donate configuration
  */
 export interface DonateConfigGetOptions {

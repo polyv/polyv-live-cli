@@ -100,5 +100,9 @@ describe('donate config update --pay-way', () => {
     expect(help).toContain('replaces the whole gift settings');
     expect(help).toContain('--pay-way <CASH|POINT> pay way of gift donate (CASH or POINT); it needs at least one gift of that kind');
     expect(help).toContain('one point gift per amount, replaces the stored point gifts');
+    expect(help).toContain('--gift-enabled <Y|N> gift donate switch (Y/N); required on every call: Y turns it on, N keeps it off; N cannot be combined with a gift option');
+    expect(help).toContain('--gift-enabled is required on every call');
+    expect(help).toContain('--gift-enabled N is refused together with a gift option');
+    expect(help).toContain('--gift-enabled Y --amounts "1,5,10" $ polyv-live-cli donate config update -c "3151318" --gift-enabled N');
   });
 });

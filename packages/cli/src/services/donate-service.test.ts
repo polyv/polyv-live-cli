@@ -151,6 +151,7 @@ describe('DonateServiceSdk', () => {
 
       await donateService.updateDonateConfig({
         channelId: '3151318',
+        donateGiftEnabled: 'Y',
         donateEnabled: 'Y',
       });
 
@@ -183,6 +184,7 @@ describe('DonateServiceSdk', () => {
 
       await donateService.updateDonateConfig({
         channelId: '3151318',
+        donateGiftEnabled: 'Y',
         donateAmounts: [0.88, 6.66, 8.88, 18.88, 66.6, 88.8],
       });
 
@@ -204,6 +206,7 @@ describe('DonateServiceSdk', () => {
 
       await donateService.updateDonateConfig({
         channelId: '3151318',
+        donateGiftEnabled: 'Y',
         donateEnabled: 'Y',
         donateAmounts: [1, 5, 10],
       });
@@ -231,6 +234,7 @@ describe('DonateServiceSdk', () => {
       await expect(
         donateService.updateDonateConfig({
           channelId: '3151318',
+          donateGiftEnabled: 'Y',
           donateEnabled: 'Y',
         })
       ).rejects.toThrow();
@@ -311,6 +315,16 @@ describe('DonateServiceSdk', () => {
         channelId: '3151318',
         donateGiftEnabled: 'N',
       });
+    });
+
+    it('refuses a call without the switch before the request', async () => {
+      mockV4ChannelService.updateDonateGift.mockResolvedValue(undefined);
+
+      await expect(
+        donateService.updateDonateConfig({ channelId: '3151318', donateAmounts: [1] })
+      ).rejects.toThrow('donateGiftEnabled is required: Y turns gift donate on, N keeps it off');
+
+      expect(mockV4ChannelService.updateDonateGift).not.toHaveBeenCalled();
     });
   });
 

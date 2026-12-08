@@ -39,7 +39,7 @@
 ## 观看页、播放器和访问控制
 
 - 观看页菜单、分享、退出跳转、页面基础信息：`web`
-- 观看页打赏入口或页面打赏设置：`web` 或 `donate`，先查 help 区分
+- 后台「打赏」页的设置：读用 `donate config get -c <频道ID> -o json`；礼物打赏的开关、支付方式、礼物单位、现金礼物和积分礼物用 `donate config update`（每次都要带 `--gift-enabled`；带礼物选项的调用整份替换礼物设置，并且会把礼物打赏打开，所以 `--gift-enabled N` 只能单独用）。现金打赏开关和红包金额 CLI 现在改不了，`web donate cash-update` 不要执行。见 donate.md
 - 播放器配置、Logo、水印、暖场、片头、暂停页：`player`
 - 观看条件、鉴权、token、白名单观看模式：`watch-condition`。密码观看是 `--auth-type code` 加 `--auth-code`，不是单独的认证类型。
 - 白名单成员、全局白名单、频道白名单：`whitelist`
@@ -53,7 +53,7 @@
 - 问答卡：`qa`
 - 问卷：`questionnaire`
 - 抽奖、福袋、观众组、黑名单：`lottery`
-- 打赏设置、打赏记录：`donate`
+- 打赏设置（`donate config get|update`）、打赏记录（`donate list`）：`donate`
 - 互动脚本、互动监听事件、任务奖励、点赞、奖励消息：`interaction`
 
 ## 营销和商品

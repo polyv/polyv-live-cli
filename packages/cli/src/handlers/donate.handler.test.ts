@@ -256,6 +256,7 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
       const options: DonateConfigUpdateOptions = {
         channelId: '3151318',
         cashEnabled: 'Y',
+        giftEnabled: 'Y',
         amounts: [1, 5, 10],
         force: true,
         output: 'table',
@@ -307,6 +308,7 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
     it('11.6-UNIT-009: should update donate config with amounts', async () => {
       const options: DonateConfigUpdateOptions = {
         channelId: '3151318',
+        giftEnabled: 'Y',
         amounts: [0.88, 6.66, 8.88, 18.88],
         force: true,
         output: 'table',
@@ -370,6 +372,7 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
       const options = {
         channelId: '3151318',
         cashEnabled: 'invalid' as any,
+        giftEnabled: 'Y',
         amounts: [1],
         output: 'table' as const,
       };
@@ -396,6 +399,7 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
     it('11.6-UNIT-014: should parse amounts from comma-separated string', async () => {
       const options: DonateConfigUpdateOptions = {
         channelId: '3151318',
+        giftEnabled: 'Y',
         amounts: '0.88,6.66,8.88,18.88,66.6,88.8',
         force: true,
         output: 'table',
@@ -420,6 +424,7 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
       const options: DonateConfigUpdateOptions = {
         channelId: '3151318',
         cashEnabled: 'Y',
+        giftEnabled: 'Y',
         amounts: [1],
         force: true,
         output: 'table',
@@ -470,6 +475,7 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
 
       await donateHandler.updateConfig({
         channelId: '3151318',
+        giftEnabled: 'Y',
         payWay: 'CASH',
         pointUnit: '积分',
         pointAmounts: [100, 500],
@@ -483,7 +489,7 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
     });
 
     it('refuses an invalid pay way, an empty point unit and point amounts that are not numbers', async () => {
-      const base = { channelId: '3151318', force: true, output: 'json' as const };
+      const base = { channelId: '3151318', giftEnabled: 'Y' as const, force: true, output: 'json' as const };
 
       await expect(donateHandler.updateConfig({ ...base, payWay: 'maybe' as any })).rejects.toThrow(
         'payWay must be either "CASH" or "POINT"'
@@ -502,6 +508,104 @@ describe('DonateHandler (ATDD RED PHASE)', () => {
       ).rejects.toThrow('pointAmounts takes at most 20 amounts');
 
       expect(mockDonateService.updateDonateConfig).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateConfig gift switch', () => {
+    it('refuses a call without --gift-enabled before the service, whatever else it gives', async () => {
+      const base = { channelId: '3151318', force: true, output: 'json' as const };
+      const calls = [
+        {},
+        { amounts: '1,2,3' },
+        { payWay: 'POINT' as const, pointAmounts: '100' },
+        { pointUnit: '积分' },
+      ];
+
+      for (const call of calls) {
+        await expect(donateHandler.updateConfig({ ...base, ...call })).rejects.toThrow(
+          'Donate config update options validation failed: --gift-enabled is required on every call: Y turns gift donate on, N keeps it off'
+        );
+      }
+
+      expect(mockDonateService.updateDonateConfig).not.toHaveBeenCalled();
+    });
+
+    it('refuses --gift-enabled N together with a gift option before the service, and takes N alone', async () => {
+      mockDonateService.updateDonateConfig.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+      const base = { channelId: '3151318', giftEnabled: 'N' as const, force: true, output: 'json' as const };
+      const calls = [
+        { amounts: '1,2,3' },
+        { cashEnabled: 'Y' as const, amounts: '1' },
+        { payWay: 'POINT' as const, pointAmounts: '100' },
+        { pointUnit: '积分' },
+        { pointAmounts: '100' },
+      ];
+
+      for (const call of calls) {
+        await expect(donateHandler.updateConfig({ ...base, ...call })).rejects.toThrow(
+          'Donate config update options validation failed: --gift-enabled N cannot be combined with a gift option: the API turns gift donate on whenever gifts are written'
+        );
+      }
+      expect(mockDonateService.updateDonateConfig).not.toHaveBeenCalled();
+
+      await donateHandler.updateConfig({ ...base, output: 'table' });
+      expect(mockDonateService.updateDonateConfig).toHaveBeenCalledTimes(1);
+      expect(mockDonateService.updateDonateConfig).toHaveBeenLastCalledWith({ channelId: '3151318', donateGiftEnabled: 'N' });
+    });
+
+    it('reports the gift settings a call replaces in table form', async () => {
+      mockDonateService.updateDonateConfig.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await donateHandler.updateConfig({
+        channelId: '3151318',
+        giftEnabled: 'Y',
+        amounts: '3.33',
+        force: true,
+        output: 'table',
+      });
+
+      expect(mockDonateService.updateDonateConfig).toHaveBeenCalledWith(
+        expect.objectContaining({ donateGiftEnabled: 'Y', donateAmounts: [3.33] })
+      );
+      expect(mockConsoleLog).toHaveBeenCalledWith(
+        'Gift settings replaced as a whole: pay way CASH, cash gifts 1, point gifts 0, point unit none'
+      );
+      expect(mockConsoleLog).toHaveBeenCalledWith(
+        '(a gift list or the point unit this call did not give is now empty)'
+      );
+    });
+
+    it('reports the gift settings a call replaces in the JSON result, and nothing for the switch alone', async () => {
+      mockDonateService.updateDonateConfig.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: {},
+      });
+
+      await donateHandler.updateConfig({
+        channelId: '3151318',
+        giftEnabled: 'Y',
+        payWay: 'POINT',
+        pointUnit: '积分',
+        pointAmounts: '100,500',
+        force: true,
+        output: 'json',
+      });
+      expect(mockConsoleLog).toHaveBeenCalledWith(
+        expect.stringContaining('"giftSettings": {\n    "payWay": "POINT",\n    "cashGifts": 0,\n    "pointGifts": 2,\n    "pointUnit": "积分"\n  }')
+      );
+
+      await donateHandler.updateConfig({ channelId: '3151318', giftEnabled: 'N', force: true, output: 'json' });
+      const last = mockConsoleLog.mock.calls[mockConsoleLog.mock.calls.length - 1][0] as string;
+      expect(last).not.toContain('giftSettings');
     });
   });
 

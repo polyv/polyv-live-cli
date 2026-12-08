@@ -15,7 +15,7 @@ help 描述：Manage watch page configuration
 ## 直接子命令
 
 - `web auth`: Watch condition and authorization APIs
-- `web donate`: Watch page donate APIs。调用旧版 v3 接口，新版后台的打赏设置用 `donate config get`
+- `web donate`: Watch page donate APIs。调用旧版 v3 接口，新版后台的打赏设置用 `donate config get`。`web donate cash-update` 现在不要执行：它带不带频道号改的都是账号级的全局打赏设置（六个红包金额、最低金额、现金打赏开关），见 donate.md「红包打赏设置」
 - `web image-upload`: Upload common image assets
 - `web info`: Watch page basic info
 - `web menu`: Watch page menu APIs

@@ -99,7 +99,7 @@ Output Formats:
     .description('Update gift donate configuration')
     .requiredOption('-c, --channel-id <id>', 'channel ID')
     .option('--cash-enabled <Y|N>', 'enabled flag of the cash gift entries generated from --amounts (Y/N, requires --amounts)')
-    .option('--gift-enabled <Y|N>', 'gift donate switch (Y/N)')
+    .option('--gift-enabled <Y|N>', 'gift donate switch (Y/N); required on every call: Y turns it on, N keeps it off; N cannot be combined with a gift option')
     .option('--amounts <values>', 'cash gift amounts, comma-separated (e.g., "0.88,6.66,8.88"); one cash gift per amount, replaces the stored cash gifts')
     .option('--pay-way <CASH|POINT>', 'pay way of gift donate (CASH or POINT); it needs at least one gift of that kind', parsePayWay)
     .option('--point-unit <name>', 'name of the point unit shown with point gifts (e.g., "积分")')
@@ -133,20 +133,29 @@ Output Formats:
   updateCmd.addHelpText('after', `
 A call that gives a gift option (--amounts, --cash-enabled, --pay-way, --point-unit,
 --point-amounts) replaces the whole gift settings: a list or the point unit it does not
-give comes back empty, so give the lists to keep as well. --gift-enabled alone keeps them.
+give comes back empty, so give the lists to keep as well. --gift-enabled alone keeps
+them, and --gift-enabled is required on every call.
+The API turns gift donate on whenever gifts are written and does not keep N in such a
+call, so --gift-enabled N is refused together with a gift option: change the gifts with
+--gift-enabled Y, then turn gift donate off with a second call that gives --gift-enabled
+N alone.
 
 Examples:
   # Enable gift donate
   $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y
 
   # Replace the cash gift amounts (the stored point gifts and point unit are emptied)
-  $ polyv-live-cli donate config update -c "3151318" --amounts "0.88,6.66,8.88,18.88"
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --amounts "0.88,6.66,8.88,18.88"
+
+  # Change the gifts and keep gift donate off (two calls)
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --amounts "1,5,10"
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled N
 
   # Switch gift donate to point payment with its point gifts and unit
-  $ polyv-live-cli donate config update -c "3151318" --pay-way POINT --point-unit "积分" --point-amounts "100,500,1000"
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --pay-way POINT --point-unit "积分" --point-amounts "100,500,1000"
 
   # Switch back to cash payment and keep the point gifts by giving them again
-  $ polyv-live-cli donate config update -c "3151318" --pay-way CASH --amounts "1.66,8.88" --point-amounts "100,500,1000"
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --pay-way CASH --amounts "1.66,8.88" --point-amounts "100,500,1000"
 
   # Update all gift donate settings
   $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --cash-enabled Y --amounts "1,5,10"

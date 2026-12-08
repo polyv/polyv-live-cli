@@ -10,6 +10,7 @@ import {
   DonateServiceConfig,
   DonateConfigGetOptions,
   DonateConfigUpdateOptions,
+  DonateGiftSettingsSummary,
   DonateListOptions,
   DonateLikeListOptions,
 } from '../types/donate';
@@ -24,6 +25,19 @@ function parseAmountList(value: number[] | string): number[] {
   return typeof value === 'string'
     ? value.split(',').map(n => parseFloat(n.trim()))
     : value;
+}
+
+/**
+ * Whether a call gives a gift option, which makes it replace the whole gift settings
+ */
+function givesGiftOption(options: DonateConfigUpdateOptions): boolean {
+  return (
+    options.amounts !== undefined ||
+    options.cashEnabled !== undefined ||
+    options.payWay !== undefined ||
+    options.pointUnit !== undefined ||
+    options.pointAmounts !== undefined
+  );
 }
 
 /**
@@ -210,12 +224,25 @@ export class DonateHandler extends BaseHandler {
       errors.push('channelId is required');
     }
 
+    // Without the switch the API would be sent a default, and a default of Y turns gift donate on
+    // in a call that only meant to change the gifts. The stored switch is not read instead: for a
+    // minute or two after a write the read answer can be an older version.
+    if (options.giftEnabled === undefined) {
+      errors.push('--gift-enabled is required on every call: Y turns gift donate on, N keeps it off');
+    }
+
     if (options.cashEnabled !== undefined && !['Y', 'N'].includes(options.cashEnabled)) {
       errors.push('cashEnabled must be either "Y" or "N"');
     }
 
     if (options.giftEnabled !== undefined && !['Y', 'N'].includes(options.giftEnabled)) {
       errors.push('giftEnabled must be either "Y" or "N"');
+    }
+
+    // The API turns gift donate on whenever gifts are in the request and does not keep N there,
+    // so N is only true in a call that gives the switch alone
+    if (options.giftEnabled === 'N' && givesGiftOption(options)) {
+      errors.push('--gift-enabled N cannot be combined with a gift option: the API turns gift donate on whenever gifts are written. Change the gifts with --gift-enabled Y, then turn gift donate off with a second call that gives --gift-enabled N alone (--gift-enabled N 不能和礼物选项一起用：接口写入礼物时会把礼物打赏打开。要换礼物又保持关闭，先用 --gift-enabled Y 写入礼物，再单独执行一次只带 --gift-enabled N 的调用)');
     }
 
     if (options.cashEnabled !== undefined && options.amounts === undefined) {
@@ -395,6 +422,7 @@ export class DonateHandler extends BaseHandler {
   }
 
   private displayConfigUpdateResult(options: DonateConfigUpdateOptions): void {
+    const giftSettings = this.describeGiftSettings(options);
     if (options.output === 'json') {
       this.displayData({
         channelId: options.channelId,
@@ -404,6 +432,7 @@ export class DonateHandler extends BaseHandler {
         payWay: options.payWay,
         pointUnit: options.pointUnit,
         pointAmounts: options.pointAmounts,
+        ...(giftSettings ? { giftSettings } : {}),
       }, 'json');
     } else {
       console.log(`Donate config updated successfully`);
@@ -428,7 +457,29 @@ export class DonateHandler extends BaseHandler {
         const pointAmountsStr = typeof options.pointAmounts === 'string' ? options.pointAmounts : options.pointAmounts.join(', ');
         console.log(`Point Amounts: ${pointAmountsStr}`);
       }
+      if (giftSettings) {
+        console.log(`Gift settings replaced as a whole: pay way ${giftSettings.payWay}, cash gifts ${giftSettings.cashGifts}, point gifts ${giftSettings.pointGifts}, point unit ${giftSettings.pointUnit ?? 'none'}`);
+        console.log(`(a gift list or the point unit this call did not give is now empty)`);
+      }
     }
+  }
+
+  /**
+   * What a call that gives a gift option stores, for the result. The API replaces the whole gift
+   * settings, so the call is reported with what it sends rather than with the options alone.
+   * @returns The stored shape, or undefined when the call changes no gift settings
+   */
+  private describeGiftSettings(options: DonateConfigUpdateOptions): DonateGiftSettingsSummary | undefined {
+    if (!givesGiftOption(options)) {
+      return undefined;
+    }
+
+    return {
+      payWay: options.payWay ?? 'CASH',
+      cashGifts: options.amounts !== undefined ? parseAmountList(options.amounts).length : 0,
+      pointGifts: options.pointAmounts !== undefined ? parseAmountList(options.pointAmounts).length : 0,
+      pointUnit: options.pointUnit ?? null,
+    };
   }
 
   private displayListResult(result: any, options: DonateListOptions): void {
