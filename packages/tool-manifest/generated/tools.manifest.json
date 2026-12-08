@@ -18266,6 +18266,12 @@
             "description": "how winners are spread over the groups: average | random | specified",
             "enumConfidence": "low"
           },
+          "duration": {
+            "type": "number",
+            "flag": "--duration",
+            "origin": "option",
+            "description": "watch time in minutes, 2-999 (requires --type duration)"
+          },
           "force": {
             "type": "boolean",
             "flag": "--force",
@@ -18277,6 +18283,12 @@
             "flag": "--id",
             "origin": "option",
             "description": "lottery activity ID"
+          },
+          "inviteNum": {
+            "type": "number",
+            "flag": "--invite-num",
+            "origin": "option",
+            "description": "number of friends a viewer must invite (requires --type invite)"
           },
           "lotteryRange": {
             "type": "string",
@@ -36348,7 +36360,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-08T12:22:14.451Z",
+  "generatedAt": "2026-12-08T12:42:01.142Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

@@ -307,6 +307,8 @@ describe('Lottery Commands', () => {
       expect(options.some(opt => opt.long === '--type')).toBe(true);
       expect(options.some(opt => opt.long === '--comment')).toBe(true);
       expect(options.some(opt => opt.long === '--activity-duration')).toBe(true);
+      expect(options.some(opt => opt.long === '--invite-num')).toBe(true);
+      expect(options.some(opt => opt.long === '--duration')).toBe(true);
       expect(options.some(opt => opt.long === '--output')).toBe(true);
       expect(options.some(opt => opt.long === '--lottery-range')).toBe(true);
       expect(options.some(opt => opt.long === '--user-labels')).toBe(true);
@@ -619,6 +621,28 @@ describe('Lottery Commands', () => {
 
       expect(mockHandler.updateLottery).toHaveBeenCalledWith(
         expect.objectContaining({ type: 'comment', comment: '参与抽奖', activityDuration: 20 })
+      );
+    });
+
+    it('[P1] should pass a new invite number or watch time to updateLottery', async () => {
+      const { LotteryHandler } = await import('../handlers/lottery.handler');
+      const mockHandler = {
+        updateLottery: jest.fn().mockResolvedValue(undefined),
+      };
+      (LotteryHandler as jest.Mock).mockImplementation(() => mockHandler);
+
+      const prog = createProgramWithLottery();
+      await prog.parseAsync([
+        'node', 'test', 'lottery', 'update',
+        '-c', '123456',
+        '--id', 'lottery123',
+        '--type', 'duration',
+        '--duration', '5',
+        '--invite-num', '2',
+      ]);
+
+      expect(mockHandler.updateLottery).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'duration', duration: 5, inviteNum: 2 })
       );
     });
 

@@ -422,6 +422,12 @@ export class LotteryServiceSdk {
     if (params.comment !== undefined && condition !== 'comment') {
       errors.push('--comment is only valid with --type comment');
     }
+    if (params.inviteNum !== undefined && condition !== 'invite') {
+      errors.push('--invite-num is only valid with --type invite');
+    }
+    if (params.duration !== undefined && condition !== 'duration') {
+      errors.push('--duration is only valid with --type duration');
+    }
     if (params.activityDuration !== undefined && condition === 'none') {
       errors.push('--activity-duration is only valid with a --type other than none');
     }
@@ -442,27 +448,38 @@ export class LotteryServiceSdk {
 
       if (condition === 'invite') {
         // Only an activity that is an invite lottery already carries a number
-        // of invites to require; another condition may leave an old one behind
-        updateParams['inviteType'] = switches ? 'poster' : (current['inviteType'] ?? 'poster');
-        this.copyDefined(current, updateParams, ['externalListLink', 'externalInviteNumLink']);
-        const inviteNum = switches ? undefined : this.numberAtLeast(current['inviteNum'], 1);
+        // of invites to require and an invite type; another condition may
+        // leave old ones behind. The command cannot give the links of an
+        // external invite, so a new invite lottery invites through the poster
+        if (switches) {
+          updateParams['inviteType'] = 'poster';
+        } else {
+          this.copyDefined(current, updateParams, ['externalListLink', 'externalInviteNumLink']);
+          updateParams['inviteType'] = current['inviteType'] ?? 'poster';
+        }
+        const inviteNum = params.inviteNum ?? (switches ? undefined : this.numberAtLeast(current['inviteNum'], 1));
         if (inviteNum === undefined) {
-          errors.push(
-            '--type invite is not supported by lottery update yet: it cannot set the number of invites to require'
-          );
+          errors.push('--invite-num is required with --type invite');
         } else {
           updateParams['inviteNum'] = inviteNum;
         }
       } else if (condition === 'duration') {
         // The same holds for the watch time: a comment lottery made with
         // --duration still holds that number
-        const duration = switches ? undefined : this.numberAtLeast(current['duration'], 2);
+        const duration = params.duration ?? (switches ? undefined : this.numberAtLeast(current['duration'], 2));
         if (duration === undefined) {
-          errors.push(
-            '--type duration is not supported by lottery update yet: it cannot set the watch time in minutes the condition needs'
-          );
+          errors.push('--duration is required with --type duration');
         } else {
           updateParams['duration'] = duration;
+          // The console refuses a watch time longer than the activity: nobody
+          // could watch long enough to enter
+          const length = this.activityLengthInMinutes(
+            updateParams['activityDuration'],
+            updateParams['activityDurationType']
+          );
+          if (length !== undefined && duration > length) {
+            errors.push('--duration is longer than --activity-duration, so nobody can watch long enough to enter');
+          }
         }
       } else if (condition === 'comment') {
         const comment = params.comment ?? this.nonBlankOrUndefined(current['comment']);
@@ -563,6 +580,30 @@ export class LotteryServiceSdk {
    */
   private nonBlankOrUndefined(value: unknown): string | undefined {
     return typeof value === 'string' && value.trim() !== '' ? value : undefined;
+  }
+
+  /**
+   * An activity length in minutes, whatever unit it is stored in; undefined
+   * when the length or its unit is missing or unknown
+   * @param value The stored or given activity length
+   * @param type Its unit: second, minute or hour
+   * @returns The length in minutes, or undefined
+   */
+  private activityLengthInMinutes(value: unknown, type: unknown): number | undefined {
+    const length = this.numberAtLeast(value, 1);
+    if (length === undefined) {
+      return undefined;
+    }
+    switch (type) {
+      case 'minute':
+        return length;
+      case 'hour':
+        return length * 60;
+      case 'second':
+        return length / 60;
+      default:
+        return undefined;
+    }
   }
 
   /**

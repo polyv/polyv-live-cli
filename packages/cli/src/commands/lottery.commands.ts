@@ -338,7 +338,9 @@ Output Formats:
       .option('--prize-name <name>', 'new prize name')
       .option('--type <type>', 'new participation condition: none | invite | duration | comment | question', validateLotteryCondition)
       .option('--comment <text>', 'comment that enters the lottery, at most 20 characters (requires --type comment)')
-      .option('--activity-duration <minutes>', 'activity length in minutes, 1-999; a lottery with a condition other than none needs one', parseWholeNumber),
+      .option('--activity-duration <minutes>', 'activity length in minutes, 1-999; a lottery with a condition other than none needs one', parseWholeNumber)
+      .option('--invite-num <number>', 'number of friends a viewer must invite (requires --type invite)', parseWholeNumber)
+      .option('--duration <minutes>', 'watch time in minutes, 2-999 (requires --type duration)', parseWholeNumber),
   )
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
@@ -358,6 +360,8 @@ Output Formats:
           type: options.type,
           comment: options.comment,
           activityDuration: options.activityDuration,
+          inviteNum: options.inviteNum,
+          duration: options.duration,
           lotteryRange: options.lotteryRange,
           userLabels: options.userLabels,
           customGroupIds: options.customGroupIds,
@@ -397,6 +401,10 @@ Examples:
   # Change only the comment, or only the activity length
   $ polyv-live-cli lottery update -c "3151318" --id 20521 --comment "666"
   $ polyv-live-cli lottery update -c "3151318" --id 20521 --activity-duration 30
+
+  # Change the condition to inviting friends, or to a watch time given in minutes
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --type invite --invite-num 2
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --type duration --duration 5 --activity-duration 15
 
 Output Formats:
   table       - Formatted table output (default)

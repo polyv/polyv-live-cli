@@ -156,6 +156,10 @@ export interface LotteryUpdateOptions extends LotteryRangeOptions, LotteryAccept
   comment?: string;
   /** Activity length in minutes, 1-999 (a lottery with a condition other than none needs one) */
   activityDuration?: number;
+  /** Number of friends a viewer must invite (requires type invite) */
+  inviteNum?: number;
+  /** Watch time in minutes, 2-999 (requires type duration) */
+  duration?: number;
   /** Output format (table or json) */
   output?: OutputFormat;
   /** Skip confirmation prompt */
@@ -343,6 +347,8 @@ export interface UpdateLotteryActivityParams extends LotteryRangeOptions, Lotter
   lotteryCondition?: LotteryCondition;
   comment?: string;
   activityDuration?: number;
+  inviteNum?: number;
+  duration?: number;
 }
 
 /**

@@ -994,6 +994,55 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       expect(mockLotteryService.updateLotteryActivity).not.toHaveBeenCalled();
     });
 
+    it('should pass a new invite number or watch time to the service', async () => {
+      await lotteryHandler.updateLottery({
+        channelId: '3151318',
+        id: '20521',
+        type: 'duration',
+        duration: 5,
+        activityDuration: 15,
+        force: true,
+        output: 'table',
+      });
+      await lotteryHandler.updateLottery({
+        channelId: '3151318',
+        id: '20521',
+        type: 'invite',
+        inviteNum: 2,
+        force: true,
+        output: 'table',
+      });
+
+      expect(mockLotteryService.updateLotteryActivity).toHaveBeenNthCalledWith(1, {
+        channelId: '3151318',
+        id: '20521',
+        lotteryCondition: 'duration',
+        duration: 5,
+        activityDuration: 15,
+      });
+      expect(mockLotteryService.updateLotteryActivity).toHaveBeenNthCalledWith(2, {
+        channelId: '3151318',
+        id: '20521',
+        lotteryCondition: 'invite',
+        inviteNum: 2,
+      });
+    });
+
+    it('should reject an invite number or a watch time out of range', async () => {
+      const base = { channelId: '3151318', id: '20521', force: true };
+      const update = (options: Record<string, unknown>) =>
+        lotteryHandler.updateLottery({ ...base, ...options } as LotteryUpdateOptions);
+
+      await expect(update({ type: 'invite', inviteNum: 0 })).rejects.toThrow('inviteNum must be at least 1');
+      await expect(update({ type: 'duration', duration: 1 })).rejects.toThrow(
+        'duration must be an integer from 2 to 999 minutes'
+      );
+      await expect(update({ type: 'duration', duration: 1000 })).rejects.toThrow(
+        'duration must be an integer from 2 to 999 minutes'
+      );
+      expect(mockLotteryService.updateLotteryActivity).not.toHaveBeenCalled();
+    });
+
     it('11.5-UNIT-027: should validate id is required', async () => {
       const options = {
         channelId: '3151318',

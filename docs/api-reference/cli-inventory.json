@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T12:38:45.306Z",
+  "generatedAt": "2026-12-08T12:42:06.654Z",
   "source": {
     "apiInventory": "docs/api-reference/api-inventory.json",
     "cliSourceRoot": "packages/cli/src",
@@ -4325,7 +4325,7 @@
       "depth": 2,
       "signature": "blacklist",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 851
+      "line": 859
     },
     {
       "command": "lottery channel-records",
@@ -4336,7 +4336,7 @@
       "depth": 2,
       "signature": "channel-records",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 589
+      "line": 597
     },
     {
       "command": "lottery create",
@@ -4358,7 +4358,7 @@
       "depth": 2,
       "signature": "delete",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 409
+      "line": 417
     },
     {
       "command": "lottery download-winners",
@@ -4369,7 +4369,7 @@
       "depth": 2,
       "signature": "download-winners",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 630
+      "line": 638
     },
     {
       "command": "lottery get",
@@ -4391,7 +4391,7 @@
       "depth": 2,
       "signature": "group",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 721
+      "line": 729
     },
     {
       "command": "lottery group-viewer",
@@ -4402,7 +4402,7 @@
       "depth": 2,
       "signature": "group-viewer",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 783
+      "line": 791
     },
     {
       "command": "lottery legacy-records",
@@ -4413,7 +4413,7 @@
       "depth": 2,
       "signature": "legacy-records",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 548
+      "line": 556
     },
     {
       "command": "lottery list",
@@ -4435,7 +4435,7 @@
       "depth": 2,
       "signature": "lucky-bag",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 897
+      "line": 905
     },
     {
       "command": "lottery receive-info",
@@ -4446,7 +4446,7 @@
       "depth": 2,
       "signature": "receive-info",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 663
+      "line": 671
     },
     {
       "command": "lottery records",
@@ -4457,7 +4457,7 @@
       "depth": 2,
       "signature": "records",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 497
+      "line": 505
     },
     {
       "command": "lottery update",
@@ -4479,7 +4479,7 @@
       "depth": 2,
       "signature": "wait",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 701
+      "line": 709
     },
     {
       "command": "lottery winners",
@@ -4490,7 +4490,7 @@
       "depth": 2,
       "signature": "winners",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 448
+      "line": 456
     },
     {
       "command": "lottery blacklist add",
@@ -4502,7 +4502,7 @@
       "depth": 3,
       "signature": "add",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 869
+      "line": 877
     },
     {
       "command": "lottery blacklist delete",
@@ -4514,7 +4514,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 883
+      "line": 891
     },
     {
       "command": "lottery blacklist list",
@@ -4526,7 +4526,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 855
+      "line": 863
     },
     {
       "command": "lottery group create",
@@ -4538,7 +4538,7 @@
       "depth": 3,
       "signature": "create",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 739
+      "line": 747
     },
     {
       "command": "lottery group delete",
@@ -4550,7 +4550,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 769
+      "line": 777
     },
     {
       "command": "lottery group list",
@@ -4562,7 +4562,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 725
+      "line": 733
     },
     {
       "command": "lottery group update",
@@ -4574,7 +4574,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 753
+      "line": 761
     },
     {
       "command": "lottery group-viewer add",
@@ -4586,7 +4586,7 @@
       "depth": 3,
       "signature": "add",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 803
+      "line": 811
     },
     {
       "command": "lottery group-viewer add-names",
@@ -4598,7 +4598,7 @@
       "depth": 3,
       "signature": "add-names",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 819
+      "line": 827
     },
     {
       "command": "lottery group-viewer delete",
@@ -4610,7 +4610,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 835
+      "line": 843
     },
     {
       "command": "lottery group-viewer list",
@@ -4622,7 +4622,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 787
+      "line": 795
     },
     {
       "command": "lottery lucky-bag winners",
@@ -4634,7 +4634,7 @@
       "depth": 3,
       "signature": "winners",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 901
+      "line": 909
     },
     {
       "command": "lottery wait create",
@@ -4646,7 +4646,7 @@
       "depth": 3,
       "signature": "create",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 705
+      "line": 713
     },
     {
       "command": "material",

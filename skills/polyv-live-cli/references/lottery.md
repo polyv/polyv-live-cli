@@ -73,6 +73,10 @@
 # 把参与条件改成评论，同时给出评论内容和活动时长（单位分钟）
 <CLI> lottery update -c <频道ID> --id 20521 --type comment --comment "参与抽奖" --activity-duration 20 --force
 
+# 把参与条件改成邀请好友或观看时长（观看时长单位分钟），邀请人数、观看时长要一起给
+<CLI> lottery update -c <频道ID> --id 20521 --type invite --invite-num 2 --force
+<CLI> lottery update -c <频道ID> --id 20521 --type duration --duration 5 --activity-duration 15 --force
+
 # 只改评论内容，或只改活动时长
 <CLI> lottery update -c <频道ID> --id 20521 --comment "666" --force
 <CLI> lottery update -c <频道ID> --id 20521 --activity-duration 30 --force
@@ -89,9 +93,9 @@
 改参与条件（`--type`）：
 
 - 无条件改成评论：要同时给 `--comment`（最多 20 个字）和 `--activity-duration`，缺哪个都报错。领奖方式不传时，按 `lottery create` 的默认发 `form` 和默认表单字段（姓名必填）。
-- 改成邀请好友或观看时长：`lottery update` 还没有邀请人数、观看时长的选项，从别的条件改成这两个时 CLI 在发请求前报错，抽奖保持原样。读回里即使留着原来的邀请人数或观看时长，也不会被拿来当新条件的值。
+- 改成邀请好友：要同时给 `--invite-num`（邀请人数，至少 1）。改成观看时长：要同时给 `--duration`（观看时长，单位分钟，2–999），观看时长不能大于活动时长。抽奖原本就是这个条件时，不传就保留原来的值。
 - 改成答题（`question`）：`lottery update` 设不了问卷、答题方式、答题时间和奖品配置，CLI 在发请求前报错。
-- 换成别的条件后，原条件的设置（评论内容、观看时长、活动时长、领奖设置）不再保留；读回的 `inviteNum` 可能还留着原来的邀请人数，不生效。
+- 换成别的条件后，原条件的设置（评论内容、观看时长、活动时长、领奖设置）不再保留；读回的 `inviteNum` 可能还留着原来的邀请人数，不生效。从别的条件换过来时，不会拿读回里残留的旧值当新条件的值，该给的选项必须给。
 
 ## 删除抽奖
 
@@ -205,6 +209,8 @@
 | `--type` | 新的参与条件，取值同 `lottery create` 的 `--type`；不传时保留原来的。哪些改得了一定要配什么，见「更新抽奖」 | none/invite/duration/comment/question |
 | `--comment` | 新的评论内容，最多 20 个字，不能为空；只在参与条件是评论时有效，否则报错 | 字符串 |
 | `--activity-duration` | 新的活动时长，单位分钟，1–999；只在有参与条件时有效，否则报错。不传时保留原来的；无条件抽奖改成有条件的必须传 | 数字 |
+| `--invite-num` | 新的邀请人数，观众要邀请这么多位好友才能参与，至少 1；只在参与条件是邀请好友时有效，否则报错。不传时保留原来的；从别的条件改成邀请好友必须传 | 数字 |
+| `--duration` | 新的观看时长，单位分钟，2–999，不能大于活动时长；只在参与条件是观看时长时有效，否则报错。不传时保留原来的；从别的条件改成观看时长必须传 | 数字 |
 | `--lottery-range` | 新的参与范围：all / notWinning / customGroup / userLabel；整体替换原范围，同 `lottery create` | - |
 | `--user-labels` | 用户标签ID；需要 `--lottery-range userLabel` | 逗号分隔的数字ID |
 | `--custom-group-ids` | 自定义分组ID；需要 `--lottery-range customGroup` | 逗号分隔的ID |
@@ -280,6 +286,7 @@
 | `lotteryCondition` | 参与条件 | none / invite / duration / comment / question |
 | `comment` | 评论内容 | 评论类型才有 |
 | `inviteNum`、`inviteType` | 邀请人数、邀请方式 | 邀请好友类型才有 |
+| `duration` | 观看时长 | 单位分钟，同后台的输入框。其它条件的抽奖读回里也可能带着一个数（建它时 `--duration` 的值），不生效 |
 | `activityDuration`、`activityDurationType` | 活动时长 | 数值加单位（minute / hour / second）；`lottery update --activity-duration` 写的是分钟 |
 | `acceptType`、`formInfo`、`prizeUrl`、`qrCode`、`qrCodeTips` | 领奖方式及其设置 | |
 

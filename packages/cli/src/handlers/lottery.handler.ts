@@ -45,6 +45,13 @@ const LOTTERY_COMMENT_MAX_LENGTH = 20;
 const LOTTERY_ACTIVITY_DURATION_MAX_MINUTES = 999;
 
 /**
+ * The watch time of a duration lottery in minutes: the API refuses less than
+ * 2, and the console's input stops at 999
+ */
+const LOTTERY_WATCH_TIME_MIN_MINUTES = 2;
+const LOTTERY_WATCH_TIME_MAX_MINUTES = 999;
+
+/**
  * Handler for lottery-related CLI commands
  */
 export class LotteryHandler extends BaseHandler {
@@ -207,6 +214,8 @@ export class LotteryHandler extends BaseHandler {
         ...(options.type !== undefined ? { lotteryCondition: options.type } : {}),
         ...(options.comment !== undefined ? { comment: options.comment } : {}),
         ...(options.activityDuration !== undefined ? { activityDuration: options.activityDuration } : {}),
+        ...(options.inviteNum !== undefined ? { inviteNum: options.inviteNum } : {}),
+        ...(options.duration !== undefined ? { duration: options.duration } : {}),
         ...pickRangeParams(options),
         ...pickAcceptParams(options),
       };
@@ -675,6 +684,15 @@ export class LotteryHandler extends BaseHandler {
       } else if (options.activityDuration > LOTTERY_ACTIVITY_DURATION_MAX_MINUTES) {
         errors.push(`activityDuration must be at most ${LOTTERY_ACTIVITY_DURATION_MAX_MINUTES} minutes`);
       }
+    }
+
+    if (options.inviteNum !== undefined && options.inviteNum < 1) {
+      errors.push('inviteNum must be at least 1');
+    }
+
+    if (options.duration !== undefined
+      && (options.duration < LOTTERY_WATCH_TIME_MIN_MINUTES || options.duration > LOTTERY_WATCH_TIME_MAX_MINUTES)) {
+      errors.push(`duration must be an integer from ${LOTTERY_WATCH_TIME_MIN_MINUTES} to ${LOTTERY_WATCH_TIME_MAX_MINUTES} minutes`);
     }
 
     errors.push(...lotteryRangeErrors(options));
