@@ -24,7 +24,7 @@ The donate commands allow you to:
 
 读取频道的打赏设置。
 
-本命令调用新版接口 `/live/v4/channel/donate/get`（新版后台的「打赏」页读的就是这份）。`web donate get` 调用旧版接口 `/live/v3/channel/donate/get`，两者的响应字段不同，它读到的道具打赏是旧版的另一份存储，不是这一页的礼物设置。
+本命令调用新版接口 `/live/v4/channel/donate/get`（新版后台的「打赏」页读的就是这份）。`web donate get` 调用旧版接口 `/live/v3/channel/donate/get`，两者的响应字段不同，它读到的道具打赏是旧版的另一份存储，不是这一页的礼物设置：`web donate good-update` 写进去的礼物这里读不到，后台页面也不显示；`donate config update` 写入的现金礼物 `web donate get` 能读到（积分礼物读不到）。判断礼物有没有写进去，以这里的读回为准。见 web.md「观看页打赏」。
 
 ```bash
 <CLI> donate config get -c <channelId> [options]
@@ -169,6 +169,8 @@ The donate commands allow you to:
 ### 礼物明细的写法（`--gifts`、`--point-gifts`）
 
 对应后台「打赏」页「礼物打赏设置」弹窗里的「添加礼物」，以及每个礼物的名称、价格、启用和「更换礼物」。两个选项的值都是 JSON 数组，**数组就是这一侧礼物列表存进去的整份内容**（整份替换，没有「追加」）。
+
+> **不要用 `web donate good-update` 来加礼物。** 它写的是旧版道具打赏的存储：命令返回成功、`web donate get` 也读得到，但新版后台的「打赏」页和这里的 `donate config get` 都看不到它写的礼物。见 web.md「观看页打赏」。
 
 | 字段 | 必填 | 取值 |
 |---|---|---|

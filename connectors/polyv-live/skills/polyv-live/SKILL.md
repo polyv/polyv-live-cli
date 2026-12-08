@@ -72,7 +72,7 @@ CLI 由连接器负责安装（`npm install -g polyv-live-cli`）并托管 Node.
 - 频道基础、状态、角色、观众设置（提问区标签、头衔、等级展示）、角色权限-功能配置（开播端功能开关：摄像头、混流布局、提词器、数据大屏、实时字幕、AI 抠像背景图）、直播分类、观看链接二维码、开播链接、引导关注（关注公众号入口：总开关、入口文案、二维码、弹窗文案、主动弹窗）、装修、分发、MR、频道 token：`channel`
 - 推流地址、直播状态、断流恢复、推流开关：`stream`
 - 本地图片上传为公网图片 URL：`web image-upload`
-- 观看页菜单、分享、退出跳转、页面信息、观看页打赏：`web`
+- 观看页菜单、分享、退出跳转、页面信息、观看页打赏（旧版 v3 接口；后台「打赏」页的礼物设置不在这里，见下面的 `donate`）：`web`
 - 播放器 Logo、水印、暖场、片头、暂停页：`player`
 - 观看条件、鉴权、白名单观看：`watch-condition`、`whitelist`
 - 回放、录制文件、合并、转码、断点续录：`playback`、`record`
@@ -80,7 +80,7 @@ CLI 由连接器负责安装（`npm install -g polyv-live-cli`）并托管 Node.
 - 场次、外部 ID、场次统计：`session`、`statistics`
 - 直播预约开关、短信提醒开关、自定义提醒、直播预告（预告了哪一场直播，只读）：`channel booking`
 - 聊天消息、聊天开关、在线人数、禁言、踢人、频道的主讲信息（头衔、昵称、密码、头像）：`chat`
-- 抽奖、签到、问答、问卷、打赏：`lottery`、`checkin`、`qa`、`questionnaire`、`donate`
+- 抽奖、签到、问答、问卷、打赏（后台「打赏」页的设置；添加礼物、改名、改价是 `donate config update --gifts`）：`lottery`、`checkin`、`qa`、`questionnaire`、`donate`
 - 互动脚本、互动监听、任务奖励、点赞/奖励：`interaction`
 - 商品、优惠券、商品标签、商品统计/设置：`product`、`coupon`
 - 卡片推送、推广渠道、转播频道：`card-push`、`promotion`、`transmit`

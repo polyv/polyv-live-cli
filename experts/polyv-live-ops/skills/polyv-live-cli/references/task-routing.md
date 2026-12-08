@@ -39,7 +39,7 @@
 ## 观看页、播放器和访问控制
 
 - 观看页菜单、分享、退出跳转、页面基础信息：`web`
-- 后台「打赏」页的设置：读用 `donate config get -c <频道ID> -o json`；礼物打赏的开关、支付方式、礼物单位、现金礼物和积分礼物用 `donate config update`（每次都要带 `--gift-enabled`；带礼物选项的调用整份替换礼物设置，并且会把礼物打赏打开，所以 `--gift-enabled N` 只能单独用）。添加礼物、给礼物改名、改价、换图、启用或停用，是 `donate config update` 的 `--gifts`、`--point-gifts`（JSON 数组，整份写回，见 donate.md「礼物明细的写法」）。现金打赏开关和红包金额 CLI 现在改不了，`web donate cash-update` 不要执行。见 donate.md
+- 后台「打赏」页的设置：读用 `donate config get -c <频道ID> -o json`；礼物打赏的开关、支付方式、礼物单位、现金礼物和积分礼物用 `donate config update`（每次都要带 `--gift-enabled`；带礼物选项的调用整份替换礼物设置，并且会把礼物打赏打开，所以 `--gift-enabled N` 只能单独用）。添加礼物、给礼物改名、改价、换图、启用或停用，是 `donate config update` 的 `--gifts`、`--point-gifts`（JSON 数组，整份写回，见 donate.md「礼物明细的写法」）；不是 `web donate good-update`，那条命令写的是旧版道具打赏，新版后台的「打赏」页不显示它写的礼物（见 web.md「观看页打赏」）。现金打赏开关和红包金额 CLI 现在改不了，`web donate cash-update` 不要执行。见 donate.md
 - 播放器配置、Logo、水印、暖场、片头、暂停页：`player`
 - 观看条件、鉴权、token、白名单观看模式：`watch-condition`。密码观看是 `--auth-type code` 加 `--auth-code`，不是单独的认证类型。
 - 白名单成员、全局白名单、频道白名单：`whitelist`
