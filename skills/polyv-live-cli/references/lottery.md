@@ -84,6 +84,9 @@
 # 改回无条件抽奖，原来的评论内容、活动时长、领奖设置都不再保留
 <CLI> lottery update -c <频道ID> --id 20521 --type none --force
 
+# 改三个开关：允许重复中奖开，兑换码、中奖名单关
+<CLI> lottery update -c <频道ID> --id 20521 --repeat-win-enabled Y --show-winner-code N --show-winners N --force
+
 # JSON输出
 <CLI> lottery update -c <频道ID> --id 20521 --amount 10 --force -o json
 ```
@@ -211,6 +214,9 @@
 | `--activity-duration` | 新的活动时长，单位分钟，1–999；只在有参与条件时有效，否则报错。不传时保留原来的；无条件抽奖改成有条件的必须传 | 数字 |
 | `--invite-num` | 新的邀请人数，观众要邀请这么多位好友才能参与，至少 1；只在参与条件是邀请好友时有效，否则报错。不传时保留原来的；从别的条件改成邀请好友必须传 | 数字 |
 | `--duration` | 新的观看时长，单位分钟，2–999，不能大于活动时长；只在参与条件是观看时长时有效，否则报错。不传时保留原来的；从别的条件改成观看时长必须传 | 数字 |
+| `--repeat-win-enabled` | 允许重复中奖：Y 开、N 关。不传时保留原来的 | Y/N |
+| `--show-winner-code` | 兑换码（是否展示兑奖码）：Y 开、N 关。不传时保留原来的 | Y/N |
+| `--show-winners` | 中奖名单（是否展示中奖名单）：Y 开、N 关。不传时保留原来的 | Y/N |
 | `--lottery-range` | 新的参与范围：all / notWinning / customGroup / userLabel；整体替换原范围，同 `lottery create` | - |
 | `--user-labels` | 用户标签ID；需要 `--lottery-range userLabel` | 逗号分隔的数字ID |
 | `--custom-group-ids` | 自定义分组ID；需要 `--lottery-range customGroup` | 逗号分隔的ID |
@@ -289,6 +295,11 @@
 | `duration` | 观看时长 | 单位分钟，同后台的输入框。其它条件的抽奖读回里也可能带着一个数（建它时 `--duration` 的值），不生效 |
 | `activityDuration`、`activityDurationType` | 活动时长 | 数值加单位（minute / hour / second）；`lottery update --activity-duration` 写的是分钟 |
 | `acceptType`、`formInfo`、`prizeUrl`、`qrCode`、`qrCodeTips` | 领奖方式及其设置 | |
+| `repeatWinEnabled` | 允许重复中奖 | `Y` 开、`N` 关，用 `lottery update --repeat-win-enabled` 设置；`null` 是没设置过，后台显示「关」 |
+| `showWinnerCode` | 兑换码 | `Y` 开、`N` 关，用 `lottery update --show-winner-code` 设置；`null` 是没设置过，后台显示「开」 |
+| `showWinners` | 中奖名单 | `Y` 开、`N` 关，用 `lottery update --show-winners` 设置；`null` 是没设置过，后台显示「开」 |
+
+这三个开关 `lottery create` 还没有选项，建完读回是 `null`；要和后台的显示一致，建完用 `lottery update` 设一次。
 
 ## 输出格式
 

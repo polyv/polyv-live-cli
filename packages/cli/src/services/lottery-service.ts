@@ -391,16 +391,24 @@ export class LotteryServiceSdk {
     this.copyDefined(current, updateParams, [
       'hiddenWinnerAmount',
       'hiddenAttendeeNumber',
-      'repeatWinEnabled',
       'receiveEnabled',
       'receiveInfo',
       'thumbnail',
       'realPrice',
       'price',
       'lotteryOnlineEnabled',
-      'showWinnerCode',
-      'showWinners',
     ]);
+
+    // The three switches the console shows for every condition: Y or N when
+    // given, else what the activity has. An activity made without them has
+    // none, which the console shows as its defaults
+    (['repeatWinEnabled', 'showWinnerCode', 'showWinners'] as const).forEach((key) => {
+      if (params[key] !== undefined) {
+        updateParams[key] = params[key];
+      } else {
+        this.copyDefined(current, updateParams, [key]);
+      }
+    });
 
     // The range is replaced as a whole: a new userLabel range must not keep
     // the custom groups of the old one, and the other way round

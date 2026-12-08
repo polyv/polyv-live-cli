@@ -309,6 +309,9 @@ describe('Lottery Commands', () => {
       expect(options.some(opt => opt.long === '--activity-duration')).toBe(true);
       expect(options.some(opt => opt.long === '--invite-num')).toBe(true);
       expect(options.some(opt => opt.long === '--duration')).toBe(true);
+      expect(options.some(opt => opt.long === '--repeat-win-enabled')).toBe(true);
+      expect(options.some(opt => opt.long === '--show-winner-code')).toBe(true);
+      expect(options.some(opt => opt.long === '--show-winners')).toBe(true);
       expect(options.some(opt => opt.long === '--output')).toBe(true);
       expect(options.some(opt => opt.long === '--lottery-range')).toBe(true);
       expect(options.some(opt => opt.long === '--user-labels')).toBe(true);
@@ -644,6 +647,38 @@ describe('Lottery Commands', () => {
       expect(mockHandler.updateLottery).toHaveBeenCalledWith(
         expect.objectContaining({ type: 'duration', duration: 5, inviteNum: 2 })
       );
+    });
+
+    it('[P1] should pass the three switches to updateLottery and refuse one that is not Y or N', async () => {
+      const { LotteryHandler } = await import('../handlers/lottery.handler');
+      const mockHandler = {
+        updateLottery: jest.fn().mockResolvedValue(undefined),
+      };
+      (LotteryHandler as jest.Mock).mockImplementation(() => mockHandler);
+
+      const prog = createProgramWithLottery();
+      await prog.parseAsync([
+        'node', 'test', 'lottery', 'update',
+        '-c', '123456',
+        '--id', 'lottery123',
+        '--repeat-win-enabled', 'Y',
+        '--show-winner-code', 'N',
+        '--show-winners', 'N',
+      ]);
+
+      expect(mockHandler.updateLottery).toHaveBeenCalledWith(
+        expect.objectContaining({ repeatWinEnabled: 'Y', showWinnerCode: 'N', showWinners: 'N' })
+      );
+
+      // The parser refuses the value before the handler runs
+      await expect(prog.parseAsync([
+        'node', 'test', 'lottery', 'update',
+        '-c', '123456',
+        '--id', 'lottery123',
+        '--show-winners', 'yes',
+      ])).rejects.toThrow('value must be Y or N');
+
+      expect(mockHandler.updateLottery).toHaveBeenCalledTimes(1);
     });
 
     it('[P0] should call deleteLottery handler with correct params', async () => {

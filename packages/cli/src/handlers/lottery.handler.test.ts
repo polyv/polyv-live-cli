@@ -1028,6 +1028,26 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       });
     });
 
+    it('should pass the three switches to the service', async () => {
+      await lotteryHandler.updateLottery({
+        channelId: '3151318',
+        id: '20521',
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+        force: true,
+        output: 'table',
+      });
+
+      expect(mockLotteryService.updateLotteryActivity).toHaveBeenCalledWith({
+        channelId: '3151318',
+        id: '20521',
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+      });
+    });
+
     it('should reject an invite number or a watch time out of range', async () => {
       const base = { channelId: '3151318', id: '20521', force: true };
       const update = (options: Record<string, unknown>) =>

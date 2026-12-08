@@ -18339,6 +18339,24 @@
             "origin": "option",
             "description": "text shown next to the QR code (requires --accept-type qrCode)"
           },
+          "repeatWinEnabled": {
+            "type": "string",
+            "flag": "--repeat-win-enabled",
+            "origin": "option",
+            "description": "whether a viewer may win more than once"
+          },
+          "showWinnerCode": {
+            "type": "string",
+            "flag": "--show-winner-code",
+            "origin": "option",
+            "description": "whether winners get a redemption code"
+          },
+          "showWinners": {
+            "type": "string",
+            "flag": "--show-winners",
+            "origin": "option",
+            "description": "whether the winner list is shown"
+          },
           "type": {
             "type": "string",
             "flag": "--type",
@@ -36360,7 +36378,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-08T12:42:01.142Z",
+  "generatedAt": "2026-12-08T12:47:56.040Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

@@ -872,6 +872,52 @@ describe('LotteryServiceSdk', () => {
       expect(mockV4ChannelService.lotteryActivityUpdate).not.toHaveBeenCalled();
     });
 
+    it('should set the three switches and keep them when they are left out', async () => {
+      const lottery = {
+        activityName: 'Lottery',
+        lotteryCondition: 'none',
+        amount: 3,
+        prizeName: 'Prize',
+      };
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        ...lottery,
+        repeatWinEnabled: null,
+        showWinnerCode: null,
+        showWinners: null,
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({ code: 200, status: 'success', data: null });
+
+      await lotteryService.updateLotteryActivity({
+        channelId: '3151318',
+        id: '20521',
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+      });
+
+      expect(mockV4ChannelService.lotteryActivityUpdate).toHaveBeenLastCalledWith(
+        expect.objectContaining({ repeatWinEnabled: 'Y', showWinnerCode: 'N', showWinners: 'N' })
+      );
+
+      // Stored switches stay with an update that does not name them, and one
+      // given alone leaves the other two alone
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        ...lottery,
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+      });
+      await lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', activityName: 'Renamed' });
+      await lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', repeatWinEnabled: 'N' });
+
+      const kept = mockV4ChannelService.lotteryActivityUpdate.mock.calls[1][0];
+      expect(kept).toEqual(
+        expect.objectContaining({ activityName: 'Renamed', repeatWinEnabled: 'Y', showWinnerCode: 'N', showWinners: 'N' })
+      );
+      const alone = mockV4ChannelService.lotteryActivityUpdate.mock.calls[2][0];
+      expect(alone).toEqual(expect.objectContaining({ repeatWinEnabled: 'N', showWinnerCode: 'N', showWinners: 'N' }));
+    });
+
     it('should refuse a claim step on an activity that becomes unconditional', async () => {
       mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
         activityName: 'Comment Lottery',

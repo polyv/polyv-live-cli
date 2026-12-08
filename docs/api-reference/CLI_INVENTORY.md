@@ -1,6 +1,6 @@
 # PolyV Live CLI API Inventory
 
-生成时间：2026-12-08T12:42:06.654Z
+生成时间：2026-12-08T12:48:01.858Z
 
 ## 来源与规则
 
@@ -413,35 +413,35 @@
 | `invite-sales update` | `packages/cli/src/commands/invite-sales.commands.ts:48` |
 | `invite-sales follow-viewer list` | `packages/cli/src/commands/invite-sales.commands.ts:66` |
 | `lottery` | `packages/cli/src/commands/lottery.commands.ts:145` |
-| `lottery blacklist` | `packages/cli/src/commands/lottery.commands.ts:859` |
-| `lottery channel-records` | `packages/cli/src/commands/lottery.commands.ts:597` |
+| `lottery blacklist` | `packages/cli/src/commands/lottery.commands.ts:868` |
+| `lottery channel-records` | `packages/cli/src/commands/lottery.commands.ts:606` |
 | `lottery create` | `packages/cli/src/commands/lottery.commands.ts:163` |
-| `lottery delete` | `packages/cli/src/commands/lottery.commands.ts:417` |
-| `lottery download-winners` | `packages/cli/src/commands/lottery.commands.ts:638` |
+| `lottery delete` | `packages/cli/src/commands/lottery.commands.ts:426` |
+| `lottery download-winners` | `packages/cli/src/commands/lottery.commands.ts:647` |
 | `lottery get` | `packages/cli/src/commands/lottery.commands.ts:290` |
-| `lottery group` | `packages/cli/src/commands/lottery.commands.ts:729` |
-| `lottery group-viewer` | `packages/cli/src/commands/lottery.commands.ts:791` |
-| `lottery legacy-records` | `packages/cli/src/commands/lottery.commands.ts:556` |
+| `lottery group` | `packages/cli/src/commands/lottery.commands.ts:738` |
+| `lottery group-viewer` | `packages/cli/src/commands/lottery.commands.ts:800` |
+| `lottery legacy-records` | `packages/cli/src/commands/lottery.commands.ts:565` |
 | `lottery list` | `packages/cli/src/commands/lottery.commands.ts:245` |
-| `lottery lucky-bag` | `packages/cli/src/commands/lottery.commands.ts:905` |
-| `lottery receive-info` | `packages/cli/src/commands/lottery.commands.ts:671` |
-| `lottery records` | `packages/cli/src/commands/lottery.commands.ts:505` |
+| `lottery lucky-bag` | `packages/cli/src/commands/lottery.commands.ts:914` |
+| `lottery receive-info` | `packages/cli/src/commands/lottery.commands.ts:680` |
+| `lottery records` | `packages/cli/src/commands/lottery.commands.ts:514` |
 | `lottery update` | `packages/cli/src/commands/lottery.commands.ts:331` |
-| `lottery wait` | `packages/cli/src/commands/lottery.commands.ts:709` |
-| `lottery winners` | `packages/cli/src/commands/lottery.commands.ts:456` |
-| `lottery blacklist add` | `packages/cli/src/commands/lottery.commands.ts:877` |
-| `lottery blacklist delete` | `packages/cli/src/commands/lottery.commands.ts:891` |
-| `lottery blacklist list` | `packages/cli/src/commands/lottery.commands.ts:863` |
-| `lottery group create` | `packages/cli/src/commands/lottery.commands.ts:747` |
-| `lottery group delete` | `packages/cli/src/commands/lottery.commands.ts:777` |
-| `lottery group list` | `packages/cli/src/commands/lottery.commands.ts:733` |
-| `lottery group update` | `packages/cli/src/commands/lottery.commands.ts:761` |
-| `lottery group-viewer add` | `packages/cli/src/commands/lottery.commands.ts:811` |
-| `lottery group-viewer add-names` | `packages/cli/src/commands/lottery.commands.ts:827` |
-| `lottery group-viewer delete` | `packages/cli/src/commands/lottery.commands.ts:843` |
-| `lottery group-viewer list` | `packages/cli/src/commands/lottery.commands.ts:795` |
-| `lottery lucky-bag winners` | `packages/cli/src/commands/lottery.commands.ts:909` |
-| `lottery wait create` | `packages/cli/src/commands/lottery.commands.ts:713` |
+| `lottery wait` | `packages/cli/src/commands/lottery.commands.ts:718` |
+| `lottery winners` | `packages/cli/src/commands/lottery.commands.ts:465` |
+| `lottery blacklist add` | `packages/cli/src/commands/lottery.commands.ts:886` |
+| `lottery blacklist delete` | `packages/cli/src/commands/lottery.commands.ts:900` |
+| `lottery blacklist list` | `packages/cli/src/commands/lottery.commands.ts:872` |
+| `lottery group create` | `packages/cli/src/commands/lottery.commands.ts:756` |
+| `lottery group delete` | `packages/cli/src/commands/lottery.commands.ts:786` |
+| `lottery group list` | `packages/cli/src/commands/lottery.commands.ts:742` |
+| `lottery group update` | `packages/cli/src/commands/lottery.commands.ts:770` |
+| `lottery group-viewer add` | `packages/cli/src/commands/lottery.commands.ts:820` |
+| `lottery group-viewer add-names` | `packages/cli/src/commands/lottery.commands.ts:836` |
+| `lottery group-viewer delete` | `packages/cli/src/commands/lottery.commands.ts:852` |
+| `lottery group-viewer list` | `packages/cli/src/commands/lottery.commands.ts:804` |
+| `lottery lucky-bag winners` | `packages/cli/src/commands/lottery.commands.ts:918` |
+| `lottery wait create` | `packages/cli/src/commands/lottery.commands.ts:722` |
 | `material` | `packages/cli/src/commands/material.commands.ts:25` |
 | `material category` | `packages/cli/src/commands/material.commands.ts:49` |
 | `material delete` | `packages/cli/src/commands/material.commands.ts:40` |

@@ -12,6 +12,11 @@ import { OutputFormat } from '../handlers/base.handler';
 export type LotteryCondition = 'none' | 'invite' | 'duration' | 'comment' | 'question';
 
 /**
+ * A Y/N setting of a lottery activity
+ */
+export type LotterySwitch = 'Y' | 'N';
+
+/**
  * Who may enter a lottery (the API's lotteryRange)
  */
 export type LotteryRange = 'all' | 'notWinning' | 'customGroup' | 'userLabel';
@@ -160,6 +165,12 @@ export interface LotteryUpdateOptions extends LotteryRangeOptions, LotteryAccept
   inviteNum?: number;
   /** Watch time in minutes, 2-999 (requires type duration) */
   duration?: number;
+  /** Whether a viewer may win more than once */
+  repeatWinEnabled?: LotterySwitch;
+  /** Whether winners get a redemption code */
+  showWinnerCode?: LotterySwitch;
+  /** Whether the winner list is shown */
+  showWinners?: LotterySwitch;
   /** Output format (table or json) */
   output?: OutputFormat;
   /** Skip confirmation prompt */
@@ -349,6 +360,9 @@ export interface UpdateLotteryActivityParams extends LotteryRangeOptions, Lotter
   activityDuration?: number;
   inviteNum?: number;
   duration?: number;
+  repeatWinEnabled?: LotterySwitch;
+  showWinnerCode?: LotterySwitch;
+  showWinners?: LotterySwitch;
 }
 
 /**

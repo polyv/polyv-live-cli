@@ -12,7 +12,7 @@ import { authAdapter } from '../config/auth-adapter';
 import { logError } from '../utils/errors';
 import { AuthConfig } from '../types/auth';
 import { OutputFormat } from '../handlers/base.handler';
-import { parseJsonArray, parseNumberList } from '../utils/api-command';
+import { parseJsonArray, parseNumberList, validateYn } from '../utils/api-command';
 
 /**
  * Validate output format
@@ -340,7 +340,10 @@ Output Formats:
       .option('--comment <text>', 'comment that enters the lottery, at most 20 characters (requires --type comment)')
       .option('--activity-duration <minutes>', 'activity length in minutes, 1-999; a lottery with a condition other than none needs one', parseWholeNumber)
       .option('--invite-num <number>', 'number of friends a viewer must invite (requires --type invite)', parseWholeNumber)
-      .option('--duration <minutes>', 'watch time in minutes, 2-999 (requires --type duration)', parseWholeNumber),
+      .option('--duration <minutes>', 'watch time in minutes, 2-999 (requires --type duration)', parseWholeNumber)
+      .option('--repeat-win-enabled <Y|N>', 'whether a viewer may win more than once', validateYn)
+      .option('--show-winner-code <Y|N>', 'whether winners get a redemption code', validateYn)
+      .option('--show-winners <Y|N>', 'whether the winner list is shown', validateYn),
   )
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
@@ -362,6 +365,9 @@ Output Formats:
           activityDuration: options.activityDuration,
           inviteNum: options.inviteNum,
           duration: options.duration,
+          repeatWinEnabled: options.repeatWinEnabled,
+          showWinnerCode: options.showWinnerCode,
+          showWinners: options.showWinners,
           lotteryRange: options.lotteryRange,
           userLabels: options.userLabels,
           customGroupIds: options.customGroupIds,
@@ -405,6 +411,9 @@ Examples:
   # Change the condition to inviting friends, or to a watch time given in minutes
   $ polyv-live-cli lottery update -c "3151318" --id 20521 --type invite --invite-num 2
   $ polyv-live-cli lottery update -c "3151318" --id 20521 --type duration --duration 5 --activity-duration 15
+
+  # Turn the switches: repeat wins on, redemption codes and the winner list off
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --repeat-win-enabled Y --show-winner-code N --show-winners N
 
 Output Formats:
   table       - Formatted table output (default)

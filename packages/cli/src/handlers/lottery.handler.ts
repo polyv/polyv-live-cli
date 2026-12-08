@@ -216,6 +216,9 @@ export class LotteryHandler extends BaseHandler {
         ...(options.activityDuration !== undefined ? { activityDuration: options.activityDuration } : {}),
         ...(options.inviteNum !== undefined ? { inviteNum: options.inviteNum } : {}),
         ...(options.duration !== undefined ? { duration: options.duration } : {}),
+        ...(options.repeatWinEnabled !== undefined ? { repeatWinEnabled: options.repeatWinEnabled } : {}),
+        ...(options.showWinnerCode !== undefined ? { showWinnerCode: options.showWinnerCode } : {}),
+        ...(options.showWinners !== undefined ? { showWinners: options.showWinners } : {}),
         ...pickRangeParams(options),
         ...pickAcceptParams(options),
       };
