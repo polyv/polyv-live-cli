@@ -18217,6 +18217,12 @@
             "description": "how winners claim the prize: none (no claim step) | form | link | qrCode; form for every --type but none when omitted",
             "enumConfidence": "low"
           },
+          "activityDuration": {
+            "type": "number",
+            "flag": "--activity-duration",
+            "origin": "option",
+            "description": "activity length in minutes, 1-999; a lottery with a condition other than none needs one"
+          },
           "amount": {
             "type": "integer",
             "flag": "--amount",
@@ -18228,6 +18234,12 @@
             "flag": "--channel-id",
             "origin": "option",
             "description": "channel ID"
+          },
+          "comment": {
+            "type": "string",
+            "flag": "--comment",
+            "origin": "option",
+            "description": "comment that enters the lottery, at most 20 characters (requires --type comment)"
           },
           "customGroupIds": {
             "type": "integer",
@@ -18314,6 +18326,13 @@
             "flag": "--qr-code-tips",
             "origin": "option",
             "description": "text shown next to the QR code (requires --accept-type qrCode)"
+          },
+          "type": {
+            "type": "string",
+            "flag": "--type",
+            "origin": "option",
+            "description": "new participation condition: none | invite | duration | comment | question",
+            "enumConfidence": "low"
           },
           "userLabels": {
             "type": "integer",
@@ -36329,7 +36348,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-08T03:23:24.900Z",
+  "generatedAt": "2026-12-08T12:22:14.451Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

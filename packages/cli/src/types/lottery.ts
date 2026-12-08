@@ -150,6 +150,12 @@ export interface LotteryUpdateOptions extends LotteryRangeOptions, LotteryAccept
   amount?: number;
   /** New prize name */
   prizeName?: string;
+  /** New participation condition; the one the activity was created with when omitted */
+  type?: LotteryCondition;
+  /** Comment that enters the lottery, at most 20 characters (requires type comment) */
+  comment?: string;
+  /** Activity length in minutes, 1-999 (a lottery with a condition other than none needs one) */
+  activityDuration?: number;
   /** Output format (table or json) */
   output?: OutputFormat;
   /** Skip confirmation prompt */
@@ -334,6 +340,9 @@ export interface UpdateLotteryActivityParams extends LotteryRangeOptions, Lotter
   activityName?: string;
   amount?: number;
   prizeName?: string;
+  lotteryCondition?: LotteryCondition;
+  comment?: string;
+  activityDuration?: number;
 }
 
 /**

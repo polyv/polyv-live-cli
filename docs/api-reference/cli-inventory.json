@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T21:30:16.863Z",
+  "generatedAt": "2026-12-08T12:38:45.306Z",
   "source": {
     "apiInventory": "docs/api-reference/api-inventory.json",
     "cliSourceRoot": "packages/cli/src",
@@ -16,14 +16,14 @@
     "cliUsedLatestApis": 576,
     "cliMissingLatestApis": 2,
     "cliCoverage": 99.7,
-    "cliUsageReferences": 588,
-    "cliSdkServiceUsages": 586,
+    "cliUsageReferences": 611,
+    "cliSdkServiceUsages": 609,
     "cliDirectHttpUsages": 1,
     "cliUnresolvedSdkUsages": 1,
-    "cliUnmatchedEndpointUsages": 5,
+    "cliUnmatchedEndpointUsages": 25,
     "matchedApiIds": 563,
-    "sdkEndpointReferences": 696,
-    "cliCommandPaths": 736,
+    "sdkEndpointReferences": 716,
+    "cliCommandPaths": 773,
     "cliTopLevelCommands": 42
   },
   "modules": [
@@ -827,7 +827,7 @@
       "depth": 1,
       "signature": "card-push",
       "file": "packages/cli/src/commands/card-push.commands.ts",
-      "line": 139
+      "line": 169
     },
     {
       "command": "card-push cancel",
@@ -838,7 +838,7 @@
       "depth": 2,
       "signature": "cancel",
       "file": "packages/cli/src/commands/card-push.commands.ts",
-      "line": 284
+      "line": 333
     },
     {
       "command": "card-push create",
@@ -849,7 +849,7 @@
       "depth": 2,
       "signature": "create",
       "file": "packages/cli/src/commands/card-push.commands.ts",
-      "line": 165
+      "line": 200
     },
     {
       "command": "card-push delete",
@@ -860,7 +860,7 @@
       "depth": 2,
       "signature": "delete",
       "file": "packages/cli/src/commands/card-push.commands.ts",
-      "line": 307
+      "line": 356
     },
     {
       "command": "card-push list",
@@ -871,7 +871,7 @@
       "depth": 2,
       "signature": "list",
       "file": "packages/cli/src/commands/card-push.commands.ts",
-      "line": 144
+      "line": 174
     },
     {
       "command": "card-push push",
@@ -882,7 +882,7 @@
       "depth": 2,
       "signature": "push",
       "file": "packages/cli/src/commands/card-push.commands.ts",
-      "line": 261
+      "line": 310
     },
     {
       "command": "card-push share",
@@ -893,7 +893,7 @@
       "depth": 2,
       "signature": "share",
       "file": "packages/cli/src/commands/card-push.commands.ts",
-      "line": 329
+      "line": 378
     },
     {
       "command": "card-push update",
@@ -904,7 +904,7 @@
       "depth": 2,
       "signature": "update",
       "file": "packages/cli/src/commands/card-push.commands.ts",
-      "line": 212
+      "line": 257
     },
     {
       "command": "card-push share get",
@@ -916,7 +916,7 @@
       "depth": 3,
       "signature": "get",
       "file": "packages/cli/src/commands/card-push.commands.ts",
-      "line": 333
+      "line": 382
     },
     {
       "command": "card-push share update",
@@ -928,7 +928,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/card-push.commands.ts",
-      "line": 353
+      "line": 402
     },
     {
       "command": "channel",
@@ -938,7 +938,7 @@
       "depth": 1,
       "signature": "channel",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 113
+      "line": 130
     },
     {
       "command": "channel advert-list",
@@ -949,7 +949,7 @@
       "depth": 2,
       "signature": "advert-list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1263
+      "line": 1309
     },
     {
       "command": "channel auth",
@@ -960,7 +960,7 @@
       "depth": 2,
       "signature": "auth",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1441
+      "line": 1535
     },
     {
       "command": "channel basic-list",
@@ -971,7 +971,7 @@
       "depth": 2,
       "signature": "basic-list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 857
+      "line": 902
     },
     {
       "command": "channel batch-create",
@@ -982,7 +982,7 @@
       "depth": 2,
       "signature": "batch-create",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 887
+      "line": 932
     },
     {
       "command": "channel batch-delete",
@@ -993,7 +993,7 @@
       "depth": 2,
       "signature": "batch-delete",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 596
+      "line": 641
     },
     {
       "command": "channel booking",
@@ -1004,7 +1004,7 @@
       "depth": 2,
       "signature": "booking",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1291
+      "line": 1337
     },
     {
       "command": "channel callback",
@@ -1015,7 +1015,18 @@
       "depth": 2,
       "signature": "callback",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1269
+      "line": 1315
+    },
+    {
+      "command": "channel category",
+      "path": [
+        "channel",
+        "category"
+      ],
+      "depth": 2,
+      "signature": "category",
+      "file": "packages/cli/src/commands/channel-category.commands.ts",
+      "line": 33
     },
     {
       "command": "channel ccb-focus-reset",
@@ -1026,7 +1037,7 @@
       "depth": 2,
       "signature": "ccb-focus-reset",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1550
+      "line": 1644
     },
     {
       "command": "channel children-list",
@@ -1037,7 +1048,7 @@
       "depth": 2,
       "signature": "children-list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1381
+      "line": 1467
     },
     {
       "command": "channel copy",
@@ -1048,7 +1059,7 @@
       "depth": 2,
       "signature": "copy",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1370
+      "line": 1455
     },
     {
       "command": "channel create",
@@ -1059,7 +1070,7 @@
       "depth": 2,
       "signature": "create",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 175
+      "line": 192
     },
     {
       "command": "channel create-init",
@@ -1070,7 +1081,7 @@
       "depth": 2,
       "signature": "create-init",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 946
+      "line": 991
     },
     {
       "command": "channel danmu-batch-update",
@@ -1081,7 +1092,7 @@
       "depth": 2,
       "signature": "danmu-batch-update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1499
+      "line": 1593
     },
     {
       "command": "channel delete",
@@ -1092,7 +1103,7 @@
       "depth": 2,
       "signature": "delete",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 529
+      "line": 574
     },
     {
       "command": "channel distribute",
@@ -1103,7 +1114,29 @@
       "depth": 2,
       "signature": "distribute",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1183
+      "line": 1229
+    },
+    {
+      "command": "channel enroll-record",
+      "path": [
+        "channel",
+        "enroll-record"
+      ],
+      "depth": 2,
+      "signature": "enroll-record",
+      "file": "packages/cli/src/commands/channel.commands.ts",
+      "line": 1396
+    },
+    {
+      "command": "channel enroll-setting",
+      "path": [
+        "channel",
+        "enroll-setting"
+      ],
+      "depth": 2,
+      "signature": "enroll-setting",
+      "file": "packages/cli/src/commands/channel.commands.ts",
+      "line": 1404
     },
     {
       "command": "channel follow",
@@ -1114,7 +1147,7 @@
       "depth": 2,
       "signature": "follow",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1462
+      "line": 1556
     },
     {
       "command": "channel get",
@@ -1125,7 +1158,7 @@
       "depth": 2,
       "signature": "get",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 371
+      "line": 400
     },
     {
       "command": "channel label",
@@ -1136,7 +1169,7 @@
       "depth": 2,
       "signature": "label",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1571
+      "line": 1665
     },
     {
       "command": "channel list",
@@ -1147,7 +1180,7 @@
       "depth": 2,
       "signature": "list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 281
+      "line": 310
     },
     {
       "command": "channel live-status-list",
@@ -1158,7 +1191,7 @@
       "depth": 2,
       "signature": "live-status-list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 881
+      "line": 926
     },
     {
       "command": "channel marquee-url-set",
@@ -1169,7 +1202,7 @@
       "depth": 2,
       "signature": "marquee-url-set",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1526
+      "line": 1620
     },
     {
       "command": "channel max-viewer-set",
@@ -1180,7 +1213,7 @@
       "depth": 2,
       "signature": "max-viewer-set",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1508
+      "line": 1602
     },
     {
       "command": "channel mr-create",
@@ -1191,7 +1224,7 @@
       "depth": 2,
       "signature": "mr-create",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 983
+      "line": 1028
     },
     {
       "command": "channel password-update",
@@ -1202,7 +1235,7 @@
       "depth": 2,
       "signature": "password-update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1517
+      "line": 1611
     },
     {
       "command": "channel ppt-record",
@@ -1213,7 +1246,7 @@
       "depth": 2,
       "signature": "ppt-record",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1326
+      "line": 1411
     },
     {
       "command": "channel pull-bitrate-set",
@@ -1224,7 +1257,7 @@
       "depth": 2,
       "signature": "pull-bitrate-set",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1000
+      "line": 1045
     },
     {
       "command": "channel questionnaire-stop",
@@ -1235,7 +1268,18 @@
       "depth": 2,
       "signature": "questionnaire-stop",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1492
+      "line": 1586
+    },
+    {
+      "command": "channel record-file",
+      "path": [
+        "channel",
+        "record-file"
+      ],
+      "depth": 2,
+      "signature": "record-file",
+      "file": "packages/cli/src/commands/channel.commands.ts",
+      "line": 1362
     },
     {
       "command": "channel role",
@@ -1246,7 +1290,7 @@
       "depth": 2,
       "signature": "role",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1024
+      "line": 1069
     },
     {
       "command": "channel seminar-record",
@@ -1257,7 +1301,7 @@
       "depth": 2,
       "signature": "seminar-record",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1311
+      "line": 1381
     },
     {
       "command": "channel simple-list",
@@ -1268,7 +1312,18 @@
       "depth": 2,
       "signature": "simple-list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 870
+      "line": 915
+    },
+    {
+      "command": "channel start-url",
+      "path": [
+        "channel",
+        "start-url"
+      ],
+      "depth": 2,
+      "signature": "start-url",
+      "file": "packages/cli/src/commands/channel.commands.ts",
+      "line": 1477
     },
     {
       "command": "channel status-valid",
@@ -1279,7 +1334,7 @@
       "depth": 2,
       "signature": "status-valid",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1535
+      "line": 1629
     },
     {
       "command": "channel submeeting-batch-add",
@@ -1290,7 +1345,7 @@
       "depth": 2,
       "signature": "submeeting-batch-add",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1481
+      "line": 1575
     },
     {
       "command": "channel subtitle",
@@ -1301,7 +1356,7 @@
       "depth": 2,
       "signature": "subtitle",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1152
+      "line": 1198
     },
     {
       "command": "channel template-update",
@@ -1312,7 +1367,7 @@
       "depth": 2,
       "signature": "template-update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1012
+      "line": 1057
     },
     {
       "command": "channel token",
@@ -1323,7 +1378,7 @@
       "depth": 2,
       "signature": "token",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1391
+      "line": 1485
     },
     {
       "command": "channel update",
@@ -1334,7 +1389,7 @@
       "depth": 2,
       "signature": "update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 436
+      "line": 465
     },
     {
       "command": "channel update-setting",
@@ -1345,7 +1400,7 @@
       "depth": 2,
       "signature": "update-setting",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 902
+      "line": 947
     },
     {
       "command": "channel viewer",
@@ -1356,7 +1411,18 @@
       "depth": 2,
       "signature": "viewer",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 672
+      "line": 717
+    },
+    {
+      "command": "channel watch-qr-code",
+      "path": [
+        "channel",
+        "watch-qr-code"
+      ],
+      "depth": 2,
+      "signature": "watch-qr-code",
+      "file": "packages/cli/src/commands/channel-watch-qr-code.commands.ts",
+      "line": 32
     },
     {
       "command": "channel auth api-token",
@@ -1368,7 +1434,7 @@
       "depth": 3,
       "signature": "api-token",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1442
+      "line": 1536
     },
     {
       "command": "channel auth test-mode-token",
@@ -1380,7 +1446,7 @@
       "depth": 3,
       "signature": "test-mode-token",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1452
+      "line": 1546
     },
     {
       "command": "channel booking get",
@@ -1392,7 +1458,19 @@
       "depth": 3,
       "signature": "get",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1292
+      "line": 1338
+    },
+    {
+      "command": "channel booking stats",
+      "path": [
+        "channel",
+        "booking",
+        "stats"
+      ],
+      "depth": 3,
+      "signature": "stats",
+      "file": "packages/cli/src/commands/channel.commands.ts",
+      "line": 1356
     },
     {
       "command": "channel booking update",
@@ -1404,7 +1482,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1297
+      "line": 1343
     },
     {
       "command": "channel callback get",
@@ -1416,7 +1494,7 @@
       "depth": 3,
       "signature": "get",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1270
+      "line": 1316
     },
     {
       "command": "channel callback update",
@@ -1428,7 +1506,67 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1275
+      "line": 1321
+    },
+    {
+      "command": "channel category create",
+      "path": [
+        "channel",
+        "category",
+        "create"
+      ],
+      "depth": 3,
+      "signature": "create",
+      "file": "packages/cli/src/commands/channel-category.commands.ts",
+      "line": 40
+    },
+    {
+      "command": "channel category delete",
+      "path": [
+        "channel",
+        "category",
+        "delete"
+      ],
+      "depth": 3,
+      "signature": "delete",
+      "file": "packages/cli/src/commands/channel-category.commands.ts",
+      "line": 63
+    },
+    {
+      "command": "channel category list",
+      "path": [
+        "channel",
+        "category",
+        "list"
+      ],
+      "depth": 3,
+      "signature": "list",
+      "file": "packages/cli/src/commands/channel-category.commands.ts",
+      "line": 35
+    },
+    {
+      "command": "channel category update-name",
+      "path": [
+        "channel",
+        "category",
+        "update-name"
+      ],
+      "depth": 3,
+      "signature": "update-name",
+      "file": "packages/cli/src/commands/channel-category.commands.ts",
+      "line": 47
+    },
+    {
+      "command": "channel category update-rank",
+      "path": [
+        "channel",
+        "category",
+        "update-rank"
+      ],
+      "depth": 3,
+      "signature": "update-rank",
+      "file": "packages/cli/src/commands/channel-category.commands.ts",
+      "line": 55
     },
     {
       "command": "channel distribute create-batch",
@@ -1440,7 +1578,7 @@
       "depth": 3,
       "signature": "create-batch",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1190
+      "line": 1236
     },
     {
       "command": "channel distribute delete-batch",
@@ -1452,7 +1590,7 @@
       "depth": 3,
       "signature": "delete-batch",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1220
+      "line": 1266
     },
     {
       "command": "channel distribute list",
@@ -1464,7 +1602,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1184
+      "line": 1230
     },
     {
       "command": "channel distribute master-switch",
@@ -1476,7 +1614,7 @@
       "depth": 3,
       "signature": "master-switch",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1239
+      "line": 1285
     },
     {
       "command": "channel distribute statistic",
@@ -1488,7 +1626,7 @@
       "depth": 3,
       "signature": "statistic",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1231
+      "line": 1277
     },
     {
       "command": "channel distribute switch",
@@ -1500,7 +1638,7 @@
       "depth": 3,
       "signature": "switch",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1250
+      "line": 1296
     },
     {
       "command": "channel distribute update-batch",
@@ -1512,7 +1650,19 @@
       "depth": 3,
       "signature": "update-batch",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1205
+      "line": 1251
+    },
+    {
+      "command": "channel enroll-record get",
+      "path": [
+        "channel",
+        "enroll-record",
+        "get"
+      ],
+      "depth": 3,
+      "signature": "get",
+      "file": "packages/cli/src/commands/channel.commands.ts",
+      "line": 1397
     },
     {
       "command": "channel follow list",
@@ -1524,7 +1674,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1463
+      "line": 1557
     },
     {
       "command": "channel follow update",
@@ -1536,7 +1686,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1468
+      "line": 1562
     },
     {
       "command": "channel label add",
@@ -1548,7 +1698,7 @@
       "depth": 3,
       "signature": "add",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1574
+      "line": 1668
     },
     {
       "command": "channel ppt-record add-task",
@@ -1560,7 +1710,7 @@
       "depth": 3,
       "signature": "add-task",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1355
+      "line": 1440
     },
     {
       "command": "channel ppt-record delete",
@@ -1572,7 +1722,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1362
+      "line": 1447
     },
     {
       "command": "channel ppt-record list",
@@ -1584,7 +1734,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1344
+      "line": 1429
     },
     {
       "command": "channel ppt-record setting",
@@ -1596,7 +1746,31 @@
       "depth": 3,
       "signature": "setting",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1327
+      "line": 1412
+    },
+    {
+      "command": "channel record-file list",
+      "path": [
+        "channel",
+        "record-file",
+        "list"
+      ],
+      "depth": 3,
+      "signature": "list",
+      "file": "packages/cli/src/commands/channel.commands.ts",
+      "line": 1363
+    },
+    {
+      "command": "channel record-file outline",
+      "path": [
+        "channel",
+        "record-file",
+        "outline"
+      ],
+      "depth": 3,
+      "signature": "outline",
+      "file": "packages/cli/src/commands/channel.commands.ts",
+      "line": 1371
     },
     {
       "command": "channel role account-create",
@@ -1608,7 +1782,7 @@
       "depth": 3,
       "signature": "account-create",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1053
+      "line": 1099
     },
     {
       "command": "channel role account-update",
@@ -1620,7 +1794,7 @@
       "depth": 3,
       "signature": "account-update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1073
+      "line": 1119
     },
     {
       "command": "channel role accounts-delete",
@@ -1632,7 +1806,7 @@
       "depth": 3,
       "signature": "accounts-delete",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1094
+      "line": 1140
     },
     {
       "command": "channel role batch-create",
@@ -1644,7 +1818,7 @@
       "depth": 3,
       "signature": "batch-create",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1036
+      "line": 1081
     },
     {
       "command": "channel role config-get",
@@ -1656,7 +1830,7 @@
       "depth": 3,
       "signature": "config-get",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1129
+      "line": 1175
     },
     {
       "command": "channel role config-update",
@@ -1668,7 +1842,7 @@
       "depth": 3,
       "signature": "config-update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1135
+      "line": 1181
     },
     {
       "command": "channel role delete",
@@ -1680,7 +1854,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1046
+      "line": 1092
     },
     {
       "command": "channel role get",
@@ -1692,7 +1866,7 @@
       "depth": 3,
       "signature": "get",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1025
+      "line": 1070
     },
     {
       "command": "channel role list",
@@ -1704,7 +1878,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1031
+      "line": 1076
     },
     {
       "command": "channel role teacher-list",
@@ -1716,7 +1890,7 @@
       "depth": 3,
       "signature": "teacher-list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1105
+      "line": 1151
     },
     {
       "command": "channel role viewer-get",
@@ -1728,7 +1902,7 @@
       "depth": 3,
       "signature": "viewer-get",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1110
+      "line": 1156
     },
     {
       "command": "channel role viewer-update",
@@ -1740,7 +1914,7 @@
       "depth": 3,
       "signature": "viewer-update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1115
+      "line": 1161
     },
     {
       "command": "channel seminar-record get",
@@ -1752,7 +1926,7 @@
       "depth": 3,
       "signature": "get",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1312
+      "line": 1382
     },
     {
       "command": "channel seminar-record update",
@@ -1764,7 +1938,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1317
+      "line": 1387
     },
     {
       "command": "channel subtitle config-get",
@@ -1776,7 +1950,7 @@
       "depth": 3,
       "signature": "config-get",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1153
+      "line": 1199
     },
     {
       "command": "channel subtitle config-update",
@@ -1788,7 +1962,7 @@
       "depth": 3,
       "signature": "config-update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1162
+      "line": 1208
     },
     {
       "command": "channel subtitle languages",
@@ -1800,7 +1974,7 @@
       "depth": 3,
       "signature": "languages",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1158
+      "line": 1204
     },
     {
       "command": "channel token api",
@@ -1812,7 +1986,7 @@
       "depth": 3,
       "signature": "api",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1402
+      "line": 1496
     },
     {
       "command": "channel token chat",
@@ -1824,7 +1998,7 @@
       "depth": 3,
       "signature": "chat",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1418
+      "line": 1512
     },
     {
       "command": "channel token login-url",
@@ -1836,7 +2010,7 @@
       "depth": 3,
       "signature": "login-url",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1412
+      "line": 1506
     },
     {
       "command": "channel token set",
@@ -1848,7 +2022,7 @@
       "depth": 3,
       "signature": "set",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1426
+      "line": 1520
     },
     {
       "command": "channel token set-account",
@@ -1860,7 +2034,7 @@
       "depth": 3,
       "signature": "set-account",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1433
+      "line": 1527
     },
     {
       "command": "channel token watch-api",
@@ -1872,7 +2046,7 @@
       "depth": 3,
       "signature": "watch-api",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1392
+      "line": 1486
     },
     {
       "command": "channel viewer add",
@@ -1884,7 +2058,7 @@
       "depth": 3,
       "signature": "add",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 780
+      "line": 825
     },
     {
       "command": "channel viewer delete",
@@ -1896,7 +2070,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 793
+      "line": 838
     },
     {
       "command": "channel viewer export",
@@ -1908,7 +2082,7 @@
       "depth": 3,
       "signature": "export",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 772
+      "line": 817
     },
     {
       "command": "channel viewer group",
@@ -1920,7 +2094,7 @@
       "depth": 3,
       "signature": "group",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 687
+      "line": 732
     },
     {
       "command": "channel viewer group-setting",
@@ -1932,7 +2106,7 @@
       "depth": 3,
       "signature": "group-setting",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 736
+      "line": 781
     },
     {
       "command": "channel viewer import",
@@ -1944,7 +2118,7 @@
       "depth": 3,
       "signature": "import",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 818
+      "line": 863
     },
     {
       "command": "channel viewer list",
@@ -1956,7 +2130,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 762
+      "line": 807
     },
     {
       "command": "channel viewer transfer",
@@ -1968,7 +2142,7 @@
       "depth": 3,
       "signature": "transfer",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 805
+      "line": 850
     },
     {
       "command": "channel viewer unrelated-list",
@@ -1980,7 +2154,7 @@
       "depth": 3,
       "signature": "unrelated-list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 831
+      "line": 876
     },
     {
       "command": "channel ppt-record setting get",
@@ -1993,7 +2167,7 @@
       "depth": 4,
       "signature": "get",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1328
+      "line": 1413
     },
     {
       "command": "channel ppt-record setting update",
@@ -2006,7 +2180,20 @@
       "depth": 4,
       "signature": "update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 1333
+      "line": 1418
+    },
+    {
+      "command": "channel record-file outline list",
+      "path": [
+        "channel",
+        "record-file",
+        "outline",
+        "list"
+      ],
+      "depth": 4,
+      "signature": "list",
+      "file": "packages/cli/src/commands/channel.commands.ts",
+      "line": 1372
     },
     {
       "command": "channel viewer group create",
@@ -2019,7 +2206,7 @@
       "depth": 4,
       "signature": "create",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 700
+      "line": 745
     },
     {
       "command": "channel viewer group delete",
@@ -2032,7 +2219,7 @@
       "depth": 4,
       "signature": "delete",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 725
+      "line": 770
     },
     {
       "command": "channel viewer group list",
@@ -2045,7 +2232,7 @@
       "depth": 4,
       "signature": "list",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 692
+      "line": 737
     },
     {
       "command": "channel viewer group update",
@@ -2058,7 +2245,7 @@
       "depth": 4,
       "signature": "update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 712
+      "line": 757
     },
     {
       "command": "channel viewer group-setting get",
@@ -2071,7 +2258,7 @@
       "depth": 4,
       "signature": "get",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 741
+      "line": 786
     },
     {
       "command": "channel viewer group-setting update",
@@ -2084,7 +2271,7 @@
       "depth": 4,
       "signature": "update",
       "file": "packages/cli/src/commands/channel.commands.ts",
-      "line": 749
+      "line": 794
     },
     {
       "command": "chat",
@@ -2094,7 +2281,7 @@
       "depth": 1,
       "signature": "chat",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 94
+      "line": 95
     },
     {
       "command": "chat badword",
@@ -2105,7 +2292,7 @@
       "depth": 2,
       "signature": "badword",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 584
+      "line": 636
     },
     {
       "command": "chat ban",
@@ -2116,7 +2303,7 @@
       "depth": 2,
       "signature": "ban",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 289
+      "line": 341
     },
     {
       "command": "chat banned",
@@ -2127,7 +2314,7 @@
       "depth": 2,
       "signature": "banned",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 415
+      "line": 467
     },
     {
       "command": "chat censor",
@@ -2138,7 +2325,7 @@
       "depth": 2,
       "signature": "censor",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 692
+      "line": 744
     },
     {
       "command": "chat delete",
@@ -2149,7 +2336,7 @@
       "depth": 2,
       "signature": "delete",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 226
+      "line": 228
     },
     {
       "command": "chat enabled",
@@ -2160,7 +2347,7 @@
       "depth": 2,
       "signature": "enabled",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 805
+      "line": 868
     },
     {
       "command": "chat group-login-times",
@@ -2171,7 +2358,7 @@
       "depth": 2,
       "signature": "group-login-times",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 270
+      "line": 272
     },
     {
       "command": "chat kick",
@@ -2182,7 +2369,7 @@
       "depth": 2,
       "signature": "kick",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 349
+      "line": 401
     },
     {
       "command": "chat kicked",
@@ -2193,7 +2380,7 @@
       "depth": 2,
       "signature": "kicked",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 445
+      "line": 497
     },
     {
       "command": "chat list",
@@ -2204,7 +2391,7 @@
       "depth": 2,
       "signature": "list",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 165
+      "line": 166
     },
     {
       "command": "chat message",
@@ -2215,7 +2402,7 @@
       "depth": 2,
       "signature": "message",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 470
+      "line": 522
     },
     {
       "command": "chat notice",
@@ -2226,7 +2413,18 @@
       "depth": 2,
       "signature": "notice",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 648
+      "line": 700
+    },
+    {
+      "command": "chat online-user-count",
+      "path": [
+        "chat",
+        "online-user-count"
+      ],
+      "depth": 2,
+      "signature": "online-user-count",
+      "file": "packages/cli/src/commands/chat.commands.ts",
+      "line": 322
     },
     {
       "command": "chat qa",
@@ -2237,7 +2435,7 @@
       "depth": 2,
       "signature": "qa",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 680
+      "line": 732
     },
     {
       "command": "chat robot",
@@ -2248,7 +2446,7 @@
       "depth": 2,
       "signature": "robot",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 754
+      "line": 806
     },
     {
       "command": "chat role",
@@ -2259,7 +2457,7 @@
       "depth": 2,
       "signature": "role",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 704
+      "line": 756
     },
     {
       "command": "chat send",
@@ -2270,7 +2468,29 @@
       "depth": 2,
       "signature": "send",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 111
+      "line": 112
+    },
+    {
+      "command": "chat speak-summary",
+      "path": [
+        "chat",
+        "speak-summary"
+      ],
+      "depth": 2,
+      "signature": "speak-summary",
+      "file": "packages/cli/src/commands/chat.commands.ts",
+      "line": 288
+    },
+    {
+      "command": "chat speak-times",
+      "path": [
+        "chat",
+        "speak-times"
+      ],
+      "depth": 2,
+      "signature": "speak-times",
+      "file": "packages/cli/src/commands/chat.commands.ts",
+      "line": 305
     },
     {
       "command": "chat unban",
@@ -2281,7 +2501,7 @@
       "depth": 2,
       "signature": "unban",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 319
+      "line": 371
     },
     {
       "command": "chat unkick",
@@ -2292,7 +2512,7 @@
       "depth": 2,
       "signature": "unkick",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 382
+      "line": 434
     },
     {
       "command": "chat viewer-logout",
@@ -2303,7 +2523,7 @@
       "depth": 2,
       "signature": "viewer-logout",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 822
+      "line": 885
     },
     {
       "command": "chat badword add",
@@ -2315,7 +2535,7 @@
       "depth": 3,
       "signature": "add",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 593
+      "line": 645
     },
     {
       "command": "chat badword delete",
@@ -2327,7 +2547,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 603
+      "line": 655
     },
     {
       "command": "chat badword list",
@@ -2339,7 +2559,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 587
+      "line": 639
     },
     {
       "command": "chat banned delete",
@@ -2351,7 +2571,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 638
+      "line": 690
     },
     {
       "command": "chat banned forbid-list",
@@ -2363,7 +2583,7 @@
       "depth": 3,
       "signature": "forbid-list",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 628
+      "line": 680
     },
     {
       "command": "chat banned ip-add",
@@ -2375,7 +2595,7 @@
       "depth": 3,
       "signature": "ip-add",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 611
+      "line": 663
     },
     {
       "command": "chat banned list",
@@ -2387,7 +2607,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 418
+      "line": 470
     },
     {
       "command": "chat banned user-list",
@@ -2399,7 +2619,7 @@
       "depth": 3,
       "signature": "user-list",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 620
+      "line": 672
     },
     {
       "command": "chat censor update",
@@ -2411,7 +2631,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 695
+      "line": 747
     },
     {
       "command": "chat enabled update",
@@ -2423,7 +2643,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 808
+      "line": 871
     },
     {
       "command": "chat kicked list",
@@ -2435,7 +2655,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 448
+      "line": 500
     },
     {
       "command": "chat message admin-send",
@@ -2447,7 +2667,7 @@
       "depth": 3,
       "signature": "admin-send",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 489
+      "line": 541
     },
     {
       "command": "chat message alert-special",
@@ -2459,7 +2679,7 @@
       "depth": 3,
       "signature": "alert-special",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 524
+      "line": 576
     },
     {
       "command": "chat message audit",
@@ -2471,7 +2691,7 @@
       "depth": 3,
       "signature": "audit",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 534
+      "line": 586
     },
     {
       "command": "chat message custom-send",
@@ -2483,7 +2703,7 @@
       "depth": 3,
       "signature": "custom-send",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 549
+      "line": 601
     },
     {
       "command": "chat message custom-send-encode",
@@ -2495,7 +2715,7 @@
       "depth": 3,
       "signature": "custom-send-encode",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 562
+      "line": 614
     },
     {
       "command": "chat message emit-by-user-id",
@@ -2507,7 +2727,7 @@
       "depth": 3,
       "signature": "emit-by-user-id",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 574
+      "line": 626
     },
     {
       "command": "chat message hidden-send",
@@ -2519,7 +2739,7 @@
       "depth": 3,
       "signature": "hidden-send",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 473
+      "line": 525
     },
     {
       "command": "chat message online-count",
@@ -2531,7 +2751,7 @@
       "depth": 3,
       "signature": "online-count",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 498
+      "line": 550
     },
     {
       "command": "chat message remove-contents",
@@ -2543,7 +2763,7 @@
       "depth": 3,
       "signature": "remove-contents",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 505
+      "line": 557
     },
     {
       "command": "chat message speak-list",
@@ -2555,7 +2775,7 @@
       "depth": 3,
       "signature": "speak-list",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 514
+      "line": 566
     },
     {
       "command": "chat notice add",
@@ -2567,7 +2787,7 @@
       "depth": 3,
       "signature": "add",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 661
+      "line": 713
     },
     {
       "command": "chat notice clean",
@@ -2579,7 +2799,7 @@
       "depth": 3,
       "signature": "clean",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 672
+      "line": 724
     },
     {
       "command": "chat notice list",
@@ -2591,7 +2811,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 651
+      "line": 703
     },
     {
       "command": "chat qa list",
@@ -2603,7 +2823,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 683
+      "line": 735
     },
     {
       "command": "chat robot list-update",
@@ -2615,7 +2835,7 @@
       "depth": 3,
       "signature": "list-update",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 783
+      "line": 835
     },
     {
       "command": "chat robot pause",
@@ -2627,7 +2847,7 @@
       "depth": 3,
       "signature": "pause",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 797
+      "line": 860
     },
     {
       "command": "chat robot setting-get",
@@ -2639,7 +2859,7 @@
       "depth": 3,
       "signature": "setting-get",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 757
+      "line": 809
     },
     {
       "command": "chat robot setting-update",
@@ -2651,7 +2871,7 @@
       "depth": 3,
       "signature": "setting-update",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 771
+      "line": 823
     },
     {
       "command": "chat robot stats",
@@ -2663,7 +2883,19 @@
       "depth": 3,
       "signature": "stats",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 764
+      "line": 816
+    },
+    {
+      "command": "chat robot virtual-booking-update",
+      "path": [
+        "chat",
+        "robot",
+        "virtual-booking-update"
+      ],
+      "depth": 3,
+      "signature": "virtual-booking-update",
+      "file": "packages/cli/src/commands/chat.commands.ts",
+      "line": 849
     },
     {
       "command": "chat role admin-get",
@@ -2675,7 +2907,7 @@
       "depth": 3,
       "signature": "admin-get",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 707
+      "line": 759
     },
     {
       "command": "chat role admin-update",
@@ -2687,7 +2919,7 @@
       "depth": 3,
       "signature": "admin-update",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 714
+      "line": 766
     },
     {
       "command": "chat role teacher-get",
@@ -2699,7 +2931,7 @@
       "depth": 3,
       "signature": "teacher-get",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 725
+      "line": 777
     },
     {
       "command": "chat role teacher-update",
@@ -2711,7 +2943,7 @@
       "depth": 3,
       "signature": "teacher-update",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 732
+      "line": 784
     },
     {
       "command": "chat role user-list",
@@ -2723,7 +2955,7 @@
       "depth": 3,
       "signature": "user-list",
       "file": "packages/cli/src/commands/chat.commands.ts",
-      "line": 744
+      "line": 796
     },
     {
       "command": "checkin",
@@ -3127,7 +3359,7 @@
       "depth": 1,
       "signature": "donate",
       "file": "packages/cli/src/commands/donate.commands.ts",
-      "line": 33
+      "line": 66
     },
     {
       "command": "donate config",
@@ -3138,7 +3370,7 @@
       "depth": 2,
       "signature": "config",
       "file": "packages/cli/src/commands/donate.commands.ts",
-      "line": 39
+      "line": 72
     },
     {
       "command": "donate likes",
@@ -3149,7 +3381,7 @@
       "depth": 2,
       "signature": "likes",
       "file": "packages/cli/src/commands/donate.commands.ts",
-      "line": 184
+      "line": 250
     },
     {
       "command": "donate list",
@@ -3160,7 +3392,7 @@
       "depth": 2,
       "signature": "list",
       "file": "packages/cli/src/commands/donate.commands.ts",
-      "line": 132
+      "line": 198
     },
     {
       "command": "donate config get",
@@ -3172,7 +3404,7 @@
       "depth": 3,
       "signature": "get",
       "file": "packages/cli/src/commands/donate.commands.ts",
-      "line": 45
+      "line": 78
     },
     {
       "command": "donate config update",
@@ -3184,7 +3416,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/donate.commands.ts",
-      "line": 83
+      "line": 116
     },
     {
       "command": "finance",
@@ -3620,7 +3852,7 @@
       "depth": 1,
       "signature": "interaction",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 37
+      "line": 44
     },
     {
       "command": "interaction event",
@@ -3631,7 +3863,7 @@
       "depth": 2,
       "signature": "event",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 159
+      "line": 166
     },
     {
       "command": "interaction favor",
@@ -3642,7 +3874,7 @@
       "depth": 2,
       "signature": "favor",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 51
+      "line": 58
     },
     {
       "command": "interaction invite-poster",
@@ -3653,7 +3885,7 @@
       "depth": 2,
       "signature": "invite-poster",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 207
+      "line": 214
     },
     {
       "command": "interaction reward",
@@ -3664,7 +3896,7 @@
       "depth": 2,
       "signature": "reward",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 67
+      "line": 74
     },
     {
       "command": "interaction script",
@@ -3675,7 +3907,18 @@
       "depth": 2,
       "signature": "script",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 233
+      "line": 306
+    },
+    {
+      "command": "interaction subscribe",
+      "path": [
+        "interaction",
+        "subscribe"
+      ],
+      "depth": 2,
+      "signature": "subscribe",
+      "file": "packages/cli/src/commands/interaction.commands.ts",
+      "line": 218
     },
     {
       "command": "interaction task-reward",
@@ -3686,7 +3929,7 @@
       "depth": 2,
       "signature": "task-reward",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 281
+      "line": 354
     },
     {
       "command": "interaction teacher-answer",
@@ -3697,7 +3940,7 @@
       "depth": 2,
       "signature": "teacher-answer",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 137
+      "line": 144
     },
     {
       "command": "interaction webhook",
@@ -3708,7 +3951,7 @@
       "depth": 2,
       "signature": "webhook",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 97
+      "line": 104
     },
     {
       "command": "interaction event delete",
@@ -3720,7 +3963,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 193
+      "line": 200
     },
     {
       "command": "interaction event list",
@@ -3732,7 +3975,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 163
+      "line": 170
     },
     {
       "command": "interaction event save",
@@ -3744,7 +3987,7 @@
       "depth": 3,
       "signature": "save",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 173
+      "line": 180
     },
     {
       "command": "interaction invite-poster create",
@@ -3756,7 +3999,7 @@
       "depth": 3,
       "signature": "create",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 211
+      "line": 284
     },
     {
       "command": "interaction script delete",
@@ -3768,7 +4011,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 267
+      "line": 340
     },
     {
       "command": "interaction script query",
@@ -3780,7 +4023,7 @@
       "depth": 3,
       "signature": "query",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 237
+      "line": 310
     },
     {
       "command": "interaction script upload",
@@ -3792,7 +4035,55 @@
       "depth": 3,
       "signature": "upload",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 249
+      "line": 322
+    },
+    {
+      "command": "interaction subscribe list",
+      "path": [
+        "interaction",
+        "subscribe",
+        "list"
+      ],
+      "depth": 3,
+      "signature": "list",
+      "file": "packages/cli/src/commands/interaction.commands.ts",
+      "line": 248
+    },
+    {
+      "command": "interaction subscribe remove",
+      "path": [
+        "interaction",
+        "subscribe",
+        "remove"
+      ],
+      "depth": 3,
+      "signature": "remove",
+      "file": "packages/cli/src/commands/interaction.commands.ts",
+      "line": 270
+    },
+    {
+      "command": "interaction subscribe running",
+      "path": [
+        "interaction",
+        "subscribe",
+        "running"
+      ],
+      "depth": 3,
+      "signature": "running",
+      "file": "packages/cli/src/commands/interaction.commands.ts",
+      "line": 258
+    },
+    {
+      "command": "interaction subscribe save",
+      "path": [
+        "interaction",
+        "subscribe",
+        "save"
+      ],
+      "depth": 3,
+      "signature": "save",
+      "file": "packages/cli/src/commands/interaction.commands.ts",
+      "line": 222
     },
     {
       "command": "interaction task-reward create",
@@ -3804,7 +4095,7 @@
       "depth": 3,
       "signature": "create",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 299
+      "line": 372
     },
     {
       "command": "interaction task-reward delete",
@@ -3816,7 +4107,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 345
+      "line": 418
     },
     {
       "command": "interaction task-reward list",
@@ -3828,7 +4119,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 285
+      "line": 358
     },
     {
       "command": "interaction task-reward stats",
@@ -3840,7 +4131,7 @@
       "depth": 3,
       "signature": "stats",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 369
+      "line": 442
     },
     {
       "command": "interaction task-reward stop",
@@ -3852,7 +4143,7 @@
       "depth": 3,
       "signature": "stop",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 357
+      "line": 430
     },
     {
       "command": "interaction task-reward submit-accept-info",
@@ -3864,7 +4155,7 @@
       "depth": 3,
       "signature": "submit-accept-info",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 415
+      "line": 488
     },
     {
       "command": "interaction task-reward update",
@@ -3876,7 +4167,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 321
+      "line": 394
     },
     {
       "command": "interaction task-reward viewer-detail",
@@ -3888,7 +4179,7 @@
       "depth": 3,
       "signature": "viewer-detail",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 383
+      "line": 456
     },
     {
       "command": "interaction task-reward viewer-list",
@@ -3900,7 +4191,7 @@
       "depth": 3,
       "signature": "viewer-list",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 401
+      "line": 474
     },
     {
       "command": "interaction webhook delete",
@@ -3912,7 +4203,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 125
+      "line": 132
     },
     {
       "command": "interaction webhook get",
@@ -3924,7 +4215,7 @@
       "depth": 3,
       "signature": "get",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 101
+      "line": 108
     },
     {
       "command": "interaction webhook set",
@@ -3936,7 +4227,7 @@
       "depth": 3,
       "signature": "set",
       "file": "packages/cli/src/commands/interaction.commands.ts",
-      "line": 111
+      "line": 118
     },
     {
       "command": "invite-sales",
@@ -4023,7 +4314,7 @@
       "depth": 1,
       "signature": "lottery",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 58
+      "line": 145
     },
     {
       "command": "lottery blacklist",
@@ -4034,7 +4325,7 @@
       "depth": 2,
       "signature": "blacklist",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 712
+      "line": 851
     },
     {
       "command": "lottery channel-records",
@@ -4045,7 +4336,7 @@
       "depth": 2,
       "signature": "channel-records",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 450
+      "line": 589
     },
     {
       "command": "lottery create",
@@ -4056,7 +4347,7 @@
       "depth": 2,
       "signature": "create",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 75
+      "line": 163
     },
     {
       "command": "lottery delete",
@@ -4067,7 +4358,7 @@
       "depth": 2,
       "signature": "delete",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 270
+      "line": 409
     },
     {
       "command": "lottery download-winners",
@@ -4078,7 +4369,7 @@
       "depth": 2,
       "signature": "download-winners",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 491
+      "line": 630
     },
     {
       "command": "lottery get",
@@ -4089,7 +4380,7 @@
       "depth": 2,
       "signature": "get",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 182
+      "line": 290
     },
     {
       "command": "lottery group",
@@ -4100,7 +4391,7 @@
       "depth": 2,
       "signature": "group",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 582
+      "line": 721
     },
     {
       "command": "lottery group-viewer",
@@ -4111,7 +4402,7 @@
       "depth": 2,
       "signature": "group-viewer",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 644
+      "line": 783
     },
     {
       "command": "lottery legacy-records",
@@ -4122,7 +4413,7 @@
       "depth": 2,
       "signature": "legacy-records",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 409
+      "line": 548
     },
     {
       "command": "lottery list",
@@ -4133,7 +4424,7 @@
       "depth": 2,
       "signature": "list",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 137
+      "line": 245
     },
     {
       "command": "lottery lucky-bag",
@@ -4144,7 +4435,7 @@
       "depth": 2,
       "signature": "lucky-bag",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 758
+      "line": 897
     },
     {
       "command": "lottery receive-info",
@@ -4155,7 +4446,7 @@
       "depth": 2,
       "signature": "receive-info",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 524
+      "line": 663
     },
     {
       "command": "lottery records",
@@ -4166,7 +4457,7 @@
       "depth": 2,
       "signature": "records",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 358
+      "line": 497
     },
     {
       "command": "lottery update",
@@ -4177,7 +4468,7 @@
       "depth": 2,
       "signature": "update",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 222
+      "line": 331
     },
     {
       "command": "lottery wait",
@@ -4188,7 +4479,7 @@
       "depth": 2,
       "signature": "wait",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 562
+      "line": 701
     },
     {
       "command": "lottery winners",
@@ -4199,7 +4490,7 @@
       "depth": 2,
       "signature": "winners",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 309
+      "line": 448
     },
     {
       "command": "lottery blacklist add",
@@ -4211,7 +4502,7 @@
       "depth": 3,
       "signature": "add",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 730
+      "line": 869
     },
     {
       "command": "lottery blacklist delete",
@@ -4223,7 +4514,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 744
+      "line": 883
     },
     {
       "command": "lottery blacklist list",
@@ -4235,7 +4526,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 716
+      "line": 855
     },
     {
       "command": "lottery group create",
@@ -4247,7 +4538,7 @@
       "depth": 3,
       "signature": "create",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 600
+      "line": 739
     },
     {
       "command": "lottery group delete",
@@ -4259,7 +4550,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 630
+      "line": 769
     },
     {
       "command": "lottery group list",
@@ -4271,7 +4562,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 586
+      "line": 725
     },
     {
       "command": "lottery group update",
@@ -4283,7 +4574,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 614
+      "line": 753
     },
     {
       "command": "lottery group-viewer add",
@@ -4295,7 +4586,7 @@
       "depth": 3,
       "signature": "add",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 664
+      "line": 803
     },
     {
       "command": "lottery group-viewer add-names",
@@ -4307,7 +4598,7 @@
       "depth": 3,
       "signature": "add-names",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 680
+      "line": 819
     },
     {
       "command": "lottery group-viewer delete",
@@ -4319,7 +4610,7 @@
       "depth": 3,
       "signature": "delete",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 696
+      "line": 835
     },
     {
       "command": "lottery group-viewer list",
@@ -4331,7 +4622,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 648
+      "line": 787
     },
     {
       "command": "lottery lucky-bag winners",
@@ -4343,7 +4634,7 @@
       "depth": 3,
       "signature": "winners",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 762
+      "line": 901
     },
     {
       "command": "lottery wait create",
@@ -4355,7 +4646,7 @@
       "depth": 3,
       "signature": "create",
       "file": "packages/cli/src/commands/lottery.commands.ts",
-      "line": 566
+      "line": 705
     },
     {
       "command": "material",
@@ -4665,7 +4956,7 @@
       "depth": 2,
       "signature": "content-group",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 818
+      "line": 836
     },
     {
       "command": "platform coupon",
@@ -4676,7 +4967,7 @@
       "depth": 2,
       "signature": "coupon",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 843
+      "line": 861
     },
     {
       "command": "platform get",
@@ -4732,7 +5023,7 @@
       "depth": 3,
       "signature": "create",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 677
+      "line": 695
     },
     {
       "command": "platform anchor get",
@@ -4768,7 +5059,7 @@
       "depth": 3,
       "signature": "relation-list",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 768
+      "line": 786
     },
     {
       "command": "platform anchor unrelation-list",
@@ -4780,7 +5071,7 @@
       "depth": 3,
       "signature": "unrelation-list",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 793
+      "line": 811
     },
     {
       "command": "platform anchor update",
@@ -4792,7 +5083,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 708
+      "line": 726
     },
     {
       "command": "platform anchor update-status",
@@ -4804,7 +5095,19 @@
       "depth": 3,
       "signature": "update-status",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 743
+      "line": 761
+    },
+    {
+      "command": "platform anchor wechat-bind-qr-code",
+      "path": [
+        "platform",
+        "anchor",
+        "wechat-bind-qr-code"
+      ],
+      "depth": 3,
+      "signature": "wechat-bind-qr-code",
+      "file": "packages/cli/src/commands/platform.commands.ts",
+      "line": 677
     },
     {
       "command": "platform callback get",
@@ -4840,7 +5143,7 @@
       "depth": 3,
       "signature": "list",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 822
+      "line": 840
     },
     {
       "command": "platform coupon status-batch",
@@ -4852,7 +5155,7 @@
       "depth": 3,
       "signature": "status-batch",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 907
+      "line": 925
     },
     {
       "command": "platform coupon update",
@@ -4864,7 +5167,7 @@
       "depth": 3,
       "signature": "update",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 876
+      "line": 894
     },
     {
       "command": "platform coupon viewer-list",
@@ -4876,7 +5179,7 @@
       "depth": 3,
       "signature": "viewer-list",
       "file": "packages/cli/src/commands/platform.commands.ts",
-      "line": 847
+      "line": 865
     },
     {
       "command": "platform label create",
@@ -5870,7 +6173,7 @@
       "depth": 1,
       "signature": "promotion",
       "file": "packages/cli/src/commands/promotion.commands.ts",
-      "line": 89
+      "line": 118
     },
     {
       "command": "promotion create",
@@ -5881,7 +6184,7 @@
       "depth": 2,
       "signature": "create",
       "file": "packages/cli/src/commands/promotion.commands.ts",
-      "line": 115
+      "line": 148
     },
     {
       "command": "promotion list",
@@ -5892,7 +6195,7 @@
       "depth": 2,
       "signature": "list",
       "file": "packages/cli/src/commands/promotion.commands.ts",
-      "line": 94
+      "line": 123
     },
     {
       "command": "qa",
@@ -6392,7 +6695,7 @@
       "depth": 1,
       "signature": "session",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 124
+      "line": 145
     },
     {
       "command": "session create",
@@ -6403,7 +6706,7 @@
       "depth": 2,
       "signature": "create",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 313
+      "line": 334
     },
     {
       "command": "session data-list",
@@ -6414,7 +6717,7 @@
       "depth": 2,
       "signature": "data-list",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 302
+      "line": 323
     },
     {
       "command": "session delete",
@@ -6425,7 +6728,7 @@
       "depth": 2,
       "signature": "delete",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 338
+      "line": 371
     },
     {
       "command": "session external",
@@ -6436,7 +6739,7 @@
       "depth": 2,
       "signature": "external",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 347
+      "line": 380
     },
     {
       "command": "session get",
@@ -6447,7 +6750,7 @@
       "depth": 2,
       "signature": "get",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 221
+      "line": 242
     },
     {
       "command": "session legacy-list",
@@ -6458,7 +6761,7 @@
       "depth": 2,
       "signature": "legacy-list",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 291
+      "line": 312
     },
     {
       "command": "session list",
@@ -6469,7 +6772,7 @@
       "depth": 2,
       "signature": "list",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 128
+      "line": 149
     },
     {
       "command": "session update",
@@ -6480,7 +6783,7 @@
       "depth": 2,
       "signature": "update",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 325
+      "line": 352
     },
     {
       "command": "session external file-ids",
@@ -6492,7 +6795,7 @@
       "depth": 3,
       "signature": "file-ids",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 367
+      "line": 400
     },
     {
       "command": "session external get",
@@ -6504,7 +6807,7 @@
       "depth": 3,
       "signature": "get",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 351
+      "line": 384
     },
     {
       "command": "session external relevance",
@@ -6516,7 +6819,7 @@
       "depth": 3,
       "signature": "relevance",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 375
+      "line": 408
     },
     {
       "command": "session external session-list",
@@ -6528,7 +6831,7 @@
       "depth": 3,
       "signature": "session-list",
       "file": "packages/cli/src/commands/session.commands.ts",
-      "line": 359
+      "line": 392
     },
     {
       "command": "setup",
@@ -7206,6 +7509,28 @@
       "line": 50
     },
     {
+      "command": "user info-collection",
+      "path": [
+        "user",
+        "info-collection"
+      ],
+      "depth": 2,
+      "signature": "info-collection",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 163
+    },
+    {
+      "command": "user live-calendar",
+      "path": [
+        "user",
+        "live-calendar"
+      ],
+      "depth": 2,
+      "signature": "live-calendar",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 178
+    },
+    {
       "command": "user mic-duration",
       "path": [
         "user",
@@ -7239,6 +7564,17 @@
       "line": 88
     },
     {
+      "command": "user package-resource",
+      "path": [
+        "user",
+        "package-resource"
+      ],
+      "depth": 2,
+      "signature": "package-resource",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 159
+    },
+    {
       "command": "user setting",
       "path": [
         "user",
@@ -7270,6 +7606,17 @@
       "signature": "template",
       "file": "packages/cli/src/commands/user.commands.ts",
       "line": 103
+    },
+    {
+      "command": "user viewer-level",
+      "path": [
+        "user",
+        "viewer-level"
+      ],
+      "depth": 2,
+      "signature": "viewer-level",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 155
     },
     {
       "command": "user viewlog",
@@ -7367,6 +7714,66 @@
       "line": 69
     },
     {
+      "command": "user info-collection binding-list",
+      "path": [
+        "user",
+        "info-collection",
+        "binding-list"
+      ],
+      "depth": 3,
+      "signature": "binding-list",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 170
+    },
+    {
+      "command": "user info-collection get",
+      "path": [
+        "user",
+        "info-collection",
+        "get"
+      ],
+      "depth": 3,
+      "signature": "get",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 167
+    },
+    {
+      "command": "user info-collection list",
+      "path": [
+        "user",
+        "info-collection",
+        "list"
+      ],
+      "depth": 3,
+      "signature": "list",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 164
+    },
+    {
+      "command": "user info-collection submission-list",
+      "path": [
+        "user",
+        "info-collection",
+        "submission-list"
+      ],
+      "depth": 3,
+      "signature": "submission-list",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 173
+    },
+    {
+      "command": "user live-calendar list",
+      "path": [
+        "user",
+        "live-calendar",
+        "list"
+      ],
+      "depth": 3,
+      "signature": "list",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 179
+    },
+    {
       "command": "user mr-concurrency detail",
       "path": [
         "user",
@@ -7415,6 +7822,18 @@
       "line": 90
     },
     {
+      "command": "user package-resource get",
+      "path": [
+        "user",
+        "package-resource",
+        "get"
+      ],
+      "depth": 3,
+      "signature": "get",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 160
+    },
+    {
       "command": "user setting footer",
       "path": [
         "user",
@@ -7448,7 +7867,7 @@
       "depth": 3,
       "signature": "audio-moderation",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 205
+      "line": 234
     },
     {
       "command": "user template donate",
@@ -7460,7 +7879,7 @@
       "depth": 3,
       "signature": "donate",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 157
+      "line": 186
     },
     {
       "command": "user template marquee",
@@ -7472,7 +7891,7 @@
       "depth": 3,
       "signature": "marquee",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 165
+      "line": 194
     },
     {
       "command": "user template playback",
@@ -7484,7 +7903,7 @@
       "depth": 3,
       "signature": "playback",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 195
+      "line": 224
     },
     {
       "command": "user template role-config",
@@ -7496,7 +7915,7 @@
       "depth": 3,
       "signature": "role-config",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 181
+      "line": 210
     },
     {
       "command": "user template video-moderation",
@@ -7508,7 +7927,19 @@
       "depth": 3,
       "signature": "video-moderation",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 215
+      "line": 244
+    },
+    {
+      "command": "user viewer-level get",
+      "path": [
+        "user",
+        "viewer-level",
+        "get"
+      ],
+      "depth": 3,
+      "signature": "get",
+      "file": "packages/cli/src/commands/user.commands.ts",
+      "line": 156
     },
     {
       "command": "user viewlog detail",
@@ -7597,7 +8028,7 @@
       "depth": 4,
       "signature": "get",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 206
+      "line": 235
     },
     {
       "command": "user template audio-moderation update",
@@ -7610,7 +8041,7 @@
       "depth": 4,
       "signature": "update",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 208
+      "line": 237
     },
     {
       "command": "user template donate get",
@@ -7623,7 +8054,7 @@
       "depth": 4,
       "signature": "get",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 158
+      "line": 187
     },
     {
       "command": "user template donate update",
@@ -7636,7 +8067,7 @@
       "depth": 4,
       "signature": "update",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 160
+      "line": 189
     },
     {
       "command": "user template marquee get",
@@ -7649,7 +8080,7 @@
       "depth": 4,
       "signature": "get",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 166
+      "line": 195
     },
     {
       "command": "user template marquee update",
@@ -7662,7 +8093,7 @@
       "depth": 4,
       "signature": "update",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 168
+      "line": 197
     },
     {
       "command": "user template playback get",
@@ -7675,7 +8106,7 @@
       "depth": 4,
       "signature": "get",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 196
+      "line": 225
     },
     {
       "command": "user template playback update",
@@ -7688,7 +8119,7 @@
       "depth": 4,
       "signature": "update",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 198
+      "line": 227
     },
     {
       "command": "user template role-config get",
@@ -7701,7 +8132,7 @@
       "depth": 4,
       "signature": "get",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 182
+      "line": 211
     },
     {
       "command": "user template role-config update",
@@ -7714,7 +8145,7 @@
       "depth": 4,
       "signature": "update",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 188
+      "line": 217
     },
     {
       "command": "user template video-moderation get",
@@ -7727,7 +8158,7 @@
       "depth": 4,
       "signature": "get",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 216
+      "line": 245
     },
     {
       "command": "user template video-moderation update",
@@ -7740,7 +8171,7 @@
       "depth": 4,
       "signature": "update",
       "file": "packages/cli/src/commands/user.commands.ts",
-      "line": 218
+      "line": 247
     },
     {
       "command": "viewer",
@@ -8729,7 +9160,72 @@
       "serviceProp": "v4Channel",
       "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
       "file": "packages/cli/src/services/channel.service.sdk.ts",
-      "line": 447,
+      "line": 467,
+      "cliModule": "channel",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/channel/enroll/record/get",
+      "normalizedPath": "/live/v4/channel/enroll/record/get",
+      "reference": "V4ChannelService#getEnrollRecord",
+      "serviceProp": "v4Channel",
+      "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
+      "file": "packages/cli/src/services/channel.service.sdk.ts",
+      "line": 476,
+      "cliModule": "channel",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/channel/enroll/setting/get",
+      "normalizedPath": "/live/v4/channel/enroll/setting/get",
+      "reference": "V4ChannelService#getEnrollSetting",
+      "serviceProp": "v4Channel",
+      "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
+      "file": "packages/cli/src/services/channel.service.sdk.ts",
+      "line": 485,
+      "cliModule": "channel",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/channel/booking/stats",
+      "normalizedPath": "/live/v4/channel/booking/stats",
+      "reference": "V4ChannelService#getBookingStats",
+      "serviceProp": "v4Channel",
+      "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
+      "file": "packages/cli/src/services/channel.service.sdk.ts",
+      "line": 494,
+      "cliModule": "channel",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/channel/record-file/list",
+      "normalizedPath": "/live/v4/channel/record-file/list",
+      "reference": "V4ChannelService#listRecordFiles",
+      "serviceProp": "v4Channel",
+      "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
+      "file": "packages/cli/src/services/channel.service.sdk.ts",
+      "line": 507,
+      "cliModule": "channel",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/channel/record-file/subtitle/outline/list",
+      "normalizedPath": "/live/v4/channel/record-file/subtitle/outline/list",
+      "reference": "V4ChannelService#listRecordFileOutlines",
+      "serviceProp": "v4Channel",
+      "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
+      "file": "packages/cli/src/services/channel.service.sdk.ts",
+      "line": 521,
       "cliModule": "channel",
       "reason": "Endpoint is not in the latest de-duplicated API inventory"
     },
@@ -8742,7 +9238,7 @@
       "serviceProp": "v4Channel",
       "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
       "file": "packages/cli/src/services/channel.service.sdk.ts",
-      "line": 456,
+      "line": 530,
       "cliModule": "channel",
       "reason": "Endpoint is not in the latest de-duplicated API inventory"
     },
@@ -8755,7 +9251,7 @@
       "serviceProp": "channel",
       "sdkFile": "packages/sdk/src/services/channel.service.ts",
       "file": "packages/cli/src/services/channel.service.sdk.ts",
-      "line": 636,
+      "line": 710,
       "cliModule": "channel",
       "reason": "Endpoint is not in the latest de-duplicated API inventory"
     },
@@ -8768,8 +9264,47 @@
       "serviceProp": "channel",
       "sdkFile": "packages/sdk/src/services/channel.service.ts",
       "file": "packages/cli/src/services/channel.service.sdk.ts",
-      "line": 649,
+      "line": 723,
       "cliModule": "channel",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/front/speak-uv-pv-session-id/get",
+      "normalizedPath": "/front/speak-uv-pv-session-id/get",
+      "reference": "V4ChatService#getSessionSpeakSummary",
+      "serviceProp": "v4Chat",
+      "sdkFile": "packages/sdk/src/services/v4/chat.service.ts",
+      "file": "packages/cli/src/services/chat.service.sdk.ts",
+      "line": 257,
+      "cliModule": "chat",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/chat/get-session-speak-times",
+      "normalizedPath": "/live/v4/chat/get-session-speak-times",
+      "reference": "V4ChatService#getSessionSpeakTimes",
+      "serviceProp": "v4Chat",
+      "sdkFile": "packages/sdk/src/services/v4/chat.service.ts",
+      "file": "packages/cli/src/services/chat.service.sdk.ts",
+      "line": 265,
+      "cliModule": "chat",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v5/chat/redirect/channel/online-user-count/get",
+      "normalizedPath": "/live/v5/chat/redirect/channel/online-user-count/get",
+      "reference": "V4ChatService#getDisplayOnlineUserCount",
+      "serviceProp": "v4Chat",
+      "sdkFile": "packages/sdk/src/services/v4/chat.service.ts",
+      "file": "packages/cli/src/services/chat.service.sdk.ts",
+      "line": 273,
+      "cliModule": "chat",
       "reason": "Endpoint is not in the latest de-duplicated API inventory"
     },
     {
@@ -8778,9 +9313,165 @@
       "serviceProp": "chat",
       "methodName": "getUserList",
       "file": "packages/cli/src/services/chat.service.sdk.ts",
-      "line": 498,
+      "line": 521,
       "cliModule": "chat",
       "reason": "SDK service usage could not be resolved to an HTTP endpoint"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "POST",
+      "path": "/live/v4/channel/robot/virtual-booking-number/update",
+      "normalizedPath": "/live/v4/channel/robot/virtual-booking-number/update",
+      "reference": "V4ChatService#updateVirtualBookingNumber",
+      "serviceProp": "v4Chat",
+      "sdkFile": "packages/sdk/src/services/v4/chat.service.ts",
+      "file": "packages/cli/src/services/chat.service.sdk.ts",
+      "line": 584,
+      "cliModule": "chat",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "POST",
+      "path": "/live/v5/chat/redirect/channel/session_interact_subscribe/save",
+      "normalizedPath": "/live/v5/chat/redirect/channel/session_interact_subscribe/save",
+      "reference": "V4ChannelService#sessionInteractSubscribeSave",
+      "serviceProp": "v4Channel",
+      "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
+      "file": "packages/cli/src/services/interaction-service.ts",
+      "line": 139,
+      "cliModule": "interaction",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v5/chat/redirect/channel/session_interact_subscribe/list",
+      "normalizedPath": "/live/v5/chat/redirect/channel/session_interact_subscribe/list",
+      "reference": "V4ChannelService#listSessionInteractSubscribe",
+      "serviceProp": "v4Channel",
+      "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
+      "file": "packages/cli/src/services/interaction-service.ts",
+      "line": 147,
+      "cliModule": "interaction",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v5/chat/redirect/channel/session_interact_subscribe/running",
+      "normalizedPath": "/live/v5/chat/redirect/channel/session_interact_subscribe/running",
+      "reference": "V4ChannelService#getRunningSessionInteractSubscribe",
+      "serviceProp": "v4Channel",
+      "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
+      "file": "packages/cli/src/services/interaction-service.ts",
+      "line": 155,
+      "cliModule": "interaction",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "POST",
+      "path": "/live/v5/chat/redirect/channel/session_interact_subscribe/remove",
+      "normalizedPath": "/live/v5/chat/redirect/channel/session_interact_subscribe/remove",
+      "reference": "V4ChannelService#sessionInteractSubscribeRemove",
+      "serviceProp": "v4Channel",
+      "sdkFile": "packages/sdk/src/services/v4/channel.service.ts",
+      "file": "packages/cli/src/services/interaction-service.ts",
+      "line": 163,
+      "cliModule": "interaction",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/user/viewer-level/get",
+      "normalizedPath": "/live/v4/user/viewer-level/get",
+      "reference": "V4UserService#getViewerLevels",
+      "serviceProp": "v4User",
+      "sdkFile": "packages/sdk/src/services/v4/user.service.ts",
+      "file": "packages/cli/src/services/user.service.ts",
+      "line": 140,
+      "cliModule": "user",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/user/package-resource/get",
+      "normalizedPath": "/live/v4/user/package-resource/get",
+      "reference": "V4UserService#getPackageResource",
+      "serviceProp": "v4User",
+      "sdkFile": "packages/sdk/src/services/v4/user.service.ts",
+      "file": "packages/cli/src/services/user.service.ts",
+      "line": 144,
+      "cliModule": "user",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/user/info-collection/form/list",
+      "normalizedPath": "/live/v4/user/info-collection/form/list",
+      "reference": "V4UserService#listInfoCollectionForms",
+      "serviceProp": "v4User",
+      "sdkFile": "packages/sdk/src/services/v4/user.service.ts",
+      "file": "packages/cli/src/services/user.service.ts",
+      "line": 148,
+      "cliModule": "user",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/user/info-collection/form/get",
+      "normalizedPath": "/live/v4/user/info-collection/form/get",
+      "reference": "V4UserService#getInfoCollectionForm",
+      "serviceProp": "v4User",
+      "sdkFile": "packages/sdk/src/services/v4/user.service.ts",
+      "file": "packages/cli/src/services/user.service.ts",
+      "line": 152,
+      "cliModule": "user",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/user/info-collection/binding/list",
+      "normalizedPath": "/live/v4/user/info-collection/binding/list",
+      "reference": "V4UserService#listInfoCollectionBindings",
+      "serviceProp": "v4User",
+      "sdkFile": "packages/sdk/src/services/v4/user.service.ts",
+      "file": "packages/cli/src/services/user.service.ts",
+      "line": 156,
+      "cliModule": "user",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/user/info-collection/submission/list",
+      "normalizedPath": "/live/v4/user/info-collection/submission/list",
+      "reference": "V4UserService#listInfoCollectionSubmissions",
+      "serviceProp": "v4User",
+      "sdkFile": "packages/sdk/src/services/v4/user.service.ts",
+      "file": "packages/cli/src/services/user.service.ts",
+      "line": 160,
+      "cliModule": "user",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
+    },
+    {
+      "usageType": "sdk-service",
+      "method": "GET",
+      "path": "/live/v4/user/live-calendar/list",
+      "normalizedPath": "/live/v4/user/live-calendar/list",
+      "reference": "V4UserService#listLiveCalendar",
+      "serviceProp": "v4User",
+      "sdkFile": "packages/sdk/src/services/v4/user.service.ts",
+      "file": "packages/cli/src/services/user.service.ts",
+      "line": 164,
+      "cliModule": "user",
+      "reason": "Endpoint is not in the latest de-duplicated API inventory"
     }
   ],
   "apis": [
@@ -10155,7 +10846,7 @@
             "reference": "V4ChannelService#lotteryActivityGet",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 81,
+            "line": 83,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           },
           {
@@ -10163,7 +10854,7 @@
             "reference": "V4ChannelService#lotteryActivityGet",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 95,
+            "line": 97,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -10200,7 +10891,7 @@
             "reference": "V4ChannelService#lotteryActivityList",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 67,
+            "line": 69,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -10237,7 +10928,7 @@
             "reference": "ChannelService#getAccount",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 384,
+            "line": 404,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -10386,7 +11077,7 @@
             "reference": "V4ChannelService#distributeList",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 745,
+            "line": 819,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -10424,7 +11115,7 @@
             "reference": "V4ChannelService#listLotteryGroupViewers",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 298,
+            "line": 308,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -10461,7 +11152,7 @@
             "reference": "V4ChannelService#listLotteryViewerGroups",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 265,
+            "line": 275,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -10498,7 +11189,7 @@
             "reference": "V4ChannelService#listLuckyBagWinners",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 356,
+            "line": 366,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -10537,7 +11228,7 @@
             "reference": "V4ChannelService#queryWinnerViewer",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 131,
+            "line": 141,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -10574,7 +11265,7 @@
             "reference": "V4ChannelService#listLotteryBlacklistViewers",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 331,
+            "line": 341,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -10910,7 +11601,7 @@
             "reference": "V4ChannelService#getDonate",
             "cliModule": "donate",
             "file": "packages/cli/src/services/donate-service.ts",
-            "line": 47,
+            "line": 51,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -11135,7 +11826,7 @@
             "reference": "ChannelService#getChannelAdverts",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 420,
+            "line": 440,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -11170,7 +11861,7 @@
             "reference": "ChannelService#getAccounts",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 393,
+            "line": 413,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -11207,7 +11898,7 @@
             "reference": "ChannelService#getCallbackSetting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 429,
+            "line": 449,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -11318,7 +12009,7 @@
             "reference": "V4ChannelService#getAccountViewerConfig",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 690,
+            "line": 764,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -11356,7 +12047,7 @@
             "reference": "V4ChannelService#getByRole",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 700,
+            "line": 774,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -11842,7 +12533,7 @@
             "reference": "V4ChannelService#shareGet",
             "cliModule": "card-push",
             "file": "packages/cli/src/services/card-push-service.ts",
-            "line": 209,
+            "line": 228,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -11917,7 +12608,15 @@
             "reference": "V4ChannelService#getChannel",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 159,
+            "line": 173,
+            "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
+          },
+          {
+            "usageType": "sdk-service",
+            "reference": "V4ChannelService#getChannel",
+            "cliModule": "platform",
+            "file": "packages/cli/src/services/platform-service.ts",
+            "line": 317,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           },
           {
@@ -12339,7 +13038,7 @@
             "reference": "ChannelService#getPptRecordSetting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 465,
+            "line": 539,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -12376,7 +13075,7 @@
             "reference": "ChannelService#getPptRecordSetting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 465,
+            "line": 539,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -12450,7 +13149,7 @@
             "reference": "V4ChannelService#getSubtitleConfig",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 730,
+            "line": 804,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -12487,7 +13186,7 @@
             "reference": "V4ChannelService#listTaskRewardActivities",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 188,
+            "line": 220,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -12525,7 +13224,7 @@
             "reference": "V4ChannelService#listTaskRewardViewerDetails",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 204,
+            "line": 236,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -12562,7 +13261,7 @@
             "reference": "V4ChannelService#listTaskRewardStats",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 196,
+            "line": 228,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -12708,7 +13407,7 @@
             "reference": "V4ChannelService#listSubtitleLanguages",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 740,
+            "line": 814,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -12778,7 +13477,7 @@
             "reference": "V4ChannelService#listAllChannelBasic",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 675,
+            "line": 749,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -12813,7 +13512,7 @@
             "reference": "V4ChannelService#listChannelSimple",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 680,
+            "line": 754,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -12848,7 +13547,7 @@
             "reference": "V4ChannelService#channelDetailList",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 117,
+            "line": 131,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -12923,7 +13622,7 @@
             "reference": "V4ChannelService#queryDiskVideoCustomScript",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 147,
+            "line": 179,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -12960,7 +13659,7 @@
             "reference": "ChannelService#listUnrelatedChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 375,
+            "line": 395,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -12997,7 +13696,7 @@
             "reference": "ChannelService#listUnrelatedChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 375,
+            "line": 395,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -13108,7 +13807,7 @@
             "reference": "V4ChannelService#getDistributeStatistic",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 765,
+            "line": 839,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13145,7 +13844,7 @@
             "reference": "ChannelService#listPptRecordTasks",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 474,
+            "line": 548,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -13219,7 +13918,7 @@
             "reference": "ChannelService#getUserChildrenChannels",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 519,
+            "line": 593,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -13256,7 +13955,7 @@
             "reference": "V4ChannelService#createInit",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 780,
+            "line": 854,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13297,7 +13996,7 @@
             "reference": "V4ChannelService#lotteryActivityCreate",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 51,
+            "line": 53,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13374,7 +14073,7 @@
             "reference": "V4ChannelService#createAccount",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 710,
+            "line": 784,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13413,7 +14112,7 @@
             "reference": "V4ChannelService#create",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 78,
+            "line": 89,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           },
           {
@@ -13463,7 +14162,7 @@
             "reference": "V4ChannelService#cardPushCreate",
             "cliModule": "card-push",
             "file": "packages/cli/src/services/card-push-service.ts",
-            "line": 102,
+            "line": 112,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13503,7 +14202,7 @@
             "reference": "V4ChannelService#sessionCreate",
             "cliModule": "session",
             "file": "packages/cli/src/services/session.service.sdk.ts",
-            "line": 147,
+            "line": 153,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13545,7 +14244,7 @@
             "reference": "V4ChannelService#createTaskRewardActivity",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 180,
+            "line": 212,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13622,7 +14321,7 @@
             "reference": "V4ChannelService#createInvitePoster",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 139,
+            "line": 171,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13697,7 +14396,7 @@
             "reference": "ChannelService#addPptRecordTask",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 483,
+            "line": 557,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -13734,7 +14433,7 @@
             "reference": "V4ChannelService#createMrChannel",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 785,
+            "line": 859,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13809,7 +14508,7 @@
             "reference": "V4ChannelService#listLotteryActivityRecords",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 161,
+            "line": 171,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13848,7 +14547,7 @@
             "reference": "V4ChannelService#listRewardGifts",
             "cliModule": "donate",
             "file": "packages/cli/src/services/donate-service.ts",
-            "line": 88,
+            "line": 102,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -13885,7 +14584,7 @@
             "reference": "V4ChannelService#listRewardLikes",
             "cliModule": "donate",
             "file": "packages/cli/src/services/donate-service.ts",
-            "line": 108,
+            "line": 122,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -14071,7 +14770,7 @@
             "reference": "V4ChannelService#deleteLotteryGroupViewers",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 322,
+            "line": 332,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -14110,7 +14809,7 @@
             "reference": "V4ChannelService#createLotteryGroupViewers",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 306,
+            "line": 316,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -14147,7 +14846,7 @@
             "reference": "ChannelService#copyChannel",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 510,
+            "line": 584,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -14185,7 +14884,7 @@
             "reference": "ChannelService#listFileIdByExternal",
             "cliModule": "session",
             "file": "packages/cli/src/services/session.service.sdk.ts",
-            "line": 174,
+            "line": 186,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -14223,7 +14922,7 @@
             "reference": "ChannelService#getSessionByExternal",
             "cliModule": "session",
             "file": "packages/cli/src/services/session.service.sdk.ts",
-            "line": 169,
+            "line": 181,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -14265,7 +14964,7 @@
             "reference": "V4ChannelService#lotteryActivityUpdate",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 100,
+            "line": 110,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -14305,7 +15004,7 @@
             "reference": "V4ChannelService#sessionUpdate",
             "cliModule": "session",
             "file": "packages/cli/src/services/session.service.sdk.ts",
-            "line": 159,
+            "line": 171,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -14342,7 +15041,7 @@
             "reference": "ChannelService#updatePptRecordSetting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 492,
+            "line": 566,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -14456,7 +15155,7 @@
             "reference": "V4ChannelService#listViewerTaskRewardDetails",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 239,
+            "line": 271,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -14495,7 +15194,7 @@
             "reference": "V4ChannelService#submitViewerTaskRewardAcceptInfo",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 247,
+            "line": 279,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -14692,7 +15391,7 @@
             "reference": "V4ChannelService#deleteLotteryBlacklistViewers",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 347,
+            "line": 357,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -14730,7 +15429,7 @@
             "reference": "V4ChannelService#createLotteryBlacklistViewers",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 339,
+            "line": 349,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -14768,7 +15467,7 @@
             "reference": "ChannelService#getWatchApiToken",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 528,
+            "line": 602,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -14805,7 +15504,7 @@
             "reference": "ChannelService#getTestModeToken",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 807,
+            "line": 881,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -14843,7 +15542,7 @@
             "reference": "ChannelService#getApiToken",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 537,
+            "line": 611,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -14880,7 +15579,7 @@
             "reference": "ChannelService#listChannelsFollow",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 564,
+            "line": 638,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -14917,7 +15616,7 @@
             "reference": "ChatService#countOnlineUser",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 276,
+            "line": 299,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           },
           {
@@ -14925,7 +15624,7 @@
             "reference": "ChannelService#getChatOnlineCount",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 281,
+            "line": 304,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -14962,7 +15661,7 @@
             "reference": "ChannelService#getChatOnlineCount",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 281,
+            "line": 304,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -15143,7 +15842,7 @@
             "reference": "ChannelService#getChannelApiAccessToken",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 801,
+            "line": 875,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -15254,7 +15953,7 @@
             "reference": "ChannelService#getTokenLoginUrl",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 546,
+            "line": 620,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -15516,7 +16215,7 @@
             "reference": "V4ChannelService#listLiveStatus",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 685,
+            "line": 759,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -15553,7 +16252,7 @@
             "reference": "V4ChannelService#teacherList",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 725,
+            "line": 799,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -15590,7 +16289,7 @@
             "reference": "ChannelService#batchCreateAccounts",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 411,
+            "line": 431,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -15666,7 +16365,7 @@
             "reference": "V4ChannelService#createBatch",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 812,
+            "line": 886,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -15742,7 +16441,7 @@
             "reference": "ChannelService#batchAddSubmeeting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 582,
+            "line": 656,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -15818,7 +16517,7 @@
             "reference": "V4ChannelService#distributeDeleteBatch",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 760,
+            "line": 834,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -15856,7 +16555,7 @@
             "reference": "V4ChannelService#deleteAccountsBatch",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 720,
+            "line": 794,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -15893,7 +16592,7 @@
             "reference": "ChannelService#batchDeleteChannels",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 211,
+            "line": 231,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           },
           {
@@ -15901,7 +16600,7 @@
             "reference": "ChannelService#batchDeleteChannels",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 234,
+            "line": 254,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -15939,7 +16638,7 @@
             "reference": "ChannelService#removeChatContents",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 286,
+            "line": 309,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16014,7 +16713,7 @@
             "reference": "V4ChannelService#distributeCreateBatch",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 750,
+            "line": 824,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -16092,7 +16791,7 @@
             "reference": "V4ChannelService#distributeUpdateBatch",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 755,
+            "line": 829,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -16131,7 +16830,7 @@
             "reference": "ChannelService#batchUpdateDanmu",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 600,
+            "line": 674,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16285,7 +16984,7 @@
             "reference": "V4ChannelService#updateSwitch",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 775,
+            "line": 849,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -16360,7 +17059,7 @@
             "reference": "V4ChannelService#logoutWatchViewer",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 569,
+            "line": 607,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -16397,7 +17096,7 @@
             "reference": "ChannelService#exportChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 330,
+            "line": 350,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16434,7 +17133,7 @@
             "reference": "ChannelService#exportChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 330,
+            "line": 350,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16472,7 +17171,7 @@
             "reference": "ChannelService#importChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 366,
+            "line": 386,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16510,7 +17209,7 @@
             "reference": "ChannelService#importChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 366,
+            "line": 386,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16547,7 +17246,7 @@
             "reference": "ChannelService#listChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 321,
+            "line": 341,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16584,7 +17283,7 @@
             "reference": "ChannelService#listChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 321,
+            "line": 341,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16622,7 +17321,7 @@
             "reference": "ChannelService#transferChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 357,
+            "line": 377,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16660,7 +17359,7 @@
             "reference": "ChannelService#transferChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 357,
+            "line": 377,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16698,7 +17397,7 @@
             "reference": "ChannelService#deleteChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 348,
+            "line": 368,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16736,7 +17435,7 @@
             "reference": "ChannelService#deleteChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 348,
+            "line": 368,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16774,7 +17473,7 @@
             "reference": "ChannelService#addChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 339,
+            "line": 359,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16812,7 +17511,7 @@
             "reference": "ChannelService#addChannelViewers",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 339,
+            "line": 359,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16849,7 +17548,7 @@
             "reference": "ChannelService#listChannelViewerGroups",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 267,
+            "line": 287,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16886,7 +17585,7 @@
             "reference": "ChannelService#listChannelViewerGroups",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 267,
+            "line": 287,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16925,7 +17624,7 @@
             "reference": "ChannelService#updateChannelViewerGroup",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 285,
+            "line": 305,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -16964,7 +17663,7 @@
             "reference": "ChannelService#updateChannelViewerGroup",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 285,
+            "line": 305,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -17002,7 +17701,7 @@
             "reference": "ChannelService#deleteChannelViewerGroup",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 294,
+            "line": 314,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -17040,7 +17739,7 @@
             "reference": "ChannelService#deleteChannelViewerGroup",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 294,
+            "line": 314,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -17078,7 +17777,7 @@
             "reference": "ChannelService#createChannelViewerGroup",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 276,
+            "line": 296,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -17116,7 +17815,7 @@
             "reference": "ChannelService#createChannelViewerGroup",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 276,
+            "line": 296,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -17153,7 +17852,7 @@
             "reference": "ChannelService#updateChannelViewerGroupSetting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 312,
+            "line": 332,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -17190,7 +17889,7 @@
             "reference": "ChannelService#updateChannelViewerGroupSetting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 312,
+            "line": 332,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -17227,7 +17926,7 @@
             "reference": "ChannelService#getChannelViewerGroupSetting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 303,
+            "line": 323,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -17264,7 +17963,7 @@
             "reference": "ChannelService#getChannelViewerGroupSetting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 303,
+            "line": 323,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -17415,7 +18114,7 @@
             "reference": "V4ChannelService#cardPushCancelPush",
             "cliModule": "card-push",
             "file": "packages/cli/src/services/card-push-service.ts",
-            "line": 179,
+            "line": 198,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -17529,7 +18228,7 @@
             "reference": "V4ChannelService#lotteryActivityDelete",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 116,
+            "line": 126,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -17604,7 +18303,7 @@
             "reference": "V4ChannelService#deleteLotteryViewerGroup",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 289,
+            "line": 299,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -17680,7 +18379,7 @@
             "reference": "V4ChannelService#deleteInteractionScript",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 171,
+            "line": 203,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -17717,7 +18416,7 @@
             "reference": "ChannelService#deleteAccount",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 402,
+            "line": 422,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -17755,7 +18454,7 @@
             "reference": "V4ChannelService#cardPushDelete",
             "cliModule": "card-push",
             "file": "packages/cli/src/services/card-push-service.ts",
-            "line": 198,
+            "line": 217,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -17839,7 +18538,7 @@
             "reference": "V4ChannelService#sessionDelete",
             "cliModule": "session",
             "file": "packages/cli/src/services/session.service.sdk.ts",
-            "line": 164,
+            "line": 176,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -17914,7 +18613,7 @@
             "reference": "V4ChannelService#deleteTaskRewardActivity",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 221,
+            "line": 253,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -18175,7 +18874,7 @@
             "reference": "ChannelService#deletePptRecord",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 501,
+            "line": 575,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -18214,7 +18913,7 @@
             "reference": "V4ChannelService#uploadDiskVideoCustomScript",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 158,
+            "line": 190,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -18359,7 +19058,7 @@
             "reference": "ChannelService#setDiyUrlMarquee",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 667,
+            "line": 741,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           },
           {
@@ -18451,7 +19150,7 @@
             "reference": "ChannelService#setChannelToken",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 609,
+            "line": 683,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -18490,7 +19189,7 @@
             "reference": "ChannelService#updatePptRecordSetting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 492,
+            "line": 566,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -18603,7 +19302,7 @@
             "reference": "ChannelService#setAccountToken",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 618,
+            "line": 692,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -18640,7 +19339,7 @@
             "reference": "ChannelService#channelsStopQuestionnaire",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 591,
+            "line": 665,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -18679,7 +19378,7 @@
             "reference": "ChannelService#getChatToken",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 555,
+            "line": 629,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -18764,7 +19463,7 @@
             "reference": "V4ChannelService#stopTaskRewardActivity",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 230,
+            "line": 262,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -18841,7 +19540,7 @@
             "reference": "V4ChannelService#createConditionWaitLottery",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 256,
+            "line": 266,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19003,7 +19702,7 @@
             "reference": "V4ChannelService#cardPushPush",
             "cliModule": "card-push",
             "file": "packages/cli/src/services/card-push-service.ts",
-            "line": 160,
+            "line": 179,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19079,7 +19778,7 @@
             "reference": "V4ChannelService#createLotteryViewerGroup",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 273,
+            "line": 283,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19155,7 +19854,7 @@
             "reference": "V4ChannelService#updateLotteryViewerGroup",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 281,
+            "line": 291,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19231,7 +19930,7 @@
             "reference": "V4ChannelService#updateAccountViewerConfig",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 695,
+            "line": 769,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19269,7 +19968,7 @@
             "reference": "V4ChannelService#updateAccountInfo",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 715,
+            "line": 789,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19443,7 +20142,7 @@
             "reference": "ChannelService#updateChannelsFollow",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 573,
+            "line": 647,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -19481,7 +20180,7 @@
             "reference": "ChannelService#setMaxViewer",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 627,
+            "line": 701,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -19518,7 +20217,7 @@
             "reference": "ChannelService#updateCallbackSetting",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 438,
+            "line": 458,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -19631,7 +20330,7 @@
             "reference": "V4ChannelService#updateByRole",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 705,
+            "line": 779,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19669,7 +20368,7 @@
             "reference": "V4ChannelService#cardPushUpdate",
             "cliModule": "card-push",
             "file": "packages/cli/src/services/card-push-service.ts",
-            "line": 141,
+            "line": 160,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19707,7 +20406,7 @@
             "reference": "V4ChannelService#setPullBitrate",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 790,
+            "line": 864,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19745,7 +20444,7 @@
             "reference": "V4ChannelService#updateDonateGift",
             "cliModule": "donate",
             "file": "packages/cli/src/services/donate-service.ts",
-            "line": 66,
+            "line": 80,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19783,7 +20482,7 @@
             "reference": "V4ChannelService#batchUpdateChatEnabled",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 561,
+            "line": 599,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -19820,7 +20519,7 @@
             "reference": "ChannelService#updateChannelPassword",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 658,
+            "line": 732,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -20020,7 +20719,7 @@
             "reference": "V4ChannelService#update",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 817,
+            "line": 891,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -20097,7 +20796,7 @@
             "reference": "V4ChannelService#shareUpdate",
             "cliModule": "card-push",
             "file": "packages/cli/src/services/card-push-service.ts",
-            "line": 236,
+            "line": 255,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -20134,7 +20833,23 @@
             "reference": "ChannelService#updateChannel",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 182,
+            "line": 200,
+            "sdkFile": "packages/sdk/src/services/channel.service.ts"
+          },
+          {
+            "usageType": "sdk-service",
+            "reference": "ChannelService#updateChannel",
+            "cliModule": "channel",
+            "file": "packages/cli/src/services/channel.service.sdk.ts",
+            "line": 202,
+            "sdkFile": "packages/sdk/src/services/channel.service.ts"
+          },
+          {
+            "usageType": "sdk-service",
+            "reference": "ChannelService#updateChannel",
+            "cliModule": "channel",
+            "file": "packages/cli/src/services/channel.service.sdk.ts",
+            "line": 205,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -20218,7 +20933,7 @@
             "reference": "V4ChannelService#updateTemplate",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 795,
+            "line": 869,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -20440,7 +21155,7 @@
             "reference": "V4ChannelService#updateSubtitleConfig",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 735,
+            "line": 809,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -20479,7 +21194,7 @@
             "reference": "V4ChannelService#updateTaskRewardActivity",
             "cliModule": "interaction",
             "file": "packages/cli/src/services/interaction-service.ts",
-            "line": 212,
+            "line": 244,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -20630,7 +21345,7 @@
             "reference": "V4ChannelService#updateMasterSwitch",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 770,
+            "line": 844,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -20746,7 +21461,7 @@
             "reference": "ChannelService#relevanceSession",
             "cliModule": "session",
             "file": "packages/cli/src/services/session.service.sdk.ts",
-            "line": 179,
+            "line": 191,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -20823,7 +21538,7 @@
             "reference": "V4ChannelService#createLotteryGroupViewerNames",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 314,
+            "line": 324,
             "sdkFile": "packages/sdk/src/services/v4/channel.service.ts"
           }
         ]
@@ -20899,7 +21614,7 @@
             "reference": "ChatService#sendChat",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 257,
+            "line": 280,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -20938,7 +21653,7 @@
             "reference": "ChatService#sendHiddenByAdmin",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 267,
+            "line": 290,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -20973,7 +21688,7 @@
             "reference": "ChatService#getAdminInfo",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 461,
+            "line": 484,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -21010,7 +21725,7 @@
             "reference": "ChatService#countOnlineUser",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 276,
+            "line": 299,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           },
           {
@@ -21018,7 +21733,7 @@
             "reference": "ChannelService#getChatOnlineCount",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 281,
+            "line": 304,
             "sdkFile": "packages/sdk/src/services/channel.service.ts"
           }
         ]
@@ -21057,7 +21772,7 @@
             "reference": "V4ChatService#listBulletins",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 419,
+            "line": 442,
             "sdkFile": "packages/sdk/src/services/v4/chat.service.ts"
           }
         ]
@@ -21210,7 +21925,7 @@
             "reference": "V4ChatService#listQa",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 444,
+            "line": 467,
             "sdkFile": "packages/sdk/src/services/v4/chat.service.ts"
           }
         ]
@@ -21247,7 +21962,7 @@
             "reference": "V4ChatService#getRobotSetting",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 508,
+            "line": 531,
             "sdkFile": "packages/sdk/src/services/v4/chat.service.ts"
           }
         ]
@@ -21284,7 +21999,7 @@
             "reference": "V4RobotService#getRobotStats",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 513,
+            "line": 536,
             "sdkFile": "packages/sdk/src/services/v4/robot.service.ts"
           }
         ]
@@ -21356,7 +22071,7 @@
             "reference": "ChatService#getSpeakList",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 291,
+            "line": 314,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -21391,7 +22106,7 @@
             "reference": "ChatService#getUserBannedList",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 387,
+            "line": 410,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -21426,7 +22141,7 @@
             "reference": "ChatService#getUserBadwordList",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 363,
+            "line": 386,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -21464,7 +22179,7 @@
             "reference": "V4ChatService#addBulletin",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 429,
+            "line": 452,
             "sdkFile": "packages/sdk/src/services/v4/chat.service.ts"
           }
         ]
@@ -21503,7 +22218,7 @@
             "reference": "ChatService#alertToSpecial",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 301,
+            "line": 324,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -21544,7 +22259,7 @@
             "reference": "ChatService#messageAudit",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 310,
+            "line": 333,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -21581,7 +22296,7 @@
             "reference": "V4ChatService#sendCustomMessage",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 325,
+            "line": 348,
             "sdkFile": "packages/sdk/src/services/v4/chat.service.ts"
           }
         ]
@@ -21618,7 +22333,7 @@
             "reference": "V4ChatService#sendCustomMessageEncode",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 343,
+            "line": 366,
             "sdkFile": "packages/sdk/src/services/v4/chat.service.ts"
           }
         ]
@@ -21657,7 +22372,7 @@
             "reference": "OtherService#emitByUserId",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 354,
+            "line": 377,
             "sdkFile": "packages/sdk/src/services/other.service.ts"
           }
         ]
@@ -21694,7 +22409,7 @@
             "reference": "ChatService#updateCensorEnabled",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 453,
+            "line": 476,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -21771,7 +22486,7 @@
             "reference": "ChatService#getTeacherInfo",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 476,
+            "line": 499,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -21874,7 +22589,7 @@
             "reference": "ChatService#addBannedIp",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 382,
+            "line": 405,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -21911,7 +22626,7 @@
             "reference": "ChatService#addBadwords",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 368,
+            "line": 391,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -22063,7 +22778,7 @@
             "reference": "V4ChatService#cleanNotices",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 439,
+            "line": 462,
             "sdkFile": "packages/sdk/src/services/v4/chat.service.ts"
           }
         ]
@@ -22133,7 +22848,7 @@
             "reference": "ChatService#getForbidUserList",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 400,
+            "line": 423,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -22284,7 +22999,7 @@
             "reference": "ChatService#deleteChannelBanned",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 410,
+            "line": 433,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -22321,7 +23036,7 @@
             "reference": "ChatService#deleteUserBadword",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 377,
+            "line": 400,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -22360,7 +23075,7 @@
             "reference": "V4RobotService#updateRobotSetting",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 524,
+            "line": 547,
             "sdkFile": "packages/sdk/src/services/v4/robot.service.ts"
           }
         ]
@@ -22399,7 +23114,7 @@
             "reference": "V4ChatService#updateRobotListSetting",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 543,
+            "line": 566,
             "sdkFile": "packages/sdk/src/services/v4/chat.service.ts"
           }
         ]
@@ -22436,7 +23151,7 @@
             "reference": "V4RobotService#pauseRobot",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 556,
+            "line": 594,
             "sdkFile": "packages/sdk/src/services/v4/robot.service.ts"
           }
         ]
@@ -22475,7 +23190,7 @@
             "reference": "ChatService#updateAdminInfo",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 466,
+            "line": 489,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -22512,7 +23227,7 @@
             "reference": "ChatService#updateTeacherInfo",
             "cliModule": "chat",
             "file": "packages/cli/src/services/chat.service.sdk.ts",
-            "line": 487,
+            "line": 510,
             "sdkFile": "packages/sdk/src/services/chat.service.ts"
           }
         ]
@@ -23410,7 +24125,7 @@
             "reference": "LiveInteractionService#listChannelsLottery",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 203,
+            "line": 213,
             "sdkFile": "packages/sdk/src/services/live-interaction.service.ts"
           }
         ]
@@ -23449,7 +24164,7 @@
             "reference": "LiveInteractionService#listLottery",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 182,
+            "line": 192,
             "sdkFile": "packages/sdk/src/services/live-interaction.service.ts"
           }
         ]
@@ -23859,7 +24574,7 @@
             "reference": "LiveInteractionService#getWinnerDetail",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 141,
+            "line": 151,
             "sdkFile": "packages/sdk/src/services/live-interaction.service.ts"
           }
         ]
@@ -24353,7 +25068,7 @@
             "reference": "LiveInteractionService#addReceiveInfoV4",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 241,
+            "line": 251,
             "sdkFile": "packages/sdk/src/services/live-interaction.service.ts"
           }
         ]
@@ -24429,7 +25144,7 @@
             "reference": "LiveInteractionService#downloadWinnerDetail",
             "cliModule": "lottery",
             "file": "packages/cli/src/services/lottery-service.ts",
-            "line": 224,
+            "line": 234,
             "sdkFile": "packages/sdk/src/services/live-interaction.service.ts"
           }
         ]
@@ -24880,7 +25595,7 @@
             "reference": "V4PlatformService#searchCouponViewers",
             "cliModule": "platform",
             "file": "packages/cli/src/services/platform-service.ts",
-            "line": 322,
+            "line": 327,
             "sdkFile": "packages/sdk/src/services/v4/platform.service.ts"
           }
         ]
@@ -25044,7 +25759,7 @@
             "reference": "PlatformService#listContentGroups",
             "cliModule": "platform",
             "file": "packages/cli/src/services/platform-service.ts",
-            "line": 317,
+            "line": 322,
             "sdkFile": "packages/sdk/src/services/platform.service.ts"
           }
         ]
@@ -25126,7 +25841,7 @@
             "reference": "V4PlatformService#updateCouponsStatusBatch",
             "cliModule": "platform",
             "file": "packages/cli/src/services/platform-service.ts",
-            "line": 332,
+            "line": 337,
             "sdkFile": "packages/sdk/src/services/v4/platform.service.ts"
           }
         ]
@@ -25163,7 +25878,7 @@
             "reference": "V4PlatformService#updateCoupon",
             "cliModule": "platform",
             "file": "packages/cli/src/services/platform-service.ts",
-            "line": 327,
+            "line": 332,
             "sdkFile": "packages/sdk/src/services/v4/platform.service.ts"
           }
         ]
@@ -26083,7 +26798,7 @@
             "reference": "OtherService#checkChannelStatusValid",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 249,
+            "line": 269,
             "sdkFile": "packages/sdk/src/services/other.service.ts"
           }
         ]
@@ -26118,7 +26833,7 @@
             "reference": "OtherService#resetCcbFocus",
             "cliModule": "channel",
             "file": "packages/cli/src/services/channel.service.sdk.ts",
-            "line": 258,
+            "line": 278,
             "sdkFile": "packages/sdk/src/services/other.service.ts"
           }
         ]

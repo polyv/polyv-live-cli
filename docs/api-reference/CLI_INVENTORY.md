@@ -1,6 +1,6 @@
 # PolyV Live CLI API Inventory
 
-生成时间：2026-11-30T21:30:16.863Z
+生成时间：2026-12-08T12:38:45.306Z
 
 ## 来源与规则
 
@@ -18,12 +18,12 @@
 | CLI 已使用最新 API 数 | 576 |
 | CLI 未使用最新 API 数 | 2 |
 | CLI 最新 API 覆盖率 | 99.7% |
-| CLI 调用引用数 | 588 |
-| 其中 SDK service 调用 | 586 |
+| CLI 调用引用数 | 611 |
+| 其中 SDK service 调用 | 609 |
 | 其中直接 httpClient 调用 | 1 |
 | 未解析 SDK 调用 | 1 |
-| 旧版/额外 CLI endpoint 调用 | 5 |
-| CLI 命令路径数 | 736 |
+| 旧版/额外 CLI endpoint 调用 | 25 |
+| CLI 命令路径数 | 773 |
 | CLI 一级命令数 | 42 |
 
 ## 模块覆盖率
@@ -110,170 +110,190 @@
 | `auth` | `packages/cli/src/commands/auth.commands.ts:33` |
 | `auth logout` | `packages/cli/src/commands/auth.commands.ts:73` |
 | `auth status` | `packages/cli/src/commands/auth.commands.ts:52` |
-| `card-push` | `packages/cli/src/commands/card-push.commands.ts:139` |
-| `card-push cancel` | `packages/cli/src/commands/card-push.commands.ts:284` |
-| `card-push create` | `packages/cli/src/commands/card-push.commands.ts:165` |
-| `card-push delete` | `packages/cli/src/commands/card-push.commands.ts:307` |
-| `card-push list` | `packages/cli/src/commands/card-push.commands.ts:144` |
-| `card-push push` | `packages/cli/src/commands/card-push.commands.ts:261` |
-| `card-push share` | `packages/cli/src/commands/card-push.commands.ts:329` |
-| `card-push update` | `packages/cli/src/commands/card-push.commands.ts:212` |
-| `card-push share get` | `packages/cli/src/commands/card-push.commands.ts:333` |
-| `card-push share update` | `packages/cli/src/commands/card-push.commands.ts:353` |
-| `channel` | `packages/cli/src/commands/channel.commands.ts:113` |
-| `channel advert-list` | `packages/cli/src/commands/channel.commands.ts:1263` |
-| `channel auth` | `packages/cli/src/commands/channel.commands.ts:1441` |
-| `channel basic-list` | `packages/cli/src/commands/channel.commands.ts:857` |
-| `channel batch-create` | `packages/cli/src/commands/channel.commands.ts:887` |
-| `channel batch-delete` | `packages/cli/src/commands/channel.commands.ts:596` |
-| `channel booking` | `packages/cli/src/commands/channel.commands.ts:1291` |
-| `channel callback` | `packages/cli/src/commands/channel.commands.ts:1269` |
-| `channel ccb-focus-reset` | `packages/cli/src/commands/channel.commands.ts:1550` |
-| `channel children-list` | `packages/cli/src/commands/channel.commands.ts:1381` |
-| `channel copy` | `packages/cli/src/commands/channel.commands.ts:1370` |
-| `channel create` | `packages/cli/src/commands/channel.commands.ts:175` |
-| `channel create-init` | `packages/cli/src/commands/channel.commands.ts:946` |
-| `channel danmu-batch-update` | `packages/cli/src/commands/channel.commands.ts:1499` |
-| `channel delete` | `packages/cli/src/commands/channel.commands.ts:529` |
-| `channel distribute` | `packages/cli/src/commands/channel.commands.ts:1183` |
-| `channel follow` | `packages/cli/src/commands/channel.commands.ts:1462` |
-| `channel get` | `packages/cli/src/commands/channel.commands.ts:371` |
-| `channel label` | `packages/cli/src/commands/channel.commands.ts:1571` |
-| `channel list` | `packages/cli/src/commands/channel.commands.ts:281` |
-| `channel live-status-list` | `packages/cli/src/commands/channel.commands.ts:881` |
-| `channel marquee-url-set` | `packages/cli/src/commands/channel.commands.ts:1526` |
-| `channel max-viewer-set` | `packages/cli/src/commands/channel.commands.ts:1508` |
-| `channel mr-create` | `packages/cli/src/commands/channel.commands.ts:983` |
-| `channel password-update` | `packages/cli/src/commands/channel.commands.ts:1517` |
-| `channel ppt-record` | `packages/cli/src/commands/channel.commands.ts:1326` |
-| `channel pull-bitrate-set` | `packages/cli/src/commands/channel.commands.ts:1000` |
-| `channel questionnaire-stop` | `packages/cli/src/commands/channel.commands.ts:1492` |
-| `channel role` | `packages/cli/src/commands/channel.commands.ts:1024` |
-| `channel seminar-record` | `packages/cli/src/commands/channel.commands.ts:1311` |
-| `channel simple-list` | `packages/cli/src/commands/channel.commands.ts:870` |
-| `channel status-valid` | `packages/cli/src/commands/channel.commands.ts:1535` |
-| `channel submeeting-batch-add` | `packages/cli/src/commands/channel.commands.ts:1481` |
-| `channel subtitle` | `packages/cli/src/commands/channel.commands.ts:1152` |
-| `channel template-update` | `packages/cli/src/commands/channel.commands.ts:1012` |
-| `channel token` | `packages/cli/src/commands/channel.commands.ts:1391` |
-| `channel update` | `packages/cli/src/commands/channel.commands.ts:436` |
-| `channel update-setting` | `packages/cli/src/commands/channel.commands.ts:902` |
-| `channel viewer` | `packages/cli/src/commands/channel.commands.ts:672` |
-| `channel auth api-token` | `packages/cli/src/commands/channel.commands.ts:1442` |
-| `channel auth test-mode-token` | `packages/cli/src/commands/channel.commands.ts:1452` |
-| `channel booking get` | `packages/cli/src/commands/channel.commands.ts:1292` |
-| `channel booking update` | `packages/cli/src/commands/channel.commands.ts:1297` |
-| `channel callback get` | `packages/cli/src/commands/channel.commands.ts:1270` |
-| `channel callback update` | `packages/cli/src/commands/channel.commands.ts:1275` |
-| `channel distribute create-batch` | `packages/cli/src/commands/channel.commands.ts:1190` |
-| `channel distribute delete-batch` | `packages/cli/src/commands/channel.commands.ts:1220` |
-| `channel distribute list` | `packages/cli/src/commands/channel.commands.ts:1184` |
-| `channel distribute master-switch` | `packages/cli/src/commands/channel.commands.ts:1239` |
-| `channel distribute statistic` | `packages/cli/src/commands/channel.commands.ts:1231` |
-| `channel distribute switch` | `packages/cli/src/commands/channel.commands.ts:1250` |
-| `channel distribute update-batch` | `packages/cli/src/commands/channel.commands.ts:1205` |
-| `channel follow list` | `packages/cli/src/commands/channel.commands.ts:1463` |
-| `channel follow update` | `packages/cli/src/commands/channel.commands.ts:1468` |
-| `channel label add` | `packages/cli/src/commands/channel.commands.ts:1574` |
-| `channel ppt-record add-task` | `packages/cli/src/commands/channel.commands.ts:1355` |
-| `channel ppt-record delete` | `packages/cli/src/commands/channel.commands.ts:1362` |
-| `channel ppt-record list` | `packages/cli/src/commands/channel.commands.ts:1344` |
-| `channel ppt-record setting` | `packages/cli/src/commands/channel.commands.ts:1327` |
-| `channel role account-create` | `packages/cli/src/commands/channel.commands.ts:1053` |
-| `channel role account-update` | `packages/cli/src/commands/channel.commands.ts:1073` |
-| `channel role accounts-delete` | `packages/cli/src/commands/channel.commands.ts:1094` |
-| `channel role batch-create` | `packages/cli/src/commands/channel.commands.ts:1036` |
-| `channel role config-get` | `packages/cli/src/commands/channel.commands.ts:1129` |
-| `channel role config-update` | `packages/cli/src/commands/channel.commands.ts:1135` |
-| `channel role delete` | `packages/cli/src/commands/channel.commands.ts:1046` |
-| `channel role get` | `packages/cli/src/commands/channel.commands.ts:1025` |
-| `channel role list` | `packages/cli/src/commands/channel.commands.ts:1031` |
-| `channel role teacher-list` | `packages/cli/src/commands/channel.commands.ts:1105` |
-| `channel role viewer-get` | `packages/cli/src/commands/channel.commands.ts:1110` |
-| `channel role viewer-update` | `packages/cli/src/commands/channel.commands.ts:1115` |
-| `channel seminar-record get` | `packages/cli/src/commands/channel.commands.ts:1312` |
-| `channel seminar-record update` | `packages/cli/src/commands/channel.commands.ts:1317` |
-| `channel subtitle config-get` | `packages/cli/src/commands/channel.commands.ts:1153` |
-| `channel subtitle config-update` | `packages/cli/src/commands/channel.commands.ts:1162` |
-| `channel subtitle languages` | `packages/cli/src/commands/channel.commands.ts:1158` |
-| `channel token api` | `packages/cli/src/commands/channel.commands.ts:1402` |
-| `channel token chat` | `packages/cli/src/commands/channel.commands.ts:1418` |
-| `channel token login-url` | `packages/cli/src/commands/channel.commands.ts:1412` |
-| `channel token set` | `packages/cli/src/commands/channel.commands.ts:1426` |
-| `channel token set-account` | `packages/cli/src/commands/channel.commands.ts:1433` |
-| `channel token watch-api` | `packages/cli/src/commands/channel.commands.ts:1392` |
-| `channel viewer add` | `packages/cli/src/commands/channel.commands.ts:780` |
-| `channel viewer delete` | `packages/cli/src/commands/channel.commands.ts:793` |
-| `channel viewer export` | `packages/cli/src/commands/channel.commands.ts:772` |
-| `channel viewer group` | `packages/cli/src/commands/channel.commands.ts:687` |
-| `channel viewer group-setting` | `packages/cli/src/commands/channel.commands.ts:736` |
-| `channel viewer import` | `packages/cli/src/commands/channel.commands.ts:818` |
-| `channel viewer list` | `packages/cli/src/commands/channel.commands.ts:762` |
-| `channel viewer transfer` | `packages/cli/src/commands/channel.commands.ts:805` |
-| `channel viewer unrelated-list` | `packages/cli/src/commands/channel.commands.ts:831` |
-| `channel ppt-record setting get` | `packages/cli/src/commands/channel.commands.ts:1328` |
-| `channel ppt-record setting update` | `packages/cli/src/commands/channel.commands.ts:1333` |
-| `channel viewer group create` | `packages/cli/src/commands/channel.commands.ts:700` |
-| `channel viewer group delete` | `packages/cli/src/commands/channel.commands.ts:725` |
-| `channel viewer group list` | `packages/cli/src/commands/channel.commands.ts:692` |
-| `channel viewer group update` | `packages/cli/src/commands/channel.commands.ts:712` |
-| `channel viewer group-setting get` | `packages/cli/src/commands/channel.commands.ts:741` |
-| `channel viewer group-setting update` | `packages/cli/src/commands/channel.commands.ts:749` |
-| `chat` | `packages/cli/src/commands/chat.commands.ts:94` |
-| `chat badword` | `packages/cli/src/commands/chat.commands.ts:584` |
-| `chat ban` | `packages/cli/src/commands/chat.commands.ts:289` |
-| `chat banned` | `packages/cli/src/commands/chat.commands.ts:415` |
-| `chat censor` | `packages/cli/src/commands/chat.commands.ts:692` |
-| `chat delete` | `packages/cli/src/commands/chat.commands.ts:226` |
-| `chat enabled` | `packages/cli/src/commands/chat.commands.ts:805` |
-| `chat group-login-times` | `packages/cli/src/commands/chat.commands.ts:270` |
-| `chat kick` | `packages/cli/src/commands/chat.commands.ts:349` |
-| `chat kicked` | `packages/cli/src/commands/chat.commands.ts:445` |
-| `chat list` | `packages/cli/src/commands/chat.commands.ts:165` |
-| `chat message` | `packages/cli/src/commands/chat.commands.ts:470` |
-| `chat notice` | `packages/cli/src/commands/chat.commands.ts:648` |
-| `chat qa` | `packages/cli/src/commands/chat.commands.ts:680` |
-| `chat robot` | `packages/cli/src/commands/chat.commands.ts:754` |
-| `chat role` | `packages/cli/src/commands/chat.commands.ts:704` |
-| `chat send` | `packages/cli/src/commands/chat.commands.ts:111` |
-| `chat unban` | `packages/cli/src/commands/chat.commands.ts:319` |
-| `chat unkick` | `packages/cli/src/commands/chat.commands.ts:382` |
-| `chat viewer-logout` | `packages/cli/src/commands/chat.commands.ts:822` |
-| `chat badword add` | `packages/cli/src/commands/chat.commands.ts:593` |
-| `chat badword delete` | `packages/cli/src/commands/chat.commands.ts:603` |
-| `chat badword list` | `packages/cli/src/commands/chat.commands.ts:587` |
-| `chat banned delete` | `packages/cli/src/commands/chat.commands.ts:638` |
-| `chat banned forbid-list` | `packages/cli/src/commands/chat.commands.ts:628` |
-| `chat banned ip-add` | `packages/cli/src/commands/chat.commands.ts:611` |
-| `chat banned list` | `packages/cli/src/commands/chat.commands.ts:418` |
-| `chat banned user-list` | `packages/cli/src/commands/chat.commands.ts:620` |
-| `chat censor update` | `packages/cli/src/commands/chat.commands.ts:695` |
-| `chat enabled update` | `packages/cli/src/commands/chat.commands.ts:808` |
-| `chat kicked list` | `packages/cli/src/commands/chat.commands.ts:448` |
-| `chat message admin-send` | `packages/cli/src/commands/chat.commands.ts:489` |
-| `chat message alert-special` | `packages/cli/src/commands/chat.commands.ts:524` |
-| `chat message audit` | `packages/cli/src/commands/chat.commands.ts:534` |
-| `chat message custom-send` | `packages/cli/src/commands/chat.commands.ts:549` |
-| `chat message custom-send-encode` | `packages/cli/src/commands/chat.commands.ts:562` |
-| `chat message emit-by-user-id` | `packages/cli/src/commands/chat.commands.ts:574` |
-| `chat message hidden-send` | `packages/cli/src/commands/chat.commands.ts:473` |
-| `chat message online-count` | `packages/cli/src/commands/chat.commands.ts:498` |
-| `chat message remove-contents` | `packages/cli/src/commands/chat.commands.ts:505` |
-| `chat message speak-list` | `packages/cli/src/commands/chat.commands.ts:514` |
-| `chat notice add` | `packages/cli/src/commands/chat.commands.ts:661` |
-| `chat notice clean` | `packages/cli/src/commands/chat.commands.ts:672` |
-| `chat notice list` | `packages/cli/src/commands/chat.commands.ts:651` |
-| `chat qa list` | `packages/cli/src/commands/chat.commands.ts:683` |
-| `chat robot list-update` | `packages/cli/src/commands/chat.commands.ts:783` |
-| `chat robot pause` | `packages/cli/src/commands/chat.commands.ts:797` |
-| `chat robot setting-get` | `packages/cli/src/commands/chat.commands.ts:757` |
-| `chat robot setting-update` | `packages/cli/src/commands/chat.commands.ts:771` |
-| `chat robot stats` | `packages/cli/src/commands/chat.commands.ts:764` |
-| `chat role admin-get` | `packages/cli/src/commands/chat.commands.ts:707` |
-| `chat role admin-update` | `packages/cli/src/commands/chat.commands.ts:714` |
-| `chat role teacher-get` | `packages/cli/src/commands/chat.commands.ts:725` |
-| `chat role teacher-update` | `packages/cli/src/commands/chat.commands.ts:732` |
-| `chat role user-list` | `packages/cli/src/commands/chat.commands.ts:744` |
+| `card-push` | `packages/cli/src/commands/card-push.commands.ts:169` |
+| `card-push cancel` | `packages/cli/src/commands/card-push.commands.ts:333` |
+| `card-push create` | `packages/cli/src/commands/card-push.commands.ts:200` |
+| `card-push delete` | `packages/cli/src/commands/card-push.commands.ts:356` |
+| `card-push list` | `packages/cli/src/commands/card-push.commands.ts:174` |
+| `card-push push` | `packages/cli/src/commands/card-push.commands.ts:310` |
+| `card-push share` | `packages/cli/src/commands/card-push.commands.ts:378` |
+| `card-push update` | `packages/cli/src/commands/card-push.commands.ts:257` |
+| `card-push share get` | `packages/cli/src/commands/card-push.commands.ts:382` |
+| `card-push share update` | `packages/cli/src/commands/card-push.commands.ts:402` |
+| `channel` | `packages/cli/src/commands/channel.commands.ts:130` |
+| `channel advert-list` | `packages/cli/src/commands/channel.commands.ts:1309` |
+| `channel auth` | `packages/cli/src/commands/channel.commands.ts:1535` |
+| `channel basic-list` | `packages/cli/src/commands/channel.commands.ts:902` |
+| `channel batch-create` | `packages/cli/src/commands/channel.commands.ts:932` |
+| `channel batch-delete` | `packages/cli/src/commands/channel.commands.ts:641` |
+| `channel booking` | `packages/cli/src/commands/channel.commands.ts:1337` |
+| `channel callback` | `packages/cli/src/commands/channel.commands.ts:1315` |
+| `channel category` | `packages/cli/src/commands/channel-category.commands.ts:33` |
+| `channel ccb-focus-reset` | `packages/cli/src/commands/channel.commands.ts:1644` |
+| `channel children-list` | `packages/cli/src/commands/channel.commands.ts:1467` |
+| `channel copy` | `packages/cli/src/commands/channel.commands.ts:1455` |
+| `channel create` | `packages/cli/src/commands/channel.commands.ts:192` |
+| `channel create-init` | `packages/cli/src/commands/channel.commands.ts:991` |
+| `channel danmu-batch-update` | `packages/cli/src/commands/channel.commands.ts:1593` |
+| `channel delete` | `packages/cli/src/commands/channel.commands.ts:574` |
+| `channel distribute` | `packages/cli/src/commands/channel.commands.ts:1229` |
+| `channel enroll-record` | `packages/cli/src/commands/channel.commands.ts:1396` |
+| `channel enroll-setting` | `packages/cli/src/commands/channel.commands.ts:1404` |
+| `channel follow` | `packages/cli/src/commands/channel.commands.ts:1556` |
+| `channel get` | `packages/cli/src/commands/channel.commands.ts:400` |
+| `channel label` | `packages/cli/src/commands/channel.commands.ts:1665` |
+| `channel list` | `packages/cli/src/commands/channel.commands.ts:310` |
+| `channel live-status-list` | `packages/cli/src/commands/channel.commands.ts:926` |
+| `channel marquee-url-set` | `packages/cli/src/commands/channel.commands.ts:1620` |
+| `channel max-viewer-set` | `packages/cli/src/commands/channel.commands.ts:1602` |
+| `channel mr-create` | `packages/cli/src/commands/channel.commands.ts:1028` |
+| `channel password-update` | `packages/cli/src/commands/channel.commands.ts:1611` |
+| `channel ppt-record` | `packages/cli/src/commands/channel.commands.ts:1411` |
+| `channel pull-bitrate-set` | `packages/cli/src/commands/channel.commands.ts:1045` |
+| `channel questionnaire-stop` | `packages/cli/src/commands/channel.commands.ts:1586` |
+| `channel record-file` | `packages/cli/src/commands/channel.commands.ts:1362` |
+| `channel role` | `packages/cli/src/commands/channel.commands.ts:1069` |
+| `channel seminar-record` | `packages/cli/src/commands/channel.commands.ts:1381` |
+| `channel simple-list` | `packages/cli/src/commands/channel.commands.ts:915` |
+| `channel start-url` | `packages/cli/src/commands/channel.commands.ts:1477` |
+| `channel status-valid` | `packages/cli/src/commands/channel.commands.ts:1629` |
+| `channel submeeting-batch-add` | `packages/cli/src/commands/channel.commands.ts:1575` |
+| `channel subtitle` | `packages/cli/src/commands/channel.commands.ts:1198` |
+| `channel template-update` | `packages/cli/src/commands/channel.commands.ts:1057` |
+| `channel token` | `packages/cli/src/commands/channel.commands.ts:1485` |
+| `channel update` | `packages/cli/src/commands/channel.commands.ts:465` |
+| `channel update-setting` | `packages/cli/src/commands/channel.commands.ts:947` |
+| `channel viewer` | `packages/cli/src/commands/channel.commands.ts:717` |
+| `channel watch-qr-code` | `packages/cli/src/commands/channel-watch-qr-code.commands.ts:32` |
+| `channel auth api-token` | `packages/cli/src/commands/channel.commands.ts:1536` |
+| `channel auth test-mode-token` | `packages/cli/src/commands/channel.commands.ts:1546` |
+| `channel booking get` | `packages/cli/src/commands/channel.commands.ts:1338` |
+| `channel booking stats` | `packages/cli/src/commands/channel.commands.ts:1356` |
+| `channel booking update` | `packages/cli/src/commands/channel.commands.ts:1343` |
+| `channel callback get` | `packages/cli/src/commands/channel.commands.ts:1316` |
+| `channel callback update` | `packages/cli/src/commands/channel.commands.ts:1321` |
+| `channel category create` | `packages/cli/src/commands/channel-category.commands.ts:40` |
+| `channel category delete` | `packages/cli/src/commands/channel-category.commands.ts:63` |
+| `channel category list` | `packages/cli/src/commands/channel-category.commands.ts:35` |
+| `channel category update-name` | `packages/cli/src/commands/channel-category.commands.ts:47` |
+| `channel category update-rank` | `packages/cli/src/commands/channel-category.commands.ts:55` |
+| `channel distribute create-batch` | `packages/cli/src/commands/channel.commands.ts:1236` |
+| `channel distribute delete-batch` | `packages/cli/src/commands/channel.commands.ts:1266` |
+| `channel distribute list` | `packages/cli/src/commands/channel.commands.ts:1230` |
+| `channel distribute master-switch` | `packages/cli/src/commands/channel.commands.ts:1285` |
+| `channel distribute statistic` | `packages/cli/src/commands/channel.commands.ts:1277` |
+| `channel distribute switch` | `packages/cli/src/commands/channel.commands.ts:1296` |
+| `channel distribute update-batch` | `packages/cli/src/commands/channel.commands.ts:1251` |
+| `channel enroll-record get` | `packages/cli/src/commands/channel.commands.ts:1397` |
+| `channel follow list` | `packages/cli/src/commands/channel.commands.ts:1557` |
+| `channel follow update` | `packages/cli/src/commands/channel.commands.ts:1562` |
+| `channel label add` | `packages/cli/src/commands/channel.commands.ts:1668` |
+| `channel ppt-record add-task` | `packages/cli/src/commands/channel.commands.ts:1440` |
+| `channel ppt-record delete` | `packages/cli/src/commands/channel.commands.ts:1447` |
+| `channel ppt-record list` | `packages/cli/src/commands/channel.commands.ts:1429` |
+| `channel ppt-record setting` | `packages/cli/src/commands/channel.commands.ts:1412` |
+| `channel record-file list` | `packages/cli/src/commands/channel.commands.ts:1363` |
+| `channel record-file outline` | `packages/cli/src/commands/channel.commands.ts:1371` |
+| `channel role account-create` | `packages/cli/src/commands/channel.commands.ts:1099` |
+| `channel role account-update` | `packages/cli/src/commands/channel.commands.ts:1119` |
+| `channel role accounts-delete` | `packages/cli/src/commands/channel.commands.ts:1140` |
+| `channel role batch-create` | `packages/cli/src/commands/channel.commands.ts:1081` |
+| `channel role config-get` | `packages/cli/src/commands/channel.commands.ts:1175` |
+| `channel role config-update` | `packages/cli/src/commands/channel.commands.ts:1181` |
+| `channel role delete` | `packages/cli/src/commands/channel.commands.ts:1092` |
+| `channel role get` | `packages/cli/src/commands/channel.commands.ts:1070` |
+| `channel role list` | `packages/cli/src/commands/channel.commands.ts:1076` |
+| `channel role teacher-list` | `packages/cli/src/commands/channel.commands.ts:1151` |
+| `channel role viewer-get` | `packages/cli/src/commands/channel.commands.ts:1156` |
+| `channel role viewer-update` | `packages/cli/src/commands/channel.commands.ts:1161` |
+| `channel seminar-record get` | `packages/cli/src/commands/channel.commands.ts:1382` |
+| `channel seminar-record update` | `packages/cli/src/commands/channel.commands.ts:1387` |
+| `channel subtitle config-get` | `packages/cli/src/commands/channel.commands.ts:1199` |
+| `channel subtitle config-update` | `packages/cli/src/commands/channel.commands.ts:1208` |
+| `channel subtitle languages` | `packages/cli/src/commands/channel.commands.ts:1204` |
+| `channel token api` | `packages/cli/src/commands/channel.commands.ts:1496` |
+| `channel token chat` | `packages/cli/src/commands/channel.commands.ts:1512` |
+| `channel token login-url` | `packages/cli/src/commands/channel.commands.ts:1506` |
+| `channel token set` | `packages/cli/src/commands/channel.commands.ts:1520` |
+| `channel token set-account` | `packages/cli/src/commands/channel.commands.ts:1527` |
+| `channel token watch-api` | `packages/cli/src/commands/channel.commands.ts:1486` |
+| `channel viewer add` | `packages/cli/src/commands/channel.commands.ts:825` |
+| `channel viewer delete` | `packages/cli/src/commands/channel.commands.ts:838` |
+| `channel viewer export` | `packages/cli/src/commands/channel.commands.ts:817` |
+| `channel viewer group` | `packages/cli/src/commands/channel.commands.ts:732` |
+| `channel viewer group-setting` | `packages/cli/src/commands/channel.commands.ts:781` |
+| `channel viewer import` | `packages/cli/src/commands/channel.commands.ts:863` |
+| `channel viewer list` | `packages/cli/src/commands/channel.commands.ts:807` |
+| `channel viewer transfer` | `packages/cli/src/commands/channel.commands.ts:850` |
+| `channel viewer unrelated-list` | `packages/cli/src/commands/channel.commands.ts:876` |
+| `channel ppt-record setting get` | `packages/cli/src/commands/channel.commands.ts:1413` |
+| `channel ppt-record setting update` | `packages/cli/src/commands/channel.commands.ts:1418` |
+| `channel record-file outline list` | `packages/cli/src/commands/channel.commands.ts:1372` |
+| `channel viewer group create` | `packages/cli/src/commands/channel.commands.ts:745` |
+| `channel viewer group delete` | `packages/cli/src/commands/channel.commands.ts:770` |
+| `channel viewer group list` | `packages/cli/src/commands/channel.commands.ts:737` |
+| `channel viewer group update` | `packages/cli/src/commands/channel.commands.ts:757` |
+| `channel viewer group-setting get` | `packages/cli/src/commands/channel.commands.ts:786` |
+| `channel viewer group-setting update` | `packages/cli/src/commands/channel.commands.ts:794` |
+| `chat` | `packages/cli/src/commands/chat.commands.ts:95` |
+| `chat badword` | `packages/cli/src/commands/chat.commands.ts:636` |
+| `chat ban` | `packages/cli/src/commands/chat.commands.ts:341` |
+| `chat banned` | `packages/cli/src/commands/chat.commands.ts:467` |
+| `chat censor` | `packages/cli/src/commands/chat.commands.ts:744` |
+| `chat delete` | `packages/cli/src/commands/chat.commands.ts:228` |
+| `chat enabled` | `packages/cli/src/commands/chat.commands.ts:868` |
+| `chat group-login-times` | `packages/cli/src/commands/chat.commands.ts:272` |
+| `chat kick` | `packages/cli/src/commands/chat.commands.ts:401` |
+| `chat kicked` | `packages/cli/src/commands/chat.commands.ts:497` |
+| `chat list` | `packages/cli/src/commands/chat.commands.ts:166` |
+| `chat message` | `packages/cli/src/commands/chat.commands.ts:522` |
+| `chat notice` | `packages/cli/src/commands/chat.commands.ts:700` |
+| `chat online-user-count` | `packages/cli/src/commands/chat.commands.ts:322` |
+| `chat qa` | `packages/cli/src/commands/chat.commands.ts:732` |
+| `chat robot` | `packages/cli/src/commands/chat.commands.ts:806` |
+| `chat role` | `packages/cli/src/commands/chat.commands.ts:756` |
+| `chat send` | `packages/cli/src/commands/chat.commands.ts:112` |
+| `chat speak-summary` | `packages/cli/src/commands/chat.commands.ts:288` |
+| `chat speak-times` | `packages/cli/src/commands/chat.commands.ts:305` |
+| `chat unban` | `packages/cli/src/commands/chat.commands.ts:371` |
+| `chat unkick` | `packages/cli/src/commands/chat.commands.ts:434` |
+| `chat viewer-logout` | `packages/cli/src/commands/chat.commands.ts:885` |
+| `chat badword add` | `packages/cli/src/commands/chat.commands.ts:645` |
+| `chat badword delete` | `packages/cli/src/commands/chat.commands.ts:655` |
+| `chat badword list` | `packages/cli/src/commands/chat.commands.ts:639` |
+| `chat banned delete` | `packages/cli/src/commands/chat.commands.ts:690` |
+| `chat banned forbid-list` | `packages/cli/src/commands/chat.commands.ts:680` |
+| `chat banned ip-add` | `packages/cli/src/commands/chat.commands.ts:663` |
+| `chat banned list` | `packages/cli/src/commands/chat.commands.ts:470` |
+| `chat banned user-list` | `packages/cli/src/commands/chat.commands.ts:672` |
+| `chat censor update` | `packages/cli/src/commands/chat.commands.ts:747` |
+| `chat enabled update` | `packages/cli/src/commands/chat.commands.ts:871` |
+| `chat kicked list` | `packages/cli/src/commands/chat.commands.ts:500` |
+| `chat message admin-send` | `packages/cli/src/commands/chat.commands.ts:541` |
+| `chat message alert-special` | `packages/cli/src/commands/chat.commands.ts:576` |
+| `chat message audit` | `packages/cli/src/commands/chat.commands.ts:586` |
+| `chat message custom-send` | `packages/cli/src/commands/chat.commands.ts:601` |
+| `chat message custom-send-encode` | `packages/cli/src/commands/chat.commands.ts:614` |
+| `chat message emit-by-user-id` | `packages/cli/src/commands/chat.commands.ts:626` |
+| `chat message hidden-send` | `packages/cli/src/commands/chat.commands.ts:525` |
+| `chat message online-count` | `packages/cli/src/commands/chat.commands.ts:550` |
+| `chat message remove-contents` | `packages/cli/src/commands/chat.commands.ts:557` |
+| `chat message speak-list` | `packages/cli/src/commands/chat.commands.ts:566` |
+| `chat notice add` | `packages/cli/src/commands/chat.commands.ts:713` |
+| `chat notice clean` | `packages/cli/src/commands/chat.commands.ts:724` |
+| `chat notice list` | `packages/cli/src/commands/chat.commands.ts:703` |
+| `chat qa list` | `packages/cli/src/commands/chat.commands.ts:735` |
+| `chat robot list-update` | `packages/cli/src/commands/chat.commands.ts:835` |
+| `chat robot pause` | `packages/cli/src/commands/chat.commands.ts:860` |
+| `chat robot setting-get` | `packages/cli/src/commands/chat.commands.ts:809` |
+| `chat robot setting-update` | `packages/cli/src/commands/chat.commands.ts:823` |
+| `chat robot stats` | `packages/cli/src/commands/chat.commands.ts:816` |
+| `chat robot virtual-booking-update` | `packages/cli/src/commands/chat.commands.ts:849` |
+| `chat role admin-get` | `packages/cli/src/commands/chat.commands.ts:759` |
+| `chat role admin-update` | `packages/cli/src/commands/chat.commands.ts:766` |
+| `chat role teacher-get` | `packages/cli/src/commands/chat.commands.ts:777` |
+| `chat role teacher-update` | `packages/cli/src/commands/chat.commands.ts:784` |
+| `chat role user-list` | `packages/cli/src/commands/chat.commands.ts:796` |
 | `checkin` | `packages/cli/src/commands/checkin.commands.ts:32` |
 | `checkin list` | `packages/cli/src/commands/checkin.commands.ts:93` |
 | `checkin result` | `packages/cli/src/commands/checkin.commands.ts:148` |
@@ -309,12 +329,12 @@
 | `document media user-detail` | `packages/cli/src/commands/document.commands.ts:552` |
 | `document media vids` | `packages/cli/src/commands/document.commands.ts:516` |
 | `document teacher-doc relation` | `packages/cli/src/commands/document.commands.ts:502` |
-| `donate` | `packages/cli/src/commands/donate.commands.ts:47` |
-| `donate config` | `packages/cli/src/commands/donate.commands.ts:53` |
-| `donate likes` | `packages/cli/src/commands/donate.commands.ts:223` |
-| `donate list` | `packages/cli/src/commands/donate.commands.ts:171` |
-| `donate config get` | `packages/cli/src/commands/donate.commands.ts:59` |
-| `donate config update` | `packages/cli/src/commands/donate.commands.ts:97` |
+| `donate` | `packages/cli/src/commands/donate.commands.ts:66` |
+| `donate config` | `packages/cli/src/commands/donate.commands.ts:72` |
+| `donate likes` | `packages/cli/src/commands/donate.commands.ts:250` |
+| `donate list` | `packages/cli/src/commands/donate.commands.ts:198` |
+| `donate config get` | `packages/cli/src/commands/donate.commands.ts:78` |
+| `donate config update` | `packages/cli/src/commands/donate.commands.ts:116` |
 | `finance` | `packages/cli/src/commands/finance.commands.ts:39` |
 | `finance audio-moderation` | `packages/cli/src/commands/finance.commands.ts:41` |
 | `finance bill-detail-list` | `packages/cli/src/commands/finance.commands.ts:93` |
@@ -352,34 +372,39 @@
 | `group user package-validity-update` | `packages/cli/src/commands/group.commands.ts:171` |
 | `group user secret-reset` | `packages/cli/src/commands/group.commands.ts:195` |
 | `image-upload` | `packages/cli/src/commands/web.commands.ts:67` |
-| `interaction` | `packages/cli/src/commands/interaction.commands.ts:37` |
-| `interaction event` | `packages/cli/src/commands/interaction.commands.ts:159` |
-| `interaction favor` | `packages/cli/src/commands/interaction.commands.ts:51` |
-| `interaction invite-poster` | `packages/cli/src/commands/interaction.commands.ts:207` |
-| `interaction reward` | `packages/cli/src/commands/interaction.commands.ts:67` |
-| `interaction script` | `packages/cli/src/commands/interaction.commands.ts:233` |
-| `interaction task-reward` | `packages/cli/src/commands/interaction.commands.ts:281` |
-| `interaction teacher-answer` | `packages/cli/src/commands/interaction.commands.ts:137` |
-| `interaction webhook` | `packages/cli/src/commands/interaction.commands.ts:97` |
-| `interaction event delete` | `packages/cli/src/commands/interaction.commands.ts:193` |
-| `interaction event list` | `packages/cli/src/commands/interaction.commands.ts:163` |
-| `interaction event save` | `packages/cli/src/commands/interaction.commands.ts:173` |
-| `interaction invite-poster create` | `packages/cli/src/commands/interaction.commands.ts:211` |
-| `interaction script delete` | `packages/cli/src/commands/interaction.commands.ts:267` |
-| `interaction script query` | `packages/cli/src/commands/interaction.commands.ts:237` |
-| `interaction script upload` | `packages/cli/src/commands/interaction.commands.ts:249` |
-| `interaction task-reward create` | `packages/cli/src/commands/interaction.commands.ts:299` |
-| `interaction task-reward delete` | `packages/cli/src/commands/interaction.commands.ts:345` |
-| `interaction task-reward list` | `packages/cli/src/commands/interaction.commands.ts:285` |
-| `interaction task-reward stats` | `packages/cli/src/commands/interaction.commands.ts:369` |
-| `interaction task-reward stop` | `packages/cli/src/commands/interaction.commands.ts:357` |
-| `interaction task-reward submit-accept-info` | `packages/cli/src/commands/interaction.commands.ts:415` |
-| `interaction task-reward update` | `packages/cli/src/commands/interaction.commands.ts:321` |
-| `interaction task-reward viewer-detail` | `packages/cli/src/commands/interaction.commands.ts:383` |
-| `interaction task-reward viewer-list` | `packages/cli/src/commands/interaction.commands.ts:401` |
-| `interaction webhook delete` | `packages/cli/src/commands/interaction.commands.ts:125` |
-| `interaction webhook get` | `packages/cli/src/commands/interaction.commands.ts:101` |
-| `interaction webhook set` | `packages/cli/src/commands/interaction.commands.ts:111` |
+| `interaction` | `packages/cli/src/commands/interaction.commands.ts:44` |
+| `interaction event` | `packages/cli/src/commands/interaction.commands.ts:166` |
+| `interaction favor` | `packages/cli/src/commands/interaction.commands.ts:58` |
+| `interaction invite-poster` | `packages/cli/src/commands/interaction.commands.ts:214` |
+| `interaction reward` | `packages/cli/src/commands/interaction.commands.ts:74` |
+| `interaction script` | `packages/cli/src/commands/interaction.commands.ts:306` |
+| `interaction subscribe` | `packages/cli/src/commands/interaction.commands.ts:218` |
+| `interaction task-reward` | `packages/cli/src/commands/interaction.commands.ts:354` |
+| `interaction teacher-answer` | `packages/cli/src/commands/interaction.commands.ts:144` |
+| `interaction webhook` | `packages/cli/src/commands/interaction.commands.ts:104` |
+| `interaction event delete` | `packages/cli/src/commands/interaction.commands.ts:200` |
+| `interaction event list` | `packages/cli/src/commands/interaction.commands.ts:170` |
+| `interaction event save` | `packages/cli/src/commands/interaction.commands.ts:180` |
+| `interaction invite-poster create` | `packages/cli/src/commands/interaction.commands.ts:284` |
+| `interaction script delete` | `packages/cli/src/commands/interaction.commands.ts:340` |
+| `interaction script query` | `packages/cli/src/commands/interaction.commands.ts:310` |
+| `interaction script upload` | `packages/cli/src/commands/interaction.commands.ts:322` |
+| `interaction subscribe list` | `packages/cli/src/commands/interaction.commands.ts:248` |
+| `interaction subscribe remove` | `packages/cli/src/commands/interaction.commands.ts:270` |
+| `interaction subscribe running` | `packages/cli/src/commands/interaction.commands.ts:258` |
+| `interaction subscribe save` | `packages/cli/src/commands/interaction.commands.ts:222` |
+| `interaction task-reward create` | `packages/cli/src/commands/interaction.commands.ts:372` |
+| `interaction task-reward delete` | `packages/cli/src/commands/interaction.commands.ts:418` |
+| `interaction task-reward list` | `packages/cli/src/commands/interaction.commands.ts:358` |
+| `interaction task-reward stats` | `packages/cli/src/commands/interaction.commands.ts:442` |
+| `interaction task-reward stop` | `packages/cli/src/commands/interaction.commands.ts:430` |
+| `interaction task-reward submit-accept-info` | `packages/cli/src/commands/interaction.commands.ts:488` |
+| `interaction task-reward update` | `packages/cli/src/commands/interaction.commands.ts:394` |
+| `interaction task-reward viewer-detail` | `packages/cli/src/commands/interaction.commands.ts:456` |
+| `interaction task-reward viewer-list` | `packages/cli/src/commands/interaction.commands.ts:474` |
+| `interaction webhook delete` | `packages/cli/src/commands/interaction.commands.ts:132` |
+| `interaction webhook get` | `packages/cli/src/commands/interaction.commands.ts:108` |
+| `interaction webhook set` | `packages/cli/src/commands/interaction.commands.ts:118` |
 | `invite-sales` | `packages/cli/src/commands/invite-sales.commands.ts:31` |
 | `invite-sales add` | `packages/cli/src/commands/invite-sales.commands.ts:40` |
 | `invite-sales follow-viewer` | `packages/cli/src/commands/invite-sales.commands.ts:64` |
@@ -387,36 +412,36 @@
 | `invite-sales remove` | `packages/cli/src/commands/invite-sales.commands.ts:56` |
 | `invite-sales update` | `packages/cli/src/commands/invite-sales.commands.ts:48` |
 | `invite-sales follow-viewer list` | `packages/cli/src/commands/invite-sales.commands.ts:66` |
-| `lottery` | `packages/cli/src/commands/lottery.commands.ts:58` |
-| `lottery blacklist` | `packages/cli/src/commands/lottery.commands.ts:712` |
-| `lottery channel-records` | `packages/cli/src/commands/lottery.commands.ts:450` |
-| `lottery create` | `packages/cli/src/commands/lottery.commands.ts:75` |
-| `lottery delete` | `packages/cli/src/commands/lottery.commands.ts:270` |
-| `lottery download-winners` | `packages/cli/src/commands/lottery.commands.ts:491` |
-| `lottery get` | `packages/cli/src/commands/lottery.commands.ts:182` |
-| `lottery group` | `packages/cli/src/commands/lottery.commands.ts:582` |
-| `lottery group-viewer` | `packages/cli/src/commands/lottery.commands.ts:644` |
-| `lottery legacy-records` | `packages/cli/src/commands/lottery.commands.ts:409` |
-| `lottery list` | `packages/cli/src/commands/lottery.commands.ts:137` |
-| `lottery lucky-bag` | `packages/cli/src/commands/lottery.commands.ts:758` |
-| `lottery receive-info` | `packages/cli/src/commands/lottery.commands.ts:524` |
-| `lottery records` | `packages/cli/src/commands/lottery.commands.ts:358` |
-| `lottery update` | `packages/cli/src/commands/lottery.commands.ts:222` |
-| `lottery wait` | `packages/cli/src/commands/lottery.commands.ts:562` |
-| `lottery winners` | `packages/cli/src/commands/lottery.commands.ts:309` |
-| `lottery blacklist add` | `packages/cli/src/commands/lottery.commands.ts:730` |
-| `lottery blacklist delete` | `packages/cli/src/commands/lottery.commands.ts:744` |
-| `lottery blacklist list` | `packages/cli/src/commands/lottery.commands.ts:716` |
-| `lottery group create` | `packages/cli/src/commands/lottery.commands.ts:600` |
-| `lottery group delete` | `packages/cli/src/commands/lottery.commands.ts:630` |
-| `lottery group list` | `packages/cli/src/commands/lottery.commands.ts:586` |
-| `lottery group update` | `packages/cli/src/commands/lottery.commands.ts:614` |
-| `lottery group-viewer add` | `packages/cli/src/commands/lottery.commands.ts:664` |
-| `lottery group-viewer add-names` | `packages/cli/src/commands/lottery.commands.ts:680` |
-| `lottery group-viewer delete` | `packages/cli/src/commands/lottery.commands.ts:696` |
-| `lottery group-viewer list` | `packages/cli/src/commands/lottery.commands.ts:648` |
-| `lottery lucky-bag winners` | `packages/cli/src/commands/lottery.commands.ts:762` |
-| `lottery wait create` | `packages/cli/src/commands/lottery.commands.ts:566` |
+| `lottery` | `packages/cli/src/commands/lottery.commands.ts:145` |
+| `lottery blacklist` | `packages/cli/src/commands/lottery.commands.ts:851` |
+| `lottery channel-records` | `packages/cli/src/commands/lottery.commands.ts:589` |
+| `lottery create` | `packages/cli/src/commands/lottery.commands.ts:163` |
+| `lottery delete` | `packages/cli/src/commands/lottery.commands.ts:409` |
+| `lottery download-winners` | `packages/cli/src/commands/lottery.commands.ts:630` |
+| `lottery get` | `packages/cli/src/commands/lottery.commands.ts:290` |
+| `lottery group` | `packages/cli/src/commands/lottery.commands.ts:721` |
+| `lottery group-viewer` | `packages/cli/src/commands/lottery.commands.ts:783` |
+| `lottery legacy-records` | `packages/cli/src/commands/lottery.commands.ts:548` |
+| `lottery list` | `packages/cli/src/commands/lottery.commands.ts:245` |
+| `lottery lucky-bag` | `packages/cli/src/commands/lottery.commands.ts:897` |
+| `lottery receive-info` | `packages/cli/src/commands/lottery.commands.ts:663` |
+| `lottery records` | `packages/cli/src/commands/lottery.commands.ts:497` |
+| `lottery update` | `packages/cli/src/commands/lottery.commands.ts:331` |
+| `lottery wait` | `packages/cli/src/commands/lottery.commands.ts:701` |
+| `lottery winners` | `packages/cli/src/commands/lottery.commands.ts:448` |
+| `lottery blacklist add` | `packages/cli/src/commands/lottery.commands.ts:869` |
+| `lottery blacklist delete` | `packages/cli/src/commands/lottery.commands.ts:883` |
+| `lottery blacklist list` | `packages/cli/src/commands/lottery.commands.ts:855` |
+| `lottery group create` | `packages/cli/src/commands/lottery.commands.ts:739` |
+| `lottery group delete` | `packages/cli/src/commands/lottery.commands.ts:769` |
+| `lottery group list` | `packages/cli/src/commands/lottery.commands.ts:725` |
+| `lottery group update` | `packages/cli/src/commands/lottery.commands.ts:753` |
+| `lottery group-viewer add` | `packages/cli/src/commands/lottery.commands.ts:803` |
+| `lottery group-viewer add-names` | `packages/cli/src/commands/lottery.commands.ts:819` |
+| `lottery group-viewer delete` | `packages/cli/src/commands/lottery.commands.ts:835` |
+| `lottery group-viewer list` | `packages/cli/src/commands/lottery.commands.ts:787` |
+| `lottery lucky-bag winners` | `packages/cli/src/commands/lottery.commands.ts:901` |
+| `lottery wait create` | `packages/cli/src/commands/lottery.commands.ts:705` |
 | `material` | `packages/cli/src/commands/material.commands.ts:25` |
 | `material category` | `packages/cli/src/commands/material.commands.ts:49` |
 | `material delete` | `packages/cli/src/commands/material.commands.ts:40` |
@@ -444,25 +469,26 @@
 | `platform` | `packages/cli/src/commands/platform.commands.ts:220` |
 | `platform anchor` | `packages/cli/src/commands/platform.commands.ts:619` |
 | `platform callback` | `packages/cli/src/commands/platform.commands.ts:371` |
-| `platform content-group` | `packages/cli/src/commands/platform.commands.ts:818` |
-| `platform coupon` | `packages/cli/src/commands/platform.commands.ts:843` |
+| `platform content-group` | `packages/cli/src/commands/platform.commands.ts:836` |
+| `platform coupon` | `packages/cli/src/commands/platform.commands.ts:861` |
 | `platform get` | `packages/cli/src/commands/platform.commands.ts:226` |
 | `platform label` | `packages/cli/src/commands/platform-label.commands.ts:100` |
 | `platform setting` | `packages/cli/src/commands/platform.commands.ts:491` |
 | `platform switch` | `packages/cli/src/commands/platform.commands.ts:266` |
-| `platform anchor create` | `packages/cli/src/commands/platform.commands.ts:677` |
+| `platform anchor create` | `packages/cli/src/commands/platform.commands.ts:695` |
 | `platform anchor get` | `packages/cli/src/commands/platform.commands.ts:656` |
 | `platform anchor list` | `packages/cli/src/commands/platform.commands.ts:623` |
-| `platform anchor relation-list` | `packages/cli/src/commands/platform.commands.ts:768` |
-| `platform anchor unrelation-list` | `packages/cli/src/commands/platform.commands.ts:793` |
-| `platform anchor update` | `packages/cli/src/commands/platform.commands.ts:708` |
-| `platform anchor update-status` | `packages/cli/src/commands/platform.commands.ts:743` |
+| `platform anchor relation-list` | `packages/cli/src/commands/platform.commands.ts:786` |
+| `platform anchor unrelation-list` | `packages/cli/src/commands/platform.commands.ts:811` |
+| `platform anchor update` | `packages/cli/src/commands/platform.commands.ts:726` |
+| `platform anchor update-status` | `packages/cli/src/commands/platform.commands.ts:761` |
+| `platform anchor wechat-bind-qr-code` | `packages/cli/src/commands/platform.commands.ts:677` |
 | `platform callback get` | `packages/cli/src/commands/platform.commands.ts:377` |
 | `platform callback update` | `packages/cli/src/commands/platform.commands.ts:417` |
-| `platform content-group list` | `packages/cli/src/commands/platform.commands.ts:822` |
-| `platform coupon status-batch` | `packages/cli/src/commands/platform.commands.ts:907` |
-| `platform coupon update` | `packages/cli/src/commands/platform.commands.ts:876` |
-| `platform coupon viewer-list` | `packages/cli/src/commands/platform.commands.ts:847` |
+| `platform content-group list` | `packages/cli/src/commands/platform.commands.ts:840` |
+| `platform coupon status-batch` | `packages/cli/src/commands/platform.commands.ts:925` |
+| `platform coupon update` | `packages/cli/src/commands/platform.commands.ts:894` |
+| `platform coupon viewer-list` | `packages/cli/src/commands/platform.commands.ts:865` |
 | `platform label create` | `packages/cli/src/commands/platform-label.commands.ts:143` |
 | `platform label delete` | `packages/cli/src/commands/platform-label.commands.ts:215` |
 | `platform label list` | `packages/cli/src/commands/platform-label.commands.ts:106` |
@@ -549,9 +575,9 @@
 | `product tag delete` | `packages/cli/src/commands/product.commands.ts:941` |
 | `product tag list` | `packages/cli/src/commands/product.commands.ts:906` |
 | `product tag update` | `packages/cli/src/commands/product.commands.ts:928` |
-| `promotion` | `packages/cli/src/commands/promotion.commands.ts:89` |
-| `promotion create` | `packages/cli/src/commands/promotion.commands.ts:115` |
-| `promotion list` | `packages/cli/src/commands/promotion.commands.ts:94` |
+| `promotion` | `packages/cli/src/commands/promotion.commands.ts:118` |
+| `promotion create` | `packages/cli/src/commands/promotion.commands.ts:148` |
+| `promotion list` | `packages/cli/src/commands/promotion.commands.ts:123` |
 | `qa` | `packages/cli/src/commands/qa.commands.ts:48` |
 | `qa add-edit` | `packages/cli/src/commands/qa.commands.ts:256` |
 | `qa answers` | `packages/cli/src/commands/qa.commands.ts:200` |
@@ -596,19 +622,19 @@
 | `robot batch-delete` | `packages/cli/src/commands/robot.commands.ts:42` |
 | `robot batch-save` | `packages/cli/src/commands/robot.commands.ts:35` |
 | `robot list` | `packages/cli/src/commands/robot.commands.ts:28` |
-| `session` | `packages/cli/src/commands/session.commands.ts:124` |
-| `session create` | `packages/cli/src/commands/session.commands.ts:313` |
-| `session data-list` | `packages/cli/src/commands/session.commands.ts:302` |
-| `session delete` | `packages/cli/src/commands/session.commands.ts:338` |
-| `session external` | `packages/cli/src/commands/session.commands.ts:347` |
-| `session get` | `packages/cli/src/commands/session.commands.ts:221` |
-| `session legacy-list` | `packages/cli/src/commands/session.commands.ts:291` |
-| `session list` | `packages/cli/src/commands/session.commands.ts:128` |
-| `session update` | `packages/cli/src/commands/session.commands.ts:325` |
-| `session external file-ids` | `packages/cli/src/commands/session.commands.ts:367` |
-| `session external get` | `packages/cli/src/commands/session.commands.ts:351` |
-| `session external relevance` | `packages/cli/src/commands/session.commands.ts:375` |
-| `session external session-list` | `packages/cli/src/commands/session.commands.ts:359` |
+| `session` | `packages/cli/src/commands/session.commands.ts:145` |
+| `session create` | `packages/cli/src/commands/session.commands.ts:334` |
+| `session data-list` | `packages/cli/src/commands/session.commands.ts:323` |
+| `session delete` | `packages/cli/src/commands/session.commands.ts:371` |
+| `session external` | `packages/cli/src/commands/session.commands.ts:380` |
+| `session get` | `packages/cli/src/commands/session.commands.ts:242` |
+| `session legacy-list` | `packages/cli/src/commands/session.commands.ts:312` |
+| `session list` | `packages/cli/src/commands/session.commands.ts:149` |
+| `session update` | `packages/cli/src/commands/session.commands.ts:352` |
+| `session external file-ids` | `packages/cli/src/commands/session.commands.ts:400` |
+| `session external get` | `packages/cli/src/commands/session.commands.ts:384` |
+| `session external relevance` | `packages/cli/src/commands/session.commands.ts:408` |
+| `session external session-list` | `packages/cli/src/commands/session.commands.ts:392` |
 | `setup` | `packages/cli/src/commands/setup.commands.ts:90` |
 | `statistics` | `packages/cli/src/commands/statistics.commands.ts:189` |
 | `statistics audience` | `packages/cli/src/commands/statistics.commands.ts:695` |
@@ -670,12 +696,16 @@
 | `user` | `packages/cli/src/commands/user.commands.ts:46` |
 | `user bill` | `packages/cli/src/commands/user.commands.ts:140` |
 | `user child` | `packages/cli/src/commands/user.commands.ts:50` |
+| `user info-collection` | `packages/cli/src/commands/user.commands.ts:163` |
+| `user live-calendar` | `packages/cli/src/commands/user.commands.ts:178` |
 | `user mic-duration` | `packages/cli/src/commands/user.commands.ts:131` |
 | `user mr-concurrency` | `packages/cli/src/commands/user.commands.ts:136` |
 | `user org` | `packages/cli/src/commands/user.commands.ts:88` |
+| `user package-resource` | `packages/cli/src/commands/user.commands.ts:159` |
 | `user setting` | `packages/cli/src/commands/user.commands.ts:106` |
 | `user sms-send` | `packages/cli/src/commands/user.commands.ts:125` |
 | `user template` | `packages/cli/src/commands/user.commands.ts:103` |
+| `user viewer-level` | `packages/cli/src/commands/user.commands.ts:155` |
 | `user viewlog` | `packages/cli/src/commands/user.commands.ts:148` |
 | `user bill use-detail` | `packages/cli/src/commands/user.commands.ts:141` |
 | `user child create` | `packages/cli/src/commands/user.commands.ts:59` |
@@ -684,36 +714,43 @@
 | `user child roles` | `packages/cli/src/commands/user.commands.ts:56` |
 | `user child sale-get` | `packages/cli/src/commands/user.commands.ts:83` |
 | `user child update` | `packages/cli/src/commands/user.commands.ts:69` |
+| `user info-collection binding-list` | `packages/cli/src/commands/user.commands.ts:170` |
+| `user info-collection get` | `packages/cli/src/commands/user.commands.ts:167` |
+| `user info-collection list` | `packages/cli/src/commands/user.commands.ts:164` |
+| `user info-collection submission-list` | `packages/cli/src/commands/user.commands.ts:173` |
+| `user live-calendar list` | `packages/cli/src/commands/user.commands.ts:179` |
 | `user mr-concurrency detail` | `packages/cli/src/commands/user.commands.ts:137` |
 | `user org create` | `packages/cli/src/commands/user.commands.ts:93` |
 | `user org delete` | `packages/cli/src/commands/user.commands.ts:99` |
 | `user org list` | `packages/cli/src/commands/user.commands.ts:90` |
+| `user package-resource get` | `packages/cli/src/commands/user.commands.ts:160` |
 | `user setting footer` | `packages/cli/src/commands/user.commands.ts:108` |
 | `user setting pv-show` | `packages/cli/src/commands/user.commands.ts:118` |
-| `user template audio-moderation` | `packages/cli/src/commands/user.commands.ts:205` |
-| `user template donate` | `packages/cli/src/commands/user.commands.ts:157` |
-| `user template marquee` | `packages/cli/src/commands/user.commands.ts:165` |
-| `user template playback` | `packages/cli/src/commands/user.commands.ts:195` |
-| `user template role-config` | `packages/cli/src/commands/user.commands.ts:181` |
-| `user template video-moderation` | `packages/cli/src/commands/user.commands.ts:215` |
+| `user template audio-moderation` | `packages/cli/src/commands/user.commands.ts:234` |
+| `user template donate` | `packages/cli/src/commands/user.commands.ts:186` |
+| `user template marquee` | `packages/cli/src/commands/user.commands.ts:194` |
+| `user template playback` | `packages/cli/src/commands/user.commands.ts:224` |
+| `user template role-config` | `packages/cli/src/commands/user.commands.ts:210` |
+| `user template video-moderation` | `packages/cli/src/commands/user.commands.ts:244` |
+| `user viewer-level get` | `packages/cli/src/commands/user.commands.ts:156` |
 | `user viewlog detail` | `packages/cli/src/commands/user.commands.ts:151` |
 | `user viewlog list` | `packages/cli/src/commands/user.commands.ts:149` |
 | `user setting footer get` | `packages/cli/src/commands/user.commands.ts:109` |
 | `user setting footer update` | `packages/cli/src/commands/user.commands.ts:111` |
 | `user setting pv-show get` | `packages/cli/src/commands/user.commands.ts:119` |
 | `user setting pv-show update` | `packages/cli/src/commands/user.commands.ts:121` |
-| `user template audio-moderation get` | `packages/cli/src/commands/user.commands.ts:206` |
-| `user template audio-moderation update` | `packages/cli/src/commands/user.commands.ts:208` |
-| `user template donate get` | `packages/cli/src/commands/user.commands.ts:158` |
-| `user template donate update` | `packages/cli/src/commands/user.commands.ts:160` |
-| `user template marquee get` | `packages/cli/src/commands/user.commands.ts:166` |
-| `user template marquee update` | `packages/cli/src/commands/user.commands.ts:168` |
-| `user template playback get` | `packages/cli/src/commands/user.commands.ts:196` |
-| `user template playback update` | `packages/cli/src/commands/user.commands.ts:198` |
-| `user template role-config get` | `packages/cli/src/commands/user.commands.ts:182` |
-| `user template role-config update` | `packages/cli/src/commands/user.commands.ts:188` |
-| `user template video-moderation get` | `packages/cli/src/commands/user.commands.ts:216` |
-| `user template video-moderation update` | `packages/cli/src/commands/user.commands.ts:218` |
+| `user template audio-moderation get` | `packages/cli/src/commands/user.commands.ts:235` |
+| `user template audio-moderation update` | `packages/cli/src/commands/user.commands.ts:237` |
+| `user template donate get` | `packages/cli/src/commands/user.commands.ts:187` |
+| `user template donate update` | `packages/cli/src/commands/user.commands.ts:189` |
+| `user template marquee get` | `packages/cli/src/commands/user.commands.ts:195` |
+| `user template marquee update` | `packages/cli/src/commands/user.commands.ts:197` |
+| `user template playback get` | `packages/cli/src/commands/user.commands.ts:225` |
+| `user template playback update` | `packages/cli/src/commands/user.commands.ts:227` |
+| `user template role-config get` | `packages/cli/src/commands/user.commands.ts:211` |
+| `user template role-config update` | `packages/cli/src/commands/user.commands.ts:217` |
+| `user template video-moderation get` | `packages/cli/src/commands/user.commands.ts:245` |
+| `user template video-moderation update` | `packages/cli/src/commands/user.commands.ts:247` |
 | `viewer` | `packages/cli/src/commands/viewer.commands.ts:34` |
 | `viewer config` | `packages/cli/src/commands/viewer.commands.ts:241` |
 | `viewer create` | `packages/cli/src/commands/viewer.commands.ts:143` |
@@ -800,11 +837,31 @@
 
 | 类型 | Method | Path | 引用 | 源码 | 原因 |
 | --- | --- | --- | --- | --- | --- |
-| sdk-service | GET | `/live/v4/channel/booking/setting/get` | V4ChannelService#getBookingSetting | `packages/cli/src/services/channel.service.sdk.ts:447` | Endpoint is not in the latest de-duplicated API inventory |
-| sdk-service | POST | `/live/v4/channel/booking/setting/update` | V4ChannelService#updateBookingSetting | `packages/cli/src/services/channel.service.sdk.ts:456` | Endpoint is not in the latest de-duplicated API inventory |
-| sdk-service | GET | `/live/v3/channel/seminar/setting/get-record` | ChannelService#getSeminarRecordSetting | `packages/cli/src/services/channel.service.sdk.ts:636` | Endpoint is not in the latest de-duplicated API inventory |
-| sdk-service | POST | `/live/v3/channel/seminar/setting/set-record` | ChannelService#setSeminarRecordSetting | `packages/cli/src/services/channel.service.sdk.ts:649` | Endpoint is not in the latest de-duplicated API inventory |
-| sdk-unresolved | - | `-` | ChatService#getUserList | `packages/cli/src/services/chat.service.sdk.ts:498` | SDK service usage could not be resolved to an HTTP endpoint |
+| sdk-service | GET | `/live/v4/channel/booking/setting/get` | V4ChannelService#getBookingSetting | `packages/cli/src/services/channel.service.sdk.ts:467` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/channel/enroll/record/get` | V4ChannelService#getEnrollRecord | `packages/cli/src/services/channel.service.sdk.ts:476` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/channel/enroll/setting/get` | V4ChannelService#getEnrollSetting | `packages/cli/src/services/channel.service.sdk.ts:485` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/channel/booking/stats` | V4ChannelService#getBookingStats | `packages/cli/src/services/channel.service.sdk.ts:494` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/channel/record-file/list` | V4ChannelService#listRecordFiles | `packages/cli/src/services/channel.service.sdk.ts:507` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/channel/record-file/subtitle/outline/list` | V4ChannelService#listRecordFileOutlines | `packages/cli/src/services/channel.service.sdk.ts:521` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | POST | `/live/v4/channel/booking/setting/update` | V4ChannelService#updateBookingSetting | `packages/cli/src/services/channel.service.sdk.ts:530` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v3/channel/seminar/setting/get-record` | ChannelService#getSeminarRecordSetting | `packages/cli/src/services/channel.service.sdk.ts:710` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | POST | `/live/v3/channel/seminar/setting/set-record` | ChannelService#setSeminarRecordSetting | `packages/cli/src/services/channel.service.sdk.ts:723` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/front/speak-uv-pv-session-id/get` | V4ChatService#getSessionSpeakSummary | `packages/cli/src/services/chat.service.sdk.ts:257` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/chat/get-session-speak-times` | V4ChatService#getSessionSpeakTimes | `packages/cli/src/services/chat.service.sdk.ts:265` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v5/chat/redirect/channel/online-user-count/get` | V4ChatService#getDisplayOnlineUserCount | `packages/cli/src/services/chat.service.sdk.ts:273` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-unresolved | - | `-` | ChatService#getUserList | `packages/cli/src/services/chat.service.sdk.ts:521` | SDK service usage could not be resolved to an HTTP endpoint |
+| sdk-service | POST | `/live/v4/channel/robot/virtual-booking-number/update` | V4ChatService#updateVirtualBookingNumber | `packages/cli/src/services/chat.service.sdk.ts:584` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | POST | `/live/v5/chat/redirect/channel/session_interact_subscribe/save` | V4ChannelService#sessionInteractSubscribeSave | `packages/cli/src/services/interaction-service.ts:139` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v5/chat/redirect/channel/session_interact_subscribe/list` | V4ChannelService#listSessionInteractSubscribe | `packages/cli/src/services/interaction-service.ts:147` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v5/chat/redirect/channel/session_interact_subscribe/running` | V4ChannelService#getRunningSessionInteractSubscribe | `packages/cli/src/services/interaction-service.ts:155` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | POST | `/live/v5/chat/redirect/channel/session_interact_subscribe/remove` | V4ChannelService#sessionInteractSubscribeRemove | `packages/cli/src/services/interaction-service.ts:163` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/user/viewer-level/get` | V4UserService#getViewerLevels | `packages/cli/src/services/user.service.ts:140` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/user/package-resource/get` | V4UserService#getPackageResource | `packages/cli/src/services/user.service.ts:144` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/user/info-collection/form/list` | V4UserService#listInfoCollectionForms | `packages/cli/src/services/user.service.ts:148` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/user/info-collection/form/get` | V4UserService#getInfoCollectionForm | `packages/cli/src/services/user.service.ts:152` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/user/info-collection/binding/list` | V4UserService#listInfoCollectionBindings | `packages/cli/src/services/user.service.ts:156` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/user/info-collection/submission/list` | V4UserService#listInfoCollectionSubmissions | `packages/cli/src/services/user.service.ts:160` | Endpoint is not in the latest de-duplicated API inventory |
+| sdk-service | GET | `/live/v4/user/live-calendar/list` | V4UserService#listLiveCalendar | `packages/cli/src/services/user.service.ts:164` | Endpoint is not in the latest de-duplicated API inventory |
 
 ## 完整 CLI 覆盖清单
 
@@ -858,18 +915,18 @@
 | 功能/用途 | Method | Path | 请求形态 | 业务必填参数 | SDK 实现 | CLI 使用 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 裁剪录制文件<br><sub>1、裁剪直播录制视频文件，裁剪文件过程为异步处理过程</sub> | POST | `/live/v3/channel/record/clip` | query/form | channelId, deleteTimeFrame, fileId | ChannelService#clipRecordFile (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#clipRecordFile (packages/cli/src/services/record.service.sdk.ts:285) |
-| 查询抽奖活动<br><sub>1、查询抽奖活动</sub> | GET | `/live/v4/channel/lottery-activity/get` | query | channelId, id | V4ChannelService#lotteryActivityGet (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#lotteryActivityGet (packages/cli/src/services/lottery-service.ts:81)<br>sdk: V4ChannelService#lotteryActivityGet (packages/cli/src/services/lottery-service.ts:95) |
-| 查询抽奖活动列表<br><sub>1、查询抽奖活动列表</sub> | GET | `/live/v4/channel/lottery-activity/list` | query | channelId | V4ChannelService#lotteryActivityList (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#lotteryActivityList (packages/cli/src/services/lottery-service.ts:67) |
-| 查询单个角色信息<br><sub>1、查询频道内某个助教或嘉宾的具体信息</sub> | GET | `/live/v2/channelAccount/{param}/account` | query | account | ChannelService#getAccount (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getAccount (packages/cli/src/services/channel.service.sdk.ts:384) |
+| 查询抽奖活动<br><sub>1、查询抽奖活动</sub> | GET | `/live/v4/channel/lottery-activity/get` | query | channelId, id | V4ChannelService#lotteryActivityGet (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#lotteryActivityGet (packages/cli/src/services/lottery-service.ts:83)<br>sdk: V4ChannelService#lotteryActivityGet (packages/cli/src/services/lottery-service.ts:97) |
+| 查询抽奖活动列表<br><sub>1、查询抽奖活动列表</sub> | GET | `/live/v4/channel/lottery-activity/list` | query | channelId | V4ChannelService#lotteryActivityList (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#lotteryActivityList (packages/cli/src/services/lottery-service.ts:69) |
+| 查询单个角色信息<br><sub>1、查询频道内某个助教或嘉宾的具体信息</sub> | GET | `/live/v2/channelAccount/{param}/account` | query | account | ChannelService#getAccount (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getAccount (packages/cli/src/services/channel.service.sdk.ts:404) |
 | 查询多个频道概览统计数据<br><sub>1、根据提交的频道号，查询频道有关信息的统计数据，数据会根据频道号进行汇总，返回pc端播放时长、pc端播放流量、移动端播放时长、移动端播放流量等。</sub> | POST | `/live/v2/statistics/{param}/channel_summary` | query/form | endDate, startDate | ChannelService#getChannelPlaySummary (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelPlaySummary (packages/cli/src/services/statistics.service.sdk.ts:96) |
 | 查询多个频道回放设置<br><sub>1、查询多个频道回放设置</sub> | GET | `/live/v4/channel/playback/list` | query | channelIds | V4ChannelService#listPlaybackSettings (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listPlaybackSettings (packages/cli/src/services/playback.service.sdk.ts:107) |
 | 查询多个频道实时并发数据<br><sub>1、获取多个频道实时在线人数</sub> | GET | `/live/v2/statistics/get-realtime-viewers` | query | channelIds | ChannelService#getRealtimeViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getRealtimeViewers (packages/cli/src/services/statistics.service.sdk.ts:101) |
-| 查询分发地址信息<br><sub>1、查询分发地址信息</sub> | GET | `/live/v4/channel/distribute/list` | query | channelId | V4ChannelService#distributeList (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#distributeList (packages/cli/src/services/channel.service.sdk.ts:745) |
-| 查询分组观众列表<br><sub>1、查询分组观众列表</sub> | GET | `/live/v4/channel/lottery-viewer-list/list` | query | channelId, groupId | V4ChannelService#listLotteryGroupViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLotteryGroupViewers (packages/cli/src/services/lottery-service.ts:298) |
-| 查询分组列表<br><sub>1、查询分组列表</sub> | GET | `/live/v4/channel/lottery-viewer-group/whitelist/list` | query | channelId | V4ChannelService#listLotteryViewerGroups (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLotteryViewerGroups (packages/cli/src/services/lottery-service.ts:265) |
-| 查询福袋中奖者分页列表<br><sub>1、查询指定福袋活动的中奖者分页列表</sub> | GET | `/live/v4/channel/lucky-bag/winner-page` | query | activityId | V4ChannelService#listLuckyBagWinners (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLuckyBagWinners (packages/cli/src/services/lottery-service.ts:356) |
-| 查询观众中奖记录<br><sub>1、查询观众中奖记录</sub> | GET | `/live/v4/channel/lottery/query-winner-viewer` | query | channelId, lotteryId, viewerId | V4ChannelService#queryWinnerViewer (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#queryWinnerViewer (packages/cli/src/services/lottery-service.ts:131) |
-| 查询黑名单观众列表<br><sub>1、查询黑名单观众列表</sub> | GET | `/live/v4/channel/lottery-viewer-list/blacklist/list` | query | channelId | V4ChannelService#listLotteryBlacklistViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLotteryBlacklistViewers (packages/cli/src/services/lottery-service.ts:331) |
+| 查询分发地址信息<br><sub>1、查询分发地址信息</sub> | GET | `/live/v4/channel/distribute/list` | query | channelId | V4ChannelService#distributeList (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#distributeList (packages/cli/src/services/channel.service.sdk.ts:819) |
+| 查询分组观众列表<br><sub>1、查询分组观众列表</sub> | GET | `/live/v4/channel/lottery-viewer-list/list` | query | channelId, groupId | V4ChannelService#listLotteryGroupViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLotteryGroupViewers (packages/cli/src/services/lottery-service.ts:308) |
+| 查询分组列表<br><sub>1、查询分组列表</sub> | GET | `/live/v4/channel/lottery-viewer-group/whitelist/list` | query | channelId | V4ChannelService#listLotteryViewerGroups (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLotteryViewerGroups (packages/cli/src/services/lottery-service.ts:275) |
+| 查询福袋中奖者分页列表<br><sub>1、查询指定福袋活动的中奖者分页列表</sub> | GET | `/live/v4/channel/lucky-bag/winner-page` | query | activityId | V4ChannelService#listLuckyBagWinners (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLuckyBagWinners (packages/cli/src/services/lottery-service.ts:366) |
+| 查询观众中奖记录<br><sub>1、查询观众中奖记录</sub> | GET | `/live/v4/channel/lottery/query-winner-viewer` | query | channelId, lotteryId, viewerId | V4ChannelService#queryWinnerViewer (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#queryWinnerViewer (packages/cli/src/services/lottery-service.ts:141) |
+| 查询黑名单观众列表<br><sub>1、查询黑名单观众列表</sub> | GET | `/live/v4/channel/lottery-viewer-list/blacklist/list` | query | channelId | V4ChannelService#listLotteryBlacklistViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLotteryBlacklistViewers (packages/cli/src/services/lottery-service.ts:341) |
 | 查询红包派发数据统计<br><sub>1、分页查询频道红包派发数据统计</sub> | GET | `/live/v4/channel/red-pack/statistics/list` | query | channelId | ChannelService#getRedpackStats (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getRedpackStats (packages/cli/src/services/statistics.service.sdk.ts:106) |
 | 查询后台频道统计信息<br><sub>1、查询后台频道统计信息</sub> | GET | `/live/v4/channel/statistics/channel-statistic` | query | channelId, endDate, startDate | ChannelService#getChannelStatistic (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelStatistic (packages/cli/src/services/statistics.service.sdk.ts:111) |
 | 查询互动监听事件列表<br><sub>由业务服务端调用，查询指定频道下当前仍挂在监听队列中的互动监听任务列表；</sub> | GET | `/live/v5/chat/redirect/channel/interaction_event/list` | query | roomId | V4ChannelService#listInteractionEvents (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listInteractionEvents (packages/cli/src/services/interaction-service.ts:115) |
@@ -878,19 +935,19 @@
 | 查询频道场次信息<br><sub>1、查询频道直播场次信息</sub> | GET | `/live/v3/channel/session/data/list` | query | channelId | ChannelService#getSessionDataList (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getSessionDataList (packages/cli/src/services/session.service.sdk.ts:131) |
 | 查询频道场次信息<br><sub>1、查询频道直播场次信息</sub> | GET | `/live/v3/channel/session/list` | query | channelId | ChannelService#listChannelSessions (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelSessions (packages/cli/src/services/session.service.sdk.ts:120) |
 | 查询频道抽奖记录<br><sub>1、查询频道发起抽奖记录</sub> | GET | `/live/v4/channel/lottery/list` | query | channelId | V4ChannelService#listChannelLotteryRecords (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listChannelLotteryRecords (packages/cli/src/services/statistics.service.sdk.ts:66) |
-| 查询频道打赏设置(新版后台)<br><sub>1、查询频道打赏设置，包括现金打赏、礼物打赏，礼物打赏又分为现金支付和积分支付</sub> | GET | `/live/v4/channel/donate/get` | query | channelId | V4ChannelService#getDonate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getDonate (packages/cli/src/services/donate-service.ts:50) |
+| 查询频道打赏设置(新版后台)<br><sub>1、查询频道打赏设置，包括现金打赏、礼物打赏，礼物打赏又分为现金支付和积分支付</sub> | GET | `/live/v4/channel/donate/get` | query | channelId | V4ChannelService#getDonate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getDonate (packages/cli/src/services/donate-service.ts:51) |
 | 查询频道单个直播暂存信息<br><sub>1、通过文件ID查询频道内录制视频文件信息</sub> | GET | `/live/v3/channel/record/get` | query | channelId, fileId | ChannelService#getRecordFile (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getRecordFile (packages/cli/src/services/record.service.sdk.ts:243) |
 | 查询频道地域分布数据统计<br><sub>1、查询频道观看地域分布统计信息</sub> | GET | `/live/v4/channel/statistics/geo-summary-mc` | query | channelId, endTime, startTime | StatisticsService#getRegionDistribution (packages/sdk/src/services/statistics.service.ts) | sdk: StatisticsService#getRegionDistribution (packages/cli/src/services/statistics.service.sdk.ts:412) |
 | 查询频道的关联音视频文件<br><sub>1、查询频道的关联音视频文件</sub> | GET | `/live/v4/channel/multimedia/resource/list-vids` | query | channelId | ChannelService#getChannelMultimediaResourceList (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelMultimediaResourceList (packages/cli/src/services/document.service.sdk.ts:239) |
 | 查询频道的关联音视频文件详情<br><sub>1、查询频道的关联音视频文件详情</sub> | GET | `/live/v4/channel/multimedia/resource/list` | query | channelId | ChannelService#getChannelMultimediaResourceDetail (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelMultimediaResourceDetail (packages/cli/src/services/document.service.sdk.ts:247) |
 | 查询频道多场次概览统计数据<br><sub>1、接口用于统计直播间内多场次的直播的观看数据，数据会根据场次号进行汇总，返回观看UV、观看PV等。</sub> | GET | `/live/v3/channel/statistics/get-session-stats` | query | channelId | ChannelService#getSessionStats (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getSessionStats (packages/cli/src/services/statistics.service.sdk.ts:116) |
-| 查询频道广告列表<br><sub>1、查询频道广告列表信息，如频道广告设置了应用通用设置，则获取全局广告</sub> | GET | `/live/v3/channel/advert/list` | query | channelId | ChannelService#getChannelAdverts (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelAdverts (packages/cli/src/services/channel.service.sdk.ts:420) |
-| 查询频道号下所有角色信息<br><sub>1、查询频道内所有助教和嘉宾的具体信息</sub> | GET | `/live/v2/channelAccount/{param}/accounts` | query | - | ChannelService#getAccounts (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getAccounts (packages/cli/src/services/channel.service.sdk.ts:393) |
-| 查询频道回调设置<br><sub>1、查询频道回调设置接口</sub> | GET | `/live/v3/channel/callback/get-setting` | query | channelId | ChannelService#getCallbackSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getCallbackSetting (packages/cli/src/services/channel.service.sdk.ts:429) |
+| 查询频道广告列表<br><sub>1、查询频道广告列表信息，如频道广告设置了应用通用设置，则获取全局广告</sub> | GET | `/live/v3/channel/advert/list` | query | channelId | ChannelService#getChannelAdverts (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelAdverts (packages/cli/src/services/channel.service.sdk.ts:440) |
+| 查询频道号下所有角色信息<br><sub>1、查询频道内所有助教和嘉宾的具体信息</sub> | GET | `/live/v2/channelAccount/{param}/accounts` | query | - | ChannelService#getAccounts (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getAccounts (packages/cli/src/services/channel.service.sdk.ts:413) |
+| 查询频道回调设置<br><sub>1、查询频道回调设置接口</sub> | GET | `/live/v3/channel/callback/get-setting` | query | channelId | ChannelService#getCallbackSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getCallbackSetting (packages/cli/src/services/channel.service.sdk.ts:449) |
 | 查询频道回放开关<br><sub>1、查询频道的回放开关状态</sub> | GET | `/live/v3/channel/playback/get-enabled` | query | channelId | ChannelService#getPlaybackEnabled (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getPlaybackEnabled (packages/cli/src/services/playback.service.sdk.ts:122) |
 | 查询频道回放设置<br><sub>1、查询频道回放设置</sub> | GET | `/live/v3/channel/playback/get-setting` | query | channelId | ChannelService#getPlaybackSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getPlaybackSetting (packages/cli/src/services/record.service.sdk.ts:44) |
-| 查询频道角色观众设置信息<br><sub>1、查询频道角色观众设置信息</sub> | GET | `/live/v4/channel/account/viewer/get` | query | channelId | V4ChannelService#getAccountViewerConfig (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getAccountViewerConfig (packages/cli/src/services/channel.service.sdk.ts:690) |
-| 查询频道角色权限设置<br><sub>1、查询频道角色权限设置</sub> | GET | `/live/v4/channel/role-config/get-by-role` | query | channelId, role | V4ChannelService#getByRole (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getByRole (packages/cli/src/services/channel.service.sdk.ts:700) |
+| 查询频道角色观众设置信息<br><sub>1、查询频道角色观众设置信息</sub> | GET | `/live/v4/channel/account/viewer/get` | query | channelId | V4ChannelService#getAccountViewerConfig (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getAccountViewerConfig (packages/cli/src/services/channel.service.sdk.ts:764) |
+| 查询频道角色权限设置<br><sub>1、查询频道角色权限设置</sub> | GET | `/live/v4/channel/role-config/get-by-role` | query | channelId, role | V4ChannelService#getByRole (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getByRole (packages/cli/src/services/channel.service.sdk.ts:774) |
 | 查询频道卡片推送<br><sub>1、查询频道卡片推送，对应新版后台的 营销-卡片</sub> | GET | `/live/v4/channel/card-push/list` | query | channelId | V4ChannelService#listCardPushes (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listCardPushes (packages/cli/src/services/card-push-service.ts:52) |
 | 查询频道历史并发数据<br><sub>1、获取频道在某个日期区间并发人数</sub> | GET | `/live/v3/channel/statistics/concurrence` | query | channelId, endDate, startDate | ChannelService#getConcurrency (packages/sdk/src/services/channel.service.ts) | sdk: StatisticsService#getConcurrencyData (packages/cli/src/services/statistics.service.sdk.ts:257) |
 | 查询频道历史最高并发数据<br><sub>1、获取频道一定时间范围之内的历史最高并发人数</sub> | GET | `/live/v3/channel/statistics/get-max-history-concurrent` | query | channelId, endTime, startTime | ChannelService#getMaxHistoryConcurrent (packages/sdk/src/services/channel.service.ts) | sdk: StatisticsService#getMaxConcurrent (packages/cli/src/services/statistics.service.sdk.ts:328) |
@@ -903,9 +960,9 @@
 | 查询频道商品列表点击统计<br><sub>1、分页查询直播频道购物袋展开次数</sub> | GET | `/live/v4/channel/product/click/product-list` | query | channelId | ChannelService#getProductListStats (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getProductListStats (packages/cli/src/services/statistics.service.sdk.ts:142) |
 | 查询频道商品配置<br><sub>1、查询频道商品配置</sub> | GET | `/live/v4/channel/product/push/rule` | query | channelId | V4ChannelService#getProductPushRule (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getProductPushRule (packages/cli/src/services/product.service.sdk.ts:505) |
 | 查询频道实时并发数据<br><sub>1、在直播中，查询频道实时在线人数</sub> | GET | `/live/v1/statistics/{param}/realtime` | query | userId | ChannelService#getRealtimeViewersV1 (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getRealtimeViewersV1 (packages/cli/src/services/statistics.service.sdk.ts:151) |
-| 查询频道微信分享信息(新版)<br><sub>1、查询频道微信分享信息，对应新版后台的 营销-分享设置</sub> | GET | `/live/v4/channel/share/get` | query | channelId | V4ChannelService#shareGet (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#shareGet (packages/cli/src/services/card-push-service.ts:209) |
+| 查询频道微信分享信息(新版)<br><sub>1、查询频道微信分享信息，对应新版后台的 营销-分享设置</sub> | GET | `/live/v4/channel/share/get` | query | channelId | V4ChannelService#shareGet (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#shareGet (packages/cli/src/services/card-push-service.ts:228) |
 | 查询频道文档转码状态<br><sub>1、查询频道文档转换状态接口</sub> | GET | `/live/v3/channel/document/status/get` | query | channelId, fileId | ChannelService#getDocConvertStatus (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getDocConvertStatus (packages/cli/src/services/document.service.sdk.ts:216) |
-| 查询频道信息<br><sub>1、查询频道基本信息，观看页状态与新版后台一致</sub> | GET | `/live/v4/channel/basic/get` | query | channelId | V4ChannelService#getChannel (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getChannel (packages/cli/src/services/channel.service.sdk.ts:159)<br>sdk: V4ChannelService#getChannel (packages/cli/src/services/stream.service.sdk.ts:218) |
+| 查询频道信息<br><sub>1、查询频道基本信息，观看页状态与新版后台一致</sub> | GET | `/live/v4/channel/basic/get` | query | channelId | V4ChannelService#getChannel (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getChannel (packages/cli/src/services/channel.service.sdk.ts:173)<br>sdk: V4ChannelService#getChannel (packages/cli/src/services/platform-service.ts:317)<br>sdk: V4ChannelService#getChannel (packages/cli/src/services/stream.service.sdk.ts:218) |
 | 查询频道页面装修<br><sub>1、查询频道的页面装修设置</sub> | GET | `/live/v4/channel/decorate/get` | query | channelId | PlayerService#getChannelDecorate (packages/sdk/src/services/player.service.ts) | sdk: PlayerService#getChannelDecorate (packages/cli/src/services/player.service.sdk.ts:50)<br>sdk: PlayerService#getChannelDecorate (packages/cli/src/services/player.service.sdk.ts:127) |
 | 查询频道已上传文档列表<br><sub>1、获取频道文档列表</sub> | GET | `/live/v3/channel/document/doc-list` | query | - | ChannelService#getDocList (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getDocList (packages/cli/src/services/document.service.sdk.ts:95) |
 | 查询频道优惠券开关状态<br><sub>1、查询频道优惠券开关状态</sub> | GET | `/live/v4/channel/coupon/get-enabled` | query | channelId | V4ChannelService#getCouponEnabled (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getCouponEnabled (packages/cli/src/handlers/coupon.handler.ts:260) |
@@ -916,279 +973,279 @@
 | 查询频道直播推流信息<br><sub>1、获取频道直播的实时推流信息</sub> | GET | `/live/v3/channel/monitor/get-stream-info` | query | channelId | ChannelService#getStreamInfo (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getStreamInfo (packages/cli/src/services/stream.service.sdk.ts:188) |
 | 查询频道直播暂存列表<br><sub>1、管理系统频道录制视频信息入口：云直播-我的直播-频道设置-回放管理-视频库-直播暂存</sub> | GET | `/live/v2/channels/{param}/recordFiles` | query | userId | ChannelService#listRecordFiles (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listRecordFiles (packages/cli/src/services/record.service.sdk.ts:265) |
 | 查询频道终端分布数据统计<br><sub>1、查询频道观看终端分布统计信息</sub> | GET | `/live/v4/channel/statistics/browser-summary` | query | channelId, endTime, startTime | StatisticsService#getDeviceDistribution (packages/sdk/src/services/statistics.service.ts) | sdk: StatisticsService#getDeviceDistribution (packages/cli/src/services/statistics.service.sdk.ts:494) |
-| 查询频道重制课件配置信息<br><sub>1、查询频道重制课件参数设置信息</sub> | GET | `/live/v3/channel/pptRecord/get-setting` | query | channelId | ChannelService#getPptRecordSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getPptRecordSetting (packages/cli/src/services/channel.service.sdk.ts:465) |
-| 查询频道重制课件设置<br><sub>1、查询频道重制课件设置</sub> | GET | `/live/v3/channel/pptRecord/get-setting` | query | channelId | ChannelService#getPptRecordSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getPptRecordSetting (packages/cli/src/services/channel.service.sdk.ts:465) |
+| 查询频道重制课件配置信息<br><sub>1、查询频道重制课件参数设置信息</sub> | GET | `/live/v3/channel/pptRecord/get-setting` | query | channelId | ChannelService#getPptRecordSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getPptRecordSetting (packages/cli/src/services/channel.service.sdk.ts:539) |
+| 查询频道重制课件设置<br><sub>1、查询频道重制课件设置</sub> | GET | `/live/v3/channel/pptRecord/get-setting` | query | channelId | ChannelService#getPptRecordSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getPptRecordSetting (packages/cli/src/services/channel.service.sdk.ts:539) |
 | 查询频道状态<br><sub>1、查询频道直播状态</sub> | GET | `/live_status/query` | query | stream | ChannelService#getLiveStatus (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getLiveStatus (packages/cli/src/services/stream.service.sdk.ts:322) |
-| 查询频道字幕配置信息<br><sub>1、查询频道字幕配置信息</sub> | GET | `/live/v4/channel/subtitle/config/get` | query | channelId | V4ChannelService#getSubtitleConfig (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getSubtitleConfig (packages/cli/src/services/channel.service.sdk.ts:730) |
-| 查询任务奖励活动分页列表<br><sub>1、查询任务奖励活动分页列表</sub> | GET | `/live/v4/channel/task-reward-activity/page` | query | channelId | V4ChannelService#listTaskRewardActivities (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listTaskRewardActivities (packages/cli/src/services/interaction-service.ts:188) |
-| 查询任务奖励活动观众奖励明细分页列表<br><sub>1、查询任务奖励活动观众奖励明细分页列表</sub> | GET | `/live/v4/channel/task-reward-activity/viewer-detail` | query | activityId, channelId | V4ChannelService#listTaskRewardViewerDetails (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listTaskRewardViewerDetails (packages/cli/src/services/interaction-service.ts:204) |
-| 查询任务奖励活动统计数据分页列表<br><sub>1、查询任务奖励活动统计数据分页列表</sub> | GET | `/live/v4/channel/task-reward-activity/stats` | query | channelId | V4ChannelService#listTaskRewardStats (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listTaskRewardStats (packages/cli/src/services/interaction-service.ts:196) |
+| 查询频道字幕配置信息<br><sub>1、查询频道字幕配置信息</sub> | GET | `/live/v4/channel/subtitle/config/get` | query | channelId | V4ChannelService#getSubtitleConfig (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getSubtitleConfig (packages/cli/src/services/channel.service.sdk.ts:804) |
+| 查询任务奖励活动分页列表<br><sub>1、查询任务奖励活动分页列表</sub> | GET | `/live/v4/channel/task-reward-activity/page` | query | channelId | V4ChannelService#listTaskRewardActivities (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listTaskRewardActivities (packages/cli/src/services/interaction-service.ts:220) |
+| 查询任务奖励活动观众奖励明细分页列表<br><sub>1、查询任务奖励活动观众奖励明细分页列表</sub> | GET | `/live/v4/channel/task-reward-activity/viewer-detail` | query | activityId, channelId | V4ChannelService#listTaskRewardViewerDetails (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listTaskRewardViewerDetails (packages/cli/src/services/interaction-service.ts:236) |
+| 查询任务奖励活动统计数据分页列表<br><sub>1、查询任务奖励活动统计数据分页列表</sub> | GET | `/live/v4/channel/task-reward-activity/stats` | query | channelId | V4ChannelService#listTaskRewardStats (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listTaskRewardStats (packages/cli/src/services/interaction-service.ts:228) |
 | 查询商品标签列表<br><sub>1、查询商品标签列表</sub> | GET | `/live/v4/channel/product/tag/list` | query | channelId | V4ChannelService#productTagList (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#productTagList (packages/cli/src/services/product.service.sdk.ts:538) |
 | 查询时间范围内频道直播观看详情数据<br><sub>1、通过频道号获取该频道某段时间的直播观看的统计数据</sub> | GET | `/live/v3/channel/statistics/daily/summary` | query | channelId, endDay, startDay | ChannelService#getDailySummary (packages/sdk/src/services/channel.service.ts) | sdk: StatisticsService#getDailyViewStatistics (packages/cli/src/services/statistics.service.sdk.ts:186) |
 | 查询时间内直播场次数据<br><sub>1、查询时间内直播场次数据</sub> | POST | `/live/v4/statistics/session-stats/list` | query/form | - | V4ChannelService#listSessionStats (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listSessionStats (packages/cli/src/services/statistics.service.sdk.ts:76) |
-| 查询实时字幕语言类型枚举<br><sub>1、查询实时字幕语言类型枚举</sub> | GET | `/live/v4/channel/subtitle/language/list-all` | query | - | V4ChannelService#listSubtitleLanguages (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listSubtitleLanguages (packages/cli/src/services/channel.service.sdk.ts:740) |
+| 查询实时字幕语言类型枚举<br><sub>1、查询实时字幕语言类型枚举</sub> | GET | `/live/v4/channel/subtitle/language/list-all` | query | - | V4ChannelService#listSubtitleLanguages (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listSubtitleLanguages (packages/cli/src/services/channel.service.sdk.ts:814) |
 | 查询视频库列表<br><sub>1、管理系统视频列表信息入口：云直播-我的直播-频道设置-回放管理-视频库-回放列表/点播列表</sub> | GET | `/live/v2/channel/recordFile/{param}/playback/list` | query | - | ChannelService#getPlaybackList (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getPlaybackList (packages/cli/src/services/playback.service.sdk.ts:72) |
-| 查询所有频道的基础信息<br><sub>1、查询账号下所有的频道基础信息列表，观看页状态与新版后台一致</sub> | GET | `/live/v4/channel/basic/list` | query | - | V4ChannelService#listAllChannelBasic (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listAllChannelBasic (packages/cli/src/services/channel.service.sdk.ts:675) |
-| 查询所有频道的缩略信息<br><sub>1、查询账号下所有的频道缩略信息列表，观看页状态与新版后台一致</sub> | GET | `/live/v4/channel/simple/list` | query | - | V4ChannelService#listChannelSimple (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listChannelSimple (packages/cli/src/services/channel.service.sdk.ts:680) |
-| 查询所有频道的详细信息<br><sub>1、查询账号下所有频道详细信息列表，观看页状态与新版后台一致</sub> | GET | `/live/v4/channel/detail/list` | query | - | V4ChannelService#channelDetailList (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#channelDetailList (packages/cli/src/services/channel.service.sdk.ts:117) |
+| 查询所有频道的基础信息<br><sub>1、查询账号下所有的频道基础信息列表，观看页状态与新版后台一致</sub> | GET | `/live/v4/channel/basic/list` | query | - | V4ChannelService#listAllChannelBasic (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listAllChannelBasic (packages/cli/src/services/channel.service.sdk.ts:749) |
+| 查询所有频道的缩略信息<br><sub>1、查询账号下所有的频道缩略信息列表，观看页状态与新版后台一致</sub> | GET | `/live/v4/channel/simple/list` | query | - | V4ChannelService#listChannelSimple (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listChannelSimple (packages/cli/src/services/channel.service.sdk.ts:754) |
+| 查询所有频道的详细信息<br><sub>1、查询账号下所有频道详细信息列表，观看页状态与新版后台一致</sub> | GET | `/live/v4/channel/detail/list` | query | - | V4ChannelService#channelDetailList (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#channelDetailList (packages/cli/src/services/channel.service.sdk.ts:131) |
 | 查询微信预约数据<br><sub>1、查询微信预约数据</sub> | GET | `/live/v4/channel/booking/list` | query | channelId | V4ChannelService#listWeixinBookings (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listWeixinBookings (packages/cli/src/services/statistics.service.sdk.ts:81) |
-| 查询伪直播自定义互动脚本<br><sub>1、查询伪直播自定义互动脚本</sub> | GET | `/live/v4/channel/interaction-script/query-disk-video-custom-script` | query | channelId, diskVideoId | V4ChannelService#queryDiskVideoCustomScript (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#queryDiskVideoCustomScript (packages/cli/src/services/interaction-service.ts:147) |
-| 查询未加入频道分组的观众列表接口 - 查询未加入频道分组的观众列表<br><sub>查询未加入频道分组的观众列表</sub> | GET | `/live-bg/v3/teacher/viewer-record/list-unrelation-channel-viewer` | query | channelId | ChannelService#listUnrelatedChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listUnrelatedChannelViewers (packages/cli/src/services/channel.service.sdk.ts:375) |
-| 查询未加入频道分组的观众列表接口 - 查询未加入频道分组的观众列表<br><sub>查询未加入频道分组的观众列表</sub> | GET | `/live-bg/v3/user/viewer-record/list-unrelation-channel-viewer` | query | channelId | ChannelService#listUnrelatedChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listUnrelatedChannelViewers (packages/cli/src/services/channel.service.sdk.ts:375) |
+| 查询伪直播自定义互动脚本<br><sub>1、查询伪直播自定义互动脚本</sub> | GET | `/live/v4/channel/interaction-script/query-disk-video-custom-script` | query | channelId, diskVideoId | V4ChannelService#queryDiskVideoCustomScript (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#queryDiskVideoCustomScript (packages/cli/src/services/interaction-service.ts:179) |
+| 查询未加入频道分组的观众列表接口 - 查询未加入频道分组的观众列表<br><sub>查询未加入频道分组的观众列表</sub> | GET | `/live-bg/v3/teacher/viewer-record/list-unrelation-channel-viewer` | query | channelId | ChannelService#listUnrelatedChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listUnrelatedChannelViewers (packages/cli/src/services/channel.service.sdk.ts:395) |
+| 查询未加入频道分组的观众列表接口 - 查询未加入频道分组的观众列表<br><sub>查询未加入频道分组的观众列表</sub> | GET | `/live-bg/v3/user/viewer-record/list-unrelation-channel-viewer` | query | channelId | ChannelService#listUnrelatedChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listUnrelatedChannelViewers (packages/cli/src/services/channel.service.sdk.ts:395) |
 | 查询邀请海报明细数据<br><sub>1、分页查询邀请海报明细数据统计</sub> | GET | `/live/v4/channel/invite/list` | query | channelId | V4ChannelService#listInviteStats (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listInviteStats (packages/cli/src/services/statistics.service.sdk.ts:86) |
 | 查询音视频文件详情<br><sub>1、查询音视频文件详情</sub> | GET | `/live/v4/user/multimedia/resource/list` | query | vids | ChannelService#getUserMultimediaResourceDetail (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getUserMultimediaResourceDetail (packages/cli/src/services/document.service.sdk.ts:262) |
-| 查询云分发数据信息<br><sub>1、查询频道云分发数据信息</sub> | GET | `/live/v4/channel/distribute/get/statistic` | query | channelId | V4ChannelService#getDistributeStatistic (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getDistributeStatistic (packages/cli/src/services/channel.service.sdk.ts:765) |
-| 查询重制课件任务列表<br><sub>1、查询课件重制任务列表</sub> | GET | `/live/v3/channel/pptRecord/list` | query | channelId | ChannelService#listPptRecordTasks (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listPptRecordTasks (packages/cli/src/services/channel.service.sdk.ts:474) |
+| 查询云分发数据信息<br><sub>1、查询频道云分发数据信息</sub> | GET | `/live/v4/channel/distribute/get/statistic` | query | channelId | V4ChannelService#getDistributeStatistic (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getDistributeStatistic (packages/cli/src/services/channel.service.sdk.ts:839) |
+| 查询重制课件任务列表<br><sub>1、查询课件重制任务列表</sub> | GET | `/live/v3/channel/pptRecord/list` | query | channelId | ChannelService#listPptRecordTasks (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listPptRecordTasks (packages/cli/src/services/channel.service.sdk.ts:548) |
 | 查询转播频道信息<br><sub>1、查询账号或频道下的转播列表信息</sub> | GET | `/live/v3/channel/transmit/get-associations` | query | - | ChannelService#getTransmitAssociations (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getTransmitAssociations (packages/cli/src/services/transmit-service.ts:69) |
-| 查询子账号频道列表<br><sub>1、查询子账号频道列表</sub> | GET | `/live/v4/channel/channel-user-children/get-channels` | query | childUserId, pageNumber, pageSize | ChannelService#getUserChildrenChannels (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getUserChildrenChannels (packages/cli/src/services/channel.service.sdk.ts:519) |
-| 创建并初始化频道<br><sub>1、根据请求参数与默认模板创建频道</sub> | POST | `/live/v4/channel/create-init` | json-body | basicSetting | V4ChannelService#createInit (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createInit (packages/cli/src/services/channel.service.sdk.ts:780) |
-| 创建抽奖活动<br><sub>1、创建抽奖活动</sub> | POST | `/live/v4/channel/lottery-activity/create` | json-body | activityName, amount, channelId, lotteryCondition, prizeName | V4ChannelService#lotteryActivityCreate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#lotteryActivityCreate (packages/cli/src/services/lottery-service.ts:51) |
+| 查询子账号频道列表<br><sub>1、查询子账号频道列表</sub> | GET | `/live/v4/channel/channel-user-children/get-channels` | query | childUserId, pageNumber, pageSize | ChannelService#getUserChildrenChannels (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getUserChildrenChannels (packages/cli/src/services/channel.service.sdk.ts:593) |
+| 创建并初始化频道<br><sub>1、根据请求参数与默认模板创建频道</sub> | POST | `/live/v4/channel/create-init` | json-body | basicSetting | V4ChannelService#createInit (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createInit (packages/cli/src/services/channel.service.sdk.ts:854) |
+| 创建抽奖活动<br><sub>1、创建抽奖活动</sub> | POST | `/live/v4/channel/lottery-activity/create` | json-body | activityName, amount, channelId, lotteryCondition, prizeName | V4ChannelService#lotteryActivityCreate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#lotteryActivityCreate (packages/cli/src/services/lottery-service.ts:53) |
 | 创建互动监听事件<br><sub>1、创建互动监听事件</sub> | POST | `/live/v4/channel/interaction-event/save` | json-body | allDone, channelId, tasks | V4ChannelService#interactionEventSave (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#interactionEventSave (packages/cli/src/services/interaction-service.ts:123) |
-| 创建角色<br><sub>1、创建频道的助教或嘉宾角色</sub> | POST | `/live/v4/channel/account/create` | json-body | channelId, role | V4ChannelService#createAccount (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createAccount (packages/cli/src/services/channel.service.sdk.ts:710) |
-| 创建频道<br><sub>1、根据直播默认模板创建频道</sub> | POST | `/live/v4/channel/create` | json-body | name, newScene, template | ChannelService#createChannelV4 (packages/sdk/src/services/channel.service.ts) | sdk: V4ChannelService#create (packages/cli/src/services/channel.service.sdk.ts:78)<br>sdk: ChannelService#createChannelV4 (packages/cli/src/setup/resource-handlers.ts:67) |
-| 创建频道卡片推送<br><sub>1、创建频道卡片推送，对应新版后台的 营销-卡片</sub> | GET | `/live/v4/channel/card-push/create` | query | channelId, duration, imageType, link, showCondition, title | V4ChannelService#cardPushCreate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#cardPushCreate (packages/cli/src/services/card-push-service.ts:102) |
-| 创建频道新版场次<br><sub>1、创建频道新版场次</sub> | POST | `/live/v4/channel/session/new/create` | json-body | channelId, name, planEndTime, planStartTime | V4ChannelService#sessionCreate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#sessionCreate (packages/cli/src/services/session.service.sdk.ts:147) |
-| 创建任务奖励活动<br><sub>1、创建任务奖励活动</sub> | POST | `/live/v4/channel/task-reward-activity/save` | json-body | activityName, channelId, endTime, startTime, taskRule, tasks | V4ChannelService#createTaskRewardActivity (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createTaskRewardActivity (packages/cli/src/services/interaction-service.ts:180) |
+| 创建角色<br><sub>1、创建频道的助教或嘉宾角色</sub> | POST | `/live/v4/channel/account/create` | json-body | channelId, role | V4ChannelService#createAccount (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createAccount (packages/cli/src/services/channel.service.sdk.ts:784) |
+| 创建频道<br><sub>1、根据直播默认模板创建频道</sub> | POST | `/live/v4/channel/create` | json-body | name, newScene, template | ChannelService#createChannelV4 (packages/sdk/src/services/channel.service.ts) | sdk: V4ChannelService#create (packages/cli/src/services/channel.service.sdk.ts:89)<br>sdk: ChannelService#createChannelV4 (packages/cli/src/setup/resource-handlers.ts:67) |
+| 创建频道卡片推送<br><sub>1、创建频道卡片推送，对应新版后台的 营销-卡片</sub> | GET | `/live/v4/channel/card-push/create` | query | channelId, duration, imageType, link, showCondition, title | V4ChannelService#cardPushCreate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#cardPushCreate (packages/cli/src/services/card-push-service.ts:112) |
+| 创建频道新版场次<br><sub>1、创建频道新版场次</sub> | POST | `/live/v4/channel/session/new/create` | json-body | channelId, name, planEndTime, planStartTime | V4ChannelService#sessionCreate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#sessionCreate (packages/cli/src/services/session.service.sdk.ts:153) |
+| 创建任务奖励活动<br><sub>1、创建任务奖励活动</sub> | POST | `/live/v4/channel/task-reward-activity/save` | json-body | activityName, channelId, endTime, startTime, taskRule, tasks | V4ChannelService#createTaskRewardActivity (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createTaskRewardActivity (packages/cli/src/services/interaction-service.ts:212) |
 | 创建商品标签<br><sub>1、创建商品标签</sub> | POST | `/live/v4/channel/product/tag/create` | json-body | channelId, name | V4ChannelService#productTagCreate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#productTagCreate (packages/cli/src/services/product.service.sdk.ts:555) |
-| 创建邀请者<br><sub>1、邀请海报-创建邀请者</sub> | POST | `/live/v4/channel/invite/poster/create` | query/form | channelId, nickname, openId | V4ChannelService#createInvitePoster (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createInvitePoster (packages/cli/src/services/interaction-service.ts:139) |
+| 创建邀请者<br><sub>1、邀请海报-创建邀请者</sub> | POST | `/live/v4/channel/invite/poster/create` | query/form | channelId, nickname, openId | V4ChannelService#createInvitePoster (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createInvitePoster (packages/cli/src/services/interaction-service.ts:171) |
 | 创建暂存视频大纲<br><sub>- 用于创建暂存视频的 AI 大纲任务</sub> | POST | `/live/v4/channel/record-file/subtitle/outline/create` | query/form | fileId | V4ChannelService#createRecordFileOutline (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createRecordFileOutline (packages/cli/src/services/record.service.sdk.ts:354) |
-| 创建重制课件任务<br><sub>1、创建重制课件任务，需等候任务队列执行完成，不是实时重制</sub> | POST | `/live/v3/channel/pptRecord/addRecordTask` | query/form | channelId, videoId | ChannelService#addPptRecordTask (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#addPptRecordTask (packages/cli/src/services/channel.service.sdk.ts:483) |
-| 创建MR频道<br><sub>1、创建MR频道</sub> | POST | `/live/v4/channel/mr/create` | json-body | name | V4ChannelService#createMrChannel (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createMrChannel (packages/cli/src/services/channel.service.sdk.ts:785) |
+| 创建重制课件任务<br><sub>1、创建重制课件任务，需等候任务队列执行完成，不是实时重制</sub> | POST | `/live/v3/channel/pptRecord/addRecordTask` | query/form | channelId, videoId | ChannelService#addPptRecordTask (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#addPptRecordTask (packages/cli/src/services/channel.service.sdk.ts:557) |
+| 创建MR频道<br><sub>1、创建MR频道</sub> | POST | `/live/v4/channel/mr/create` | json-body | name | V4ChannelService#createMrChannel (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createMrChannel (packages/cli/src/services/channel.service.sdk.ts:859) |
 | 导出频道场次报表（图表）<br><sub>1、导出频道场次报表（图表）</sub> | GET | `/live/v3/channel/session/stats/export` | query | channelId, sessionId | ChannelService#exportSessionStats (packages/sdk/src/services/channel.service.ts) | sdk: StatisticsService#exportSessionStats (packages/cli/src/services/statistics.service.sdk.ts:690) |
-| 分页查询频道抽奖统计记录<br><sub>1、分页查询频道抽奖统计记录</sub> | GET | `/live/v4/channel/lottery/activity-record/list` | query | channelId | V4ChannelService#listLotteryActivityRecords (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLotteryActivityRecords (packages/cli/src/services/lottery-service.ts:161) |
-| 分页查询频道打赏记录<br><sub>1、分页查询频道打赏记录</sub> | GET | `/live/v4/channel/reward/gift-list` | query | channelId, end, start | V4ChannelService#listRewardGifts (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listRewardGifts (packages/cli/src/services/donate-service.ts:91) |
-| 分页查询频道点赞记录<br><sub>1、分页查询频道点赞记录</sub> | GET | `/live/v4/channel/reward/like-list` | query | channelId | V4ChannelService#listRewardLikes (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listRewardLikes (packages/cli/src/services/donate-service.ts:111) |
+| 分页查询频道抽奖统计记录<br><sub>1、分页查询频道抽奖统计记录</sub> | GET | `/live/v4/channel/lottery/activity-record/list` | query | channelId | V4ChannelService#listLotteryActivityRecords (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLotteryActivityRecords (packages/cli/src/services/lottery-service.ts:171) |
+| 分页查询频道打赏记录<br><sub>1、分页查询频道打赏记录</sub> | GET | `/live/v4/channel/reward/gift-list` | query | channelId, end, start | V4ChannelService#listRewardGifts (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listRewardGifts (packages/cli/src/services/donate-service.ts:102) |
+| 分页查询频道点赞记录<br><sub>1、分页查询频道点赞记录</sub> | GET | `/live/v4/channel/reward/like-list` | query | channelId | V4ChannelService#listRewardLikes (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listRewardLikes (packages/cli/src/services/donate-service.ts:122) |
 | 分页查询频道商品统计列表<br><sub>1、分页查询频道商品统计列表</sub> | GET | `/live/v4/channel/product/stats/page` | query | channelId | V4ChannelService#listProductStats (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listProductStats (packages/cli/src/services/product.service.sdk.ts:607) |
 | 分页查询频道直播观看详情数据<br><sub>1、分页获取频道的直播观看日志</sub> | GET | `/live/v2/statistics/{param}/viewlog` | query | - | ChannelService#getViewlog2 (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getViewlog2 (packages/cli/src/services/statistics.service.sdk.ts:167) |
 | 分页查询素材库频道直播回放列表<br><sub>1、分页查询素材库频道直播回放列表</sub> | GET | `/live/v4/channel/record-file/m-list` | query | channelId | V4ChannelService#listMaterialRecordFiles (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listMaterialRecordFiles (packages/cli/src/services/record.service.sdk.ts:274) |
 | 分页查询账号直播观看详情数据<br><sub>1、分页获取账号下所有频道观看详情数据</sub> | GET | `/live/v3/user/statistics/viewlog` | query | endDate, startDate | ChannelService#getUserViewlog (packages/sdk/src/services/channel.service.ts) | sdk: StatisticsService#getViewlog (packages/cli/src/services/statistics.service.sdk.ts:598) |
-| 分组删除观众<br><sub>1、分组删除观众</sub> | POST | `/live/v4/channel/lottery-viewer-list/delete-batch` | json-body | channelId, groupId, ids | V4ChannelService#deleteLotteryGroupViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteLotteryGroupViewers (packages/cli/src/services/lottery-service.ts:322) |
-| 分组添加观众<br><sub>1、分组添加观众</sub> | POST | `/live/v4/channel/lottery-viewer-list/create` | json-body | channelId, groupId, viewerIds | V4ChannelService#createLotteryGroupViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createLotteryGroupViewers (packages/cli/src/services/lottery-service.ts:306) |
-| 复制频道<br><sub>1、通过一个频道复制出一个新的频道</sub> | POST | `/live/v3/channel/basic/copy` | query/form | channelId | ChannelService#copyChannel (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#copyChannel (packages/cli/src/services/channel.service.sdk.ts:510) |
-| 根据自定义场次ID查询频道暂存文件ID<br><sub>1、根据自定义场次ID查询频道暂存文件ID</sub> | GET | `/live/v3/channel/session/list-file-id-by-external` | query | channelId, externalSessionId | ChannelService#listFileIdByExternal (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listFileIdByExternal (packages/cli/src/services/session.service.sdk.ts:174) |
-| 根据自定义场次UUID查询直播场次<br><sub>1、查询根据自定义场次UUID查询直播场次</sub> | GET | `/live/v3/channel/session/list-session-by-external` | query | channelId, externalSessionId | ChannelService#getSessionByExternal (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getSessionByExternal (packages/cli/src/services/session.service.sdk.ts:169) |
-| 更新抽奖活动<br><sub>1、更新抽奖活动</sub> | POST | `/live/v4/channel/lottery-activity/update` | json-body | activityName, amount, channelId, id, lotteryCondition, prizeName | V4ChannelService#lotteryActivityUpdate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#lotteryActivityUpdate (packages/cli/src/services/lottery-service.ts:100) |
-| 更新频道新版场次<br><sub>1、更新频道新版场次</sub> | POST | `/live/v4/channel/session/new/update` | json-body | name, planEndTime, planStartTime, sessionId | V4ChannelService#sessionUpdate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#sessionUpdate (packages/cli/src/services/session.service.sdk.ts:159) |
-| 更新频道重制课件设置<br><sub>1、更新频道重制课件设置</sub> | POST | `/live/v3/channel/pptRecord/setting` | query/form | channelId | ChannelService#updatePptRecordSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updatePptRecordSetting (packages/cli/src/services/channel.service.sdk.ts:492) |
+| 分组删除观众<br><sub>1、分组删除观众</sub> | POST | `/live/v4/channel/lottery-viewer-list/delete-batch` | json-body | channelId, groupId, ids | V4ChannelService#deleteLotteryGroupViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteLotteryGroupViewers (packages/cli/src/services/lottery-service.ts:332) |
+| 分组添加观众<br><sub>1、分组添加观众</sub> | POST | `/live/v4/channel/lottery-viewer-list/create` | json-body | channelId, groupId, viewerIds | V4ChannelService#createLotteryGroupViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createLotteryGroupViewers (packages/cli/src/services/lottery-service.ts:316) |
+| 复制频道<br><sub>1、通过一个频道复制出一个新的频道</sub> | POST | `/live/v3/channel/basic/copy` | query/form | channelId | ChannelService#copyChannel (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#copyChannel (packages/cli/src/services/channel.service.sdk.ts:584) |
+| 根据自定义场次ID查询频道暂存文件ID<br><sub>1、根据自定义场次ID查询频道暂存文件ID</sub> | GET | `/live/v3/channel/session/list-file-id-by-external` | query | channelId, externalSessionId | ChannelService#listFileIdByExternal (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listFileIdByExternal (packages/cli/src/services/session.service.sdk.ts:186) |
+| 根据自定义场次UUID查询直播场次<br><sub>1、查询根据自定义场次UUID查询直播场次</sub> | GET | `/live/v3/channel/session/list-session-by-external` | query | channelId, externalSessionId | ChannelService#getSessionByExternal (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getSessionByExternal (packages/cli/src/services/session.service.sdk.ts:181) |
+| 更新抽奖活动<br><sub>1、更新抽奖活动</sub> | POST | `/live/v4/channel/lottery-activity/update` | json-body | activityName, amount, channelId, id, lotteryCondition, prizeName | V4ChannelService#lotteryActivityUpdate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#lotteryActivityUpdate (packages/cli/src/services/lottery-service.ts:110) |
+| 更新频道新版场次<br><sub>1、更新频道新版场次</sub> | POST | `/live/v4/channel/session/new/update` | json-body | name, planEndTime, planStartTime, sessionId | V4ChannelService#sessionUpdate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#sessionUpdate (packages/cli/src/services/session.service.sdk.ts:171) |
+| 更新频道重制课件设置<br><sub>1、更新频道重制课件设置</sub> | POST | `/live/v3/channel/pptRecord/setting` | query/form | channelId | ChannelService#updatePptRecordSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updatePptRecordSetting (packages/cli/src/services/channel.service.sdk.ts:566) |
 | 更新商品标签<br><sub>1、更新商品标签</sub> | POST | `/live/v4/channel/product/tag/update` | json-body | channelId, id, name | V4ChannelService#productTagUpdate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#productTagUpdate (packages/cli/src/services/product.service.sdk.ts:572) |
 | 关联音视频文件到频道<br><sub>1、关联音视频文件到频道</sub> | POST | `/live/v4/channel/multimedia/resource/save-batch` | query/form | channelId, vids | ChannelService#linkChannelMultimediaResource (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#linkChannelMultimediaResource (packages/cli/src/services/document.service.sdk.ts:252) |
-| 观众查询奖励明细分页列表<br><sub>1、观众查询奖励明细分页列表</sub> | GET | `/live/v4/user/viewer-task-reward/page` | query | viewerId | V4ChannelService#listViewerTaskRewardDetails (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listViewerTaskRewardDetails (packages/cli/src/services/interaction-service.ts:239) |
-| 观众提交任务奖励表单<br><sub>1、观众提交任务奖励表单</sub> | POST | `/live/v4/user/viewer-task-reward/submit-accept-info` | json-body | formInfo, id, viewerId | V4ChannelService#submitViewerTaskRewardAcceptInfo (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#submitViewerTaskRewardAcceptInfo (packages/cli/src/services/interaction-service.ts:247) |
+| 观众查询奖励明细分页列表<br><sub>1、观众查询奖励明细分页列表</sub> | GET | `/live/v4/user/viewer-task-reward/page` | query | viewerId | V4ChannelService#listViewerTaskRewardDetails (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listViewerTaskRewardDetails (packages/cli/src/services/interaction-service.ts:271) |
+| 观众提交任务奖励表单<br><sub>1、观众提交任务奖励表单</sub> | POST | `/live/v4/user/viewer-task-reward/submit-accept-info` | json-body | formInfo, id, viewerId | V4ChannelService#submitViewerTaskRewardAcceptInfo (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#submitViewerTaskRewardAcceptInfo (packages/cli/src/services/interaction-service.ts:279) |
 | 合并录制文件<br><sub>1、合并频道的录制文件，保存至频道号内视频库</sub> | POST | `/live/v2/channel/recordFile/{param}/merge` | query/form | - | ChannelService#mergeRecordFiles (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#mergeRecordFiles (packages/cli/src/services/record.service.sdk.ts:295) |
 | 合并直播录制<br><sub>1、合并直播录制文件，保存至频道号内视频库，接口合并过程为异步处理过程</sub> | POST | `/live/v3/channel/record/merge` | query/form | channelId, fileIds | ChannelService#recordFileMerge (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#recordFileMerge (packages/cli/src/services/playback.service.sdk.ts:315)<br>sdk: ChannelService#recordFileMerge (packages/cli/src/services/playback.service.sdk.ts:374) |
 | 合并直播录制文件并回调mp4下载地址<br><sub>1、合并直播录制mp4文件，接口合并过程为异步处理过程</sub> | POST | `/live/v3/channel/record/merge-mp4` | query/form | channelId, endTime, startTime | ChannelService#recordMergeMp4 (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#recordMergeMp4 (packages/cli/src/services/record.service.sdk.ts:305) |
 | 合并直播录制文件并回调mp4下载地址<br><sub>1、合并直播录制mp4文件，接口合并过程为异步处理过程</sub> | POST | `/live/v3/channel/record/merge-mp4-start` | query/form | channelId, endTime, startTime | ChannelService#recordMergeMp4Start (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#recordMergeMp4Start (packages/cli/src/services/record.service.sdk.ts:315) |
-| 黑名单删除观众<br><sub>1、黑名单删除观众</sub> | POST | `/live/v4/channel/lottery-viewer-list/blacklist/delete-batch` | json-body | channelId, ids | V4ChannelService#deleteLotteryBlacklistViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteLotteryBlacklistViewers (packages/cli/src/services/lottery-service.ts:347) |
-| 黑名单添加观众<br><sub>1、黑名单添加观众</sub> | POST | `/live/v4/channel/lottery-viewer-list/blacklist/create` | json-body | channelId, viewerIds | V4ChannelService#createLotteryBlacklistViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createLotteryBlacklistViewers (packages/cli/src/services/lottery-service.ts:339) |
-| 获取观看页 SDK 授权令牌<br><sub>1、获取观众观看调用接口token</sub> | POST | `/live/v3/channel/watch/get-watch-api-token` | query/form | channelId, viewerId | ChannelService#getWatchApiToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getWatchApiToken (packages/cli/src/services/channel.service.sdk.ts:528) |
-| 获取观看页测试模式的访问令牌<br><sub>1、接口用于获取观看页测试模式的访问令牌</sub> | POST | `/live/v3/channel/watch/get-test-mode-token` | query/form | channelId | ChannelService#getTestModeToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getTestModeToken (packages/cli/src/services/channel.service.sdk.ts:807) |
-| 获取观众观看调用接口token<br><sub>1、获取观众观看调用接口token</sub> | POST | `/live/v3/channel/watch/get-api-token` | query/form | channelId, viewerId | ChannelService#getApiToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getApiToken (packages/cli/src/services/channel.service.sdk.ts:537) |
-| 获取频道关注公众号设置信息<br><sub>1、查询关注公众号设置接口</sub> | GET | `/live/v3/channel/promotion/list-channels-follow` | query | channelIds | ChannelService#listChannelsFollow (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelsFollow (packages/cli/src/services/channel.service.sdk.ts:564) |
-| 获取频道聊天室的在线人数<br><sub>1、获取频道聊天室的在线人数</sub> | GET | `/live/v3/channel/chat/count-online-user` | query | channelId | ChannelService#getChatOnlineCount (packages/sdk/src/services/channel.service.ts) | sdk: ChatService#countOnlineUser (packages/cli/src/services/chat.service.sdk.ts:276)<br>sdk: ChannelService#getChatOnlineCount (packages/cli/src/services/chat.service.sdk.ts:281) |
-| 获取频道聊天室在线人数接口<br><sub>1、获取频道聊天室在线人数接口</sub> | POST | `/live/v3/channel/chat/count-online-user` | query/form | channelId | ChannelService#getChatOnlineCount (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChatOnlineCount (packages/cli/src/services/chat.service.sdk.ts:281) |
+| 黑名单删除观众<br><sub>1、黑名单删除观众</sub> | POST | `/live/v4/channel/lottery-viewer-list/blacklist/delete-batch` | json-body | channelId, ids | V4ChannelService#deleteLotteryBlacklistViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteLotteryBlacklistViewers (packages/cli/src/services/lottery-service.ts:357) |
+| 黑名单添加观众<br><sub>1、黑名单添加观众</sub> | POST | `/live/v4/channel/lottery-viewer-list/blacklist/create` | json-body | channelId, viewerIds | V4ChannelService#createLotteryBlacklistViewers (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createLotteryBlacklistViewers (packages/cli/src/services/lottery-service.ts:349) |
+| 获取观看页 SDK 授权令牌<br><sub>1、获取观众观看调用接口token</sub> | POST | `/live/v3/channel/watch/get-watch-api-token` | query/form | channelId, viewerId | ChannelService#getWatchApiToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getWatchApiToken (packages/cli/src/services/channel.service.sdk.ts:602) |
+| 获取观看页测试模式的访问令牌<br><sub>1、接口用于获取观看页测试模式的访问令牌</sub> | POST | `/live/v3/channel/watch/get-test-mode-token` | query/form | channelId | ChannelService#getTestModeToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getTestModeToken (packages/cli/src/services/channel.service.sdk.ts:881) |
+| 获取观众观看调用接口token<br><sub>1、获取观众观看调用接口token</sub> | POST | `/live/v3/channel/watch/get-api-token` | query/form | channelId, viewerId | ChannelService#getApiToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getApiToken (packages/cli/src/services/channel.service.sdk.ts:611) |
+| 获取频道关注公众号设置信息<br><sub>1、查询关注公众号设置接口</sub> | GET | `/live/v3/channel/promotion/list-channels-follow` | query | channelIds | ChannelService#listChannelsFollow (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelsFollow (packages/cli/src/services/channel.service.sdk.ts:638) |
+| 获取频道聊天室的在线人数<br><sub>1、获取频道聊天室的在线人数</sub> | GET | `/live/v3/channel/chat/count-online-user` | query | channelId | ChannelService#getChatOnlineCount (packages/sdk/src/services/channel.service.ts) | sdk: ChatService#countOnlineUser (packages/cli/src/services/chat.service.sdk.ts:299)<br>sdk: ChannelService#getChatOnlineCount (packages/cli/src/services/chat.service.sdk.ts:304) |
+| 获取频道聊天室在线人数接口<br><sub>1、获取频道聊天室在线人数接口</sub> | POST | `/live/v3/channel/chat/count-online-user` | query/form | channelId | ChannelService#getChatOnlineCount (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChatOnlineCount (packages/cli/src/services/chat.service.sdk.ts:304) |
 | 获取频道商品统计概览<br><sub>1、查询频道商品整体统计数据概览（点击、下单、成交等指标汇总）</sub> | GET | `/live/v4/channel/product/stats/summary` | query | channelId | V4ChannelService#getProductStatsSummary (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getProductStatsSummary (packages/cli/src/services/product.service.sdk.ts:624) |
 | 获取频道推流URL<br><sub>1、获取频道推流URL，由于推流地址可能发生变化，所以请在使用时获取</sub> | GET | `/live/v3/channel/stream/get-push-url` | query | channelId | ChannelService#getPushUrl (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getPushUrl (packages/cli/src/services/stream.service.sdk.ts:63) |
 | 获取频道新版场次列表<br><sub>1、获取频道新版场次列表</sub> | GET | `/live/v4/channel/session/new/list` | query | - | V4ChannelService#sessionList (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#sessionList (packages/cli/src/services/session.service.sdk.ts:74) |
 | 获取频道新版场次信息<br><sub>1、获取频道新版场次信息</sub> | GET | `/live/v4/channel/session/new/get` | query | - | V4ChannelService#sessionGet (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#sessionGet (packages/cli/src/services/session.service.sdk.ts:103) |
-| 获取频道API的访问令牌<br><sub>1、接口用于获取频道级别的API访问令牌（channel access token），以下简称token</sub> | POST | `/live/v3/common/token/get-channel-token` | query/form | channelId | ChannelService#getChannelApiAccessToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelApiAccessToken (packages/cli/src/services/channel.service.sdk.ts:801) |
+| 获取频道API的访问令牌<br><sub>1、接口用于获取频道级别的API访问令牌（channel access token），以下简称token</sub> | POST | `/live/v3/common/token/get-channel-token` | query/form | channelId | ChannelService#getChannelApiAccessToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelApiAccessToken (packages/cli/src/services/channel.service.sdk.ts:875) |
 | 获取频道hls协议拉流地址<br><sub>1、获取频道hls协议拉流地址</sub> | GET | `/live/v3/channel/monitor/hls-pull-url` | query | channelId | ChannelService#getHlsPullUrl (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getHlsPullUrl (packages/cli/src/services/stream.service.sdk.ts:350) |
 | 获取硬盘推流(伪直播)视频列表<br><sub>1、获取硬盘推流(伪直播)视频列表</sub> | GET | `/live/v3/channel/disk-video/list` | query | channelId | ChannelService#listDiskVideo (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listDiskVideo (packages/cli/src/services/stream.service.sdk.ts:359) |
-| 获取主讲等角色免密登录URL<br><sub>1、获取频道免密登录URL</sub> | POST | `/live/v3/channel/common/token-login-url` | query/form | channelId | ChannelService#getTokenLoginUrl (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getTokenLoginUrl (packages/cli/src/services/channel.service.sdk.ts:546) |
+| 获取主讲等角色免密登录URL<br><sub>1、获取频道免密登录URL</sub> | POST | `/live/v3/channel/common/token-login-url` | query/form | channelId | ChannelService#getTokenLoginUrl (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getTokenLoginUrl (packages/cli/src/services/channel.service.sdk.ts:620) |
 | 获取cdn频道的直播实时推流信息(阿里、腾讯cdn)<br><sub>1、获取cdn频道的直播实时推流信息(阿里、腾讯cdn)</sub> | GET | `/live/v4/channel/monitor/list-stream-info` | query | channelId | V4ChannelService#listMonitorStreamInfo (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listMonitorStreamInfo (packages/cli/src/services/monitor-service.ts:18) |
 | 将点播视频添加到视频库<br><sub>1、添加账号对应的点播视频到直播频道下的视频库</sub> | POST | `/live/v3/channel/playback/add` | query/form | channelId, vid | ChannelService#addVodPlaybackToLibrary (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#addVodPlaybackToLibrary (packages/cli/src/services/playback.service.sdk.ts:141) |
 | 讲师文档关系管理<br><sub>1、开启了“讲义库”功能后（如需开通请联系售后），通过此接口将讲师和公共讲义库中的文档关联起来，从而实现在不需要重复上传的情况下，多个讲师共用同一份文档</sub> | POST | `/live/v4/channel/doc/teacher/update-relation` | query/form | fileIds, operation, teacherId | ChannelService#updateTeacherDocRelation (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateTeacherDocRelation (packages/cli/src/services/document.service.sdk.ts:231) |
 | 结束伪直播<br><sub>1、结束当前正在直播中的伪直播</sub> | POST | `/live/v3/channel/stream/end-disk-push` | query/form | channelId | ChannelService#endDiskPush (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#endDiskPush (packages/cli/src/services/stream.service.sdk.ts:395) |
 | 批量查询频道单个回放信息<br><sub>1、根据多个频道号查询每个频道设置的回放视频信息（仅支持非直播暂存的单个视频的回放查询）</sub> | GET | `/live/v4/channel/play-back/get` | query | channelIds | V4ChannelService#getPlaybackVideoInfo (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getPlaybackVideoInfo (packages/cli/src/services/playback.service.sdk.ts:112) |
 | 批量查询频道直播推流信息<br><sub>1、批量获取频道直播的实时推流信息</sub> | GET | `/live/v3/channel/monitor/get-streams` | query | channelIds | ChannelService#getStreams (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getStreams (packages/cli/src/services/stream.service.sdk.ts:340) |
-| 批量查询频道直播状态<br><sub>1、批量查询频道直播状态（不支持研讨会）</sub> | GET | `/live/v4/channel/live-status/list` | query | channelIds | V4ChannelService#listLiveStatus (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLiveStatus (packages/cli/src/services/channel.service.sdk.ts:685) |
-| 批量查询主讲信息接口<br><sub>1、批量查询主讲信息接口</sub> | POST | `/live/v4/channel/account/teacher-list` | json-body | channelIds | V4ChannelService#teacherList (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#teacherList (packages/cli/src/services/channel.service.sdk.ts:725) |
-| 批量创建角色<br><sub>1、批量创建角色，角色包括Guest(嘉宾)、Assistant(助教)</sub> | POST | `/live/v3/channel/account/batch-create` | json-body | channelId | ChannelService#batchCreateAccounts (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchCreateAccounts (packages/cli/src/services/channel.service.sdk.ts:411) |
+| 批量查询频道直播状态<br><sub>1、批量查询频道直播状态（不支持研讨会）</sub> | GET | `/live/v4/channel/live-status/list` | query | channelIds | V4ChannelService#listLiveStatus (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listLiveStatus (packages/cli/src/services/channel.service.sdk.ts:759) |
+| 批量查询主讲信息接口<br><sub>1、批量查询主讲信息接口</sub> | POST | `/live/v4/channel/account/teacher-list` | json-body | channelIds | V4ChannelService#teacherList (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#teacherList (packages/cli/src/services/channel.service.sdk.ts:799) |
+| 批量创建角色<br><sub>1、批量创建角色，角色包括Guest(嘉宾)、Assistant(助教)</sub> | POST | `/live/v3/channel/account/batch-create` | json-body | channelId | ChannelService#batchCreateAccounts (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchCreateAccounts (packages/cli/src/services/channel.service.sdk.ts:431) |
 | 批量创建接收转播的频道<br><sub>1、根据发起转播的频道，批量创建接收转播的频道</sub> | POST | `/live/v3/channel/transmit/batch-create` | json-body | channelId | ChannelService#batchAddTransmit (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchAddTransmit (packages/cli/src/services/transmit-service.ts:55) |
-| 批量创建频道<br><sub>1、批量创建频道</sub> | POST | `/live/v4/channel/create-batch` | json-body | name, newScene, template | V4ChannelService#createBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createBatch (packages/cli/src/services/channel.service.sdk.ts:812) |
+| 批量创建频道<br><sub>1、批量创建频道</sub> | POST | `/live/v4/channel/create-batch` | json-body | name, newScene, template | V4ChannelService#createBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createBatch (packages/cli/src/services/channel.service.sdk.ts:886) |
 | 批量创建渠道推广<br><sub>1、支持批量创建渠道推广</sub> | POST | `/live/v4/channel/popularization/create-batch` | json-body | channelId, names | V4ChannelService#createPopularizations (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createPopularizations (packages/cli/src/services/promotion-service.ts:109) |
-| 批量关联分会场<br><sub>1、批量关联分会场</sub> | POST | `/live/v3/channel/multi-meeting/batch-save-submeeting` | json-body | channelId, subChannels | ChannelService#batchAddSubmeeting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchAddSubmeeting (packages/cli/src/services/channel.service.sdk.ts:582) |
+| 批量关联分会场<br><sub>1、批量关联分会场</sub> | POST | `/live/v3/channel/multi-meeting/batch-save-submeeting` | json-body | channelId, subChannels | ChannelService#batchAddSubmeeting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchAddSubmeeting (packages/cli/src/services/channel.service.sdk.ts:656) |
 | 批量关联或者取消关联接收转播频道设置<br><sub>1、批量关联或者取消关联接收转播频道设置</sub> | POST | `/live/v3/channel/transmit/associations` | query/form | channelId, receiveChannelIds | ChannelService#associationReceiveChannels (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#associationReceiveChannels (packages/cli/src/services/transmit-service.ts:98) |
-| 批量删除分发地址<br><sub>1、批量删除分发地址</sub> | POST | `/live/v4/channel/distribute/delete-batch` | query/form | channelId, distributeIds | V4ChannelService#distributeDeleteBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#distributeDeleteBatch (packages/cli/src/services/channel.service.sdk.ts:760) |
-| 批量删除角色<br><sub>1、批量删除角色</sub> | POST | `/live/v4/channel/account/delete-batch` | query/form | accounts, channelId | V4ChannelService#deleteAccountsBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteAccountsBatch (packages/cli/src/services/channel.service.sdk.ts:720) |
-| 批量删除频道<br><sub>1、批量删除直播频道</sub> | POST | `/live/v3/channel/basic/batch-delete` | json-body | channelIds | ChannelService#batchDeleteChannels (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchDeleteChannels (packages/cli/src/services/channel.service.sdk.ts:211)<br>sdk: ChannelService#batchDeleteChannels (packages/cli/src/services/channel.service.sdk.ts:234) |
-| 批量删除频道多条聊天记录<br><sub>1、根据聊天的id删除对应聊天记录</sub> | POST | `/live/v3/channel/chat/remove-contents` | query/form | channelId, ids | ChannelService#removeChatContents (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#removeChatContents (packages/cli/src/services/chat.service.sdk.ts:286) |
+| 批量删除分发地址<br><sub>1、批量删除分发地址</sub> | POST | `/live/v4/channel/distribute/delete-batch` | query/form | channelId, distributeIds | V4ChannelService#distributeDeleteBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#distributeDeleteBatch (packages/cli/src/services/channel.service.sdk.ts:834) |
+| 批量删除角色<br><sub>1、批量删除角色</sub> | POST | `/live/v4/channel/account/delete-batch` | query/form | accounts, channelId | V4ChannelService#deleteAccountsBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteAccountsBatch (packages/cli/src/services/channel.service.sdk.ts:794) |
+| 批量删除频道<br><sub>1、批量删除直播频道</sub> | POST | `/live/v3/channel/basic/batch-delete` | json-body | channelIds | ChannelService#batchDeleteChannels (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchDeleteChannels (packages/cli/src/services/channel.service.sdk.ts:231)<br>sdk: ChannelService#batchDeleteChannels (packages/cli/src/services/channel.service.sdk.ts:254) |
+| 批量删除频道多条聊天记录<br><sub>1、根据聊天的id删除对应聊天记录</sub> | POST | `/live/v3/channel/chat/remove-contents` | query/form | channelId, ids | ChannelService#removeChatContents (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#removeChatContents (packages/cli/src/services/chat.service.sdk.ts:309) |
 | 批量删除频道商品<br><sub>1、批量删除频道商品</sub> | POST | `/live/v3/channel/product/batch-delete` | json-body | channelId, productIds | ChannelService#batchDeleteChannelProducts (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchDeleteChannelProducts (packages/cli/src/services/product.service.sdk.ts:342) |
-| 批量添加分发地址<br><sub>1、批量添加分发地址</sub> | POST | `/live/v4/channel/distribute/create-batch` | json-body | channelId | V4ChannelService#distributeCreateBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#distributeCreateBatch (packages/cli/src/services/channel.service.sdk.ts:750) |
+| 批量添加分发地址<br><sub>1、批量添加分发地址</sub> | POST | `/live/v4/channel/distribute/create-batch` | json-body | channelId | V4ChannelService#distributeCreateBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#distributeCreateBatch (packages/cli/src/services/channel.service.sdk.ts:824) |
 | 批量添加频道商品<br><sub>1、批量添加频道商品库商品</sub> | POST | `/live/v3/channel/product/batch-add` | json-body | btnShow, channelId, linkType, name, status | ChannelService#batchAddChannelProducts (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchAddChannelProducts (packages/cli/src/services/product.service.sdk.ts:333) |
-| 批量修改分分发地址<br><sub>1、修改分发地址</sub> | POST | `/live/v4/channel/distribute/update-batch` | json-body | channelId | V4ChannelService#distributeUpdateBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#distributeUpdateBatch (packages/cli/src/services/channel.service.sdk.ts:755) |
-| 批量修改频道弹幕开关<br><sub>1、批量修改频道弹幕开关</sub> | POST | `/live/v3/channel/basic/batchUpdateDanmu` | query/form | channelIds, closeDanmu, showDanmuInfoEnabled | ChannelService#batchUpdateDanmu (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchUpdateDanmu (packages/cli/src/services/channel.service.sdk.ts:600) |
+| 批量修改分分发地址<br><sub>1、修改分发地址</sub> | POST | `/live/v4/channel/distribute/update-batch` | json-body | channelId | V4ChannelService#distributeUpdateBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#distributeUpdateBatch (packages/cli/src/services/channel.service.sdk.ts:829) |
+| 批量修改频道弹幕开关<br><sub>1、批量修改频道弹幕开关</sub> | POST | `/live/v3/channel/basic/batchUpdateDanmu` | query/form | channelIds, closeDanmu, showDanmuInfoEnabled | ChannelService#batchUpdateDanmu (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchUpdateDanmu (packages/cli/src/services/channel.service.sdk.ts:674) |
 | 批量修改频道回放字幕<br><sub>1、批量修改频道回放字幕</sub> | POST | `/live/v4/channel/subtitle/update-batch` | json-body | body, channelId, id | V4ChannelService#updateChannelSubtitleBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateChannelSubtitleBatch (packages/cli/src/services/playback.service.sdk.ts:117) |
 | 批量修改频道皮肤<br><sub>1、批量修改频道装修皮肤</sub> | POST | `/live/v4/channel/decorate/skin/update-batch` | query/form | channelIds, skin | V4ChannelService#updateSkinBatch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateSkinBatch (packages/cli/src/services/player.service.sdk.ts:197) |
 | 批量修改频道商品库上下架状态<br><sub>1、批量修改频道商品库商品上下架状态</sub> | POST | `/live/v3/channel/product/batch-shelf` | json-body | channelId, productIds, shelf | ChannelService#batchShelfChannelProducts (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#batchShelfChannelProducts (packages/cli/src/services/product.service.sdk.ts:351) |
-| 批量修改频道云分发开关<br><sub>1、批量修改频道云分发开关，该功能需要超管开通才生效</sub> | POST | `/live/v4/channel/distribute/update-switch` | query/form | channelId, distributeIds | V4ChannelService#updateSwitch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateSwitch (packages/cli/src/services/channel.service.sdk.ts:775) |
+| 批量修改频道云分发开关<br><sub>1、批量修改频道云分发开关，该功能需要超管开通才生效</sub> | POST | `/live/v4/channel/distribute/update-switch` | query/form | channelId, distributeIds | V4ChannelService#updateSwitch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateSwitch (packages/cli/src/services/channel.service.sdk.ts:849) |
 | 批量转存暂存视频到云点播<br><sub>1、批量转存直播暂存录制视频文件到点播列表，接口转存过程为异步处理过程</sub> | POST | `/live/v3/channel/record/convert` | query/form | channelId, fileIds | ChannelService#recordConvertAsync (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#recordConvertAsync (packages/cli/src/services/record.service.sdk.ts:209) |
-| 频道观看页观众退出登录<br><sub>1、频道观看页观众退出登录</sub> | POST | `/live/v4/channel/watch/viewer/logout` | json-body | channelId | V4ChannelService#logoutWatchViewer (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#logoutWatchViewer (packages/cli/src/services/chat.service.sdk.ts:569) |
-| 频道所属用户列表接口 - 导出频道所属用户列表<br><sub>导出频道所属用户列表</sub> | GET | `/live-bg/v3/teacher/channel-viewer/list/export` | query | channelId | ChannelService#exportChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#exportChannelViewers (packages/cli/src/services/channel.service.sdk.ts:330) |
-| 频道所属用户列表接口 - 导出频道所属用户列表<br><sub>导出频道所属用户列表</sub> | GET | `/live-bg/v3/user/channel-viewer/list/export` | query | channelId | ChannelService#exportChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#exportChannelViewers (packages/cli/src/services/channel.service.sdk.ts:330) |
-| 频道所属用户列表接口 - 导入频道所属用户<br><sub>导入频道所属用户</sub> | POST | `/live-bg/v3/teacher/channel-viewer/list/import` | query/form | channelId, file | ChannelService#importChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#importChannelViewers (packages/cli/src/services/channel.service.sdk.ts:366) |
-| 频道所属用户列表接口 - 导入频道所属用户<br><sub>导入频道所属用户</sub> | POST | `/live-bg/v3/user/channel-viewer/list/import` | query/form | channelId, file | ChannelService#importChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#importChannelViewers (packages/cli/src/services/channel.service.sdk.ts:366) |
-| 频道所属用户列表接口 - 分页查询频道所属用户列表<br><sub>分页查询频道所属用户列表</sub> | GET | `/live-bg/v3/teacher/channel-viewer/list/list` | query | channelId | ChannelService#listChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelViewers (packages/cli/src/services/channel.service.sdk.ts:321) |
-| 频道所属用户列表接口 - 分页查询频道所属用户列表<br><sub>分页查询频道所属用户列表</sub> | GET | `/live-bg/v3/user/channel-viewer/list/list` | query | channelId | ChannelService#listChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelViewers (packages/cli/src/services/channel.service.sdk.ts:321) |
-| 频道所属用户列表接口 - 批量转移频道所属用户到指定分组<br><sub>批量转移频道所属用户到指定分组</sub> | POST | `/live-bg/v3/teacher/channel-viewer/list/transfer` | query/form | channelId, viewerIds | ChannelService#transferChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#transferChannelViewers (packages/cli/src/services/channel.service.sdk.ts:357) |
-| 频道所属用户列表接口 - 批量转移频道所属用户到指定分组<br><sub>批量转移频道所属用户到指定分组</sub> | POST | `/live-bg/v3/user/channel-viewer/list/transfer` | query/form | channelId, viewerIds | ChannelService#transferChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#transferChannelViewers (packages/cli/src/services/channel.service.sdk.ts:357) |
-| 频道所属用户列表接口 - 删除频道所属用户<br><sub>删除频道所属用户</sub> | POST | `/live-bg/v3/teacher/channel-viewer/list/delete` | query/form | channelId, viewerIds | ChannelService#deleteChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteChannelViewers (packages/cli/src/services/channel.service.sdk.ts:348) |
-| 频道所属用户列表接口 - 删除频道所属用户<br><sub>删除频道所属用户</sub> | POST | `/live-bg/v3/user/channel-viewer/list/delete` | query/form | channelId, viewerIds | ChannelService#deleteChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteChannelViewers (packages/cli/src/services/channel.service.sdk.ts:348) |
-| 频道所属用户列表接口 - 新增频道所属用户<br><sub>新增频道所属用户</sub> | POST | `/live-bg/v3/teacher/channel-viewer/list/save` | query/form | channelId, viewerIds | ChannelService#addChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#addChannelViewers (packages/cli/src/services/channel.service.sdk.ts:339) |
-| 频道所属用户列表接口 - 新增频道所属用户<br><sub>新增频道所属用户</sub> | POST | `/live-bg/v3/user/channel-viewer/list/save` | query/form | channelId, viewerIds | ChannelService#addChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#addChannelViewers (packages/cli/src/services/channel.service.sdk.ts:339) |
-| 频道用户分组接口 - 查询频道下的分组列表<br><sub>查询频道下的分组列表</sub> | GET | `/live-bg/v3/teacher/channel-viewer/group/list` | query | channelId | ChannelService#listChannelViewerGroups (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelViewerGroups (packages/cli/src/services/channel.service.sdk.ts:267) |
-| 频道用户分组接口 - 查询频道下的分组列表<br><sub>查询频道下的分组列表</sub> | GET | `/live-bg/v3/user/channel-viewer/group/list` | query | channelId | ChannelService#listChannelViewerGroups (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelViewerGroups (packages/cli/src/services/channel.service.sdk.ts:267) |
-| 频道用户分组接口 - 更新频道分组<br><sub>更新频道分组</sub> | POST | `/live-bg/v3/teacher/channel-viewer/group/update` | query/form | channelId, id, name | ChannelService#updateChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:285) |
-| 频道用户分组接口 - 更新频道分组<br><sub>更新频道分组</sub> | POST | `/live-bg/v3/user/channel-viewer/group/update` | query/form | channelId, id, name | ChannelService#updateChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:285) |
-| 频道用户分组接口 - 删除频道分组<br><sub>删除频道分组</sub> | POST | `/live-bg/v3/teacher/channel-viewer/group/delete` | query/form | channelId, id | ChannelService#deleteChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:294) |
-| 频道用户分组接口 - 删除频道分组<br><sub>删除频道分组</sub> | POST | `/live-bg/v3/user/channel-viewer/group/delete` | query/form | channelId, id | ChannelService#deleteChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:294) |
-| 频道用户分组接口 - 新增频道分组<br><sub>新增频道分组</sub> | POST | `/live-bg/v3/teacher/channel-viewer/group/save` | query/form | channelId, name | ChannelService#createChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#createChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:276) |
-| 频道用户分组接口 - 新增频道分组<br><sub>新增频道分组</sub> | POST | `/live-bg/v3/user/channel-viewer/group/save` | query/form | channelId, name | ChannelService#createChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#createChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:276) |
-| 频道用户分组配置接口 - 保存频道用户分组配置<br><sub>保存频道用户分组配置</sub> | POST | `/live-bg/v3/teacher/channel-viewer/group-setting/update` | json-body | channelId | ChannelService#updateChannelViewerGroupSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelViewerGroupSetting (packages/cli/src/services/channel.service.sdk.ts:312) |
-| 频道用户分组配置接口 - 保存频道用户分组配置<br><sub>保存频道用户分组配置</sub> | POST | `/live-bg/v3/user/channel-viewer/group-setting/update` | json-body | channelId | ChannelService#updateChannelViewerGroupSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelViewerGroupSetting (packages/cli/src/services/channel.service.sdk.ts:312) |
-| 频道用户分组配置接口 - 查询频道用户分组配置<br><sub>查询频道用户分组配置</sub> | GET | `/live-bg/v3/teacher/channel-viewer/group-setting/get` | query | channelId | ChannelService#getChannelViewerGroupSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelViewerGroupSetting (packages/cli/src/services/channel.service.sdk.ts:303) |
-| 频道用户分组配置接口 - 查询频道用户分组配置<br><sub>查询频道用户分组配置</sub> | GET | `/live-bg/v3/user/channel-viewer/group-setting/get` | query | channelId | ChannelService#getChannelViewerGroupSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelViewerGroupSetting (packages/cli/src/services/channel.service.sdk.ts:303) |
+| 频道观看页观众退出登录<br><sub>1、频道观看页观众退出登录</sub> | POST | `/live/v4/channel/watch/viewer/logout` | json-body | channelId | V4ChannelService#logoutWatchViewer (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#logoutWatchViewer (packages/cli/src/services/chat.service.sdk.ts:607) |
+| 频道所属用户列表接口 - 导出频道所属用户列表<br><sub>导出频道所属用户列表</sub> | GET | `/live-bg/v3/teacher/channel-viewer/list/export` | query | channelId | ChannelService#exportChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#exportChannelViewers (packages/cli/src/services/channel.service.sdk.ts:350) |
+| 频道所属用户列表接口 - 导出频道所属用户列表<br><sub>导出频道所属用户列表</sub> | GET | `/live-bg/v3/user/channel-viewer/list/export` | query | channelId | ChannelService#exportChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#exportChannelViewers (packages/cli/src/services/channel.service.sdk.ts:350) |
+| 频道所属用户列表接口 - 导入频道所属用户<br><sub>导入频道所属用户</sub> | POST | `/live-bg/v3/teacher/channel-viewer/list/import` | query/form | channelId, file | ChannelService#importChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#importChannelViewers (packages/cli/src/services/channel.service.sdk.ts:386) |
+| 频道所属用户列表接口 - 导入频道所属用户<br><sub>导入频道所属用户</sub> | POST | `/live-bg/v3/user/channel-viewer/list/import` | query/form | channelId, file | ChannelService#importChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#importChannelViewers (packages/cli/src/services/channel.service.sdk.ts:386) |
+| 频道所属用户列表接口 - 分页查询频道所属用户列表<br><sub>分页查询频道所属用户列表</sub> | GET | `/live-bg/v3/teacher/channel-viewer/list/list` | query | channelId | ChannelService#listChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelViewers (packages/cli/src/services/channel.service.sdk.ts:341) |
+| 频道所属用户列表接口 - 分页查询频道所属用户列表<br><sub>分页查询频道所属用户列表</sub> | GET | `/live-bg/v3/user/channel-viewer/list/list` | query | channelId | ChannelService#listChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelViewers (packages/cli/src/services/channel.service.sdk.ts:341) |
+| 频道所属用户列表接口 - 批量转移频道所属用户到指定分组<br><sub>批量转移频道所属用户到指定分组</sub> | POST | `/live-bg/v3/teacher/channel-viewer/list/transfer` | query/form | channelId, viewerIds | ChannelService#transferChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#transferChannelViewers (packages/cli/src/services/channel.service.sdk.ts:377) |
+| 频道所属用户列表接口 - 批量转移频道所属用户到指定分组<br><sub>批量转移频道所属用户到指定分组</sub> | POST | `/live-bg/v3/user/channel-viewer/list/transfer` | query/form | channelId, viewerIds | ChannelService#transferChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#transferChannelViewers (packages/cli/src/services/channel.service.sdk.ts:377) |
+| 频道所属用户列表接口 - 删除频道所属用户<br><sub>删除频道所属用户</sub> | POST | `/live-bg/v3/teacher/channel-viewer/list/delete` | query/form | channelId, viewerIds | ChannelService#deleteChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteChannelViewers (packages/cli/src/services/channel.service.sdk.ts:368) |
+| 频道所属用户列表接口 - 删除频道所属用户<br><sub>删除频道所属用户</sub> | POST | `/live-bg/v3/user/channel-viewer/list/delete` | query/form | channelId, viewerIds | ChannelService#deleteChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteChannelViewers (packages/cli/src/services/channel.service.sdk.ts:368) |
+| 频道所属用户列表接口 - 新增频道所属用户<br><sub>新增频道所属用户</sub> | POST | `/live-bg/v3/teacher/channel-viewer/list/save` | query/form | channelId, viewerIds | ChannelService#addChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#addChannelViewers (packages/cli/src/services/channel.service.sdk.ts:359) |
+| 频道所属用户列表接口 - 新增频道所属用户<br><sub>新增频道所属用户</sub> | POST | `/live-bg/v3/user/channel-viewer/list/save` | query/form | channelId, viewerIds | ChannelService#addChannelViewers (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#addChannelViewers (packages/cli/src/services/channel.service.sdk.ts:359) |
+| 频道用户分组接口 - 查询频道下的分组列表<br><sub>查询频道下的分组列表</sub> | GET | `/live-bg/v3/teacher/channel-viewer/group/list` | query | channelId | ChannelService#listChannelViewerGroups (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelViewerGroups (packages/cli/src/services/channel.service.sdk.ts:287) |
+| 频道用户分组接口 - 查询频道下的分组列表<br><sub>查询频道下的分组列表</sub> | GET | `/live-bg/v3/user/channel-viewer/group/list` | query | channelId | ChannelService#listChannelViewerGroups (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#listChannelViewerGroups (packages/cli/src/services/channel.service.sdk.ts:287) |
+| 频道用户分组接口 - 更新频道分组<br><sub>更新频道分组</sub> | POST | `/live-bg/v3/teacher/channel-viewer/group/update` | query/form | channelId, id, name | ChannelService#updateChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:305) |
+| 频道用户分组接口 - 更新频道分组<br><sub>更新频道分组</sub> | POST | `/live-bg/v3/user/channel-viewer/group/update` | query/form | channelId, id, name | ChannelService#updateChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:305) |
+| 频道用户分组接口 - 删除频道分组<br><sub>删除频道分组</sub> | POST | `/live-bg/v3/teacher/channel-viewer/group/delete` | query/form | channelId, id | ChannelService#deleteChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:314) |
+| 频道用户分组接口 - 删除频道分组<br><sub>删除频道分组</sub> | POST | `/live-bg/v3/user/channel-viewer/group/delete` | query/form | channelId, id | ChannelService#deleteChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:314) |
+| 频道用户分组接口 - 新增频道分组<br><sub>新增频道分组</sub> | POST | `/live-bg/v3/teacher/channel-viewer/group/save` | query/form | channelId, name | ChannelService#createChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#createChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:296) |
+| 频道用户分组接口 - 新增频道分组<br><sub>新增频道分组</sub> | POST | `/live-bg/v3/user/channel-viewer/group/save` | query/form | channelId, name | ChannelService#createChannelViewerGroup (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#createChannelViewerGroup (packages/cli/src/services/channel.service.sdk.ts:296) |
+| 频道用户分组配置接口 - 保存频道用户分组配置<br><sub>保存频道用户分组配置</sub> | POST | `/live-bg/v3/teacher/channel-viewer/group-setting/update` | json-body | channelId | ChannelService#updateChannelViewerGroupSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelViewerGroupSetting (packages/cli/src/services/channel.service.sdk.ts:332) |
+| 频道用户分组配置接口 - 保存频道用户分组配置<br><sub>保存频道用户分组配置</sub> | POST | `/live-bg/v3/user/channel-viewer/group-setting/update` | json-body | channelId | ChannelService#updateChannelViewerGroupSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelViewerGroupSetting (packages/cli/src/services/channel.service.sdk.ts:332) |
+| 频道用户分组配置接口 - 查询频道用户分组配置<br><sub>查询频道用户分组配置</sub> | GET | `/live-bg/v3/teacher/channel-viewer/group-setting/get` | query | channelId | ChannelService#getChannelViewerGroupSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelViewerGroupSetting (packages/cli/src/services/channel.service.sdk.ts:323) |
+| 频道用户分组配置接口 - 查询频道用户分组配置<br><sub>查询频道用户分组配置</sub> | GET | `/live-bg/v3/user/channel-viewer/group-setting/get` | query | channelId | ChannelService#getChannelViewerGroupSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChannelViewerGroupSetting (packages/cli/src/services/channel.service.sdk.ts:323) |
 | 频道直播录制打点功能<br><sub>1、设置直播录制打点</sub> | POST | `/live/v3/channel/record/add-breakpoint` | query/form | channelId, type | ChannelService#recordAddBreakpoint (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#recordAddBreakpoint (packages/cli/src/services/record.service.sdk.ts:344) |
 | 渠道推广列表<br><sub>1、查询渠道推广列表</sub> | GET | `/live/v4/channel/popularization/list` | query | channelId | V4ChannelService#listPopularizations (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#listPopularizations (packages/cli/src/services/promotion-service.ts:54) |
 | 取消频道的关联音视频文件<br><sub>1、取消频道的关联音视频文件</sub> | POST | `/live/v4/channel/multimedia/resource/delete-batch` | query/form | channelId, vids | ChannelService#unlinkChannelMultimediaResource (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#unlinkChannelMultimediaResource (packages/cli/src/services/document.service.sdk.ts:257) |
-| 取消推送卡片<br><sub>1、取消推送卡片，对应新版后台的 营销-卡片</sub> | POST | `/live/v4/channel/card-push/cancel-push` | query/form | cardPushId, channelId | V4ChannelService#cardPushCancelPush (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#cardPushCancelPush (packages/cli/src/services/card-push-service.ts:179) |
+| 取消推送卡片<br><sub>1、取消推送卡片，对应新版后台的 营销-卡片</sub> | POST | `/live/v4/channel/card-push/cancel-push` | query/form | cardPushId, channelId | V4ChannelService#cardPushCancelPush (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#cardPushCancelPush (packages/cli/src/services/card-push-service.ts:198) |
 | 取消推送频道商品库商品<br><sub>1、取消推送频道商品库商品</sub> | POST | `/live/v3/channel/product/cancel-push-product` | query/form | channelId, productId | ChannelService#cancelPushChannelProduct (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#cancelPushChannelProduct (packages/cli/src/services/product.service.sdk.ts:387) |
 | 取消置顶频道商品<br><sub>1、取消指定频道商品的置顶状态</sub> | POST | `/live/v4/channel/product/un-topping` | json-body | channelId, productId | V4ChannelService#untoppingChannelProduct (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#untoppingChannelProduct (packages/cli/src/services/product.service.sdk.ts:668) |
-| 删除抽奖活动<br><sub>1、删除抽奖活动</sub> | POST | `/live/v4/channel/lottery-activity/delete` | json-body | channelId, id | V4ChannelService#lotteryActivityDelete (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#lotteryActivityDelete (packages/cli/src/services/lottery-service.ts:116) |
+| 删除抽奖活动<br><sub>1、删除抽奖活动</sub> | POST | `/live/v4/channel/lottery-activity/delete` | json-body | channelId, id | V4ChannelService#lotteryActivityDelete (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#lotteryActivityDelete (packages/cli/src/services/lottery-service.ts:126) |
 | 删除单个频道<br><sub>1、删除单个直播频道</sub> | POST | `/live/v2/channels/{param}/delete` | query/form | userId | ChannelService#deleteChannel (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteChannel (packages/cli/src/setup/resource-handlers.ts:89) |
-| 删除分组<br><sub>1、删除分组</sub> | POST | `/live/v4/channel/lottery-viewer-group/whitelist/delete` | json-body | channelId, id | V4ChannelService#deleteLotteryViewerGroup (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteLotteryViewerGroup (packages/cli/src/services/lottery-service.ts:289) |
+| 删除分组<br><sub>1、删除分组</sub> | POST | `/live/v4/channel/lottery-viewer-group/whitelist/delete` | json-body | channelId, id | V4ChannelService#deleteLotteryViewerGroup (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteLotteryViewerGroup (packages/cli/src/services/lottery-service.ts:299) |
 | 删除互动监听事件<br><sub>1、删除互动监听事件</sub> | POST | `/live/v4/channel/interaction-event/delete` | json-body | channelId, taskIds | V4ChannelService#interactionEventDelete (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#interactionEventDelete (packages/cli/src/services/interaction-service.ts:131) |
-| 删除互动脚本<br><sub>1、删除互动脚本</sub> | POST | `/live/v4/channel/interaction-script/delete` | json-body | channelId, id | V4ChannelService#deleteInteractionScript (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteInteractionScript (packages/cli/src/services/interaction-service.ts:171) |
-| 删除角色<br><sub>1、删除频道内某个助教或嘉宾</sub> | POST | `/live/v2/channelAccount/{param}/delete` | query/form | account | ChannelService#deleteAccount (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteAccount (packages/cli/src/services/channel.service.sdk.ts:402) |
-| 删除卡片推送<br><sub>1、删除卡片推送，对应新版后台的 营销-卡片</sub> | POST | `/live/v4/channel/card-push/delete` | query/form | cardPushId, channelId | V4ChannelService#cardPushDelete (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#cardPushDelete (packages/cli/src/services/card-push-service.ts:198) |
+| 删除互动脚本<br><sub>1、删除互动脚本</sub> | POST | `/live/v4/channel/interaction-script/delete` | json-body | channelId, id | V4ChannelService#deleteInteractionScript (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteInteractionScript (packages/cli/src/services/interaction-service.ts:203) |
+| 删除角色<br><sub>1、删除频道内某个助教或嘉宾</sub> | POST | `/live/v2/channelAccount/{param}/delete` | query/form | account | ChannelService#deleteAccount (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteAccount (packages/cli/src/services/channel.service.sdk.ts:422) |
+| 删除卡片推送<br><sub>1、删除卡片推送，对应新版后台的 营销-卡片</sub> | POST | `/live/v4/channel/card-push/delete` | query/form | cardPushId, channelId | V4ChannelService#cardPushDelete (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#cardPushDelete (packages/cli/src/services/card-push-service.ts:217) |
 | 删除频道商品<br><sub>1、删除频道商品库商品</sub> | POST | `/live/v3/channel/product/delete` | query/form | channelId, productId | ChannelService#deleteChannelProduct (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteChannelProduct (packages/cli/src/services/product.service.sdk.ts:253)<br>sdk: ChannelService#deleteChannelProduct (packages/cli/src/setup/resource-handlers.ts:175) |
-| 删除频道新版场次<br><sub>1、删除频道新版场次</sub> | POST | `/live/v4/channel/session/new/delete` | json-body | channelId, sessionId | V4ChannelService#sessionDelete (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#sessionDelete (packages/cli/src/services/session.service.sdk.ts:164) |
+| 删除频道新版场次<br><sub>1、删除频道新版场次</sub> | POST | `/live/v4/channel/session/new/delete` | json-body | channelId, sessionId | V4ChannelService#sessionDelete (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#sessionDelete (packages/cli/src/services/session.service.sdk.ts:176) |
 | 删除频道优惠券<br><sub>1、批量删除频道优惠券</sub> | POST | `/live/v4/channel/coupon/delete` | json-body | channelId, couponIds | V4ChannelService#deleteChannelCoupons (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteChannelCoupons (packages/cli/src/handlers/coupon.handler.ts:329) |
-| 删除任务奖励活动<br><sub>1、删除任务奖励活动</sub> | GET | `/live/v4/channel/task-reward-activity/delete` | query | activityId | V4ChannelService#deleteTaskRewardActivity (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteTaskRewardActivity (packages/cli/src/services/interaction-service.ts:221) |
+| 删除任务奖励活动<br><sub>1、删除任务奖励活动</sub> | GET | `/live/v4/channel/task-reward-activity/delete` | query | activityId | V4ChannelService#deleteTaskRewardActivity (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#deleteTaskRewardActivity (packages/cli/src/services/interaction-service.ts:253) |
 | 删除商品标签<br><sub>1、删除商品标签</sub> | POST | `/live/v4/channel/product/tag/delete` | json-body | channelId, id | V4ChannelService#productTagDelete (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#productTagDelete (packages/cli/src/services/product.service.sdk.ts:587) |
 | 删除视频库中的视频<br><sub>1、删除频道回放管理视频库中的某个视频，只是在频道视频库列表删除，点播后台中视频依然存在</sub> | POST | `/live/v2/channel/recordFile/{param}/playback/delete` | query/form | videoId | ChannelService#deletePlayback (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deletePlayback (packages/cli/src/services/playback.service.sdk.ts:243) |
 | 删除伪直播视频<br><sub>1、删除伪直播中的视频，不允许删除正在伪直播中的视频</sub> | POST | `/live/v3/channel/stream/delete-disk-videos` | query/form | channelId | ChannelService#deleteDiskVideos (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteDiskVideos (packages/cli/src/services/stream.service.sdk.ts:386) |
 | 删除文档<br><sub>1、删除频道文档接口</sub> | POST | `/live/v3/channel/document/delete` | query/form | channelId, fileId, type | ChannelService#deleteDocument (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteDocument (packages/cli/src/services/document.service.sdk.ts:194) |
 | 删除音视频文件<br><sub>1、删除音视频文件</sub> | POST | `/live/v4/user/multimedia/resource/delete-batch` | query/form | vids | ChannelService#deleteUserMultimediaResource (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteUserMultimediaResource (packages/cli/src/services/document.service.sdk.ts:267) |
 | 删除直播暂存中的录制视频<br><sub>1、删除频道视频库中直播暂存的录制视频</sub> | POST | `/live/v2/channel/recordFile/{param}/delete-record` | query/form | - | ChannelService#deleteRecordFile (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deleteRecordFile (packages/cli/src/services/record.service.sdk.ts:324) |
-| 删除重制课件任务<br><sub>1、删除重制课件任务, 可批量删除</sub> | POST | `/live/v3/channel/pptRecord/batch-delete` | query/form | channelId, taskIds | ChannelService#deletePptRecord (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deletePptRecord (packages/cli/src/services/channel.service.sdk.ts:501) |
-| 上传伪直播互动脚本词条文本<br><sub>1、上传伪直播互动脚本精准发言文件</sub> | POST | `/live/v4/channel/interaction-script/upload-disk-video-custom-script` | query/form | channelId, diskVideoId, file | V4ChannelService#uploadDiskVideoCustomScript (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#uploadDiskVideoCustomScript (packages/cli/src/services/interaction-service.ts:158) |
+| 删除重制课件任务<br><sub>1、删除重制课件任务, 可批量删除</sub> | POST | `/live/v3/channel/pptRecord/batch-delete` | query/form | channelId, taskIds | ChannelService#deletePptRecord (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#deletePptRecord (packages/cli/src/services/channel.service.sdk.ts:575) |
+| 上传伪直播互动脚本词条文本<br><sub>1、上传伪直播互动脚本精准发言文件</sub> | POST | `/live/v4/channel/interaction-script/upload-disk-video-custom-script` | query/form | channelId, diskVideoId, file | V4ChannelService#uploadDiskVideoCustomScript (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#uploadDiskVideoCustomScript (packages/cli/src/services/interaction-service.ts:190) |
 | 上传文档到某个频道<br><sub>1、上传频道文档接口</sub> | POST | `/live/v3/channel/document/upload-doc` | query/form | channelId | ChannelService#uploadDoc (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#uploadDoc (packages/cli/src/services/document.service.sdk.ts:163) |
 | 设置播放器片头广告<br><sub>1、接口用于设置某频道播放器的片头广告</sub> | POST | `/live/v2/channelAdvert/{param}/updateHead` | query/form | - | PlayerService#updateHeadAdvert (packages/sdk/src/services/player.service.ts) | sdk: PlayerService#updateHeadAdvert (packages/cli/src/services/player.service.sdk.ts:172) |
 | 设置播放器暂停广告<br><sub>1、接口用于设置某频道播放器的暂停广告</sub> | POST | `/live/v2/channelAdvert/{param}/updateStop` | query/form | - | PlayerService#updateStopAdvert (packages/sdk/src/services/player.service.ts) | sdk: PlayerService#updateStopAdvert (packages/cli/src/services/player.service.sdk.ts:177) |
-| 设置播放器自定义url跑马灯<br><sub>1、通过接口可以设置播放器内容保护自定义url跑马灯开关，在开启时需提交url参数。</sub> | GET | `/live/v2/channelRestrict/{param}/set-diyurl-marquee` | query | marqueeRestrict, url | ChannelService#setDiyUrlMarquee (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setDiyUrlMarquee (packages/cli/src/services/channel.service.sdk.ts:667)<br>sdk: PlayerService#setMarqueeUrl (packages/cli/src/services/player.service.sdk.ts:167) |
+| 设置播放器自定义url跑马灯<br><sub>1、通过接口可以设置播放器内容保护自定义url跑马灯开关，在开启时需提交url参数。</sub> | GET | `/live/v2/channelRestrict/{param}/set-diyurl-marquee` | query | marqueeRestrict, url | ChannelService#setDiyUrlMarquee (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setDiyUrlMarquee (packages/cli/src/services/channel.service.sdk.ts:741)<br>sdk: PlayerService#setMarqueeUrl (packages/cli/src/services/player.service.sdk.ts:167) |
 | 设置播放器Logo<br><sub>1、修改播放器logo图片</sub> | POST | `/live/v2/channels/{param}/update` | query/form | logoImage, logoOpacity, logoPosition | ChannelService#updatePlayerLogo (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updatePlayerLogo (packages/cli/src/services/player.service.sdk.ts:187)<br>sdk: WebService#updateChannelName (packages/cli/src/services/web-service.ts:31) |
-| 设置频道单点登录token<br><sub>1、设置频道单点登录的token</sub> | POST | `/live/v2/channels/{param}/set-token` | query/form | token | ChannelService#setChannelToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setChannelToken (packages/cli/src/services/channel.service.sdk.ts:609) |
-| 设置频道重制课件配置信息<br><sub>1、设置频道重制课件配置信息</sub> | POST | `/live/v3/channel/pptRecord/setting` | query/form | channelId, globalSettingEnabled, type | ChannelService#updatePptRecordSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updatePptRecordSetting (packages/cli/src/services/channel.service.sdk.ts:492) |
+| 设置频道单点登录token<br><sub>1、设置频道单点登录的token</sub> | POST | `/live/v2/channels/{param}/set-token` | query/form | token | ChannelService#setChannelToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setChannelToken (packages/cli/src/services/channel.service.sdk.ts:683) |
+| 设置频道重制课件配置信息<br><sub>1、设置频道重制课件配置信息</sub> | POST | `/live/v3/channel/pptRecord/setting` | query/form | channelId, globalSettingEnabled, type | ChannelService#updatePptRecordSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updatePptRecordSetting (packages/cli/src/services/channel.service.sdk.ts:566) |
 | 设置伪直播<br><sub>1、批量添加伪直播的视频，需预先将视频上传至点播系统或者视频来源于直播暂存录制</sub> | POST | `/live/v3/channel/stream/add-disk-videos` | query/form | channelId, vids | ChannelService#addDiskVideos (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#addDiskVideos (packages/cli/src/services/stream.service.sdk.ts:377) |
 | 设置伪直播<br><sub>1、批量添加伪直播的视频，需预先将视频上传至点播系统</sub> | POST | `/live/v3/channel/stream/add-disk-videos` | query/form | channelId, vids | ChannelService#addDiskVideos (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#addDiskVideos (packages/cli/src/services/stream.service.sdk.ts:377) |
-| 设置子频道单点登录token<br><sub>1、设置子频道单点登录的token</sub> | POST | `/live/v2/channels/{param}/set-account-token` | query/form | token | ChannelService#setAccountToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setAccountToken (packages/cli/src/services/channel.service.sdk.ts:618) |
-| 手动结束问卷<br><sub>1、手动结束问卷</sub> | POST | `/live/v3/channel/questionnaire/end` | query/form | channelIds | ChannelService#channelsStopQuestionnaire (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#channelsStopQuestionnaire (packages/cli/src/services/channel.service.sdk.ts:591) |
-| 授权和连麦token<br><sub>1、获取授权和连麦的token</sub> | POST | `/live/v3/channel/common/get-chat-token` | query/form | channelId, role, userId | ChannelService#getChatToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChatToken (packages/cli/src/services/channel.service.sdk.ts:555) |
+| 设置子频道单点登录token<br><sub>1、设置子频道单点登录的token</sub> | POST | `/live/v2/channels/{param}/set-account-token` | query/form | token | ChannelService#setAccountToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setAccountToken (packages/cli/src/services/channel.service.sdk.ts:692) |
+| 手动结束问卷<br><sub>1、手动结束问卷</sub> | POST | `/live/v3/channel/questionnaire/end` | query/form | channelIds | ChannelService#channelsStopQuestionnaire (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#channelsStopQuestionnaire (packages/cli/src/services/channel.service.sdk.ts:665) |
+| 授权和连麦token<br><sub>1、获取授权和连麦的token</sub> | POST | `/live/v3/channel/common/get-chat-token` | query/form | channelId, role, userId | ChannelService#getChatToken (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#getChatToken (packages/cli/src/services/channel.service.sdk.ts:629) |
 | 添加频道商品<br><sub>1、添加频道商品库商品</sub> | POST | `/live/v3/channel/product/add` | json-body | channelId, linkType, name, status | ChannelService#addChannelProduct (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#addChannelProduct (packages/cli/src/services/product.service.sdk.ts:180)<br>sdk: ChannelService#addChannelProduct (packages/cli/src/setup/resource-handlers.ts:154) |
-| 停止任务奖励活动<br><sub>1、提前结束正在进行中的任务奖励活动</sub> | GET | `/live/v4/channel/task-reward-activity/stop` | query | activityId | V4ChannelService#stopTaskRewardActivity (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#stopTaskRewardActivity (packages/cli/src/services/interaction-service.ts:230) |
+| 停止任务奖励活动<br><sub>1、提前结束正在进行中的任务奖励活动</sub> | GET | `/live/v4/channel/task-reward-activity/stop` | query | activityId | V4ChannelService#stopTaskRewardActivity (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#stopTaskRewardActivity (packages/cli/src/services/interaction-service.ts:262) |
 | 停止硬盘推流<br><sub>1、停止硬盘推流</sub> | POST | `/live/v3/channel/stream/end-disk-push` | query/form | channelId, diskVideoId | ChannelService#endDiskPush (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#endDiskPush (packages/cli/src/services/stream.service.sdk.ts:395) |
-| 通过抽奖活动模板发起定时抽奖抽奖<br><sub>1、通过抽奖活动模板发起定时抽奖抽奖</sub> | POST | `/live/v4/channel/condition-lottery/create-wait-lottery` | json-body | channelId, id, lotteryTime | V4ChannelService#createConditionWaitLottery (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createConditionWaitLottery (packages/cli/src/services/lottery-service.ts:256) |
+| 通过抽奖活动模板发起定时抽奖抽奖<br><sub>1、通过抽奖活动模板发起定时抽奖抽奖</sub> | POST | `/live/v4/channel/condition-lottery/create-wait-lottery` | json-body | channelId, id, lotteryTime | V4ChannelService#createConditionWaitLottery (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createConditionWaitLottery (packages/cli/src/services/lottery-service.ts:266) |
 | 通过上移下移修改频道商品库列表顺序<br><sub>1、修改商品库商品列表顺序</sub> | POST | `/live/v3/channel/product/sort` | query/form | channelId, productId, type | ChannelService#sortChannelProduct (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#sortChannelProduct (packages/cli/src/services/product.service.sdk.ts:369) |
 | 通过序号修改频道商品库列表顺序<br><sub>1、设置频道商品排序</sub> | POST | `/live/v4/channel/product/sort-rank` | query/form | channelId, productId, rank | V4ChannelService#sortChannelProductRank (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#sortChannelProductRank (packages/cli/src/services/product.service.sdk.ts:639) |
 | 同步转存录制文件到点播<br><sub>1、将直播录制文件转存至点播后台中</sub> | POST | `/live/v2/channel/recordFile/{param}/convert` | query/form | fileName, userId | ChannelService#convertRecordFileToVod (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#recordConvert (packages/cli/src/services/record.service.sdk.ts:159)<br>sdk: ChannelService#convertRecordFileToVod (packages/cli/src/services/record.service.sdk.ts:339) |
-| 推送频道卡片<br><sub>1、推送频道卡片，对应新版后台的 营销-卡片</sub> | POST | `/live/v4/channel/card-push/push` | query/form | cardPushId, channelId | V4ChannelService#cardPushPush (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#cardPushPush (packages/cli/src/services/card-push-service.ts:160) |
+| 推送频道卡片<br><sub>1、推送频道卡片，对应新版后台的 营销-卡片</sub> | POST | `/live/v4/channel/card-push/push` | query/form | cardPushId, channelId | V4ChannelService#cardPushPush (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#cardPushPush (packages/cli/src/services/card-push-service.ts:179) |
 | 推送频道商品库商品<br><sub>1、推送频道商品库商品</sub> | POST | `/live/v3/channel/product/push-product` | query/form | channelId, productId | ChannelService#pushChannelProduct (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#pushChannelProduct (packages/cli/src/services/product.service.sdk.ts:378) |
-| 新建分组<br><sub>1、新建分组</sub> | POST | `/live/v4/channel/lottery-viewer-group/whitelist/create` | json-body | channelId, title | V4ChannelService#createLotteryViewerGroup (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createLotteryViewerGroup (packages/cli/src/services/lottery-service.ts:273) |
+| 新建分组<br><sub>1、新建分组</sub> | POST | `/live/v4/channel/lottery-viewer-group/whitelist/create` | json-body | channelId, title | V4ChannelService#createLotteryViewerGroup (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createLotteryViewerGroup (packages/cli/src/services/lottery-service.ts:283) |
 | 新增频道优惠券<br><sub>1、将平台优惠券添加到频道中</sub> | POST | `/live/v4/channel/coupon/create` | json-body | channelId, couponIds | V4ChannelService#addChannelCoupon (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#addChannelCoupon (packages/cli/src/handlers/coupon.handler.ts:309) |
-| 修改分组<br><sub>1、修改分组</sub> | POST | `/live/v4/channel/lottery-viewer-group/whitelist/update` | json-body | channelId, title | V4ChannelService#updateLotteryViewerGroup (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateLotteryViewerGroup (packages/cli/src/services/lottery-service.ts:281) |
+| 修改分组<br><sub>1、修改分组</sub> | POST | `/live/v4/channel/lottery-viewer-group/whitelist/update` | json-body | channelId, title | V4ChannelService#updateLotteryViewerGroup (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateLotteryViewerGroup (packages/cli/src/services/lottery-service.ts:291) |
 | 修改回放视频名称<br><sub>1、修改频道视频库回放列表中某个视频的名称</sub> | POST | `/live/v3/channel/playback/update-title` | query/form | channelId, title, videoId | ChannelService#updatePlaybackTitle (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updatePlaybackTitle (packages/cli/src/services/playback.service.sdk.ts:146) |
-| 修改角色观众设置信息<br><sub>1、修改角色观众设置信息</sub> | POST | `/live/v4/channel/account/viewer/update` | json-body | channelId | V4ChannelService#updateAccountViewerConfig (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateAccountViewerConfig (packages/cli/src/services/channel.service.sdk.ts:695) |
-| 修改角色信息<br><sub>1、修改助教或嘉宾的信息</sub> | POST | `/live/v4/channel/account/update` | json-body | account, channelId | V4ChannelService#updateAccountInfo (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateAccountInfo (packages/cli/src/services/channel.service.sdk.ts:715) |
+| 修改角色观众设置信息<br><sub>1、修改角色观众设置信息</sub> | POST | `/live/v4/channel/account/viewer/update` | json-body | channelId | V4ChannelService#updateAccountViewerConfig (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateAccountViewerConfig (packages/cli/src/services/channel.service.sdk.ts:769) |
+| 修改角色信息<br><sub>1、修改助教或嘉宾的信息</sub> | POST | `/live/v4/channel/account/update` | json-body | account, channelId | V4ChannelService#updateAccountInfo (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateAccountInfo (packages/cli/src/services/channel.service.sdk.ts:789) |
 | 修改暖场设置开关<br><sub>1、通过频道号，修改暖场开关</sub> | POST | `/live/v3/channel/set-warmup-enabled` | query/form | channelId, warmUpEnabled | ChannelService#updateWarmupSwitch (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateWarmupSwitch (packages/cli/src/services/player.service.sdk.ts:140)<br>sdk: ChannelService#updateWarmupSwitch (packages/cli/src/services/player.service.sdk.ts:192) |
 | 修改暖场视频<br><sub>1、通过频道号，修改播放器的暖场视频</sub> | POST | `/live/v2/channels/{param}/update` | query/form | warmUpFlv | ChannelService#updatePlayerLogo (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updatePlayerLogo (packages/cli/src/services/player.service.sdk.ts:187)<br>sdk: WebService#updateChannelName (packages/cli/src/services/web-service.ts:31) |
 | 修改暖场图片<br><sub>1、通过频道号，修改播放器的暖场图片</sub> | POST | `/live/v2/channels/{param}/update` | query/form | coverImage | ChannelService#updatePlayerLogo (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updatePlayerLogo (packages/cli/src/services/player.service.sdk.ts:187)<br>sdk: WebService#updateChannelName (packages/cli/src/services/web-service.ts:31) |
-| 修改频道关注公众号设置信息<br><sub>1、更新关注公众号设置接口</sub> | POST | `/live/v3/channel/promotion/update-channels-follow` | query/form | channelIds, qrCodeUrl | ChannelService#updateChannelsFollow (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelsFollow (packages/cli/src/services/channel.service.sdk.ts:573) |
-| 修改频道观看人数限制<br><sub>1、设置频道最大观看在线人数</sub> | POST | `/live/v2/channelRestrict/{param}/set-max-viewer` | query/form | maxViewer, userId | ChannelService#setMaxViewer (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setMaxViewer (packages/cli/src/services/channel.service.sdk.ts:627) |
-| 修改频道回调设置<br><sub>1、修改频道回调设置接口</sub> | POST | `/live/v3/channel/callback/update-setting` | query/form | channelId | ChannelService#updateCallbackSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateCallbackSetting (packages/cli/src/services/channel.service.sdk.ts:438) |
+| 修改频道关注公众号设置信息<br><sub>1、更新关注公众号设置接口</sub> | POST | `/live/v3/channel/promotion/update-channels-follow` | query/form | channelIds, qrCodeUrl | ChannelService#updateChannelsFollow (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelsFollow (packages/cli/src/services/channel.service.sdk.ts:647) |
+| 修改频道观看人数限制<br><sub>1、设置频道最大观看在线人数</sub> | POST | `/live/v2/channelRestrict/{param}/set-max-viewer` | query/form | maxViewer, userId | ChannelService#setMaxViewer (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setMaxViewer (packages/cli/src/services/channel.service.sdk.ts:701) |
+| 修改频道回调设置<br><sub>1、修改频道回调设置接口</sub> | POST | `/live/v3/channel/callback/update-setting` | query/form | channelId | ChannelService#updateCallbackSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateCallbackSetting (packages/cli/src/services/channel.service.sdk.ts:458) |
 | 修改频道回放开关<br><sub>1、修改单个或全部频道的回放开关</sub> | POST | `/live/v2/channelSetting/{param}/setPlayBackEnabled` | query/form | playBackEnabled | ChannelService#setUserPlaybackEnabled (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setUserPlaybackEnabled (packages/cli/src/services/playback.service.sdk.ts:131) |
 | 修改频道回放设置<br><sub>1、修改频道回放设置</sub> | POST | `/live/v3/channel/playback/set-setting` | query/form | channelId | ChannelService#setPlaybackSetting (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setPlaybackSetting (packages/cli/src/services/record.service.sdk.ts:106) |
-| 修改频道角色权限设置<br><sub>1、修改频道角色权限设置</sub> | POST | `/live/v4/channel/role-config/update-by-role` | json-body | body, channelId, role | V4ChannelService#updateByRole (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateByRole (packages/cli/src/services/channel.service.sdk.ts:705) |
-| 修改频道卡片推送<br><sub>1、修改频道卡片推送，对应新版后台的 营销-卡片</sub> | POST | `/live/v4/channel/card-push/update` | json-body | cardPushId, channelId | V4ChannelService#cardPushUpdate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#cardPushUpdate (packages/cli/src/services/card-push-service.ts:141) |
-| 修改频道拉流码率<br><sub>1、修改频道拉流码率</sub> | POST | `/live/v4/channel/set-pull-bitrate` | query/form | channelId, pullBitRate | V4ChannelService#setPullBitrate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#setPullBitrate (packages/cli/src/services/channel.service.sdk.ts:790) |
-| 修改频道礼物打赏设置<br><sub>1、修改频道礼物打赏设置，礼物打赏又分为现金支付和积分支付</sub> | POST | `/live/v4/channel/donate/gift/update` | json-body | channelId, donateGiftEnabled | V4ChannelService#updateDonateGift (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateDonateGift (packages/cli/src/services/donate-service.ts:79) |
-| 修改频道聊天室发言开关<br><sub>1、修改频道聊天室发言开关</sub> | POST | `/live/v4/channel/chat/update-chatEnabled` | json-body | channelIds, chatEnabled | V4ChannelService#batchUpdateChatEnabled (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#batchUpdateChatEnabled (packages/cli/src/services/chat.service.sdk.ts:561) |
-| 修改频道密码<br><sub>1、修改单个频道号的密码，或者修改账号下所有频道号的密码</sub> | POST | `/live/v2/channels/{param}/passwdSetting` | query/form | passwd | ChannelService#updateChannelPassword (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelPassword (packages/cli/src/services/channel.service.sdk.ts:658) |
+| 修改频道角色权限设置<br><sub>1、修改频道角色权限设置</sub> | POST | `/live/v4/channel/role-config/update-by-role` | json-body | body, channelId, role | V4ChannelService#updateByRole (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateByRole (packages/cli/src/services/channel.service.sdk.ts:779) |
+| 修改频道卡片推送<br><sub>1、修改频道卡片推送，对应新版后台的 营销-卡片</sub> | POST | `/live/v4/channel/card-push/update` | json-body | cardPushId, channelId | V4ChannelService#cardPushUpdate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#cardPushUpdate (packages/cli/src/services/card-push-service.ts:160) |
+| 修改频道拉流码率<br><sub>1、修改频道拉流码率</sub> | POST | `/live/v4/channel/set-pull-bitrate` | query/form | channelId, pullBitRate | V4ChannelService#setPullBitrate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#setPullBitrate (packages/cli/src/services/channel.service.sdk.ts:864) |
+| 修改频道礼物打赏设置<br><sub>1、修改频道礼物打赏设置，礼物打赏又分为现金支付和积分支付</sub> | POST | `/live/v4/channel/donate/gift/update` | json-body | channelId, donateGiftEnabled | V4ChannelService#updateDonateGift (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateDonateGift (packages/cli/src/services/donate-service.ts:80) |
+| 修改频道聊天室发言开关<br><sub>1、修改频道聊天室发言开关</sub> | POST | `/live/v4/channel/chat/update-chatEnabled` | json-body | channelIds, chatEnabled | V4ChannelService#batchUpdateChatEnabled (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#batchUpdateChatEnabled (packages/cli/src/services/chat.service.sdk.ts:599) |
+| 修改频道密码<br><sub>1、修改单个频道号的密码，或者修改账号下所有频道号的密码</sub> | POST | `/live/v2/channels/{param}/passwdSetting` | query/form | passwd | ChannelService#updateChannelPassword (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelPassword (packages/cli/src/services/channel.service.sdk.ts:732) |
 | 修改频道商品库开关状态<br><sub>1、修改频道商品库开关状态，如果没有开启商品库权限请联系客服</sub> | POST | `/live/v3/channel/product/update-enabled` | query/form | channelId, enabled | ChannelService#updateChannelProductEnabled (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelProductEnabled (packages/cli/src/services/product.service.sdk.ts:324)<br>sdk: ChannelService#updateChannelProductEnabled (packages/cli/src/setup/resource-handlers.ts:199) |
 | 修改频道商品库上下架状态<br><sub>1、修改频道商品库商品上下架状态</sub> | POST | `/live/v3/channel/product/shelf` | query/form | channelId, productId, shelf | ChannelService#shelfChannelProduct (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#shelfChannelProduct (packages/cli/src/services/product.service.sdk.ts:360) |
 | 修改频道商品配置<br><sub>1、修改频道商品配置</sub> | POST | `/live/v4/channel/product/push/rule` | json-body | channelId | V4ChannelService#updateProductPushRule (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateProductPushRule (packages/cli/src/services/product.service.sdk.ts:515) |
 | 修改频道商品信息<br><sub>1、编辑频道商品库商品信息</sub> | POST | `/live/v3/channel/product/update` | json-body | channelId, linkType, name, productId, status | ChannelService#updateChannelProduct (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannelProduct (packages/cli/src/services/product.service.sdk.ts:236) |
-| 修改频道设置<br><sub>1、修改频道设置</sub> | POST | `/live/v4/channel/update` | json-body | channelId | V4ChannelService#update (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#update (packages/cli/src/services/channel.service.sdk.ts:817) |
+| 修改频道设置<br><sub>1、修改频道设置</sub> | POST | `/live/v4/channel/update` | json-body | channelId | V4ChannelService#update (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#update (packages/cli/src/services/channel.service.sdk.ts:891) |
 | 修改频道推流方式<br><sub>1、修改频道的直播推流方式</sub> | POST | `/live/v3/channel/stream/update` | query/form | channelId, streamType | ChannelService#updateStreamType (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateStreamType (packages/cli/src/services/stream.service.sdk.ts:422) |
-| 修改频道微信分享信息(新版)<br><sub>1、修改频道微信分享信息，对应新版后台的 营销-分享设置</sub> | GET | `/live/v4/channel/share/update` | query | channelId, shareBtnEnable, titleType | V4ChannelService#shareUpdate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#shareUpdate (packages/cli/src/services/card-push-service.ts:236) |
-| 修改频道信息<br><sub>1、修改频道的相关设置</sub> | POST | `/live/v3/channel/basic/update` | json-body | channelId | ChannelService#updateChannel (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannel (packages/cli/src/services/channel.service.sdk.ts:182) |
+| 修改频道微信分享信息(新版)<br><sub>1、修改频道微信分享信息，对应新版后台的 营销-分享设置</sub> | GET | `/live/v4/channel/share/update` | query | channelId, shareBtnEnable, titleType | V4ChannelService#shareUpdate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#shareUpdate (packages/cli/src/services/card-push-service.ts:255) |
+| 修改频道信息<br><sub>1、修改频道的相关设置</sub> | POST | `/live/v3/channel/basic/update` | json-body | channelId | ChannelService#updateChannel (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#updateChannel (packages/cli/src/services/channel.service.sdk.ts:200)<br>sdk: ChannelService#updateChannel (packages/cli/src/services/channel.service.sdk.ts:202)<br>sdk: ChannelService#updateChannel (packages/cli/src/services/channel.service.sdk.ts:205) |
 | 修改频道优惠券开关状态<br><sub>1、修改频道优惠券开关状态</sub> | POST | `/live/v4/channel/coupon/update-enabled` | json-body | channelId, enabled | V4ChannelService#updateCouponEnabled (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateCouponEnabled (packages/cli/src/handlers/coupon.handler.ts:273)<br>sdk: V4ChannelService#updateCouponEnabled (packages/cli/src/setup/resource-handlers.ts:235) |
-| 修改频道直播模版<br><sub>1、修改频道直播模板信息</sub> | POST | `/live/v4/channel/update-template` | query/form | channelId, template | V4ChannelService#updateTemplate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateTemplate (packages/cli/src/services/channel.service.sdk.ts:795) |
+| 修改频道直播模版<br><sub>1、修改频道直播模板信息</sub> | POST | `/live/v4/channel/update-template` | query/form | channelId, template | V4ChannelService#updateTemplate (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateTemplate (packages/cli/src/services/channel.service.sdk.ts:869) |
 | 修改频道装修设置<br><sub>1、修改频道的页面装修设置，建议将 查询频道的页面装修设置 接口的返回值进行修改作为入参调用该接口</sub> | POST | `/live/v4/channel/decorate/update` | json-body | channelId | PlayerService#updateChannelDecorate (packages/sdk/src/services/player.service.ts) | sdk: PlayerService#updateChannelDecorate (packages/cli/src/services/player.service.sdk.ts:135) |
 | 修改频道状态为禁止直播<br><sub>1、禁止频道的直播推流，禁止有效期为24小时，24小时后会恢复频道推流</sub> | POST | `/live/v2/stream/{param}/cutoff` | query/form | userId | ChannelService#banPush (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#banPush (packages/cli/src/services/stream.service.sdk.ts:404) |
 | 修改频道状态为可直播<br><sub>1、恢复频道的直播推流</sub> | POST | `/live/v2/stream/{param}/resume` | query/form | userId | ChannelService#resume (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#resume (packages/cli/src/services/stream.service.sdk.ts:413) |
 | 修改频道状态为无直播<br><sub>1、修改频道直播状态为无直播</sub> | POST | `/live/v2/channels/{param}/end` | query/form | userId | ChannelService#setStatusEnd (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setStatusEnd (packages/cli/src/services/stream.service.sdk.ts:156) |
 | 修改频道状态为直播中<br><sub>1、修改频道直播状态为直播中</sub> | POST | `/live/v2/channels/{param}/live` | query/form | userId | ChannelService#setStatusStart (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setStatusStart (packages/cli/src/services/stream.service.sdk.ts:118) |
-| 修改频道字幕配置信息<br><sub>1、修改频道字幕配置信息</sub> | POST | `/live/v4/channel/subtitle/config/update` | json-body | channelId | V4ChannelService#updateSubtitleConfig (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateSubtitleConfig (packages/cli/src/services/channel.service.sdk.ts:735) |
-| 修改任务奖励活动<br><sub>1、修改任务奖励活动</sub> | POST | `/live/v4/channel/task-reward-activity/update` | json-body | activityId, channelId, tasks | V4ChannelService#updateTaskRewardActivity (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateTaskRewardActivity (packages/cli/src/services/interaction-service.ts:212) |
+| 修改频道字幕配置信息<br><sub>1、修改频道字幕配置信息</sub> | POST | `/live/v4/channel/subtitle/config/update` | json-body | channelId | V4ChannelService#updateSubtitleConfig (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateSubtitleConfig (packages/cli/src/services/channel.service.sdk.ts:809) |
+| 修改任务奖励活动<br><sub>1、修改任务奖励活动</sub> | POST | `/live/v4/channel/task-reward-activity/update` | json-body | activityId, channelId, tasks | V4ChannelService#updateTaskRewardActivity (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateTaskRewardActivity (packages/cli/src/services/interaction-service.ts:244) |
 | 修改视频库单个视频的上移、下移（包括点播列表和回放列表）<br><sub>1、修改视频库单个视频的上移、下移（包括点播列表和回放列表）</sub> | POST | `/live/v3/channel/playback/single-sort` | query/form | channelId, type, videoId | ChannelService#movePlaybackVideo (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#movePlaybackVideo (packages/cli/src/services/playback.service.sdk.ts:156) |
 | 修改视频库的默认视频<br><sub>1、将回放列表中的某个视频设置为默认回放视频</sub> | POST | `/live/v2/channel/recordFile/{param}/playback/set-Default` | query/form | videoId | ChannelService#setDefaultPlaybackVideo (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#setDefaultPlaybackVideo (packages/cli/src/services/record.service.sdk.ts:232) |
 | 修改视频库的视频排序<br><sub>1、修改视频库回放列表的视频排序</sub> | POST | `/live/v3/channel/playback/sort` | json-body | channelId, videoIds | ChannelService#sortPlaybackVideos (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#sortPlaybackVideos (packages/cli/src/services/playback.service.sdk.ts:165) |
-| 修改云分发频道总开关<br><sub>1、修改单个频道云分发总开关，该功能需要超管开通才生效</sub> | POST | `/live/v4/channel/distribute/update-master-switch` | query/form | channelId | V4ChannelService#updateMasterSwitch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateMasterSwitch (packages/cli/src/services/channel.service.sdk.ts:770) |
+| 修改云分发频道总开关<br><sub>1、修改单个频道云分发总开关，该功能需要超管开通才生效</sub> | POST | `/live/v4/channel/distribute/update-master-switch` | query/form | channelId | V4ChannelService#updateMasterSwitch (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#updateMasterSwitch (packages/cli/src/services/channel.service.sdk.ts:844) |
 | 引用平台商品到频道商品<br><sub>1、将平台商品引用到指定频道（支持是否同步平台商品标签）</sub> | POST | `/live/v3/channel/product/reference` | json-body | channelId, originId, status | ChannelService#referenceProduct (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#referenceProduct (packages/cli/src/services/product.service.sdk.ts:396) |
 | 暂存视频的字幕文件批量发布<br><sub>1、用于批量设置暂存视频字幕文件的发布状态，控制字幕在观看页是否显示</sub> | POST | `/live/v4/channel/record-file/subtitle/batch-publish` | query/form | subtitles, subtitles[].id, subtitles[].status | V4ChannelService#batchPublishRecordFileSubtitles (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#batchPublishRecordFileSubtitles (packages/cli/src/services/record.service.sdk.ts:364) |
-| 直播场次关联自定义ID<br><sub>1、将直播场次关联自定义的直播场次UUID，关联频道之后开播的场次、以及这些开播场次衍生出来的裁剪和合并视频</sub> | POST | `/live/v3/channel/session/relevance` | query/form | channelId, externalSessionId | ChannelService#relevanceSession (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#relevanceSession (packages/cli/src/services/session.service.sdk.ts:179) |
+| 直播场次关联自定义ID<br><sub>1、将直播场次关联自定义的直播场次UUID，关联频道之后开播的场次、以及这些开播场次衍生出来的裁剪和合并视频</sub> | POST | `/live/v3/channel/session/relevance` | query/form | channelId, externalSessionId | ChannelService#relevanceSession (packages/sdk/src/services/channel.service.ts) | sdk: ChannelService#relevanceSession (packages/cli/src/services/session.service.sdk.ts:191) |
 | 置顶频道商品<br><sub>1、将指定频道商品置顶</sub> | POST | `/live/v4/channel/product/topping` | json-body | channelId, productId | V4ChannelService#toppingChannelProduct (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#toppingChannelProduct (packages/cli/src/services/product.service.sdk.ts:654) |
-| v4/channel/lottery_viewer/group_create_viewer_name<br><sub>1、分组添加观众支持传昵称</sub> | POST | `/live/v4/channel/lottery-viewer-list/create-viewer-name` | json-body | channelId, groupId, viewerNames | V4ChannelService#createLotteryGroupViewerNames (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createLotteryGroupViewerNames (packages/cli/src/services/lottery-service.ts:314) |
+| v4/channel/lottery_viewer/group_create_viewer_name<br><sub>1、分组添加观众支持传昵称</sub> | POST | `/live/v4/channel/lottery-viewer-list/create-viewer-name` | json-body | channelId, groupId, viewerNames | V4ChannelService#createLotteryGroupViewerNames (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#createLotteryGroupViewerNames (packages/cli/src/services/lottery-service.ts:324) |
 | v4/channel/recordfile/get_record_file_outline<br><sub>- 根据频道ID与暂存文件ID查询AI大纲与答题内容（若已生成）</sub> | GET | `/live/v4/channel/record-file/subtitle/outline/get-by-fileId` | query | channelId, fileId | V4ChannelService#getRecordFileOutline (packages/sdk/src/services/v4/channel.service.ts) | sdk: V4ChannelService#getRecordFileOutline (packages/cli/src/services/record.service.sdk.ts:359) |
 
 ### chat - 聊天
 
 | 功能/用途 | Method | Path | 请求形态 | 业务必填参数 | SDK 实现 | CLI 使用 |
 | --- | --- | --- | --- | --- | --- | --- |
-| （可隐藏）发送图文信息<br><sub>1、通过聊天室API，发送图文信息</sub> | POST | `/live/v1/channelSetting/{param}/send-chat` | query/form | content/imgUrl, userId | ChatService#sendChat (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#sendChat (packages/cli/src/services/chat.service.sdk.ts:257) |
-| （可隐藏）以管理员身份发送信息<br><sub>1、通过管理员，发送聊天消息</sub> | POST | `/live/v3/channel/chat/send` | query/form | channelId, content, role | ChatService#sendHiddenByAdmin (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#sendHiddenByAdmin (packages/cli/src/services/chat.service.sdk.ts:267) |
-| 查询管理员身份信息<br><sub>1、通过频道号，查询管理员身份信息</sub> | GET | `/live/v2/channelSetting/{param}/get-chat-admin` | query | - | ChatService#getAdminInfo (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getAdminInfo (packages/cli/src/services/chat.service.sdk.ts:461) |
-| 查询聊天室在线人数<br><sub>1、通过频道号，查询频道聊天室当前在线人数</sub> | GET | `/live/v3/channel/chat/count-online-user` | query | channelId | ChannelService#getChatOnlineCount (packages/sdk/src/services/channel.service.ts) | sdk: ChatService#countOnlineUser (packages/cli/src/services/chat.service.sdk.ts:276)<br>sdk: ChannelService#getChatOnlineCount (packages/cli/src/services/chat.service.sdk.ts:281) |
-| 查询频道公告列表<br><sub>1、查询频道公告列表</sub> | GET | `/live/v4/chat/list-bullentin` | query | channelId, pageNumber, pageSize | V4ChatService#listBulletins (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#listBulletins (packages/cli/src/services/chat.service.sdk.ts:419) |
+| （可隐藏）发送图文信息<br><sub>1、通过聊天室API，发送图文信息</sub> | POST | `/live/v1/channelSetting/{param}/send-chat` | query/form | content/imgUrl, userId | ChatService#sendChat (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#sendChat (packages/cli/src/services/chat.service.sdk.ts:280) |
+| （可隐藏）以管理员身份发送信息<br><sub>1、通过管理员，发送聊天消息</sub> | POST | `/live/v3/channel/chat/send` | query/form | channelId, content, role | ChatService#sendHiddenByAdmin (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#sendHiddenByAdmin (packages/cli/src/services/chat.service.sdk.ts:290) |
+| 查询管理员身份信息<br><sub>1、通过频道号，查询管理员身份信息</sub> | GET | `/live/v2/channelSetting/{param}/get-chat-admin` | query | - | ChatService#getAdminInfo (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getAdminInfo (packages/cli/src/services/chat.service.sdk.ts:484) |
+| 查询聊天室在线人数<br><sub>1、通过频道号，查询频道聊天室当前在线人数</sub> | GET | `/live/v3/channel/chat/count-online-user` | query | channelId | ChannelService#getChatOnlineCount (packages/sdk/src/services/channel.service.ts) | sdk: ChatService#countOnlineUser (packages/cli/src/services/chat.service.sdk.ts:299)<br>sdk: ChannelService#getChatOnlineCount (packages/cli/src/services/chat.service.sdk.ts:304) |
+| 查询频道公告列表<br><sub>1、查询频道公告列表</sub> | GET | `/live/v4/chat/list-bullentin` | query | channelId, pageNumber, pageSize | V4ChatService#listBulletins (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#listBulletins (packages/cli/src/services/chat.service.sdk.ts:442) |
 | 查询频道禁言用户Userid/IP<br><sub>1、通过频道号，查询禁言的用户列表或者ip列表</sub> | GET | `/live/v3/channel/chat/get-banned-list` | query | channelId, type | ChatService#getChannelBannedUserList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getChannelBannedUserList (packages/cli/src/services/chat.service.sdk.ts:214) |
 | 查询频道聊天记录<br><sub>1、通过频道号，查询一段时间内的聊天记录</sub> | GET | `/live/v3/channel/chat/get-history-page` | query | channelId, endDay, startDay | ChatService#getHistoryPage (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getHistoryPage (packages/cli/src/services/chat.service.sdk.ts:101) |
 | 查询频道踢人列表<br><sub>1、通过频道号，查询踢人列表</sub> | POST | `/live/v3/channel/chat/list-kicked` | query/form | channelId | ChatService#getChannelKickedUserList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getChannelKickedUserList (packages/cli/src/services/chat.service.sdk.ts:243) |
-| 查询频道问答列表<br><sub>1、查询频道问答列表</sub> | GET | `/live/v4/chat/list-qa` | query | channelId, pageNumber, pageSize | V4ChatService#listQa (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#listQa (packages/cli/src/services/chat.service.sdk.ts:444) |
-| 查询频道虚拟人数设置<br><sub>1、查询频道的虚拟人数设置</sub> | GET | `/live/v4/channel/robot/setting/get` | query | channelId | V4ChatService#getRobotSetting (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#getRobotSetting (packages/cli/src/services/chat.service.sdk.ts:508) |
-| 查询频道虚拟人数详情<br><sub>1、查询虚拟人数统计情况</sub> | GET | `/live/v4/channel/robot/stats/get` | query | channelId | V4RobotService#getRobotStats (packages/sdk/src/services/v4/robot.service.ts) | sdk: V4RobotService#getRobotStats (packages/cli/src/services/chat.service.sdk.ts:513) |
+| 查询频道问答列表<br><sub>1、查询频道问答列表</sub> | GET | `/live/v4/chat/list-qa` | query | channelId, pageNumber, pageSize | V4ChatService#listQa (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#listQa (packages/cli/src/services/chat.service.sdk.ts:467) |
+| 查询频道虚拟人数设置<br><sub>1、查询频道的虚拟人数设置</sub> | GET | `/live/v4/channel/robot/setting/get` | query | channelId | V4ChatService#getRobotSetting (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#getRobotSetting (packages/cli/src/services/chat.service.sdk.ts:531) |
+| 查询频道虚拟人数详情<br><sub>1、查询虚拟人数统计情况</sub> | GET | `/live/v4/channel/robot/stats/get` | query | channelId | V4RobotService#getRobotStats (packages/sdk/src/services/v4/robot.service.ts) | sdk: V4RobotService#getRobotStats (packages/cli/src/services/chat.service.sdk.ts:536) |
 | 查询频道严禁词/禁言ip<br><sub>1、通过频道号，查询严禁词或者禁言ip列表</sub> | GET | `/live/v3/channel/badword/list` | query | channelId | ChatService#getChannelBannedList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getChannelBannedList (packages/cli/src/services/chat.service.sdk.ts:233) |
-| 查询所有聊天记录<br><sub>1、查询账号下频道聊天记录</sub> | GET | `/live/v3/user/chat/get-speak-list` | query | - | ChatService#getSpeakList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getSpeakList (packages/cli/src/services/chat.service.sdk.ts:291) |
-| 查询账号禁言列表<br><sub>1、通过账号下的禁言列表</sub> | GET | `/live/v3/user/chat/banned-user/list` | query | - | ChatService#getUserBannedList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getUserBannedList (packages/cli/src/services/chat.service.sdk.ts:387) |
-| 查询账号严禁词<br><sub>1、查询账号下通用设置的严禁词列表</sub> | GET | `/live/v3/user/badword/list` | query | - | ChatService#getUserBadwordList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getUserBadwordList (packages/cli/src/services/chat.service.sdk.ts:363) |
-| 发布公告<br><sub>1、发布频道公告</sub> | POST | `/live/v4/chat/add-bullentin` | query/form | channelId, content | V4ChatService#addBulletin (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#addBulletin (packages/cli/src/services/chat.service.sdk.ts:429) |
-| 发送开播端弹窗消息<br><sub>1、用于直播中，给开播讲师以弹窗形式发送特定消息的能力（当前仅支持给讲师触发）</sub> | POST | `/live/v4/chat/alert-to-special` | query/form | channelId, message, title | ChatService#alertToSpecial (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#alertToSpecial (packages/cli/src/services/chat.service.sdk.ts:301) |
-| 发送审核通过的聊天消息<br><sub>1、发送审核通过的聊天消息</sub> | POST | `/live/v4/chat/message/audit` | json-body | channelId, content, msgId, nickName, viewerId | ChatService#messageAudit (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#messageAudit (packages/cli/src/services/chat.service.sdk.ts:310) |
-| 发送自定义消息<br><sub>1、发送聊天室自定义消息</sub> | GET | `/live/v4/chat/send-custom-message` | query | channelId | V4ChatService#sendCustomMessage (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#sendCustomMessage (packages/cli/src/services/chat.service.sdk.ts:325) |
-| 发送自定义消息<br><sub>1、发送聊天室自定义消息</sub> | POST | `/live/v4/chat/send-custom-message/encode` | query/form | channelId | V4ChatService#sendCustomMessageEncode (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#sendCustomMessageEncode (packages/cli/src/services/chat.service.sdk.ts:343) |
-| 根据用户ID进行广播消息<br><sub>根据用户ID列表向指定频道内的用户广播消息</sub> | POST | `/live/v5/chat/redirect/channel/emit-by-userId/post` | json-body | payload, roomId, userIds | OtherService#emitByUserId (packages/sdk/src/services/other.service.ts) | sdk: OtherService#emitByUserId (packages/cli/src/services/chat.service.sdk.ts:354) |
-| 更新聊天审核开关<br><sub>1、更新聊天审核开关</sub> | POST | `/live/v3/channel/chat/update-censor-enabled` | query/form | channelId | ChatService#updateCensorEnabled (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#updateCensorEnabled (packages/cli/src/services/chat.service.sdk.ts:453) |
+| 查询所有聊天记录<br><sub>1、查询账号下频道聊天记录</sub> | GET | `/live/v3/user/chat/get-speak-list` | query | - | ChatService#getSpeakList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getSpeakList (packages/cli/src/services/chat.service.sdk.ts:314) |
+| 查询账号禁言列表<br><sub>1、通过账号下的禁言列表</sub> | GET | `/live/v3/user/chat/banned-user/list` | query | - | ChatService#getUserBannedList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getUserBannedList (packages/cli/src/services/chat.service.sdk.ts:410) |
+| 查询账号严禁词<br><sub>1、查询账号下通用设置的严禁词列表</sub> | GET | `/live/v3/user/badword/list` | query | - | ChatService#getUserBadwordList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getUserBadwordList (packages/cli/src/services/chat.service.sdk.ts:386) |
+| 发布公告<br><sub>1、发布频道公告</sub> | POST | `/live/v4/chat/add-bullentin` | query/form | channelId, content | V4ChatService#addBulletin (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#addBulletin (packages/cli/src/services/chat.service.sdk.ts:452) |
+| 发送开播端弹窗消息<br><sub>1、用于直播中，给开播讲师以弹窗形式发送特定消息的能力（当前仅支持给讲师触发）</sub> | POST | `/live/v4/chat/alert-to-special` | query/form | channelId, message, title | ChatService#alertToSpecial (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#alertToSpecial (packages/cli/src/services/chat.service.sdk.ts:324) |
+| 发送审核通过的聊天消息<br><sub>1、发送审核通过的聊天消息</sub> | POST | `/live/v4/chat/message/audit` | json-body | channelId, content, msgId, nickName, viewerId | ChatService#messageAudit (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#messageAudit (packages/cli/src/services/chat.service.sdk.ts:333) |
+| 发送自定义消息<br><sub>1、发送聊天室自定义消息</sub> | GET | `/live/v4/chat/send-custom-message` | query | channelId | V4ChatService#sendCustomMessage (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#sendCustomMessage (packages/cli/src/services/chat.service.sdk.ts:348) |
+| 发送自定义消息<br><sub>1、发送聊天室自定义消息</sub> | POST | `/live/v4/chat/send-custom-message/encode` | query/form | channelId | V4ChatService#sendCustomMessageEncode (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#sendCustomMessageEncode (packages/cli/src/services/chat.service.sdk.ts:366) |
+| 根据用户ID进行广播消息<br><sub>根据用户ID列表向指定频道内的用户广播消息</sub> | POST | `/live/v5/chat/redirect/channel/emit-by-userId/post` | json-body | payload, roomId, userIds | OtherService#emitByUserId (packages/sdk/src/services/other.service.ts) | sdk: OtherService#emitByUserId (packages/cli/src/services/chat.service.sdk.ts:377) |
+| 更新聊天审核开关<br><sub>1、更新聊天审核开关</sub> | POST | `/live/v3/channel/chat/update-censor-enabled` | query/form | channelId | ChatService#updateCensorEnabled (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#updateCensorEnabled (packages/cli/src/services/chat.service.sdk.ts:476) |
 | 管理员发送聊天信息<br><sub>1、通过HTTP接口发送聊天文本内容，可指定发言者的头像、头衔、昵称，无需连接聊天室</sub> | POST | `/live/v3/channel/chat/send-admin-msg` | query/form | apiVersion, channelId, nickName, pic | ChatService#sendAdminMsg (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#sendAdminMsg (packages/cli/src/services/chat.service.sdk.ts:75) |
-| 获取讲师信息<br><sub>1、获取讲师信息</sub> | GET | `/live/v3/channel/account/getTeacher` | query | channelId | ChatService#getTeacherInfo (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getTeacherInfo (packages/cli/src/services/chat.service.sdk.ts:476) |
+| 获取讲师信息<br><sub>1、获取讲师信息</sub> | GET | `/live/v3/channel/account/getTeacher` | query | channelId | ChatService#getTeacherInfo (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getTeacherInfo (packages/cli/src/services/chat.service.sdk.ts:499) |
 | 获取聊天室在线列表<br><sub>1、通过频道号，获取聊天室在线列表</sub> | GET | `/front/userlistExternal` | query | roomId | no | no |
 | 禁言/解禁用户<br><sub>1、通过登录聊天室的userId，禁言或者解禁用户</sub> | POST | `/live/v3/channel/chat/banned-user` | query/form | channelId, userIds | ChatService#updateBannedUser (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#updateBannedUser (packages/cli/src/services/chat.service.sdk.ts:135) |
-| 禁言IP<br><sub>1、修改聊天室禁言ip</sub> | POST | `/live/v2/chat/{param}/addBannedIP` | query/form | ip | ChatService#addBannedIp (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#addBannedIp (packages/cli/src/services/chat.service.sdk.ts:382) |
-| 批量导入严禁词<br><sub>1、批量导入频道或者通用的严禁词</sub> | POST | `/live/v2/chat/{param}/addBadWords` | query/form | words | ChatService#addBadwords (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#addBadwords (packages/cli/src/services/chat.service.sdk.ts:368) |
+| 禁言IP<br><sub>1、修改聊天室禁言ip</sub> | POST | `/live/v2/chat/{param}/addBannedIP` | query/form | ip | ChatService#addBannedIp (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#addBannedIp (packages/cli/src/services/chat.service.sdk.ts:405) |
+| 批量导入严禁词<br><sub>1、批量导入频道或者通用的严禁词</sub> | POST | `/live/v2/chat/{param}/addBadWords` | query/form | words | ChatService#addBadwords (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#addBadwords (packages/cli/src/services/chat.service.sdk.ts:391) |
 | 批量设置签到功能<br><sub>1、批量设置签到功能</sub> | POST | `/live/v4/chat/batch-checkin` | json-body | channelId | V4ChatService#batchCheckin (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#batchCheckin (packages/cli/src/services/checkin-service.ts:71) |
 | 频道内取消踢人<br><sub>1、通过登录聊天室的userId，频道内取消踢出用户</sub> | POST | `/live/v4/chat/channel/forbid/unkick-users` | json-body | channelId, nickNames, viewerIds | ChatService#forbidChannelUnkickUsers (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#forbidChannelUnkickUsers (packages/cli/src/services/chat.service.sdk.ts:188) |
 | 频道内踢人<br><sub>1、通过登录聊天室的userId，频道内踢出用户</sub> | POST | `/live/v4/chat/channel/forbid/kick-users` | json-body | channelId, nickNames, viewerIds | ChatService#forbidChannelKickUsers (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#forbidChannelKickUsers (packages/cli/src/services/chat.service.sdk.ts:162) |
-| 清空频道公告信息<br><sub>1、清空频道公告信息</sub> | POST | `/live/v4/chat/notice/clean` | query/form | channelId | V4ChatService#cleanNotices (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#cleanNotices (packages/cli/src/services/chat.service.sdk.ts:439) |
+| 清空频道公告信息<br><sub>1、清空频道公告信息</sub> | POST | `/live/v4/chat/notice/clean` | query/form | channelId | V4ChatService#cleanNotices (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#cleanNotices (packages/cli/src/services/chat.service.sdk.ts:462) |
 | 清空频道聊天记录<br><sub>1、通过频道号，删除全部聊天记录</sub> | GET | `/live/v2/chat/{param}/cleanChat` | query | - | ChatService#cleanChat (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#cleanChat (packages/cli/src/services/chat.service.sdk.ts:117) |
-| 全平台封禁用户列表<br><sub>1、全平台（账号下）封禁的聊天室用户列表（包括禁言、踢人等）</sub> | GET | `/live/v4/chat/forbid/list` | query | - | ChatService#getForbidUserList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getForbidUserList (packages/cli/src/services/chat.service.sdk.ts:400) |
+| 全平台封禁用户列表<br><sub>1、全平台（账号下）封禁的聊天室用户列表（包括禁言、踢人等）</sub> | GET | `/live/v4/chat/forbid/list` | query | - | ChatService#getForbidUserList (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#getForbidUserList (packages/cli/src/services/chat.service.sdk.ts:423) |
 | 全平台取消踢人<br><sub>1、通过登录聊天室的userId，取消踢出用户</sub> | POST | `/live/v4/chat/forbid/unkick-users` | json-body | nickNames, viewerIds | ChatService#forbidUnkickUsers (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#forbidUnkickUsers (packages/cli/src/services/chat.service.sdk.ts:201) |
 | 全平台踢人<br><sub>1、通过登录聊天室的userId，踢出用户</sub> | POST | `/live/v4/chat/forbid/kick-users` | json-body | nickNames, viewerIds | ChatService#forbidKickUsers (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#forbidKickUsers (packages/cli/src/services/chat.service.sdk.ts:175) |
 | 删除频道单条聊天记录<br><sub>1、通过聊天id，删除聊天记录</sub> | POST | `/live/v2/chat/{param}/delChat` | query/form | id | ChatService#delChat (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#delChat (packages/cli/src/services/chat.service.sdk.ts:121) |
-| 删除频道严禁词/禁言ip<br><sub>1、取消被禁言的ip或者删除严禁词</sub> | POST | `/live/v2/chat/{param}/delBanned` | query/form | content, type | ChatService#deleteChannelBanned (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#deleteChannelBanned (packages/cli/src/services/chat.service.sdk.ts:410) |
-| 删除账号严禁词<br><sub>1、删除账号通用设置的严禁词，支持批量删除多个严禁词</sub> | POST | `/live/v3/user/badword/delete` | query/form | words | ChatService#deleteUserBadword (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#deleteUserBadword (packages/cli/src/services/chat.service.sdk.ts:377) |
-| 设置频道虚拟人数<br><sub>1、设置频道虚拟人数</sub> | POST | `/live/v4/channel/robot/setting/update` | query/form | addRobotModel, channelId, robotNumber | V4RobotService#updateRobotSetting (packages/sdk/src/services/v4/robot.service.ts) | sdk: V4RobotService#updateRobotSetting (packages/cli/src/services/chat.service.sdk.ts:524) |
-| 设置频道虚拟人数及虚拟人<br><sub>1、设置频道虚拟人数及自定义虚拟人列表</sub> | POST | `/live/v4/channel/robot/setting-robot-list/update` | json-body | addRobotModel, channelId, robotNumber | V4ChatService#updateRobotListSetting (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#updateRobotListSetting (packages/cli/src/services/chat.service.sdk.ts:543) |
-| 停止频道虚拟人数<br><sub>1、设置虚拟人数分时生效后停止虚拟人数增加</sub> | POST | `/live/v4/channel/robot/pause` | query/form | channelId | V4RobotService#pauseRobot (packages/sdk/src/services/v4/robot.service.ts) | sdk: V4RobotService#pauseRobot (packages/cli/src/services/chat.service.sdk.ts:556) |
-| 修改管理员身份信息<br><sub>1、通过频道号，修改管理员信息，提交参数都不能为空</sub> | POST | `/live/v2/channelSetting/{param}/set-chat-admin` | query/form | actor, avatar, nickname | ChatService#updateAdminInfo (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#updateAdminInfo (packages/cli/src/services/chat.service.sdk.ts:466) |
-| 修改讲师身份信息<br><sub>1、通过频道号，修改讲师的相关信息</sub> | POST | `/live/v3/channel/account/updateTeacher` | query/form | channelId | ChatService#updateTeacherInfo (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#updateTeacherInfo (packages/cli/src/services/chat.service.sdk.ts:487) |
+| 删除频道严禁词/禁言ip<br><sub>1、取消被禁言的ip或者删除严禁词</sub> | POST | `/live/v2/chat/{param}/delBanned` | query/form | content, type | ChatService#deleteChannelBanned (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#deleteChannelBanned (packages/cli/src/services/chat.service.sdk.ts:433) |
+| 删除账号严禁词<br><sub>1、删除账号通用设置的严禁词，支持批量删除多个严禁词</sub> | POST | `/live/v3/user/badword/delete` | query/form | words | ChatService#deleteUserBadword (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#deleteUserBadword (packages/cli/src/services/chat.service.sdk.ts:400) |
+| 设置频道虚拟人数<br><sub>1、设置频道虚拟人数</sub> | POST | `/live/v4/channel/robot/setting/update` | query/form | addRobotModel, channelId, robotNumber | V4RobotService#updateRobotSetting (packages/sdk/src/services/v4/robot.service.ts) | sdk: V4RobotService#updateRobotSetting (packages/cli/src/services/chat.service.sdk.ts:547) |
+| 设置频道虚拟人数及虚拟人<br><sub>1、设置频道虚拟人数及自定义虚拟人列表</sub> | POST | `/live/v4/channel/robot/setting-robot-list/update` | json-body | addRobotModel, channelId, robotNumber | V4ChatService#updateRobotListSetting (packages/sdk/src/services/v4/chat.service.ts) | sdk: V4ChatService#updateRobotListSetting (packages/cli/src/services/chat.service.sdk.ts:566) |
+| 停止频道虚拟人数<br><sub>1、设置虚拟人数分时生效后停止虚拟人数增加</sub> | POST | `/live/v4/channel/robot/pause` | query/form | channelId | V4RobotService#pauseRobot (packages/sdk/src/services/v4/robot.service.ts) | sdk: V4RobotService#pauseRobot (packages/cli/src/services/chat.service.sdk.ts:594) |
+| 修改管理员身份信息<br><sub>1、通过频道号，修改管理员信息，提交参数都不能为空</sub> | POST | `/live/v2/channelSetting/{param}/set-chat-admin` | query/form | actor, avatar, nickname | ChatService#updateAdminInfo (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#updateAdminInfo (packages/cli/src/services/chat.service.sdk.ts:489) |
+| 修改讲师身份信息<br><sub>1、通过频道号，修改讲师的相关信息</sub> | POST | `/live/v3/channel/account/updateTeacher` | query/form | channelId | ChatService#updateTeacherInfo (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#updateTeacherInfo (packages/cli/src/services/chat.service.sdk.ts:510) |
 | 账号设置禁言/解禁用户<br><sub>1、通过登录聊天室的userId，禁言或者解禁用户</sub> | POST | `/live/v3/user/chat/banned-user/update` | query/form | banned, viewerIds | ChatService#updateBannedViewer (packages/sdk/src/services/chat.service.ts) | sdk: ChatService#updateBannedViewer (packages/cli/src/services/chat.service.sdk.ts:149) |
 
 ### finance - 财务与审核
@@ -1232,8 +1289,8 @@
 
 | 功能/用途 | Method | Path | 请求形态 | 业务必填参数 | SDK 实现 | CLI 使用 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 查询多个频道抽奖记录<br><sub>1、获取一段时间内的多个直播频道发起抽奖记录列表</sub> | GET | `/live/v3/channel/lottery/list-channels-lottery` | query | channelIds, endTime, startTime | LiveInteractionService#listChannelsLottery (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#listChannelsLottery (packages/cli/src/services/lottery-service.ts:203) |
-| 查询频道抽奖记录(旧版)<br><sub>1、获取一段时间内的直播频道抽奖记录列表</sub> | GET | `/live/v3/channel/lottery/list-lottery` | query | channelId, endTime, startTime | LiveInteractionService#listLottery (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#listLottery (packages/cli/src/services/lottery-service.ts:182) |
+| 查询多个频道抽奖记录<br><sub>1、获取一段时间内的多个直播频道发起抽奖记录列表</sub> | GET | `/live/v3/channel/lottery/list-channels-lottery` | query | channelIds, endTime, startTime | LiveInteractionService#listChannelsLottery (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#listChannelsLottery (packages/cli/src/services/lottery-service.ts:213) |
+| 查询频道抽奖记录(旧版)<br><sub>1、获取一段时间内的直播频道抽奖记录列表</sub> | GET | `/live/v3/channel/lottery/list-lottery` | query | channelId, endTime, startTime | LiveInteractionService#listLottery (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#listLottery (packages/cli/src/services/lottery-service.ts:192) |
 | 查询频道答题卡发送时间列表<br><sub>1、获取频道的答题卡发送时间列表</sub> | GET | `/live/v3/channel/interact/question/list-send-time` | query | channelId | LiveInteractionService#listQuestionSendTime (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#listQuestionSendTime (packages/cli/src/services/qa-questionnaire-service.ts:109) |
 | 查询频道答题卡结果<br><sub>1、通过频道号，查询答题卡答题结果列表</sub> | GET | `/live/v3/channel/question/answer-records` | query | channelId | LiveInteractionService#getAnswerList (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#getAnswerList (packages/cli/src/services/qa-questionnaire-service.ts:125) |
 | 查询频道答题卡列表<br><sub>1、获取频道的答题卡列表</sub> | GET | `/live/v3/channel/interact/question/list-question` | query | channelId | LiveInteractionService#listQuestion (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#listQuestion (packages/cli/src/services/qa-questionnaire-service.ts:76) |
@@ -1244,7 +1301,7 @@
 | 查询频道问卷列表<br><sub>1、获取频道的问卷列表</sub> | GET | `/live/v3/channel/questionnaire/list` | query | channelId | LiveInteractionService#listQuestionnaire (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#listQuestionnaire (packages/cli/src/services/qa-questionnaire-service.ts:289) |
 | 查询频道问卷题目与结果<br><sub>1、查询频道问卷题目与结果</sub> | GET | `/live/v3/channel/questionnaire/detail` | query | channelId, questionnaireId | LiveInteractionService#getQuestionnaireDetail (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#getQuestionnaireDetail (packages/cli/src/services/qa-questionnaire-service.ts:309) |
 | 查询频道指定时间范围内发起的签到记录<br><sub>1、通过指定时间范围查询签到发起记录</sub> | GET | `/live/v3/channel/chat/get-checkin-list` | query | channelId, endDate, startDate | LiveInteractionService#getCheckinByTime (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#getCheckinByTime (packages/cli/src/services/checkin-service.ts:139) |
-| 查询频道中奖记录<br><sub>1、通过抽奖ID获取频道的单场抽奖的中奖用户列表</sub> | GET | `/live/v3/channel/lottery/get-winner-detail` | query | channelId, lotteryId | LiveInteractionService#getWinnerDetail (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#getWinnerDetail (packages/cli/src/services/lottery-service.ts:141) |
+| 查询频道中奖记录<br><sub>1、通过抽奖ID获取频道的单场抽奖的中奖用户列表</sub> | GET | `/live/v3/channel/lottery/get-winner-detail` | query | channelId, lotteryId | LiveInteractionService#getWinnerDetail (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#getWinnerDetail (packages/cli/src/services/lottery-service.ts:151) |
 | 查询学员提问客户回调地址<br><sub>> 查询当前账号已配置的「学员提问」客户回调 URL；若从未配置或已删除，则 data.callbackUrl 为空字符串。</sub> | GET | `/live/v5/chat/redirect/channel/student-question-webhook/get` | query | - | LiveInteractionService#getStudentQuestionWebhook (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#getStudentQuestionWebhook (packages/cli/src/services/interaction-service.ts:65) |
 | 发送答题卡<br><sub>1、发送答题卡</sub> | POST | `/live/v4/channel/question/send` | query/form | channelId, questionId | LiveInteractionService#sendQuestion (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#sendQuestion (packages/cli/src/services/qa-questionnaire-service.ts:58) |
 | 发送答题卡结果<br><sub>1、发送答题卡结果</sub> | POST | `/live/v4/channel/question/send-result` | query/form | channelId, questionId | LiveInteractionService#sendQuestionResult (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#sendQuestionResult (packages/cli/src/services/qa-questionnaire-service.ts:197) |
@@ -1257,9 +1314,9 @@
 | 批量创建问卷（支持多频道同时创建）<br><sub>1、支持批量创建问卷（支持多频道同时创建）</sub> | POST | `/live/v4/channel/questionnaire/create-batch` | json-body | questionnaires | LiveInteractionService#batchCreateQuestionnaire (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#batchCreateQuestionnaire (packages/cli/src/services/qa-questionnaire-service.ts:346) |
 | 删除频道答题卡<br><sub>1、删除频道答题卡信息</sub> | POST | `/live/v3/channel/interact/question/delete-question` | query/form | channelId, questionId | LiveInteractionService#deleteQuestion (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#deleteQuestion (packages/cli/src/services/qa-questionnaire-service.ts:180) |
 | 删除学员提问客户回调地址<br><sub>> 删除当前账号下的「学员提问」客户回调配置；删除后，学员提问成功时不再向原 URL POST 通知。</sub> | POST | `/live/v5/chat/redirect/channel/student-question-webhook/delete` | query/form | roomId | LiveInteractionService#deleteStudentQuestionWebhook (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#deleteStudentQuestionWebhook (packages/cli/src/services/interaction-service.ts:88) |
-| 提交中奖信息<br><sub>1、提交中奖者填写的信息</sub> | POST | `/live/v4/channel/lottery/add-receive-info` | query/form | channelId, lotteryId, viewerId, winnerCode | LiveInteractionService#addReceiveInfoV4 (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#addReceiveInfoV4 (packages/cli/src/services/lottery-service.ts:241) |
+| 提交中奖信息<br><sub>1、提交中奖者填写的信息</sub> | POST | `/live/v4/channel/lottery/add-receive-info` | query/form | channelId, lotteryId, viewerId, winnerCode | LiveInteractionService#addReceiveInfoV4 (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#addReceiveInfoV4 (packages/cli/src/services/lottery-service.ts:251) |
 | 停止答题卡<br><sub>1、停止答题卡</sub> | POST | `/live/v4/channel/question/stop` | query/form | channelId, questionId | LiveInteractionService#stopQuestion (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#stopQuestion (packages/cli/src/services/qa-questionnaire-service.ts:92) |
-| 下载频道中奖记录<br><sub>1、导出频道的单抽奖的中奖用户列表的中奖文件</sub> | GET | `/live/v3/channel/lottery/download-winner-detail` | query | channelId, lotteryId | LiveInteractionService#downloadWinnerDetail (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#downloadWinnerDetail (packages/cli/src/services/lottery-service.ts:224) |
+| 下载频道中奖记录<br><sub>1、导出频道的单抽奖的中奖用户列表的中奖文件</sub> | GET | `/live/v3/channel/lottery/download-winner-detail` | query | channelId, lotteryId | LiveInteractionService#downloadWinnerDetail (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#downloadWinnerDetail (packages/cli/src/services/lottery-service.ts:234) |
 | 新增或修改频道答题卡<br><sub>1、编辑或添加答题卡信息，为全量增加或修改</sub> | POST | `/live/v3/channel/interact/question/add-edit-question` | query/form | answer, channelId, itemType, name, questionId, type | LiveInteractionService#addEditQuestion (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#addEditQuestion (packages/cli/src/services/qa-questionnaire-service.ts:164) |
 | 新增或修改频道问卷<br><sub>1、创建问卷</sub> | POST | `/live/v4/channel/questionnaire/save` | json-body | channelId, questionnaireTitle, questions | LiveInteractionService#createQuestionnaire (packages/sdk/src/services/live-interaction.service.ts) | sdk: LiveInteractionService#createQuestionnaire (packages/cli/src/services/qa-questionnaire-service.ts:218) |
 
@@ -1281,14 +1338,14 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 查询未关联主播的频道<br><sub>1、查询未关联主播的频道</sub> | GET | `/live/v4/channel/anchor/list-unrelation` | json-body | - | PlatformService#listAnchorUnrelations (packages/sdk/src/services/platform.service.ts) | sdk: PlatformService#listAnchorUnrelations (packages/cli/src/services/platform-service.ts:302) |
 | 查询优惠券列表<br><sub>1、查询优惠券列表</sub> | GET | `/live/v4/user/coupon/search` | json-body | - | V4PlatformService#searchCoupons (packages/sdk/src/services/v4/platform.service.ts) | sdk: V4PlatformService#searchCoupons (packages/cli/src/handlers/coupon.handler.ts:216) |
-| 查询优惠券领取列表<br><sub>1、查询优惠券领取列表</sub> | GET | `/live/v4/user/coupon/search-viewer` | json-body | couponId | V4PlatformService#searchCouponViewers (packages/sdk/src/services/v4/platform.service.ts) | sdk: V4PlatformService#searchCouponViewers (packages/cli/src/services/platform-service.ts:322) |
+| 查询优惠券领取列表<br><sub>1、查询优惠券领取列表</sub> | GET | `/live/v4/user/coupon/search-viewer` | json-body | couponId | V4PlatformService#searchCouponViewers (packages/sdk/src/services/v4/platform.service.ts) | sdk: V4PlatformService#searchCouponViewers (packages/cli/src/services/platform-service.ts:327) |
 | 查询主播已关联的频道<br><sub>1、查询主播频道关联关系</sub> | GET | `/live/v4/channel/anchor/list-relation` | json-body | anchorId | PlatformService#listAnchorRelations (packages/sdk/src/services/platform.service.ts) | sdk: PlatformService#listAnchorRelations (packages/cli/src/services/platform-service.ts:297) |
 | 创建优惠券<br><sub>1、创建优惠券</sub> | POST | `/live/v4/user/coupon/create` | json-body | availableAmount, name, receiveEndTime, receiveStartTime, rule, type, +1 | V4PlatformService#createCoupon (packages/sdk/src/services/v4/platform.service.ts) | sdk: V4PlatformService#createCoupon (packages/cli/src/handlers/coupon.handler.ts:180)<br>sdk: V4PlatformService#createCoupon (packages/cli/src/setup/resource-handlers.ts:265) |
 | 创建主播<br><sub>1、创建主播</sub> | POST | `/live/v4/channel/anchor/create` | json-body | avatar, nickname, sex | PlatformService#createAnchor (packages/sdk/src/services/platform.service.ts) | sdk: PlatformService#createAnchor (packages/cli/src/services/platform-service.ts:282) |
-| 平台内容库分组列表<br><sub>1、平台内容库分组列表</sub> | GET | `/live/v4/global/robot/label/list` | json-body | type | PlatformService#listContentGroups (packages/sdk/src/services/platform.service.ts) | sdk: PlatformService#listContentGroups (packages/cli/src/services/platform-service.ts:317) |
+| 平台内容库分组列表<br><sub>1、平台内容库分组列表</sub> | GET | `/live/v4/global/robot/label/list` | json-body | type | PlatformService#listContentGroups (packages/sdk/src/services/platform.service.ts) | sdk: PlatformService#listContentGroups (packages/cli/src/services/platform-service.ts:322) |
 | 删除优惠券<br><sub>1、删除优惠券</sub> | POST | `/live/v4/user/coupon/delete-batch` | json-body | couponIds | V4PlatformService#deleteCouponsBatch (packages/sdk/src/services/v4/platform.service.ts) | sdk: V4PlatformService#deleteCouponsBatch (packages/cli/src/handlers/coupon.handler.ts:247)<br>sdk: V4PlatformService#deleteCouponsBatch (packages/cli/src/setup/resource-handlers.ts:284) |
-| 停止优惠券<br><sub>1、停止优惠券 (修改状态)</sub> | POST | `/live/v4/user/coupon/update-status-batch` | json-body | couponIds | V4PlatformService#updateCouponsStatusBatch (packages/sdk/src/services/v4/platform.service.ts) | sdk: V4PlatformService#updateCouponsStatusBatch (packages/cli/src/services/platform-service.ts:332) |
-| 修改优惠券<br><sub>1、修改优惠券</sub> | POST | `/live/v4/user/coupon/update` | json-body | couponId | V4PlatformService#updateCoupon (packages/sdk/src/services/v4/platform.service.ts) | sdk: V4PlatformService#updateCoupon (packages/cli/src/services/platform-service.ts:327) |
+| 停止优惠券<br><sub>1、停止优惠券 (修改状态)</sub> | POST | `/live/v4/user/coupon/update-status-batch` | json-body | couponIds | V4PlatformService#updateCouponsStatusBatch (packages/sdk/src/services/v4/platform.service.ts) | sdk: V4PlatformService#updateCouponsStatusBatch (packages/cli/src/services/platform-service.ts:337) |
+| 修改优惠券<br><sub>1、修改优惠券</sub> | POST | `/live/v4/user/coupon/update` | json-body | couponId | V4PlatformService#updateCoupon (packages/sdk/src/services/v4/platform.service.ts) | sdk: V4PlatformService#updateCoupon (packages/cli/src/services/platform-service.ts:332) |
 | 修改主播<br><sub>1、修改主播</sub> | POST | `/live/v4/channel/anchor/update` | json-body | anchorId | PlatformService#updateAnchor (packages/sdk/src/services/platform.service.ts) | sdk: PlatformService#updateAnchor (packages/cli/src/services/platform-service.ts:307) |
 | 修改主播状态<br><sub>1、修改直播状态</sub> | POST | `/live/v4/channel/anchor/update-status` | json-body | anchorId, status | PlatformService#updateAnchorStatus (packages/sdk/src/services/platform.service.ts) | sdk: PlatformService#updateAnchorStatus (packages/cli/src/services/platform-service.ts:312) |
 | 主播列表<br><sub>1、查询主播列表</sub> | GET | `/live/v4/channel/anchor/list` | json-body | - | PlatformService#listAnchors (packages/sdk/src/services/platform.service.ts) | sdk: PlatformService#listAnchors (packages/cli/src/services/platform-service.ts:292) |
@@ -1338,8 +1395,8 @@
 | 分配分帐号资源<br><sub>1、分配分帐号资源</sub> | POST | `/live/v4/group/user/package-validity/update` | json-body | email | OtherService#updatePackageValidity (packages/sdk/src/services/other.service.ts) | sdk: OtherService#updatePackageValidity (packages/cli/src/services/group-service.ts:83) |
 | 分页查询邀请海报邀请数据<br><sub>1、分页查询邀请海报邀请数据</sub> | GET | `/live/v4/statistics/inviter-poster/list` | query | channelId | OtherService#getInviterPosterList (packages/sdk/src/services/other.service.ts) | sdk: OtherService#getInviterPosterList (packages/cli/src/services/statistics.service.sdk.ts:61) |
 | 根据频道id和场次id获取用户发言次数统计<br><sub>1、根据频道id和场次id获取用户发言次数统计</sub> | GET | `/live/v4/chat/get-group-login-times` | query | channelId | OtherService#getGroupLoginTimes (packages/sdk/src/services/other.service.ts) | sdk: OtherService#getGroupLoginTimes (packages/cli/src/services/chat.service.sdk.ts:250) |
-| 频道状态验证<br><sub>1、查询频道合法状态</sub> | GET | `/live/v4/channel/status-valid` | query | channels | OtherService#checkChannelStatusValid (packages/sdk/src/services/other.service.ts) | sdk: OtherService#checkChannelStatusValid (packages/cli/src/services/channel.service.sdk.ts:249) |
-| 设置重点直播列表<br><sub>1、给部分账号提供设置重点直播列表，仅开通功能的账号可以使用</sub> | POST | `/live/v4/channel/ccb/focus/reset` | query/form | - | OtherService#resetCcbFocus (packages/sdk/src/services/other.service.ts) | sdk: OtherService#resetCcbFocus (packages/cli/src/services/channel.service.sdk.ts:258) |
+| 频道状态验证<br><sub>1、查询频道合法状态</sub> | GET | `/live/v4/channel/status-valid` | query | channels | OtherService#checkChannelStatusValid (packages/sdk/src/services/other.service.ts) | sdk: OtherService#checkChannelStatusValid (packages/cli/src/services/channel.service.sdk.ts:269) |
+| 设置重点直播列表<br><sub>1、给部分账号提供设置重点直播列表，仅开通功能的账号可以使用</sub> | POST | `/live/v4/channel/ccb/focus/reset` | query/form | - | OtherService#resetCcbFocus (packages/sdk/src/services/other.service.ts) | sdk: OtherService#resetCcbFocus (packages/cli/src/services/channel.service.sdk.ts:278) |
 | 重置分账号应用密匙<br><sub>1、重置分账号应用密匙</sub> | POST | `/live/v4/group/user/secret/reset` | query/form | email | OtherService#resetAppSecret (packages/sdk/src/services/other.service.ts) | sdk: OtherService#resetAppSecret (packages/cli/src/services/group-service.ts:88) |
 
 ### user - 用户与观众

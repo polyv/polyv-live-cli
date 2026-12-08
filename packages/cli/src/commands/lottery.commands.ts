@@ -6,7 +6,7 @@
 
 import { Command } from 'commander';
 import { LotteryHandler } from '../handlers/lottery.handler';
-import { LotteryServiceConfig, LotteryRange, CustomGroupLotteryType, CustomGroupLotterySpecified, LotteryAcceptType } from '../types/lottery';
+import { LotteryServiceConfig, LotteryRange, CustomGroupLotteryType, CustomGroupLotterySpecified, LotteryAcceptType, LotteryCondition } from '../types/lottery';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
 import { logError } from '../utils/errors';
@@ -42,6 +42,19 @@ export function parsePositiveNumber(value: string): number {
   return parsed;
 }
 
+/**
+ * Parses a count or a number of minutes: digits only, so `1.5` is refused
+ * instead of being cut down to 1 on the way to the API
+ * @param value The text typed on the command line
+ * @returns The number
+ */
+export function parseWholeNumber(value: string): number {
+  if (!/^\d+$/.test(value)) {
+    throw new Error('Value must be a whole number');
+  }
+  return Number(value);
+}
+
 export function parseStringList(value: string): string[] {
   const list = value.split(',').map((item) => item.trim()).filter(Boolean);
   if (list.length === 0) {
@@ -74,6 +87,15 @@ export function validateLotteryAcceptType(value: string): LotteryAcceptType {
     throw new Error(`Accept type must be one of: ${LOTTERY_ACCEPT_TYPES.join(', ')}`);
   }
   return value as LotteryAcceptType;
+}
+
+const LOTTERY_CONDITIONS = ['none', 'invite', 'duration', 'comment', 'question'];
+
+export function validateLotteryCondition(value: string): LotteryCondition {
+  if (!LOTTERY_CONDITIONS.includes(value)) {
+    throw new Error(`Lottery condition must be one of: ${LOTTERY_CONDITIONS.join(', ')}`);
+  }
+  return value as LotteryCondition;
 }
 
 /**
@@ -313,7 +335,10 @@ Output Formats:
       .requiredOption('--id <id>', 'lottery activity ID')
       .option('--name <name>', 'new lottery activity name')
       .option('--amount <number>', 'new number of winners', parseInt)
-      .option('--prize-name <name>', 'new prize name'),
+      .option('--prize-name <name>', 'new prize name')
+      .option('--type <type>', 'new participation condition: none | invite | duration | comment | question', validateLotteryCondition)
+      .option('--comment <text>', 'comment that enters the lottery, at most 20 characters (requires --type comment)')
+      .option('--activity-duration <minutes>', 'activity length in minutes, 1-999; a lottery with a condition other than none needs one', parseWholeNumber),
   )
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
@@ -330,6 +355,9 @@ Output Formats:
           name: options.name,
           amount: options.amount,
           prizeName: options.prizeName,
+          type: options.type,
+          comment: options.comment,
+          activityDuration: options.activityDuration,
           lotteryRange: options.lotteryRange,
           userLabels: options.userLabels,
           customGroupIds: options.customGroupIds,
@@ -362,6 +390,13 @@ Examples:
 
   # Drop the claim step; the accept options replace the claim settings as a whole
   $ polyv-live-cli lottery update -c "3151318" --id 20521 --accept-type none
+
+  # Change the participation condition to a comment; the activity length is in minutes
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --type comment --comment "参与抽奖" --activity-duration 20
+
+  # Change only the comment, or only the activity length
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --comment "666"
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --activity-duration 30
 
 Output Formats:
   table       - Formatted table output (default)

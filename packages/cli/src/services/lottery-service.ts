@@ -99,15 +99,13 @@ export class LotteryServiceSdk {
         id: params.id,
       });
       const current = this.unwrapData<Record<string, unknown>>(currentResponse) ?? {};
-      // `lottery update` does not take the condition: it is the one the activity was created with
-      const acceptErrors = lotteryAcceptErrors(params, String(current['lotteryCondition']));
+      // --accept-type is checked against the condition the activity will have after the update
+      const acceptErrors = lotteryAcceptErrors(
+        params,
+        String(params.lotteryCondition ?? current['lotteryCondition'])
+      );
       if (acceptErrors.length > 0) {
-        throw new PolyVValidationError(
-          `Lottery update options validation failed: ${acceptErrors.join(', ')}`,
-          'options',
-          params,
-          'validation_failed'
-        );
+        throw this.optionsError(params, acceptErrors);
       }
       const result = await this.v4Channel.lotteryActivityUpdate(
         this.buildLotteryActivityUpdate(params, current)
@@ -375,39 +373,34 @@ export class LotteryServiceSdk {
     params: UpdateLotteryActivityParams,
     current: Record<string, unknown>
   ): Record<string, unknown> {
+    const currentCondition = String(current['lotteryCondition'] ?? '');
+    const condition = String(params.lotteryCondition ?? currentCondition);
+    const errors: string[] = [];
+    // The API replaces the activity with the body, so the update sends the whole
+    // activity as it should be afterwards; a field left out is cleared
     const updateParams: Record<string, unknown> = {
       channelId: params.channelId,
       id: params.id,
       activityName: params.activityName ?? current['activityName'],
-      lotteryCondition: current['lotteryCondition'],
+      lotteryCondition: condition,
       amount: params.amount ?? current['amount'],
       prizeName: params.prizeName ?? current['prizeName'],
     };
 
-    [
+    // Settings that every condition shares
+    this.copyDefined(current, updateParams, [
       'hiddenWinnerAmount',
       'hiddenAttendeeNumber',
       'repeatWinEnabled',
       'receiveEnabled',
       'receiveInfo',
       'thumbnail',
-      'externalListLink',
-      'externalInviteNumLink',
-      'comment',
       'realPrice',
       'price',
-      'prizeInfo',
-      'questionGroupId',
-      'perAnswerDuration',
       'lotteryOnlineEnabled',
-      'answerType',
       'showWinnerCode',
       'showWinners',
-    ].forEach((key) => {
-      if (current[key] !== undefined && current[key] !== null) {
-        updateParams[key] = current[key];
-      }
-    });
+    ]);
 
     // The range is replaced as a whole: a new userLabel range must not keep
     // the custom groups of the old one, and the other way round
@@ -417,9 +410,71 @@ export class LotteryServiceSdk {
       this.copyDefined(current, updateParams, [...RANGE_KEYS]);
     }
 
-    const lotteryCondition = updateParams['lotteryCondition'];
-    if (lotteryCondition !== 'none') {
-      this.copyDefined(current, updateParams, ['activityDuration', 'activityDurationType']);
+    // The settings of the condition the activity changes to
+    const switches = condition !== currentCondition;
+    const needsClaimStep = condition === 'invite' || condition === 'duration' || condition === 'comment';
+
+    if (condition === 'question' && switches) {
+      errors.push(
+        '--type question is not supported by lottery update yet: it cannot set the question group, answer type, answer time and prizes the condition needs'
+      );
+    }
+    if (params.comment !== undefined && condition !== 'comment') {
+      errors.push('--comment is only valid with --type comment');
+    }
+    if (params.activityDuration !== undefined && condition === 'none') {
+      errors.push('--activity-duration is only valid with a --type other than none');
+    }
+
+    if (condition !== 'none') {
+      if (needsClaimStep) {
+        if (params.activityDuration !== undefined) {
+          updateParams['activityDuration'] = params.activityDuration;
+          updateParams['activityDurationType'] = 'minute';
+        } else if (this.numberAtLeast(current['activityDuration'], 1) === undefined && switches) {
+          errors.push('--activity-duration is required with a --type other than none when the activity has no activity length yet');
+        } else {
+          this.copyDefined(current, updateParams, ['activityDuration', 'activityDurationType']);
+        }
+      } else {
+        this.copyDefined(current, updateParams, ['activityDuration', 'activityDurationType']);
+      }
+
+      if (condition === 'invite') {
+        // Only an activity that is an invite lottery already carries a number
+        // of invites to require; another condition may leave an old one behind
+        updateParams['inviteType'] = switches ? 'poster' : (current['inviteType'] ?? 'poster');
+        this.copyDefined(current, updateParams, ['externalListLink', 'externalInviteNumLink']);
+        const inviteNum = switches ? undefined : this.numberAtLeast(current['inviteNum'], 1);
+        if (inviteNum === undefined) {
+          errors.push(
+            '--type invite is not supported by lottery update yet: it cannot set the number of invites to require'
+          );
+        } else {
+          updateParams['inviteNum'] = inviteNum;
+        }
+      } else if (condition === 'duration') {
+        // The same holds for the watch time: a comment lottery made with
+        // --duration still holds that number
+        const duration = switches ? undefined : this.numberAtLeast(current['duration'], 2);
+        if (duration === undefined) {
+          errors.push(
+            '--type duration is not supported by lottery update yet: it cannot set the watch time in minutes the condition needs'
+          );
+        } else {
+          updateParams['duration'] = duration;
+        }
+      } else if (condition === 'comment') {
+        const comment = params.comment ?? this.nonBlankOrUndefined(current['comment']);
+        if (comment === undefined && switches) {
+          errors.push('--comment is required with --type comment');
+        } else if (comment !== undefined) {
+          updateParams['comment'] = comment;
+        }
+      } else {
+        this.copyDefined(current, updateParams, ['prizeInfo', 'questionGroupId', 'perAnswerDuration', 'answerType']);
+      }
+
       if (params.acceptType !== undefined) {
         // The claim settings are replaced as a whole, so a step left behind by
         // the old one (a form, a link, a QR code) is not sent with the new one
@@ -429,20 +484,16 @@ export class LotteryServiceSdk {
         }
       } else if (current['acceptType']) {
         this.copyDefined(current, updateParams, ['acceptType', 'formInfo', 'prizeUrl', 'qrCode', 'qrCodeTips']);
+      } else if (needsClaimStep) {
+        // An activity that had no condition has no claim step yet: it gets the
+        // form `lottery create` sends
+        updateParams['acceptType'] = 'form';
+        updateParams['formInfo'] = DEFAULT_ACCEPT_FORM_INFO;
       }
     }
-    if (lotteryCondition === 'invite') {
-      this.copyDefined(current, updateParams, ['inviteType']);
-      const inviteNum = this.numberOrUndefined(current['inviteNum']);
-      if (inviteNum !== undefined && inviteNum >= 1) {
-        updateParams['inviteNum'] = inviteNum;
-      }
-    }
-    if (lotteryCondition === 'duration') {
-      const duration = this.numberOrUndefined(current['duration']);
-      if (duration !== undefined && duration >= 2) {
-        updateParams['duration'] = duration;
-      }
+
+    if (errors.length > 0) {
+      throw this.optionsError(params, errors);
     }
 
     return updateParams;
@@ -492,6 +543,45 @@ export class LotteryServiceSdk {
       return Number.isFinite(parsed) ? parsed : undefined;
     }
     return undefined;
+  }
+
+  /**
+   * The value as a number when it is the given minimum or more, else undefined
+   * @param value The value to read
+   * @param minimum The smallest value that counts
+   * @returns The number, or undefined
+   */
+  private numberAtLeast(value: unknown, minimum: number): number | undefined {
+    const parsed = this.numberOrUndefined(value);
+    return parsed !== undefined && parsed >= minimum ? parsed : undefined;
+  }
+
+  /**
+   * The value as a string when it holds more than blanks, else undefined
+   * @param value The value to read
+   * @returns The string, or undefined
+   */
+  private nonBlankOrUndefined(value: unknown): string | undefined {
+    return typeof value === 'string' && value.trim() !== '' ? value : undefined;
+  }
+
+  /**
+   * The error `lottery update` throws for options that do not go together;
+   * the activity is read before they can be checked, so the service raises it
+   * @param params The update parameters that were given
+   * @param errors The problems found
+   * @returns The error to throw
+   */
+  private optionsError(
+    params: UpdateLotteryActivityParams,
+    errors: string[]
+  ): PolyVValidationError {
+    return new PolyVValidationError(
+      `Lottery update options validation failed: ${errors.join(', ')}`,
+      'options',
+      params,
+      'validation_failed'
+    );
   }
 
   private withDefaultLotteryTimeRange(

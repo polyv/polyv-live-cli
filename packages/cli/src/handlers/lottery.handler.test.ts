@@ -953,6 +953,47 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       expect(mockLotteryService.updateLotteryActivity).not.toHaveBeenCalled();
     });
 
+    it('should pass a new condition, comment and activity length to the service', async () => {
+      await lotteryHandler.updateLottery({
+        channelId: '3151318',
+        id: '20521',
+        type: 'comment',
+        comment: '参与抽奖',
+        activityDuration: 20,
+        force: true,
+        output: 'table',
+      });
+
+      expect(mockLotteryService.updateLotteryActivity).toHaveBeenCalledWith({
+        channelId: '3151318',
+        id: '20521',
+        lotteryCondition: 'comment',
+        comment: '参与抽奖',
+        activityDuration: 20,
+      });
+    });
+
+    it('should reject a comment or an activity length the API does not take', async () => {
+      const base = { channelId: '3151318', id: '20521', type: 'comment' as const, force: true };
+      const update = (options: Record<string, unknown>) =>
+        lotteryHandler.updateLottery({ ...base, ...options } as LotteryUpdateOptions);
+
+      await expect(update({ comment: '   ', activityDuration: 20 })).rejects.toThrow('comment must not be blank');
+      await expect(update({ comment: '一'.repeat(21), activityDuration: 20 })).rejects.toThrow(
+        'comment must be at most 20 characters'
+      );
+      await expect(update({ comment: '参与抽奖', activityDuration: 0 })).rejects.toThrow(
+        'activityDuration must be a positive integer'
+      );
+      await expect(update({ comment: '参与抽奖', activityDuration: 1000 })).rejects.toThrow(
+        'activityDuration must be at most 999 minutes'
+      );
+      await expect(update({ type: 'quiz', comment: '参与抽奖', activityDuration: 20 })).rejects.toThrow(
+        'type must be one of: none, invite, duration, comment, question'
+      );
+      expect(mockLotteryService.updateLotteryActivity).not.toHaveBeenCalled();
+    });
+
     it('11.5-UNIT-027: should validate id is required', async () => {
       const options = {
         channelId: '3151318',

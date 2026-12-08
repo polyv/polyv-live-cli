@@ -35,6 +35,16 @@ import { lotteryAcceptErrors, pickAcceptParams } from '../utils/lottery-accept';
 const VALID_LOTTERY_CONDITIONS: LotteryCondition[] = ['none', 'invite', 'duration', 'comment', 'question'];
 
 /**
+ * The longest comment the API takes
+ */
+const LOTTERY_COMMENT_MAX_LENGTH = 20;
+
+/**
+ * The longest activity length the API takes in minutes
+ */
+const LOTTERY_ACTIVITY_DURATION_MAX_MINUTES = 999;
+
+/**
  * Handler for lottery-related CLI commands
  */
 export class LotteryHandler extends BaseHandler {
@@ -194,6 +204,9 @@ export class LotteryHandler extends BaseHandler {
         ...(options.name !== undefined ? { activityName: options.name } : {}),
         ...(options.amount !== undefined ? { amount: options.amount } : {}),
         ...(options.prizeName !== undefined ? { prizeName: options.prizeName } : {}),
+        ...(options.type !== undefined ? { lotteryCondition: options.type } : {}),
+        ...(options.comment !== undefined ? { comment: options.comment } : {}),
+        ...(options.activityDuration !== undefined ? { activityDuration: options.activityDuration } : {}),
         ...pickRangeParams(options),
         ...pickAcceptParams(options),
       };
@@ -642,6 +655,26 @@ export class LotteryHandler extends BaseHandler {
 
     if (options.output && !['table', 'json'].includes(options.output)) {
       errors.push('output must be either "table" or "json"');
+    }
+
+    if (options.type !== undefined && !VALID_LOTTERY_CONDITIONS.includes(options.type)) {
+      errors.push('type must be one of: none, invite, duration, comment, question');
+    }
+
+    if (options.comment !== undefined) {
+      if (options.comment.trim() === '') {
+        errors.push('comment must not be blank');
+      } else if (options.comment.trim().length > LOTTERY_COMMENT_MAX_LENGTH) {
+        errors.push(`comment must be at most ${LOTTERY_COMMENT_MAX_LENGTH} characters`);
+      }
+    }
+
+    if (options.activityDuration !== undefined) {
+      if (!Number.isInteger(options.activityDuration) || options.activityDuration < 1) {
+        errors.push('activityDuration must be a positive integer');
+      } else if (options.activityDuration > LOTTERY_ACTIVITY_DURATION_MAX_MINUTES) {
+        errors.push(`activityDuration must be at most ${LOTTERY_ACTIVITY_DURATION_MAX_MINUTES} minutes`);
+      }
     }
 
     errors.push(...lotteryRangeErrors(options));
