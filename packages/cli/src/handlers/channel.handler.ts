@@ -895,10 +895,38 @@ export class ChannelHandler extends BaseHandler {
   async updateChannelsFollow(options: any): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelIds', 'qrCodeUrl']);
+      this.validateFollowTexts(options);
       await confirmWrite(options.force, `Update follow settings for channel(s) ${options.channelIds}?`);
       const result = await this.channelService.updateChannelsFollow(this.compactHistoricalOptions(options, ['output', 'force']));
       this.displayHistoricalResult(result ?? { success: true }, options.output, 'Follow settings updated successfully');
     }, 'channel.follow.update');
+  }
+
+  /**
+   * Refuses an empty entry text or popup text before the request. The console requires all three
+   * (请输入入口文案 / 请输入弹窗提示文案) and the API reads an empty one as "leave the stored text
+   * unchanged", so without this check the command would answer success and change nothing.
+   * Omit the option to keep the stored text.
+   */
+  private validateFollowTexts(
+    options: { entranceText?: string; tips?: string; pcFollowTips?: string }
+  ): void {
+    const fields = [
+      ['entranceText', '--entrance-text', '入口文案'],
+      ['tips', '--tips', '移动端-弹窗文案'],
+      ['pcFollowTips', '--pc-follow-tips', 'PC-弹窗文案'],
+    ] as const;
+    for (const [field, flag, label] of fields) {
+      const value = options[field];
+      if (value !== undefined && value.trim() === '') {
+        throw new PolyVValidationError(
+          `${flag} cannot be empty; leave ${flag} out to keep the current one (${label}不能为空，不改${label}时不要带 ${flag})`,
+          field,
+          value,
+          'invalid_value'
+        );
+      }
+    }
   }
 
   async batchAddSubmeeting(options: any): Promise<void> {

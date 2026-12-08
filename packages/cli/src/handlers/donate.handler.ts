@@ -10,12 +10,76 @@ import {
   DonateServiceConfig,
   DonateConfigGetOptions,
   DonateConfigUpdateOptions,
+  DonateGiftInput,
+  DonateGiftSettingsSummary,
   DonateListOptions,
   DonateLikeListOptions,
 } from '../types/donate';
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError } from '../utils/errors';
 import { confirmWrite } from '../utils/api-command';
+
+/**
+ * The most gifts one list takes: the console's 添加礼物 stops at 20 and the API answers 1~20
+ */
+const GIFT_LIST_MAX = 20;
+
+/**
+ * The field names of web donate good-update, the old command whose gifts are mixed up with these
+ */
+const LEGACY_GIFT_KEYS = ['goodName', 'goodImg', 'goodPrice', 'goodEnabled'];
+
+/**
+ * Parses a comma-separated list of amounts, or passes an array through
+ */
+function parseAmountList(value: number[] | string): number[] {
+  return typeof value === 'string'
+    ? value.split(',').map(n => parseFloat(n.trim()))
+    : value;
+}
+
+/**
+ * Parses a JSON array of gifts, or passes an array through
+ */
+function parseGiftList(value: DonateGiftInput[] | string): DonateGiftInput[] {
+  return typeof value === 'string' ? (JSON.parse(value) as DonateGiftInput[]) : value;
+}
+
+/**
+ * Whether a value is an address a page can load, as the upload commands return them, rather than a local path
+ */
+function isImageAddress(value: string): boolean {
+  return /^(https?:)?\/\/\S+$/i.test(value);
+}
+
+/**
+ * The switch of a gift as it is sent: Y unless the gift says N
+ */
+function giftEnabled(gift: DonateGiftInput): 'Y' | 'N' {
+  return String(gift.enabled ?? 'Y').trim().toUpperCase() === 'N' ? 'N' : 'Y';
+}
+
+/**
+ * One gift for the result of donate config update
+ */
+function describeGift(gift: DonateGiftInput): string {
+  return `${String(gift.name).trim()} (${String(gift.price)}) ${giftEnabled(gift) === 'Y' ? 'enabled' : 'disabled'}`;
+}
+
+/**
+ * Whether a call gives a gift option, which makes it replace the whole gift settings
+ */
+function givesGiftOption(options: DonateConfigUpdateOptions): boolean {
+  return (
+    options.amounts !== undefined ||
+    options.gifts !== undefined ||
+    options.cashEnabled !== undefined ||
+    options.payWay !== undefined ||
+    options.pointUnit !== undefined ||
+    options.pointAmounts !== undefined ||
+    options.pointGifts !== undefined
+  );
+}
 
 /**
  * Handler for donate-related CLI commands
@@ -92,11 +156,22 @@ export class DonateHandler extends BaseHandler {
         params.donateGiftEnabled = options.giftEnabled;
       }
       if (options.amounts !== undefined) {
-        if (typeof options.amounts === 'string') {
-          params.donateAmounts = options.amounts.split(',').map(n => parseFloat(n.trim()));
-        } else {
-          params.donateAmounts = options.amounts;
-        }
+        params.donateAmounts = parseAmountList(options.amounts);
+      }
+      if (options.payWay !== undefined) {
+        params.donatePayWay = options.payWay;
+      }
+      if (options.pointUnit !== undefined) {
+        params.donatePointUnit = options.pointUnit;
+      }
+      if (options.pointAmounts !== undefined) {
+        params.donatePointAmounts = parseAmountList(options.pointAmounts);
+      }
+      if (options.gifts !== undefined) {
+        params.donateGifts = parseGiftList(options.gifts);
+      }
+      if (options.pointGifts !== undefined) {
+        params.donatePointGifts = parseGiftList(options.pointGifts);
       }
 
       // Call SDK service
@@ -196,6 +271,13 @@ export class DonateHandler extends BaseHandler {
       errors.push('channelId is required');
     }
 
+    // Without the switch the API would be sent a default, and a default of Y turns gift donate on
+    // in a call that only meant to change the gifts. The stored switch is not read instead: for a
+    // minute or two after a write the read answer can be an older version.
+    if (options.giftEnabled === undefined) {
+      errors.push('--gift-enabled is required on every call: Y turns gift donate on, N keeps it off');
+    }
+
     if (options.cashEnabled !== undefined && !['Y', 'N'].includes(options.cashEnabled)) {
       errors.push('cashEnabled must be either "Y" or "N"');
     }
@@ -204,8 +286,44 @@ export class DonateHandler extends BaseHandler {
       errors.push('giftEnabled must be either "Y" or "N"');
     }
 
+    // The API turns gift donate on whenever gifts are in the request and does not keep N there,
+    // so N is only true in a call that gives the switch alone
+    if (options.giftEnabled === 'N' && givesGiftOption(options)) {
+      errors.push('--gift-enabled N cannot be combined with a gift option: the API turns gift donate on whenever gifts are written. Change the gifts with --gift-enabled Y, then turn gift donate off with a second call that gives --gift-enabled N alone (--gift-enabled N 不能和礼物选项一起用：接口写入礼物时会把礼物打赏打开。要换礼物又保持关闭，先用 --gift-enabled Y 写入礼物，再单独执行一次只带 --gift-enabled N 的调用)');
+    }
+
     if (options.cashEnabled !== undefined && options.amounts === undefined) {
       errors.push('cashEnabled requires amounts');
+    }
+
+    if (options.payWay !== undefined && options.payWay !== 'CASH' && options.payWay !== 'POINT') {
+      errors.push('payWay must be either "CASH" or "POINT"');
+    }
+
+    if (options.pointUnit !== undefined && options.pointUnit.trim() === '') {
+      errors.push('pointUnit cannot be empty');
+    }
+
+    if (options.pointAmounts !== undefined) {
+      const pointAmounts = parseAmountList(options.pointAmounts);
+      if (pointAmounts.length === 0 || pointAmounts.some(n => !Number.isFinite(n))) {
+        errors.push('pointAmounts must be numbers separated by commas');
+      } else if (pointAmounts.length > 20) {
+        errors.push('pointAmounts takes at most 20 amounts');
+      }
+    }
+
+    if (options.gifts !== undefined) {
+      if (options.amounts !== undefined) {
+        errors.push('--gifts and --amounts both give the cash gifts: give one of them');
+      }
+      this.validateGiftList(options.gifts, 'gifts', errors);
+    }
+    if (options.pointGifts !== undefined) {
+      if (options.pointAmounts !== undefined) {
+        errors.push('--point-gifts and --point-amounts both give the point gifts: give one of them');
+      }
+      this.validateGiftList(options.pointGifts, 'pointGifts', errors);
     }
 
     if (options.output && !['table', 'json'].includes(options.output)) {
@@ -219,6 +337,119 @@ export class DonateHandler extends BaseHandler {
         options,
         'validation_failed'
       );
+    }
+  }
+
+  /**
+   * Checks a gift list of --gifts or --point-gifts. Each gift needs a name, a price and the
+   * image its type needs, all before the request: the API stores a gift as it is given, and the
+   * console's gift form refuses the same gift with a message of its own.
+   * @param value The list as typed, or a JSON string
+   * @param name The field name the errors are reported under
+   * @param errors The errors of the call, appended to
+   */
+  private validateGiftList(
+    value: DonateGiftInput[] | string,
+    name: 'gifts' | 'pointGifts',
+    errors: string[]
+  ): void {
+    let gifts: unknown;
+    try {
+      gifts = parseGiftList(value);
+    } catch {
+      errors.push(`${name} must be a JSON array of gifts`);
+      return;
+    }
+    if (!Array.isArray(gifts)) {
+      errors.push(`${name} must be a JSON array of gifts`);
+      return;
+    }
+    if (gifts.length > GIFT_LIST_MAX) {
+      errors.push(`${name} takes at most ${GIFT_LIST_MAX} gifts`);
+    }
+
+    gifts.forEach((gift: DonateGiftInput, index) => {
+      const at = `${name}[${index}]`;
+      if (!gift || typeof gift !== 'object' || Array.isArray(gift)) {
+        errors.push(`${at} must be an object with name, price, img and enabled`);
+        return;
+      }
+
+      const legacyKey = LEGACY_GIFT_KEYS.find((key) => key in gift);
+      if (legacyKey) {
+        errors.push(`${at} has ${legacyKey}: the fields of a gift are name, price, img and enabled (the good* names belong to web donate good-update, which writes the old storage the new console does not show)`);
+        return;
+      }
+
+      if (typeof gift.name !== 'string' || gift.name.trim() === '') {
+        errors.push(`${at}.name is required`);
+      }
+
+      const price =
+        typeof gift.price === 'number'
+          ? gift.price
+          : typeof gift.price === 'string' && gift.price.trim() !== ''
+            ? Number(gift.price)
+            : Number.NaN;
+      if (!Number.isFinite(price) || price < 0) {
+        errors.push(`${at}.price is required and must be a number from 0 up`);
+      }
+
+      if (
+        gift.enabled !== undefined &&
+        gift.enabled !== null &&
+        !['Y', 'N'].includes(String(gift.enabled).trim().toUpperCase())
+      ) {
+        errors.push(`${at}.enabled must be "Y" or "N"`);
+      }
+
+      const imgType =
+        typeof gift.imgType === 'string' && gift.imgType.trim() !== ''
+          ? gift.imgType.trim().toUpperCase()
+          : 'STATIC';
+      if (imgType !== 'STATIC' && imgType !== 'DYNAMIC') {
+        errors.push(`${at}.imgType must be "STATIC" or "DYNAMIC"`);
+        return;
+      }
+
+      const upload = 'upload it with web image-upload --type goodImage and give the address it returns';
+      if (imgType === 'STATIC') {
+        this.validateGiftImage(gift.img, `${at}.img`, '', upload, errors);
+        return;
+      }
+      this.validateGiftImage(
+        gift.dynamicImg,
+        `${at}.dynamicImg`,
+        ' for a dynamic gift (a PNG thumbnail of 500 x 500)',
+        upload,
+        errors
+      );
+      this.validateGiftImage(
+        gift.dynamicFile,
+        `${at}.dynamicFile`,
+        ' for a dynamic gift (an SVGA file)',
+        'the public API has no upload for SVGA files: add the gift in the console, then give the addresses back as donate config get reads them',
+        errors
+      );
+    });
+  }
+
+  /**
+   * Checks that a gift image is an address a page can load, rather than empty or a local path
+   */
+  private validateGiftImage(
+    value: unknown,
+    field: string,
+    what: string,
+    how: string,
+    errors: string[]
+  ): void {
+    if (typeof value !== 'string' || value.trim() === '') {
+      errors.push(`${field} is required${what}: ${how}`);
+      return;
+    }
+    if (!isImageAddress(value.trim())) {
+      errors.push(`${field} must be an address that starts with https://, http:// or //, not a local path: ${how}`);
     }
   }
 
@@ -333,6 +564,12 @@ export class DonateHandler extends BaseHandler {
       console.log(`Global Setting Enabled: ${data.globalSettingEnabled || 'N'}`);
       console.log(`Cash Donate Enabled: ${data.donateCashEnabled || 'N'}`);
       console.log(`Gift Donate Enabled: ${giftEnabled || 'N'}`);
+      if (giftDonate.payWay) {
+        console.log(`Pay Way: ${giftDonate.payWay}`);
+      }
+      if (giftDonate.pointUnit) {
+        console.log(`Point Unit: ${giftDonate.pointUnit}`);
+      }
       console.log(`Point Donate Enabled: ${data.donatePointEnabled || 'N'}`);
       console.log(`Donate Tips: ${data.donateTips || '-'}`);
       console.log(`Cash Min: ${cashMin ?? '-'}`);
@@ -358,12 +595,19 @@ export class DonateHandler extends BaseHandler {
   }
 
   private displayConfigUpdateResult(options: DonateConfigUpdateOptions): void {
+    const giftSettings = this.describeGiftSettings(options);
     if (options.output === 'json') {
       this.displayData({
         channelId: options.channelId,
         cashEnabled: options.cashEnabled,
         giftEnabled: options.giftEnabled,
         amounts: options.amounts,
+        payWay: options.payWay,
+        pointUnit: options.pointUnit,
+        pointAmounts: options.pointAmounts,
+        ...(options.gifts !== undefined ? { gifts: parseGiftList(options.gifts) } : {}),
+        ...(options.pointGifts !== undefined ? { pointGifts: parseGiftList(options.pointGifts) } : {}),
+        ...(giftSettings ? { giftSettings } : {}),
       }, 'json');
     } else {
       console.log(`Donate config updated successfully`);
@@ -378,7 +622,55 @@ export class DonateHandler extends BaseHandler {
         const amountsStr = typeof options.amounts === 'string' ? options.amounts : options.amounts.join(', ');
         console.log(`Amounts: ${amountsStr}`);
       }
+      if (options.payWay !== undefined) {
+        console.log(`Pay Way: ${options.payWay}`);
+      }
+      if (options.pointUnit !== undefined) {
+        console.log(`Point Unit: ${options.pointUnit}`);
+      }
+      if (options.pointAmounts !== undefined) {
+        const pointAmountsStr = typeof options.pointAmounts === 'string' ? options.pointAmounts : options.pointAmounts.join(', ');
+        console.log(`Point Amounts: ${pointAmountsStr}`);
+      }
+      if (options.gifts !== undefined) {
+        console.log(`Cash Gifts: ${parseGiftList(options.gifts).map(describeGift).join(', ') || '-'}`);
+      }
+      if (options.pointGifts !== undefined) {
+        console.log(`Point Gifts: ${parseGiftList(options.pointGifts).map(describeGift).join(', ') || '-'}`);
+      }
+      if (giftSettings) {
+        console.log(`Gift settings replaced as a whole: pay way ${giftSettings.payWay}, cash gifts ${giftSettings.cashGifts}, point gifts ${giftSettings.pointGifts}, point unit ${giftSettings.pointUnit ?? 'none'}`);
+        console.log(`(a gift list or the point unit this call did not give is now empty)`);
+      }
     }
+  }
+
+  /**
+   * What a call that gives a gift option stores, for the result. The API replaces the whole gift
+   * settings, so the call is reported with what it sends rather than with the options alone.
+   * @returns The stored shape, or undefined when the call changes no gift settings
+   */
+  private describeGiftSettings(options: DonateConfigUpdateOptions): DonateGiftSettingsSummary | undefined {
+    if (!givesGiftOption(options)) {
+      return undefined;
+    }
+
+    return {
+      payWay: options.payWay ?? 'CASH',
+      cashGifts:
+        options.gifts !== undefined
+          ? parseGiftList(options.gifts).length
+          : options.amounts !== undefined
+            ? parseAmountList(options.amounts).length
+            : 0,
+      pointGifts:
+        options.pointGifts !== undefined
+          ? parseGiftList(options.pointGifts).length
+          : options.pointAmounts !== undefined
+            ? parseAmountList(options.pointAmounts).length
+            : 0,
+      pointUnit: options.pointUnit ?? null,
+    };
   }
 
   private displayListResult(result: any, options: DonateListOptions): void {

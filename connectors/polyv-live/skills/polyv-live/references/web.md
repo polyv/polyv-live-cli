@@ -15,7 +15,7 @@ help 描述：Manage watch page configuration
 ## 直接子命令
 
 - `web auth`: Watch condition and authorization APIs
-- `web donate`: Watch page donate APIs。调用旧版 v3 接口，新版后台的打赏设置用 `donate config get`
+- `web donate`: Watch page donate APIs。调用旧版 v3 接口，对应旧版后台的红包打赏和道具打赏。新版后台「打赏」页的打赏设置用 `donate config get` 读、`donate config update` 写：`web donate good-update` 写的礼物新版后台的「打赏」页不显示，`web donate cash-update` 现在不要执行（它带不带频道号改的都是账号级的全局打赏设置）。见下面「观看页打赏」和 donate.md
 - `web image-upload`: Upload common image assets
 - `web info`: Watch page basic info
 - `web menu`: Watch page menu APIs
@@ -61,6 +61,66 @@ help 描述：Manage watch page configuration
 - `-o json` 返回图片地址数组，`--files` 里有几个文件就有几项，单图取第一项。地址可能是 `//liveimages.videocc.net/...` 这种协议相对地址，补上 `https:` 再用。
 - `--files` 逗号分隔，一次最多 6 个文件。
 - 上传后的图片是账号级的对象，没有删除命令：只在确实要换图时上传，不要拿上传来试探取值或做演练。
+
+## 观看页打赏（`web donate`，旧版接口）
+
+`web donate` 的三条命令调用旧版 v3 接口，对应旧版后台的「红包打赏」和「道具打赏」。新版后台「打赏」页的设置是另一份存储，用 `donate config get` 读、`donate config update` 写（见 donate.md）。
+
+| 命令 | 接口 | 现在怎么用 |
+|---|---|---|
+| `web donate get` | `GET /live/v3/channel/donate/get` | 读旧版的打赏设置。读到的现金礼物以新版存储为先：频道在新版存储里有现金礼物时读到的是它们，没有时才是旧版存储（`web donate good-update` 写的）里的礼物。判断礼物有没有写进去不要用它，读 `donate config get` |
+| `web donate good-update` | `POST /live/v3/channel/donate/update-good` | 写旧版道具打赏的礼物。**它写的礼物新版后台的「打赏」页不显示，`donate config get` 也读不到**，给新版后台添加礼物不要用它，见下 |
+| `web donate cash-update` | `POST /live/v3/channel/donate/update-cash` | **不要执行**：它现在带不带频道号改的都是账号级的全局打赏设置（六个红包金额、最低金额、现金打赏开关），见 donate.md「红包打赏设置」 |
+
+### web donate good-update
+
+```bash
+<CLI> web donate good-update -c <频道ID> --goods '<JSON 数组>' [--enabled <Y|N>] [--force] [-o json]
+```
+
+**Required Options:**
+
+- `-c, --channel-id <id>` - 频道号，必须带：不带时改的是账号级的全局打赏设置
+- `--goods <json>` - 礼物数组，JSON，1 到 9 个对象。每个对象的四个字段都是必填：
+
+| 字段 | 取值 |
+|---|---|
+| `goodName` | 礼物名称，最多 5 个字 |
+| `goodImg` | 礼物图片地址，最多 120 个字符。本地图先用 `web image-upload --type goodImage` 上传，只用上传返回的地址（原因见下面最后两条） |
+| `goodPrice` | 价格，单位元 |
+| `goodEnabled` | 这个礼物启用还是停用：`Y` 或 `N` |
+
+**Optional Options:**
+
+- `--enabled <Y|N>` - 旧版道具打赏的总开关，不带时接口默认开启
+- `-f, --force` - Skip confirmation prompt
+- `-o, --output <format>` - Output format: `table` (default) or `json`
+
+**Example:**
+
+```bash
+<CLI> web donate good-update -c "<频道ID>" --goods '[{"goodName":"鲜花","goodImg":"https://.../flower.png","goodPrice":1.99,"goodEnabled":"Y"}]' --enabled Y --force -o json
+```
+
+**这条命令只写旧版存储。** 它返回成功（`-o json` 打印 `{"success": true, "result": true}`，表格输出是 `Success | Yes`、`Result | Yes` 两行），`web donate get` 也能读到刚写的礼物，但新版后台「打赏」页的礼物打赏设置和 `donate config get` 读的是新建频道时存的另一份配置，看不到这条命令写的礼物：返回成功、旧版读回也对，到后台页面上看才发现没加上。实测在新版后台新建的频道上，添加、改名、改价都是这样。
+
+- **给后台「打赏」页添加礼物、改名、改价、换图、启用或停用**：用 `donate config update --gifts`（现金礼物）、`--point-gifts`（积分礼物），写法和步骤见 donate.md「礼物明细的写法」。
+- `--goods` 的字段名是 `goodName`、`goodImg`、`goodPrice`、`goodEnabled`，和新版接口的 `name`、`img`、`price`、`enabled` 不同；写成新版的名字会被当成缺 `goodName`。四个字段缺一个、名称超过 5 个字、图片地址超过 120 个字符时，SDK 在发请求前拦下，退出码 1，一次只报第一个问题：`Unexpected error: goodName is required and must be max 5 characters`、`Unexpected error: goodImg is required and must be max 120 characters`、`Unexpected error: goodPrice is required`、`Unexpected error: goodEnabled is required and must be Y or N`。
+- 数量：不是 1 到 10 个时 SDK 在发请求前报 `Unexpected error: goods must contain 1-10 items`；给满 10 个时 SDK 放行，接口报 `Unexpected error: goods over limit`（退出码 1，什么都没写入），所以一次最多 9 个。
+- 其它在发请求前拦下的：值不是 JSON 数组（`Unexpected error: value must be a JSON array`）、`--enabled` 不是 `Y`/`N`（`Unexpected error: value must be Y or N`）、非交互环境没带 `--force`（`Unexpected error: Interactive confirmation not available in non-TTY environment. Use --force flag (or the global --yes) to bypass confirmation.`）。频道不存在时报 `Unexpected error: illegal channel id: <频道号>`（退出码 1）。
+- 已经上传好的图片地址（`web image-upload` 返回的）原样保存。
+- **图片地址给的是系统默认礼物图（如 `//s1.videocc.net/default-img/donate/rocket.png`）时，接口会把它复制一份到账号的上传空间**，读回的是复制后的地址（`//liveimages.videocc.net/uploaded/images/...`）。复制出来的图片是账号级的对象，没有删除命令，所以这条命令只用已经上传好的图片地址。
+
+### web donate get
+
+```bash
+<CLI> web donate get [-c <频道ID>] [-o json]
+```
+
+- `-c, --channel-id <id>` - 频道号；不带时读账号级的全局打赏设置（只读）
+- `-o, --output <format>` - Output format: `table` (default) or `json`
+
+`-o json` 的字段：`globalSettingEnabled`、`donateCashEnabled`、`donateGoodEnabled`（旧版道具打赏的开关）、`donateTips`、`cashMin`、`cashes`（六个红包金额）、`goods`（礼物数组，字段见上表，另有值为 `null` 的 `dynamicImg`、`dynamicFile`、`imgType`）、`donatePointEnabled`、`pointUnit`。
 
 ## 使用规则
 

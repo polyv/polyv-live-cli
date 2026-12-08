@@ -6,13 +6,13 @@
 
 import { Command } from 'commander';
 import { LotteryHandler } from '../handlers/lottery.handler';
-import { LotteryServiceConfig, LotteryRange, CustomGroupLotteryType, CustomGroupLotterySpecified, LotteryAcceptType } from '../types/lottery';
+import { LotteryServiceConfig, LotteryRange, CustomGroupLotteryType, CustomGroupLotterySpecified, LotteryAcceptType, LotteryCondition } from '../types/lottery';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
 import { logError } from '../utils/errors';
 import { AuthConfig } from '../types/auth';
 import { OutputFormat } from '../handlers/base.handler';
-import { parseJsonArray, parseNumberList } from '../utils/api-command';
+import { parseJsonArray, parseNumberList, validateYn } from '../utils/api-command';
 
 /**
  * Validate output format
@@ -40,6 +40,19 @@ export function parsePositiveNumber(value: string): number {
     throw new Error('Value must be a positive number');
   }
   return parsed;
+}
+
+/**
+ * Parses a count or a number of minutes: digits only, so `1.5` is refused
+ * instead of being cut down to 1 on the way to the API
+ * @param value The text typed on the command line
+ * @returns The number
+ */
+export function parseWholeNumber(value: string): number {
+  if (!/^\d+$/.test(value)) {
+    throw new Error('Value must be a whole number');
+  }
+  return Number(value);
 }
 
 export function parseStringList(value: string): string[] {
@@ -74,6 +87,15 @@ export function validateLotteryAcceptType(value: string): LotteryAcceptType {
     throw new Error(`Accept type must be one of: ${LOTTERY_ACCEPT_TYPES.join(', ')}`);
   }
   return value as LotteryAcceptType;
+}
+
+const LOTTERY_CONDITIONS = ['none', 'invite', 'duration', 'comment', 'question'];
+
+export function validateLotteryCondition(value: string): LotteryCondition {
+  if (!LOTTERY_CONDITIONS.includes(value)) {
+    throw new Error(`Lottery condition must be one of: ${LOTTERY_CONDITIONS.join(', ')}`);
+  }
+  return value as LotteryCondition;
 }
 
 /**
@@ -313,7 +335,15 @@ Output Formats:
       .requiredOption('--id <id>', 'lottery activity ID')
       .option('--name <name>', 'new lottery activity name')
       .option('--amount <number>', 'new number of winners', parseInt)
-      .option('--prize-name <name>', 'new prize name'),
+      .option('--prize-name <name>', 'new prize name')
+      .option('--type <type>', 'new participation condition: none | invite | duration | comment | question', validateLotteryCondition)
+      .option('--comment <text>', 'comment that enters the lottery, at most 20 characters (requires --type comment)')
+      .option('--activity-duration <minutes>', 'activity length in minutes, 1-999; a lottery with a condition other than none needs one', parseWholeNumber)
+      .option('--invite-num <number>', 'number of friends a viewer must invite (requires --type invite)', parseWholeNumber)
+      .option('--duration <minutes>', 'watch time in minutes, 2-999 (requires --type duration)', parseWholeNumber)
+      .option('--repeat-win-enabled <Y|N>', 'whether a viewer may win more than once', validateYn)
+      .option('--show-winner-code <Y|N>', 'whether winners get a redemption code', validateYn)
+      .option('--show-winners <Y|N>', 'whether the winner list is shown', validateYn),
   )
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
@@ -330,6 +360,14 @@ Output Formats:
           name: options.name,
           amount: options.amount,
           prizeName: options.prizeName,
+          type: options.type,
+          comment: options.comment,
+          activityDuration: options.activityDuration,
+          inviteNum: options.inviteNum,
+          duration: options.duration,
+          repeatWinEnabled: options.repeatWinEnabled,
+          showWinnerCode: options.showWinnerCode,
+          showWinners: options.showWinners,
           lotteryRange: options.lotteryRange,
           userLabels: options.userLabels,
           customGroupIds: options.customGroupIds,
@@ -362,6 +400,20 @@ Examples:
 
   # Drop the claim step; the accept options replace the claim settings as a whole
   $ polyv-live-cli lottery update -c "3151318" --id 20521 --accept-type none
+
+  # Change the participation condition to a comment; the activity length is in minutes
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --type comment --comment "参与抽奖" --activity-duration 20
+
+  # Change only the comment, or only the activity length
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --comment "666"
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --activity-duration 30
+
+  # Change the condition to inviting friends, or to a watch time given in minutes
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --type invite --invite-num 2
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --type duration --duration 5 --activity-duration 15
+
+  # Turn the switches: repeat wins on, redemption codes and the winner list off
+  $ polyv-live-cli lottery update -c "3151318" --id 20521 --repeat-win-enabled Y --show-winner-code N --show-winners N
 
 Output Formats:
   table       - Formatted table output (default)

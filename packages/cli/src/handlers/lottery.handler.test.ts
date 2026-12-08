@@ -953,6 +953,116 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
       expect(mockLotteryService.updateLotteryActivity).not.toHaveBeenCalled();
     });
 
+    it('should pass a new condition, comment and activity length to the service', async () => {
+      await lotteryHandler.updateLottery({
+        channelId: '3151318',
+        id: '20521',
+        type: 'comment',
+        comment: '参与抽奖',
+        activityDuration: 20,
+        force: true,
+        output: 'table',
+      });
+
+      expect(mockLotteryService.updateLotteryActivity).toHaveBeenCalledWith({
+        channelId: '3151318',
+        id: '20521',
+        lotteryCondition: 'comment',
+        comment: '参与抽奖',
+        activityDuration: 20,
+      });
+    });
+
+    it('should reject a comment or an activity length the API does not take', async () => {
+      const base = { channelId: '3151318', id: '20521', type: 'comment' as const, force: true };
+      const update = (options: Record<string, unknown>) =>
+        lotteryHandler.updateLottery({ ...base, ...options } as LotteryUpdateOptions);
+
+      await expect(update({ comment: '   ', activityDuration: 20 })).rejects.toThrow('comment must not be blank');
+      await expect(update({ comment: '一'.repeat(21), activityDuration: 20 })).rejects.toThrow(
+        'comment must be at most 20 characters'
+      );
+      await expect(update({ comment: '参与抽奖', activityDuration: 0 })).rejects.toThrow(
+        'activityDuration must be a positive integer'
+      );
+      await expect(update({ comment: '参与抽奖', activityDuration: 1000 })).rejects.toThrow(
+        'activityDuration must be at most 999 minutes'
+      );
+      await expect(update({ type: 'quiz', comment: '参与抽奖', activityDuration: 20 })).rejects.toThrow(
+        'type must be one of: none, invite, duration, comment, question'
+      );
+      expect(mockLotteryService.updateLotteryActivity).not.toHaveBeenCalled();
+    });
+
+    it('should pass a new invite number or watch time to the service', async () => {
+      await lotteryHandler.updateLottery({
+        channelId: '3151318',
+        id: '20521',
+        type: 'duration',
+        duration: 5,
+        activityDuration: 15,
+        force: true,
+        output: 'table',
+      });
+      await lotteryHandler.updateLottery({
+        channelId: '3151318',
+        id: '20521',
+        type: 'invite',
+        inviteNum: 2,
+        force: true,
+        output: 'table',
+      });
+
+      expect(mockLotteryService.updateLotteryActivity).toHaveBeenNthCalledWith(1, {
+        channelId: '3151318',
+        id: '20521',
+        lotteryCondition: 'duration',
+        duration: 5,
+        activityDuration: 15,
+      });
+      expect(mockLotteryService.updateLotteryActivity).toHaveBeenNthCalledWith(2, {
+        channelId: '3151318',
+        id: '20521',
+        lotteryCondition: 'invite',
+        inviteNum: 2,
+      });
+    });
+
+    it('should pass the three switches to the service', async () => {
+      await lotteryHandler.updateLottery({
+        channelId: '3151318',
+        id: '20521',
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+        force: true,
+        output: 'table',
+      });
+
+      expect(mockLotteryService.updateLotteryActivity).toHaveBeenCalledWith({
+        channelId: '3151318',
+        id: '20521',
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+      });
+    });
+
+    it('should reject an invite number or a watch time out of range', async () => {
+      const base = { channelId: '3151318', id: '20521', force: true };
+      const update = (options: Record<string, unknown>) =>
+        lotteryHandler.updateLottery({ ...base, ...options } as LotteryUpdateOptions);
+
+      await expect(update({ type: 'invite', inviteNum: 0 })).rejects.toThrow('inviteNum must be at least 1');
+      await expect(update({ type: 'duration', duration: 1 })).rejects.toThrow(
+        'duration must be an integer from 2 to 999 minutes'
+      );
+      await expect(update({ type: 'duration', duration: 1000 })).rejects.toThrow(
+        'duration must be an integer from 2 to 999 minutes'
+      );
+      expect(mockLotteryService.updateLotteryActivity).not.toHaveBeenCalled();
+    });
+
     it('11.5-UNIT-027: should validate id is required', async () => {
       const options = {
         channelId: '3151318',

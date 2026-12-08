@@ -12,6 +12,11 @@ import { OutputFormat } from '../handlers/base.handler';
 export type LotteryCondition = 'none' | 'invite' | 'duration' | 'comment' | 'question';
 
 /**
+ * A Y/N setting of a lottery activity
+ */
+export type LotterySwitch = 'Y' | 'N';
+
+/**
  * Who may enter a lottery (the API's lotteryRange)
  */
 export type LotteryRange = 'all' | 'notWinning' | 'customGroup' | 'userLabel';
@@ -150,6 +155,22 @@ export interface LotteryUpdateOptions extends LotteryRangeOptions, LotteryAccept
   amount?: number;
   /** New prize name */
   prizeName?: string;
+  /** New participation condition; the one the activity was created with when omitted */
+  type?: LotteryCondition;
+  /** Comment that enters the lottery, at most 20 characters (requires type comment) */
+  comment?: string;
+  /** Activity length in minutes, 1-999 (a lottery with a condition other than none needs one) */
+  activityDuration?: number;
+  /** Number of friends a viewer must invite (requires type invite) */
+  inviteNum?: number;
+  /** Watch time in minutes, 2-999 (requires type duration) */
+  duration?: number;
+  /** Whether a viewer may win more than once */
+  repeatWinEnabled?: LotterySwitch;
+  /** Whether winners get a redemption code */
+  showWinnerCode?: LotterySwitch;
+  /** Whether the winner list is shown */
+  showWinners?: LotterySwitch;
   /** Output format (table or json) */
   output?: OutputFormat;
   /** Skip confirmation prompt */
@@ -334,6 +355,14 @@ export interface UpdateLotteryActivityParams extends LotteryRangeOptions, Lotter
   activityName?: string;
   amount?: number;
   prizeName?: string;
+  lotteryCondition?: LotteryCondition;
+  comment?: string;
+  activityDuration?: number;
+  inviteNum?: number;
+  duration?: number;
+  repeatWinEnabled?: LotterySwitch;
+  showWinnerCode?: LotterySwitch;
+  showWinners?: LotterySwitch;
 }
 
 /**

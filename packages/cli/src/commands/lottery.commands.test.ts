@@ -10,8 +10,10 @@ import {
   validateOutputFormat,
   validateLotteryRange,
   validateLotteryAcceptType,
+  validateLotteryCondition,
   validateCustomGroupLotteryType,
   parseCustomGroupSpecified,
+  parseWholeNumber,
 } from './lottery.commands';
 import { authAdapter } from '../config/auth-adapter';
 import { configManager } from '../config/manager';
@@ -193,6 +195,24 @@ describe('Lottery Commands', () => {
       expect(() => validateCustomGroupLotteryType('even')).toThrow('Custom group lottery type must be one of: average, random, specified');
     });
 
+    it('should accept the five conditions and reject another', () => {
+      expect(validateLotteryCondition('none')).toBe('none');
+      expect(validateLotteryCondition('invite')).toBe('invite');
+      expect(validateLotteryCondition('duration')).toBe('duration');
+      expect(validateLotteryCondition('comment')).toBe('comment');
+      expect(validateLotteryCondition('question')).toBe('question');
+      expect(() => validateLotteryCondition('quiz')).toThrow(
+        'Lottery condition must be one of: none, invite, duration, comment, question'
+      );
+    });
+
+    it('should take minutes as a whole number only', () => {
+      expect(parseWholeNumber('20')).toBe(20);
+      expect(() => parseWholeNumber('1.5')).toThrow('Value must be a whole number');
+      expect(() => parseWholeNumber('20m')).toThrow('Value must be a whole number');
+      expect(() => parseWholeNumber('-5')).toThrow('Value must be a whole number');
+    });
+
     it('should parse the per-group winner counts', () => {
       expect(parseCustomGroupSpecified('[{"customGroupId":10001,"amount":10},{"customGroupId":"10002","amount":"20"}]'))
         .toEqual([{ customGroupId: 10001, amount: 10 }, { customGroupId: 10002, amount: 20 }]);
@@ -284,6 +304,14 @@ describe('Lottery Commands', () => {
       expect(options.some(opt => opt.long === '--name')).toBe(true);
       expect(options.some(opt => opt.long === '--amount')).toBe(true);
       expect(options.some(opt => opt.long === '--prize-name')).toBe(true);
+      expect(options.some(opt => opt.long === '--type')).toBe(true);
+      expect(options.some(opt => opt.long === '--comment')).toBe(true);
+      expect(options.some(opt => opt.long === '--activity-duration')).toBe(true);
+      expect(options.some(opt => opt.long === '--invite-num')).toBe(true);
+      expect(options.some(opt => opt.long === '--duration')).toBe(true);
+      expect(options.some(opt => opt.long === '--repeat-win-enabled')).toBe(true);
+      expect(options.some(opt => opt.long === '--show-winner-code')).toBe(true);
+      expect(options.some(opt => opt.long === '--show-winners')).toBe(true);
       expect(options.some(opt => opt.long === '--output')).toBe(true);
       expect(options.some(opt => opt.long === '--lottery-range')).toBe(true);
       expect(options.some(opt => opt.long === '--user-labels')).toBe(true);
@@ -575,6 +603,82 @@ describe('Lottery Commands', () => {
       expect(mockHandler.updateLottery).toHaveBeenCalledWith(
         expect.objectContaining({ channelId: '123456', id: 'lottery123', amount: 5 })
       );
+    });
+
+    it('[P1] should pass a new condition, comment and activity length to updateLottery', async () => {
+      const { LotteryHandler } = await import('../handlers/lottery.handler');
+      const mockHandler = {
+        updateLottery: jest.fn().mockResolvedValue(undefined),
+      };
+      (LotteryHandler as jest.Mock).mockImplementation(() => mockHandler);
+
+      const prog = createProgramWithLottery();
+      await prog.parseAsync([
+        'node', 'test', 'lottery', 'update',
+        '-c', '123456',
+        '--id', 'lottery123',
+        '--type', 'comment',
+        '--comment', '参与抽奖',
+        '--activity-duration', '20',
+      ]);
+
+      expect(mockHandler.updateLottery).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'comment', comment: '参与抽奖', activityDuration: 20 })
+      );
+    });
+
+    it('[P1] should pass a new invite number or watch time to updateLottery', async () => {
+      const { LotteryHandler } = await import('../handlers/lottery.handler');
+      const mockHandler = {
+        updateLottery: jest.fn().mockResolvedValue(undefined),
+      };
+      (LotteryHandler as jest.Mock).mockImplementation(() => mockHandler);
+
+      const prog = createProgramWithLottery();
+      await prog.parseAsync([
+        'node', 'test', 'lottery', 'update',
+        '-c', '123456',
+        '--id', 'lottery123',
+        '--type', 'duration',
+        '--duration', '5',
+        '--invite-num', '2',
+      ]);
+
+      expect(mockHandler.updateLottery).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'duration', duration: 5, inviteNum: 2 })
+      );
+    });
+
+    it('[P1] should pass the three switches to updateLottery and refuse one that is not Y or N', async () => {
+      const { LotteryHandler } = await import('../handlers/lottery.handler');
+      const mockHandler = {
+        updateLottery: jest.fn().mockResolvedValue(undefined),
+      };
+      (LotteryHandler as jest.Mock).mockImplementation(() => mockHandler);
+
+      const prog = createProgramWithLottery();
+      await prog.parseAsync([
+        'node', 'test', 'lottery', 'update',
+        '-c', '123456',
+        '--id', 'lottery123',
+        '--repeat-win-enabled', 'Y',
+        '--show-winner-code', 'N',
+        '--show-winners', 'N',
+      ]);
+
+      expect(mockHandler.updateLottery).toHaveBeenCalledWith(
+        expect.objectContaining({ repeatWinEnabled: 'Y', showWinnerCode: 'N', showWinners: 'N' })
+      );
+
+      // The parser refuses the value before the handler runs
+      await expect(prog.parseAsync([
+        'node', 'test', 'lottery', 'update',
+        '-c', '123456',
+        '--id', 'lottery123',
+        '--show-winners', 'yes',
+      ])).rejects.toThrow('value must be Y or N');
+
+      expect(mockHandler.updateLottery).toHaveBeenCalledTimes(1);
     });
 
     it('[P0] should call deleteLottery handler with correct params', async () => {

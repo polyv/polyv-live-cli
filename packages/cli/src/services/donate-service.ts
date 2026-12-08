@@ -6,18 +6,22 @@
 
 import { PolyVClient } from 'polyv-live-api-sdk';
 import { AuthConfig } from '../types/auth';
-import { PolyVError } from '../utils/errors';
+import { PolyVError, PolyVValidationError } from '../utils/errors';
 import {
   DonateServiceConfig,
   GetDonateConfigParams,
   UpdateDonateConfigParams,
   ListRewardGiftParams,
   ListRewardLikeParams,
+  DonateGiftInput,
   DonateRecordApiResponse,
   DonateUpdateApiResponse,
 } from '../types/donate';
 
 const DEFAULT_DONATE_GIFT_IMAGE = '//s1.videocc.net/default-img/donate/666.png';
+
+type GiftDonate = NonNullable<UpdateDonateConfigParams['giftDonate']>;
+type GiftPayItem = NonNullable<GiftDonate['cashPays']>[number];
 
 /**
  * SDK wrapper for donate operations
@@ -58,9 +62,19 @@ export class DonateServiceSdk {
    */
   async updateDonateConfig(params: UpdateDonateConfigParams): Promise<DonateUpdateApiResponse> {
     try {
-      const donateGiftEnabled = params.donateGiftEnabled ?? 'Y';
+      // The API needs the switch on every call. It is not defaulted to Y any more: that turned
+      // gift donate on in a call that only meant to change the gifts.
+      if (params.donateGiftEnabled === undefined) {
+        throw new PolyVValidationError(
+          'donateGiftEnabled is required: Y turns gift donate on, N keeps it off',
+          'donateGiftEnabled',
+          params.donateGiftEnabled,
+          'required'
+        );
+      }
+      const donateGiftEnabled = params.donateGiftEnabled;
       const giftDonate = this.normalizeGiftDonateConfig(
-        params.giftDonate ?? this.buildGiftDonateConfig(params.donateAmounts, params.donateEnabled)
+        params.giftDonate ?? this.buildGiftDonateConfig(params)
       );
 
       await this.v4Channel.updateDonateGift({
@@ -118,24 +132,95 @@ export class DonateServiceSdk {
     }
   }
 
-  private buildGiftDonateConfig(
-    amounts?: number[],
-    cashEnabled: UpdateDonateConfigParams['donateEnabled'] = 'Y'
-  ): UpdateDonateConfigParams['giftDonate'] | undefined {
-    if (!amounts || amounts.length === 0) {
+  /**
+   * Builds the gift settings for a call that changes them. The API replaces the whole giftDonate
+   * object: a list or the point unit the call does not give comes back empty, and the pay way in
+   * use needs at least one gift. The settings are not read first on purpose: for a minute or two
+   * after a write the read answer can still be an older version, and merging with it would write
+   * that older version back. So the call sends what its options say, nothing else.
+   * @param params The update parameters
+   * @returns The gift settings to send, or undefined when the call changes none of them
+   */
+  private buildGiftDonateConfig(params: UpdateDonateConfigParams): GiftDonate | undefined {
+    const changesGift =
+      params.donateAmounts !== undefined ||
+      params.donateGifts !== undefined ||
+      params.donatePayWay !== undefined ||
+      params.donatePointUnit !== undefined ||
+      params.donatePointAmounts !== undefined ||
+      params.donatePointGifts !== undefined;
+    if (!changesGift) {
       return undefined;
     }
 
-    return {
-      payWay: 'CASH',
-      cashPays: amounts.map((amount) => ({
-        name: String(amount),
-        enabled: cashEnabled,
-        imgType: 'STATIC',
-        img: DEFAULT_DONATE_GIFT_IMAGE,
-        price: amount,
-      })),
-    };
+    const payWay = params.donatePayWay ?? 'CASH';
+    const cashPays =
+      params.donateGifts !== undefined
+        ? this.buildGiftItems(params.donateGifts)
+        : params.donateAmounts?.length
+          ? this.buildPayItems(params.donateAmounts, params.donateEnabled ?? 'Y')
+          : [];
+    const pointPays =
+      params.donatePointGifts !== undefined
+        ? this.buildGiftItems(params.donatePointGifts)
+        : params.donatePointAmounts?.length
+          ? this.buildPayItems(params.donatePointAmounts, 'Y')
+          : [];
+    const pointUnit = params.donatePointUnit;
+
+    const point = payWay === 'POINT';
+    if ((point ? pointPays : cashPays).length === 0) {
+      const kind = point ? 'point' : 'cash';
+      const options = point ? '--point-amounts or --point-gifts' : '--amounts or --gifts';
+      throw new PolyVValidationError(
+        `--pay-way ${payWay} needs at least one ${kind} gift: a call that gives a gift option replaces the whole gift settings, so pass ${options} with the ${kind} gifts to keep (--pay-way ${payWay} 时${point ? '积分' : '现金'}礼物至少 1 个：带礼物选项的调用会整份替换礼物设置，要保留的${point ? '积分' : '现金'}礼物用 ${options} 一起带上)`,
+        'giftDonate',
+        payWay,
+        'validation_failed'
+      );
+    }
+
+    return this.normalizeGiftDonateConfig({
+      payWay,
+      ...(pointUnit !== undefined ? { pointUnit } : {}),
+      cashPays,
+      pointPays,
+    });
+  }
+
+  private buildPayItems(
+    amounts: number[],
+    enabled: NonNullable<UpdateDonateConfigParams['donateEnabled']>
+  ): GiftPayItem[] {
+    return amounts.map((amount) => ({
+      name: String(amount),
+      enabled,
+      imgType: 'STATIC',
+      img: DEFAULT_DONATE_GIFT_IMAGE,
+      price: amount,
+    }));
+  }
+
+  /**
+   * Builds the gifts of --gifts or --point-gifts as the console's gift form sends them: the
+   * fields the call left out get the form's defaults (the gift is on, it is static), and the
+   * fields the other gift type needs are left empty. The API numbers the gifts itself, in the
+   * order of the array.
+   */
+  private buildGiftItems(gifts: DonateGiftInput[]): GiftPayItem[] {
+    return gifts.map((gift) => {
+      const dynamic =
+        typeof gift.imgType === 'string' && gift.imgType.trim().toUpperCase() === 'DYNAMIC';
+      return {
+        name: String(gift.name).trim(),
+        img: dynamic ? '' : String(gift.img).trim(),
+        price: typeof gift.price === 'number' ? gift.price : Number(gift.price),
+        enabled: String(gift.enabled ?? 'Y').trim().toUpperCase() === 'N' ? 'N' : 'Y',
+        dynamicFile: dynamic ? String(gift.dynamicFile).trim() : '',
+        dynamicImg: dynamic ? String(gift.dynamicImg).trim() : '',
+        imgType: dynamic ? 'DYNAMIC' : 'STATIC',
+      };
+    });
   }
 
   private normalizeGiftDonateConfig(

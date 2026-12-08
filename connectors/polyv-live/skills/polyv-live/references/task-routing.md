@@ -17,6 +17,7 @@
 - 主讲信息（后台「主讲设置」：频道这位主讲的头衔、昵称、密码、头像，读和改）：读用 `chat role teacher-get -c <频道ID> -o json`，改用 `chat role teacher-update -c <频道ID> --actor|--nickname|--passwd|--avatar <值> --force`，批量读用 `channel role teacher-list --channel-ids <频道ID>`。主讲密码就是频道密码。账号级的「主讲管理」（主讲列表、关联频道）是 `platform anchor`，不是这个；`channel update --publisher` 改的也不是主讲昵称。见 channel-management.md「主讲信息」
 - 角色权限-功能配置（后台「角色权限 → 功能配置」页签，开播端的功能开关：摄像头状态跟随、混流布局默认应用、摄像头单人模式、纯视频-模板中心、提词器功能、数据大屏功能、实时字幕、画面方向切换入口、混音开关默认开启、AI抠像背景图，以及开播端展示哪些应用）：读用 `channel role config-get --channel-id <频道ID> --role Teacher|Assistant|Guest -o json`，改用 `channel role config-update --channel-id <频道ID> --role <角色> --config-json '{"键": "值"}' --force`，只写要改的键。`channel get`、`channel basic-list` 读不到这些配置，`channel update-setting` 也改不到。键名和页面文案的对照见 channel-management.md「角色权限-功能配置」
 - 观众设置（后台「角色管理」下的「观众设置」页：提问区标签的开关和名称、头衔的开关和名称、等级展示的开关）：读用 `channel role viewer-get --channel-id <频道ID> -o json`，改用 `channel role viewer-update --channel-id <频道ID> --question-student-title-enabled <Y|N> --question-student-title <名称> --actor-enabled <Y|N> --actor <名称> --force -o json`。四个字段每次都要带全（整份覆盖，不是合并），只改一项时先用 `viewer-get` 取出现值。每次 `viewer-update` 都会把等级展示置为开启，并清空头衔图标和底色：`levelEnabled` 是 `N` 的频道先告诉用户，等确认后再改；要把等级展示关掉，CLI 做不到，要去后台改。`channel get` 读不到这几项；`viewer config` 是账号级的观众体系配置，不是这一页。见 channel-management.md「观众设置」
+- 引导关注（后台「引导关注」页：关注公众号入口的总开关、入口文案、二维码、移动端和 PC 两段弹窗文案、主动弹窗）：读用 `channel follow list --channel-ids <频道ID> -o json`，改用 `channel follow update --channel-ids <频道ID> --qr-code-url <二维码图片地址> --enabled|--auto-show-enabled <Y|N> --entrance-text|--tips|--pc-follow-tips <文案> --force -o json`，只带要改的项。`--qr-code-url` 每次都要带，只改文案或开关时照抄读回来的地址；三段文案不能传空值（CLI 做不到清空文案，后台也不允许），入口文案最多 8 个字，两段弹窗文案最多 30 个字。见 channel-management.md「引导关注」
 - 频道状态、开播状态、频道回调、PPT 设置：`channel`
 - 广告（后台「营销互动 → 广告」页）：片头广告的内容（图片或视频广告、地址、时长、浏览器跳转链接）用 `player advert head-update -c <频道ID> --head-advert-type <IMAGE|FLV> --head-advert-media-url <地址> --head-advert-duration <秒> --head-advert-href <链接> --force`，暂停广告的图片和链接用 `player advert stop-update -c <频道ID> --stop-advert-image <图片地址> --stop-advert-href <链接> --force`，这两条都不要带 `--enabled`；只改开关才带 `--enabled <Y|N>`（`head-update` 还要带必填的 `--head-advert-type NONE`）。带了 `--enabled` 的那条命令只改开关，内容参数不生效。横幅广告的内容列表只读，用 `channel advert-list --channel-id <频道ID>`；横幅广告开关、图标广告开关和「允许关闭广告」没有命令；片头广告和暂停广告的内容、开关状态 CLI 都读不回来。见 player.md「广告」
 - 频道装修、分发、监控配置、MR 创建、批量创建：`channel`
@@ -38,7 +39,7 @@
 ## 观看页、播放器和访问控制
 
 - 观看页菜单、分享、退出跳转、页面基础信息：`web`
-- 观看页打赏入口或页面打赏设置：`web` 或 `donate`，先查 help 区分
+- 后台「打赏」页的设置：读用 `donate config get -c <频道ID> -o json`；礼物打赏的开关、支付方式、礼物单位、现金礼物和积分礼物用 `donate config update`（每次都要带 `--gift-enabled`；带礼物选项的调用整份替换礼物设置，并且会把礼物打赏打开，所以 `--gift-enabled N` 只能单独用）。添加礼物、给礼物改名、改价、换图、启用或停用，是 `donate config update` 的 `--gifts`、`--point-gifts`（JSON 数组，整份写回，见 donate.md「礼物明细的写法」）；不是 `web donate good-update`，那条命令写的是旧版道具打赏，新版后台的「打赏」页不显示它写的礼物（见 web.md「观看页打赏」）。现金打赏开关和红包金额 CLI 现在改不了，`web donate cash-update` 不要执行。见 donate.md
 - 播放器配置、Logo、水印、暖场、片头、暂停页：`player`
 - 观看条件、鉴权、token、白名单观看模式：`watch-condition`。密码观看是 `--auth-type code` 加 `--auth-code`，不是单独的认证类型。
 - 白名单成员、全局白名单、频道白名单：`whitelist`
@@ -52,7 +53,7 @@
 - 问答卡：`qa`
 - 问卷：`questionnaire`
 - 抽奖、福袋、观众组、黑名单：`lottery`
-- 打赏设置、打赏记录：`donate`
+- 打赏设置（`donate config get|update`）、打赏记录（`donate list`）：`donate`
 - 互动脚本、互动监听事件、任务奖励、点赞、奖励消息：`interaction`
 
 ## 营销和商品

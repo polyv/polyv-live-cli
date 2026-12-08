@@ -4553,7 +4553,7 @@
             "type": "string",
             "flag": "--entrance-text",
             "origin": "option",
-            "description": "entry text"
+            "description": "entry text, at most 8 characters (cannot be empty; omit to keep the current one)"
           },
           "force": {
             "type": "boolean",
@@ -4577,19 +4577,19 @@
             "type": "string",
             "flag": "--pc-follow-tips",
             "origin": "option",
-            "description": "PC popup tips"
+            "description": "PC popup tips, at most 30 characters (cannot be empty; omit to keep the current one)"
           },
           "qrCodeUrl": {
             "type": "string",
             "flag": "--qr-code-url",
             "origin": "option",
-            "description": "QR code image URL"
+            "description": "QR code image URL (required on every call; repeat the stored one to change only other items)"
           },
           "tips": {
             "type": "string",
             "flag": "--tips",
             "origin": "option",
-            "description": "popup tips"
+            "description": "mobile popup tips, at most 30 characters (cannot be empty; omit to keep the current one)"
           }
         },
         "required": [
@@ -12872,13 +12872,13 @@
             "type": "string",
             "flag": "--amounts",
             "origin": "option",
-            "description": "donate amounts (comma-separated, e.g., \"0.88,6.66,8.88\")"
+            "description": "cash gift amounts, comma-separated (e.g., \"0.88,6.66,8.88\"); one cash gift per amount, replaces the stored cash gifts"
           },
           "cashEnabled": {
             "type": "string",
             "flag": "--cash-enabled",
             "origin": "option",
-            "description": "enable generated cash gift entries (Y/N, requires --amounts)"
+            "description": "enabled flag of the cash gift entries generated from --amounts (Y/N, requires --amounts)"
           },
           "channelId": {
             "type": "string",
@@ -12896,7 +12896,13 @@
             "type": "string",
             "flag": "--gift-enabled",
             "origin": "option",
-            "description": "enable gift donate (Y/N)"
+            "description": "gift donate switch (Y/N); required on every call: Y turns it on, N keeps it off; N cannot be combined with a gift option"
+          },
+          "gifts": {
+            "type": "string",
+            "flag": "--gifts",
+            "origin": "option",
+            "description": "cash gifts as a JSON array of {name, price, img, enabled}, the whole cash gift list to store; replaces the stored cash gifts and cannot be combined with --amounts"
           },
           "output": {
             "type": "string",
@@ -12909,6 +12915,30 @@
             ],
             "enumConfidence": "high",
             "default": "table"
+          },
+          "payWay": {
+            "type": "string",
+            "flag": "--pay-way",
+            "origin": "option",
+            "description": "pay way of gift donate (CASH or POINT); it needs at least one gift of that kind"
+          },
+          "pointAmounts": {
+            "type": "string",
+            "flag": "--point-amounts",
+            "origin": "option",
+            "description": "point gift amounts, comma-separated (e.g., \"100,500\"); one point gift per amount, replaces the stored point gifts"
+          },
+          "pointGifts": {
+            "type": "string",
+            "flag": "--point-gifts",
+            "origin": "option",
+            "description": "point gifts as a JSON array of {name, price, img, enabled}, the whole point gift list to store; replaces the stored point gifts and cannot be combined with --point-amounts"
+          },
+          "pointUnit": {
+            "type": "string",
+            "flag": "--point-unit",
+            "origin": "option",
+            "description": "name of the point unit shown with point gifts (e.g., \"积分\")"
           }
         },
         "required": [
@@ -18187,6 +18217,12 @@
             "description": "how winners claim the prize: none (no claim step) | form | link | qrCode; form for every --type but none when omitted",
             "enumConfidence": "low"
           },
+          "activityDuration": {
+            "type": "number",
+            "flag": "--activity-duration",
+            "origin": "option",
+            "description": "activity length in minutes, 1-999; a lottery with a condition other than none needs one"
+          },
           "amount": {
             "type": "integer",
             "flag": "--amount",
@@ -18198,6 +18234,12 @@
             "flag": "--channel-id",
             "origin": "option",
             "description": "channel ID"
+          },
+          "comment": {
+            "type": "string",
+            "flag": "--comment",
+            "origin": "option",
+            "description": "comment that enters the lottery, at most 20 characters (requires --type comment)"
           },
           "customGroupIds": {
             "type": "integer",
@@ -18224,6 +18266,12 @@
             "description": "how winners are spread over the groups: average | random | specified",
             "enumConfidence": "low"
           },
+          "duration": {
+            "type": "number",
+            "flag": "--duration",
+            "origin": "option",
+            "description": "watch time in minutes, 2-999 (requires --type duration)"
+          },
           "force": {
             "type": "boolean",
             "flag": "--force",
@@ -18235,6 +18283,12 @@
             "flag": "--id",
             "origin": "option",
             "description": "lottery activity ID"
+          },
+          "inviteNum": {
+            "type": "number",
+            "flag": "--invite-num",
+            "origin": "option",
+            "description": "number of friends a viewer must invite (requires --type invite)"
           },
           "lotteryRange": {
             "type": "string",
@@ -18284,6 +18338,31 @@
             "flag": "--qr-code-tips",
             "origin": "option",
             "description": "text shown next to the QR code (requires --accept-type qrCode)"
+          },
+          "repeatWinEnabled": {
+            "type": "string",
+            "flag": "--repeat-win-enabled",
+            "origin": "option",
+            "description": "whether a viewer may win more than once"
+          },
+          "showWinnerCode": {
+            "type": "string",
+            "flag": "--show-winner-code",
+            "origin": "option",
+            "description": "whether winners get a redemption code"
+          },
+          "showWinners": {
+            "type": "string",
+            "flag": "--show-winners",
+            "origin": "option",
+            "description": "whether the winner list is shown"
+          },
+          "type": {
+            "type": "string",
+            "flag": "--type",
+            "origin": "option",
+            "description": "new participation condition: none | invite | duration | comment | question",
+            "enumConfidence": "low"
           },
           "userLabels": {
             "type": "integer",
@@ -34613,7 +34692,7 @@
             "type": "string",
             "flag": "--channel-id",
             "origin": "option",
-            "description": "channel ID; omit for global settings"
+            "description": "channel ID; at present the command writes the account-level global settings whether or not it is given, so do not use it on an account with data"
           },
           "enabled": {
             "type": "string",
@@ -36299,7 +36378,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-07T21:31:01.952Z",
+  "generatedAt": "2026-12-08T12:47:56.040Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

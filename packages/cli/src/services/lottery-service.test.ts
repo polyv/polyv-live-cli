@@ -515,6 +515,426 @@ describe('LotteryServiceSdk', () => {
       ).rejects.toThrow('--accept-type applies only to a --type other than none');
       expect(mockV4ChannelService.lotteryActivityUpdate).not.toHaveBeenCalled();
     });
+
+    it('should change an unconditional lottery into a comment lottery', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Lottery',
+        lotteryCondition: 'none',
+        amount: 3,
+        prizeName: 'Prize',
+        activityDuration: 0,
+        activityDurationType: 'minute',
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({ code: 200, status: 'success', data: null });
+
+      await lotteryService.updateLotteryActivity({
+        channelId: '3151318',
+        id: '20521',
+        lotteryCondition: 'comment',
+        comment: '参与抽奖',
+        activityDuration: 20,
+      });
+
+      // The activity had no claim step, so it gets the form `lottery create` sends
+      expect(mockV4ChannelService.lotteryActivityUpdate).toHaveBeenCalledWith({
+        channelId: '3151318',
+        id: '20521',
+        activityName: 'Lottery',
+        lotteryCondition: 'comment',
+        amount: 3,
+        prizeName: 'Prize',
+        activityDuration: 20,
+        activityDurationType: 'minute',
+        comment: '参与抽奖',
+        acceptType: 'form',
+        formInfo: [{ type: 'userName', field: 'Name', tips: 'Please enter name', required: true }],
+      });
+    });
+
+    it('should change the comment and the activity length and keep the rest of a comment lottery', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Comment Lottery',
+        lotteryCondition: 'comment',
+        amount: 3,
+        prizeName: 'Prize',
+        lotteryRange: 'all',
+        activityDuration: 10,
+        activityDurationType: 'minute',
+        comment: '参与抽奖',
+        acceptType: 'link',
+        prizeUrl: 'https://example.com/prize',
+        repeatWinEnabled: 'N',
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({ code: 200, status: 'success', data: null });
+
+      await lotteryService.updateLotteryActivity({
+        channelId: '3151318',
+        id: '20521',
+        comment: '666',
+        activityDuration: 30,
+      });
+
+      const sent = mockV4ChannelService.lotteryActivityUpdate.mock.calls[0][0];
+      expect(sent).toEqual(
+        expect.objectContaining({
+          lotteryCondition: 'comment',
+          comment: '666',
+          activityDuration: 30,
+          activityDurationType: 'minute',
+          lotteryRange: 'all',
+          acceptType: 'link',
+          prizeUrl: 'https://example.com/prize',
+          repeatWinEnabled: 'N',
+        })
+      );
+      expect(sent).not.toHaveProperty('formInfo');
+    });
+
+    it('should drop the settings of the condition an activity leaves', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Comment Lottery',
+        lotteryCondition: 'comment',
+        amount: 3,
+        prizeName: 'Prize',
+        lotteryRange: 'all',
+        activityDuration: 10,
+        activityDurationType: 'minute',
+        comment: '参与抽奖',
+        acceptType: 'link',
+        prizeUrl: 'https://example.com/prize',
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({ code: 200, status: 'success', data: null });
+
+      await lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', lotteryCondition: 'none' });
+
+      expect(mockV4ChannelService.lotteryActivityUpdate).toHaveBeenCalledWith({
+        channelId: '3151318',
+        id: '20521',
+        activityName: 'Comment Lottery',
+        lotteryCondition: 'none',
+        amount: 3,
+        prizeName: 'Prize',
+        lotteryRange: 'all',
+      });
+    });
+
+    it('should refuse a condition the given options cannot complete', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Lottery',
+        lotteryCondition: 'none',
+        amount: 3,
+        prizeName: 'Prize',
+        activityDuration: 0,
+        activityDurationType: 'minute',
+      });
+
+      const update = (params: Record<string, unknown>) =>
+        lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', ...params } as any);
+
+      await expect(update({ lotteryCondition: 'comment' })).rejects.toThrow(
+        'Lottery update options validation failed: --activity-duration is required with a --type other than none when the activity has no activity length yet, --comment is required with --type comment'
+      );
+      await expect(update({ lotteryCondition: 'invite', activityDuration: 20 })).rejects.toThrow(
+        '--invite-num is required with --type invite'
+      );
+      await expect(update({ lotteryCondition: 'duration', activityDuration: 20 })).rejects.toThrow(
+        '--duration is required with --type duration'
+      );
+      await expect(update({ lotteryCondition: 'question', activityDuration: 20 })).rejects.toThrow(
+        '--type question is not supported by lottery update yet'
+      );
+      expect(mockV4ChannelService.lotteryActivityUpdate).not.toHaveBeenCalled();
+    });
+
+    it('should not reuse the watch time or the invite number another condition left behind', async () => {
+      // A comment lottery made with --duration keeps that number, and leaving
+      // the invite condition keeps the invite number
+      const current = {
+        activityName: 'Comment Lottery',
+        lotteryCondition: 'comment',
+        amount: 3,
+        prizeName: 'Prize',
+        activityDuration: 10,
+        activityDurationType: 'minute',
+        comment: '参与抽奖',
+        duration: 60,
+        inviteNum: 3,
+      };
+      const update = (params: Record<string, unknown>) =>
+        lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', ...params } as any);
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue(current);
+
+      await expect(update({ lotteryCondition: 'duration' })).rejects.toThrow('--duration is required with --type duration');
+      await expect(update({ lotteryCondition: 'invite' })).rejects.toThrow('--invite-num is required with --type invite');
+      expect(mockV4ChannelService.lotteryActivityUpdate).not.toHaveBeenCalled();
+
+      // Given, they replace the old numbers
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({ code: 200, status: 'success', data: null });
+      await update({ lotteryCondition: 'duration', duration: 5 });
+      await update({ lotteryCondition: 'invite', inviteNum: 2 });
+
+      const watch = mockV4ChannelService.lotteryActivityUpdate.mock.calls[0][0];
+      expect(watch).toEqual(expect.objectContaining({ lotteryCondition: 'duration', duration: 5 }));
+      expect(watch).not.toHaveProperty('inviteNum');
+      expect(watch).not.toHaveProperty('comment');
+      const invite = mockV4ChannelService.lotteryActivityUpdate.mock.calls[1][0];
+      expect(invite).toEqual(expect.objectContaining({ lotteryCondition: 'invite', inviteNum: 2, inviteType: 'poster' }));
+      expect(invite).not.toHaveProperty('duration');
+      expect(invite).not.toHaveProperty('comment');
+    });
+
+    it('should change an invite lottery into a duration lottery and keep its claim step', async () => {
+      const formInfo = [{ type: 'userName', field: 'Name', tips: 'Please enter name', required: true }];
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Invite Lottery',
+        lotteryCondition: 'invite',
+        amount: 5,
+        prizeName: 'Prize',
+        activityDuration: 15,
+        activityDurationType: 'minute',
+        inviteType: 'poster',
+        inviteNum: 3,
+        acceptType: 'form',
+        formInfo,
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({ code: 200, status: 'success', data: null });
+
+      await lotteryService.updateLotteryActivity({
+        channelId: '3151318',
+        id: '20521',
+        lotteryCondition: 'duration',
+        duration: 5,
+      });
+
+      const sent = mockV4ChannelService.lotteryActivityUpdate.mock.calls[0][0];
+      expect(sent).toEqual(
+        expect.objectContaining({
+          lotteryCondition: 'duration',
+          duration: 5,
+          activityDuration: 15,
+          activityDurationType: 'minute',
+          acceptType: 'form',
+          formInfo,
+        })
+      );
+      expect(sent).not.toHaveProperty('inviteNum');
+      expect(sent).not.toHaveProperty('inviteType');
+    });
+
+    it('should change the invite number or the watch time of a lottery that keeps its condition', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Invite Lottery',
+        lotteryCondition: 'invite',
+        amount: 5,
+        prizeName: 'Prize',
+        activityDuration: 15,
+        activityDurationType: 'minute',
+        inviteType: 'poster',
+        inviteNum: 3,
+        acceptType: 'form',
+        formInfo: [{ type: 'userName', field: 'Name', tips: 'Please enter name', required: true }],
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({ code: 200, status: 'success', data: null });
+
+      await lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', inviteNum: 5 });
+
+      expect(mockV4ChannelService.lotteryActivityUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ lotteryCondition: 'invite', inviteNum: 5, inviteType: 'poster' })
+      );
+
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Watch Lottery',
+        lotteryCondition: 'duration',
+        amount: 2,
+        prizeName: 'Prize',
+        activityDuration: 15,
+        activityDurationType: 'minute',
+        duration: 10,
+        acceptType: 'form',
+        formInfo: [{ type: 'userName', field: 'Name', tips: 'Please enter name', required: true }],
+      });
+
+      await lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', duration: 8 });
+
+      expect(mockV4ChannelService.lotteryActivityUpdate.mock.calls[1][0]).toEqual(
+        expect.objectContaining({ lotteryCondition: 'duration', duration: 8, activityDuration: 15 })
+      );
+    });
+
+    it('should refuse an invite number or a watch time outside its condition', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Comment Lottery',
+        lotteryCondition: 'comment',
+        amount: 3,
+        prizeName: 'Prize',
+        activityDuration: 10,
+        activityDurationType: 'minute',
+        comment: '参与抽奖',
+      });
+
+      await expect(
+        lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', inviteNum: 2 })
+      ).rejects.toThrow('--invite-num is only valid with --type invite');
+      await expect(
+        lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', duration: 5 })
+      ).rejects.toThrow('--duration is only valid with --type duration');
+      expect(mockV4ChannelService.lotteryActivityUpdate).not.toHaveBeenCalled();
+    });
+
+    it('should refuse a watch time longer than the activity', async () => {
+      const watchLottery = {
+        activityName: 'Watch Lottery',
+        lotteryCondition: 'duration',
+        amount: 2,
+        prizeName: 'Prize',
+        activityDuration: 15,
+        activityDurationType: 'minute',
+        duration: 10,
+        acceptType: 'form',
+        formInfo: [{ type: 'userName', field: 'Name', tips: 'Please enter name', required: true }],
+      };
+      const update = (params: Record<string, unknown>) =>
+        lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', ...params } as any);
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue(watchLottery);
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({ code: 200, status: 'success', data: null });
+
+      await expect(update({ duration: 20 })).rejects.toThrow(
+        '--duration is longer than --activity-duration, so nobody can watch long enough to enter'
+      );
+      expect(mockV4ChannelService.lotteryActivityUpdate).not.toHaveBeenCalled();
+
+      // As long as the activity is allowed
+      await update({ duration: 15 });
+      expect(mockV4ChannelService.lotteryActivityUpdate).toHaveBeenCalledTimes(1);
+
+      // The length may be stored in hours
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        ...watchLottery,
+        activityDuration: 1,
+        activityDurationType: 'hour',
+      });
+      await expect(update({ duration: 61 })).rejects.toThrow('--duration is longer than --activity-duration');
+      await update({ duration: 60 });
+      expect(mockV4ChannelService.lotteryActivityUpdate).toHaveBeenCalledTimes(2);
+
+      // A new watch time and a new length in one call are checked against each other
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Comment Lottery',
+        lotteryCondition: 'comment',
+        amount: 3,
+        prizeName: 'Prize',
+        activityDuration: 1,
+        activityDurationType: 'minute',
+        comment: '参与抽奖',
+      });
+      await expect(
+        update({ lotteryCondition: 'duration', duration: 5, activityDuration: 2 })
+      ).rejects.toThrow('--duration is longer than --activity-duration');
+      await update({ lotteryCondition: 'duration', duration: 5, activityDuration: 5 });
+      expect(mockV4ChannelService.lotteryActivityUpdate).toHaveBeenCalledTimes(3);
+    });
+
+    it('should refuse a comment or an activity length outside their condition', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Lottery',
+        lotteryCondition: 'none',
+        amount: 3,
+        prizeName: 'Prize',
+        activityDuration: 0,
+        activityDurationType: 'minute',
+      });
+
+      await expect(
+        lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', comment: '参与抽奖' })
+      ).rejects.toThrow('--comment is only valid with --type comment');
+      await expect(
+        lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', activityDuration: 20 })
+      ).rejects.toThrow('--activity-duration is only valid with a --type other than none');
+
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Comment Lottery',
+        lotteryCondition: 'comment',
+        amount: 3,
+        prizeName: 'Prize',
+        activityDuration: 10,
+        activityDurationType: 'minute',
+        comment: '参与抽奖',
+      });
+
+      await expect(
+        lotteryService.updateLotteryActivity({
+          channelId: '3151318',
+          id: '20521',
+          lotteryCondition: 'none',
+          comment: '参与抽奖',
+        })
+      ).rejects.toThrow('--comment is only valid with --type comment');
+      expect(mockV4ChannelService.lotteryActivityUpdate).not.toHaveBeenCalled();
+    });
+
+    it('should set the three switches and keep them when they are left out', async () => {
+      const lottery = {
+        activityName: 'Lottery',
+        lotteryCondition: 'none',
+        amount: 3,
+        prizeName: 'Prize',
+      };
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        ...lottery,
+        repeatWinEnabled: null,
+        showWinnerCode: null,
+        showWinners: null,
+      });
+      mockV4ChannelService.lotteryActivityUpdate.mockResolvedValue({ code: 200, status: 'success', data: null });
+
+      await lotteryService.updateLotteryActivity({
+        channelId: '3151318',
+        id: '20521',
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+      });
+
+      expect(mockV4ChannelService.lotteryActivityUpdate).toHaveBeenLastCalledWith(
+        expect.objectContaining({ repeatWinEnabled: 'Y', showWinnerCode: 'N', showWinners: 'N' })
+      );
+
+      // Stored switches stay with an update that does not name them, and one
+      // given alone leaves the other two alone
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        ...lottery,
+        repeatWinEnabled: 'Y',
+        showWinnerCode: 'N',
+        showWinners: 'N',
+      });
+      await lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', activityName: 'Renamed' });
+      await lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', repeatWinEnabled: 'N' });
+
+      const kept = mockV4ChannelService.lotteryActivityUpdate.mock.calls[1][0];
+      expect(kept).toEqual(
+        expect.objectContaining({ activityName: 'Renamed', repeatWinEnabled: 'Y', showWinnerCode: 'N', showWinners: 'N' })
+      );
+      const alone = mockV4ChannelService.lotteryActivityUpdate.mock.calls[2][0];
+      expect(alone).toEqual(expect.objectContaining({ repeatWinEnabled: 'N', showWinnerCode: 'N', showWinners: 'N' }));
+    });
+
+    it('should refuse a claim step on an activity that becomes unconditional', async () => {
+      mockV4ChannelService.lotteryActivityGet.mockResolvedValue({
+        activityName: 'Comment Lottery',
+        lotteryCondition: 'comment',
+        amount: 3,
+        prizeName: 'Prize',
+        activityDuration: 10,
+        activityDurationType: 'minute',
+        comment: '参与抽奖',
+        acceptType: 'form',
+      });
+
+      await expect(
+        lotteryService.updateLotteryActivity({ channelId: '3151318', id: '20521', lotteryCondition: 'none', acceptType: 'none' })
+      ).rejects.toThrow('--accept-type applies only to a --type other than none');
+      expect(mockV4ChannelService.lotteryActivityUpdate).not.toHaveBeenCalled();
+    });
   });
 
   // ============================================================

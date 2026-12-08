@@ -4,9 +4,9 @@
  * @since 11.6.0
  */
 
-import { Command } from 'commander';
+import { Command, InvalidArgumentError } from 'commander';
 import { DonateHandler } from '../handlers/donate.handler';
-import { DonateServiceConfig } from '../types/donate';
+import { DonateServiceConfig, DonateGiftInput, DonatePayWay } from '../types/donate';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
 import { logError } from '../utils/errors';
@@ -23,6 +23,39 @@ export function validateOutputFormat(value: string): OutputFormat {
     throw new Error('Output format must be either "table" or "json"');
   }
   return value as OutputFormat;
+}
+
+/**
+ * Parser for --pay-way on `donate config update`. The API takes CASH or POINT and answers a long
+ * deserialisation error for anything else, so the value is checked here.
+ * @param value Pay way as typed
+ * @returns CASH or POINT in upper case
+ */
+export function parsePayWay(value: string): DonatePayWay {
+  const payWay = value.trim().toUpperCase();
+  if (payWay !== 'CASH' && payWay !== 'POINT') {
+    throw new InvalidArgumentError('Value must be "CASH" or "POINT"');
+  }
+  return payWay;
+}
+
+/**
+ * Parser for --gifts and --point-gifts on `donate config update`. The value is a JSON array; the
+ * fields of each gift are checked by the handler, so that one message lists everything wrong.
+ * @param value The JSON array as typed
+ * @returns The gifts as typed
+ */
+export function parseGiftList(value: string): DonateGiftInput[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw new InvalidArgumentError('Value must be a JSON array of gifts');
+  }
+  if (!Array.isArray(parsed)) {
+    throw new InvalidArgumentError('Value must be a JSON array of gifts');
+  }
+  return parsed as DonateGiftInput[];
 }
 
 /**
@@ -84,9 +117,14 @@ Output Formats:
     .command('update')
     .description('Update gift donate configuration')
     .requiredOption('-c, --channel-id <id>', 'channel ID')
-    .option('--cash-enabled <Y|N>', 'enable generated cash gift entries (Y/N, requires --amounts)')
-    .option('--gift-enabled <Y|N>', 'enable gift donate (Y/N)')
-    .option('--amounts <values>', 'donate amounts (comma-separated, e.g., "0.88,6.66,8.88")')
+    .option('--cash-enabled <Y|N>', 'enabled flag of the cash gift entries generated from --amounts (Y/N, requires --amounts)')
+    .option('--gift-enabled <Y|N>', 'gift donate switch (Y/N); required on every call: Y turns it on, N keeps it off; N cannot be combined with a gift option')
+    .option('--amounts <values>', 'cash gift amounts, comma-separated (e.g., "0.88,6.66,8.88"); one cash gift per amount, replaces the stored cash gifts')
+    .option('--pay-way <CASH|POINT>', 'pay way of gift donate (CASH or POINT); it needs at least one gift of that kind', parsePayWay)
+    .option('--point-unit <name>', 'name of the point unit shown with point gifts (e.g., "积分")')
+    .option('--point-amounts <values>', 'point gift amounts, comma-separated (e.g., "100,500"); one point gift per amount, replaces the stored point gifts')
+    .option('--gifts <json>', 'cash gifts as a JSON array of {name, price, img, enabled}, the whole cash gift list to store; replaces the stored cash gifts and cannot be combined with --amounts', parseGiftList)
+    .option('--point-gifts <json>', 'point gifts as a JSON array of {name, price, img, enabled}, the whole point gift list to store; replaces the stored point gifts and cannot be combined with --point-amounts', parseGiftList)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -101,6 +139,11 @@ Output Formats:
           cashEnabled: options.cashEnabled,
           giftEnabled: options.giftEnabled,
           amounts: options.amounts,
+          payWay: options.payWay,
+          pointUnit: options.pointUnit,
+          pointAmounts: options.pointAmounts,
+          gifts: options.gifts,
+          pointGifts: options.pointGifts,
           force: options.force,
           output: options.output,
         });
@@ -111,12 +154,35 @@ Output Formats:
     });
 
   updateCmd.addHelpText('after', `
+A call that gives a gift option (--amounts, --cash-enabled, --pay-way, --point-unit,
+--point-amounts, --gifts, --point-gifts) replaces the whole gift settings: a list or the
+point unit it does not give comes back empty, so give the lists to keep as well.
+--gift-enabled alone keeps them, and --gift-enabled is required on every call.
+The API turns gift donate on whenever gifts are written and does not keep N in such a
+call, so --gift-enabled N is refused together with a gift option: change the gifts with
+--gift-enabled Y, then turn gift donate off with a second call that gives --gift-enabled
+N alone.
+A gift of --gifts or --point-gifts needs name, price and img; enabled is Y when left out.
+
 Examples:
   # Enable gift donate
   $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y
 
-  # Update cash gift amounts
-  $ polyv-live-cli donate config update -c "3151318" --amounts "0.88,6.66,8.88,18.88"
+  # Replace the cash gift amounts (the stored point gifts and point unit are emptied)
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --amounts "0.88,6.66,8.88,18.88"
+
+  # Change the gifts and keep gift donate off (two calls)
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --amounts "1,5,10"
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled N
+
+  # Switch gift donate to point payment with its point gifts and unit
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --pay-way POINT --point-unit "积分" --point-amounts "100,500,1000"
+
+  # Switch back to cash payment and keep the point gifts by giving them again
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --pay-way CASH --amounts "1.66,8.88" --point-amounts "100,500,1000"
+
+  # Store cash gifts with their own name, image and price (the point gifts and point unit are emptied)
+  $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --gifts '[{"name":"鲜花","price":1.99,"img":"https://.../flower.png"},{"name":"火箭","price":66,"img":"//s1.videocc.net/default-img/donate/rocket.png","enabled":"N"}]' --force
 
   # Update all gift donate settings
   $ polyv-live-cli donate config update -c "3151318" --gift-enabled Y --cash-enabled Y --amounts "1,5,10"
