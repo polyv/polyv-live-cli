@@ -169,9 +169,10 @@ export function registerLotteryCommands(program: Command): void {
       .requiredOption('--amount <number>', 'number of winners', parseInt)
       .requiredOption('--prize-name <name>', 'prize name')
       .option('--receive-info <json>', 'receive info JSON string')
-      .option('--duration <seconds>', 'duration in seconds (for conditional lottery types)', parseInt)
-      .option('--invite-num <number>', 'number of invites required (for invite type)', parseInt)
-      .option('--comment <text>', 'comment content required for comment type'),
+      .option('--activity-duration <minutes>', 'activity length in minutes, 1-999 (required for invite, duration and comment)', parseWholeNumber)
+      .option('--duration <minutes>', 'watch time in minutes, 2-999 (requires --type duration)', parseWholeNumber)
+      .option('--invite-num <number>', 'number of invites required (for invite type)', parseWholeNumber)
+      .option('--comment <text>', 'comment content, at most 20 characters (requires --type comment)'),
   )
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
@@ -189,6 +190,7 @@ export function registerLotteryCommands(program: Command): void {
           amount: options.amount,
           prizeName: options.prizeName,
           receiveInfo: options.receiveInfo,
+          activityDuration: options.activityDuration,
           duration: options.duration,
           inviteNum: options.inviteNum,
           comment: options.comment,
@@ -216,20 +218,20 @@ Examples:
   # Create unconditional lottery
   $ polyv-live-cli lottery create -c "3151318" --name "New Year Lottery" --type none --amount 3 --prize-name "Gift Pack"
 
-  # Create invite lottery
-  $ polyv-live-cli lottery create -c "3151318" --name "Invite Lottery" --type invite --amount 5 --prize-name "Coupon" --duration 30 --invite-num 3
+  # Create invite lottery (activity length in minutes)
+  $ polyv-live-cli lottery create -c "3151318" --name "Invite Lottery" --type invite --amount 5 --prize-name "Coupon" --activity-duration 30 --invite-num 3
 
-  # Create duration lottery
-  $ polyv-live-cli lottery create -c "3151318" --name "Watch Duration Lottery" --type duration --amount 2 --prize-name "Member Card" --duration 10
+  # Create duration lottery (watch time and activity length in minutes)
+  $ polyv-live-cli lottery create -c "3151318" --name "Watch Duration Lottery" --type duration --amount 2 --prize-name "Member Card" --duration 10 --activity-duration 30
 
-  # Create comment lottery
-  $ polyv-live-cli lottery create -c "3151318" --name "Comment Lottery" --type comment --amount 3 --prize-name "Gift Pack" --duration 60 --comment "参与抽奖"
+  # Create comment lottery (activity length in minutes)
+  $ polyv-live-cli lottery create -c "3151318" --name "Comment Lottery" --type comment --amount 3 --prize-name "Gift Pack" --activity-duration 20 --comment "参与抽奖"
 
   # Only viewers carrying certain labels may enter
   $ polyv-live-cli lottery create -c "3151318" --name "Label Lottery" --type none --amount 3 --prize-name "Gift Pack" --lottery-range userLabel --user-labels 1049,1408
 
   # Winners claim the prize through a link instead of a form
-  $ polyv-live-cli lottery create -c "3151318" --name "Comment Lottery" --type comment --amount 3 --prize-name "Gift Pack" --duration 60 --comment "参与抽奖" --accept-type link --prize-url https://example.com/prize
+  $ polyv-live-cli lottery create -c "3151318" --name "Comment Lottery" --type comment --amount 3 --prize-name "Gift Pack" --activity-duration 20 --comment "参与抽奖" --accept-type link --prize-url https://example.com/prize
 
   # Draw a set number of winners from each custom group
   $ polyv-live-cli lottery create -c "3151318" --name "Group Lottery" --type none --amount 30 --prize-name "Gift Pack" --lottery-range customGroup --custom-group-ids 10001,10002 --custom-group-lottery-type specified --custom-group-lottery-specified '[{"customGroupId":10001,"amount":10},{"customGroupId":10002,"amount":20}]'

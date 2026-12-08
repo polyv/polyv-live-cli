@@ -103,7 +103,9 @@ export interface LotteryCreateOptions extends LotteryRangeOptions, LotteryAccept
   prizeName: string;
   /** Receive info JSON string */
   receiveInfo?: string;
-  /** Duration in seconds (for conditional lottery types) */
+  /** Activity length in minutes, 1-999 (required for invite, duration and comment types) */
+  activityDuration?: number;
+  /** Watch time in minutes, 2-999 (required for duration type) */
   duration?: number;
   /** Number of invites required (for invite type) */
   inviteNum?: number;
@@ -324,6 +326,7 @@ export interface CreateLotteryActivityParams extends LotteryRangeOptions, Lotter
   prizeName: string;
   receiveEnabled?: string;
   receiveInfo?: string;
+  activityDuration?: number;
   duration?: number;
   inviteNum?: number;
   comment?: string;
