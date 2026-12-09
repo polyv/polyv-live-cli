@@ -525,6 +525,18 @@ export class LotteryServiceSdk {
   }
 
   private buildLotteryActivityCreate(params: CreateLotteryActivityParams): Record<string, unknown> {
+    // The docs make a question template (questionGroupId) a must for a question
+    // lottery. No public API creates one and `lottery create` has no option
+    // for its ID, so the request is refused here rather than by the API
+    if (params.lotteryCondition === 'question' && params.questionGroupId === undefined) {
+      throw new PolyVValidationError(
+        'Lottery create options validation failed: --type question needs a question template (questionGroupId); no public API creates one and lottery create has no option for its ID, so a question lottery cannot be created yet',
+        'options',
+        params,
+        'validation_failed'
+      );
+    }
+
     const createParams: Record<string, unknown> = { ...params };
 
     if (params.lotteryCondition !== 'none' && params.activityDuration !== undefined) {
@@ -542,6 +554,16 @@ export class LotteryServiceSdk {
       && (createParams['acceptType'] === undefined || createParams['acceptType'] === 'form')) {
       createParams['acceptType'] = 'form';
       createParams['formInfo'] = DEFAULT_ACCEPT_FORM_INFO;
+    }
+
+    // A prize claimed through a form goes without its field list, like the
+    // activity's own form: it gets the form the CLI has always sent
+    if (params.prizeInfo !== undefined) {
+      createParams['prizeInfo'] = params.prizeInfo.map((prize) => (
+        prize.acceptType === 'form' && (prize.formInfo === undefined || prize.formInfo.length === 0)
+          ? { ...prize, formInfo: DEFAULT_ACCEPT_FORM_INFO }
+          : prize
+      ));
     }
 
     return createParams;

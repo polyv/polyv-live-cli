@@ -2,7 +2,7 @@
  * @fileoverview The acceptType settings that `lottery create` and `lottery update` share
  */
 
-import { LotteryAcceptOptions } from '../types/lottery';
+import { LotteryAcceptOptions, ReceiveInfoItem } from '../types/lottery';
 
 /**
  * The claim steps the docs list for acceptType
@@ -12,7 +12,7 @@ const LOTTERY_ACCEPT_TYPES: readonly string[] = ['none', 'form', 'link', 'qrCode
 /**
  * The form a conditional lottery makes the winner fill when none is given
  */
-export const DEFAULT_ACCEPT_FORM_INFO = [
+export const DEFAULT_ACCEPT_FORM_INFO: ReceiveInfoItem[] = [
   { type: 'userName', field: 'Name', tips: 'Please enter name', required: true },
 ];
 

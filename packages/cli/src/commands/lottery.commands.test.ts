@@ -15,6 +15,7 @@ import {
   parseCustomGroupSpecified,
   parseWholeNumber,
 } from './lottery.commands';
+import { parseLotteryPrizeInfo } from '../utils/lottery-question';
 import { authAdapter } from '../config/auth-adapter';
 import { configManager } from '../config/manager';
 import {
@@ -107,6 +108,9 @@ describe('Lottery Commands', () => {
       expect(options.some(opt => opt.long === '--repeat-win-enabled')).toBe(true);
       expect(options.some(opt => opt.long === '--show-winner-code')).toBe(true);
       expect(options.some(opt => opt.long === '--show-winners')).toBe(true);
+      expect(options.some(opt => opt.long === '--answer-type')).toBe(true);
+      expect(options.some(opt => opt.long === '--per-answer-duration')).toBe(true);
+      expect(options.some(opt => opt.long === '--prize-info')).toBe(true);
       expect(options.some(opt => opt.long === '--output')).toBe(true);
     });
 
@@ -610,6 +614,112 @@ describe('Lottery Commands', () => {
       ])).rejects.toThrow('Value must be a whole number');
 
       expect(mockHandler.createLottery).toHaveBeenCalledTimes(1);
+    });
+
+    it('should pass the question options to createLottery and refuse a bad answer type', async () => {
+      const { LotteryHandler } = await import('../handlers/lottery.handler');
+      const mockHandler = {
+        createLottery: jest.fn().mockResolvedValue(undefined),
+      };
+      (LotteryHandler as jest.Mock).mockImplementation(() => mockHandler);
+      const prizeInfo = JSON.stringify([
+        { prizeItem: '一等奖', correctAnswerCount: 1, prizeName: 'Notebook', amount: 2 },
+      ]);
+
+      const prog = createProgramWithLottery();
+      await prog.parseAsync([
+        'node', 'test', 'lottery', 'create',
+        '-c', '123456',
+        '--name', 'Question Lottery',
+        '--type', 'question',
+        '--amount', '2',
+        '--prize-name', 'Notebook',
+        '--answer-type', 'autonomyAnswer',
+        '--per-answer-duration', '5',
+        '--prize-info', prizeInfo,
+      ]);
+
+      expect(mockHandler.createLottery).toHaveBeenCalledWith(
+        expect.objectContaining({
+          answerType: 'autonomyAnswer',
+          perAnswerDuration: 5,
+          // A prize without acceptType is claimed through a form, the console's default
+          prizeInfo: [
+            { prizeItem: '一等奖', correctAnswerCount: 1, prizeName: 'Notebook', acceptType: 'form', amount: 2 },
+          ],
+        })
+      );
+
+      await expect(prog.parseAsync([
+        'node', 'test', 'lottery', 'create',
+        '-c', '123456',
+        '--name', 'Question Lottery',
+        '--type', 'question',
+        '--amount', '2',
+        '--prize-name', 'Notebook',
+        '--per-answer-duration', '5',
+        '--prize-info', prizeInfo,
+        '--answer-type', 'all',
+      ])).rejects.toThrow('Answer type must be one of: pushQuestion, autonomyAnswer');
+
+      await expect(prog.parseAsync([
+        'node', 'test', 'lottery', 'create',
+        '-c', '123456',
+        '--name', 'Question Lottery',
+        '--type', 'question',
+        '--amount', '2',
+        '--prize-name', 'Notebook',
+        '--per-answer-duration', '5',
+        '--prize-info', '[]',
+      ])).rejects.toThrow('value must hold 1 to 10 prizes');
+
+      expect(mockHandler.createLottery).toHaveBeenCalledTimes(1);
+    });
+
+    it('should parse the prizes of a question lottery', () => {
+      expect(parseLotteryPrizeInfo(JSON.stringify([
+        { prizeItem: '一等奖', correctAnswerCount: 2, prizeName: 'Notebook', acceptType: 'form', amount: 2 },
+        { prizeItem: '二等奖', correctAnswerCount: 1, prizeName: 'Coupon', acceptType: 'link', amount: 5, prizeUrl: 'https://example.com/prize' },
+        { prizeItem: '三等奖', correctAnswerCount: 1, prizeName: 'Card', acceptType: 'qrCode', amount: 3, qrCode: 'https://s2.videocc.net/qr.png', hiddenWinnerAmount: 'Y' },
+      ]))).toEqual([
+        { prizeItem: '一等奖', correctAnswerCount: 2, prizeName: 'Notebook', acceptType: 'form', amount: 2 },
+        { prizeItem: '二等奖', correctAnswerCount: 1, prizeName: 'Coupon', acceptType: 'link', amount: 5, prizeUrl: 'https://example.com/prize' },
+        {
+          prizeItem: '三等奖',
+          correctAnswerCount: 1,
+          prizeName: 'Card',
+          acceptType: 'qrCode',
+          amount: 3,
+          qrCode: 'https://s2.videocc.net/qr.png',
+          hiddenWinnerAmount: 'Y',
+        },
+      ]);
+    });
+
+    it('should refuse a prize that the API would refuse', () => {
+      const prize = { prizeItem: '一等奖', correctAnswerCount: 1, prizeName: 'Notebook', acceptType: 'form', amount: 2 };
+
+      expect(() => parseLotteryPrizeInfo('{}')).toThrow('value must be a JSON array');
+      expect(() => parseLotteryPrizeInfo('[]')).toThrow('value must hold 1 to 10 prizes');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify(Array.from({ length: 11 }, () => prize)))).toThrow('value must hold 1 to 10 prizes');
+      expect(() => parseLotteryPrizeInfo('["Notebook"]')).toThrow('prize 1 must be an object');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, colour: 'red' }]))).toThrow('prize 1 has unknown keys: colour');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, prizeItem: ' ' }]))).toThrow('prize 1 needs a prizeItem');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, prizeItem: '一二三四五六七八九十一二三四五六七八九十一' }]))).toThrow('prize 1 prizeItem must be at most 20 characters');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, prizeName: '一二三四五六七八九十一二三四五六七八九十一' }]))).toThrow('prize 1 prizeName must be at most 20 characters');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, correctAnswerCount: 0 }]))).toThrow('prize 1 correctAnswerCount must be an integer from 1');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, correctAnswerCount: 1.5 }]))).toThrow('prize 1 correctAnswerCount must be an integer from 1');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, amount: 10001 }]))).toThrow('prize 1 amount must be an integer from 1 to 10000');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, acceptType: 'none' }]))).toThrow('prize 1 acceptType must be one of: form, link, qrCode');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, formInfo: [] }]))).toThrow('prize 1 formInfo must hold at least one field');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, formInfo: ['Name'] }]))).toThrow('prize 1 formInfo entry 1 must be an object with field and tips');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, acceptType: 'link' }]))).toThrow('prize 1 needs prizeUrl with acceptType link');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, prizeUrl: 'https://example.com/prize' }]))).toThrow('prize 1 prizeUrl is only valid with acceptType link');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, acceptType: 'qrCode' }]))).toThrow('prize 1 needs qrCode with acceptType qrCode');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, qrCode: 'https://s2.videocc.net/qr.png' }]))).toThrow('prize 1 qrCode and qrCodeTips are only valid with acceptType qrCode');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, acceptType: 'link', prizeUrl: 'https://example.com/prize', formInfo: [] }]))).toThrow('prize 1 formInfo is only valid with acceptType form');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, price: -1 }]))).toThrow('prize 1 price must be a non-negative number');
+      expect(() => parseLotteryPrizeInfo(JSON.stringify([{ ...prize, hiddenWinnerAmount: 'yes' }]))).toThrow('prize 1 hiddenWinnerAmount must be one of: Y, N');
     });
 
     it('[P1] should pass the three switches to createLottery and refuse a value other than Y or N', async () => {

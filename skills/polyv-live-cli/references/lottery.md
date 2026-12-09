@@ -34,6 +34,9 @@
 # 创建时一并设三个开关：允许重复中奖开，兑换码、中奖名单关
 <CLI> lottery create -c <频道ID> --name "时长抽奖" --type duration --amount 5 --prize-name "定制保温杯" --duration 10 --activity-duration 30 --lottery-range all --repeat-win-enabled Y --show-winner-code N --show-winners N --force
 
+# 答题抽奖的答题方式和按奖项的奖品（目前仍建不成，CLI 在发请求前报错，原因见「抽奖条件类型说明」）
+<CLI> lottery create -c <频道ID> --name "答题抽奖" --type question --amount 2 --prize-name "定制笔记本" --per-answer-duration 5 --prize-info '[{"prizeItem":"一等奖","correctAnswerCount":1,"prizeName":"定制笔记本","amount":2}]' --force
+
 # JSON输出
 <CLI> lottery create -c <频道ID> --name "测试抽奖" --type none --amount 3 --prize-name "奖品" --force -o json
 ```
@@ -170,6 +173,9 @@
 | `--duration` | 观看时长，单位分钟，2–999，不能大于活动时长；仅 `duration` 类型必填，其它类型不能传 | 数字 |
 | `--invite-num` | 邀请人数，至少 1；仅 `invite` 类型必填，其它类型不能传 | 数字 |
 | `--comment` | 评论内容，最多 20 个字；仅 `comment` 类型必填，其它类型不能传 | 字符串 |
+| `--answer-type` | 答题方式：pushQuestion（逐题推送）、autonomyAnswer（整套推送）；不传时按 pushQuestion 发送。仅 `question` 类型可用，其它类型不能传 | pushQuestion/autonomyAnswer |
+| `--per-answer-duration` | 每题答题时间，单位秒，1–9999；`question` 类型必填，其它类型不能传 | 数字 |
+| `--prize-info` | 按奖项设置的奖品列表，JSON 数组，1–10 项；`question` 类型必填，其它类型不能传。每项：`prizeItem`（奖项，最多 20 个字）、`correctAnswerCount`（答对几题能中这个奖，至少 1）、`prizeName`（奖品名称，最多 20 个字）、`amount`（中奖人数，1–10000）、`acceptType`（领奖方式 form / link / qrCode，不传按 form，并带默认表单字段）。领奖设置 `formInfo`、`prizeUrl`、`qrCode`、`qrCodeTips` 的含义同 `--accept-type` 下各项，写在同一项里；另可带 `thumbnail`、`realPrice`、`price`、`hiddenWinnerAmount` | JSON数组 |
 | `--repeat-win-enabled` | 允许重复中奖：Y 开、N 关；不传时读回为 `null`（后台显示「关」） | Y/N |
 | `--show-winner-code` | 兑换码（是否展示兑奖码）：Y 开、N 关；不传时读回为 `null`（后台显示「开」） | Y/N |
 | `--show-winners` | 中奖名单（是否展示中奖名单）：Y 开、N 关；不传时读回为 `null`（后台显示「开」） | Y/N |
@@ -285,7 +291,7 @@
 | `invite` | 邀请好友参与 | `--invite-num`（邀请人数，至少 1）、`--activity-duration`（活动时长，单位分钟，1–999） |
 | `duration` | 观看时长抽奖 | `--duration`（观看时长，单位分钟，2–999，不能大于活动时长）、`--activity-duration`（活动时长，单位分钟，1–999） |
 | `comment` | 发送指定评论参与抽奖 | `--comment`（评论内容，最多 20 个字）、`--activity-duration`（活动时长，单位分钟，1–999） |
-| `question` | 回答问题抽奖 | 当前 CLI 无法建成：`lottery create` 未提供题目模板（`questionGroupId`）、答题方式（`answerType`）、每题答题时长（`perAnswerDuration`）和奖项奖品列表（`prizeInfo`）选项，且公开 OpenAPI 没有新建答题抽奖问卷模板的接口 |
+| `question` | 回答问题抽奖 | `--per-answer-duration`（每题答题时间，单位秒，1–9999）、`--prize-info`（按奖项的奖品列表），`--answer-type` 可选（不传按逐题推送）。**目前仍建不成**：接口还要求题目模板 ID（`questionGroupId`），公开接口文档把它列为答题抽奖必填，而题目模板只能在后台「题目配置」里新建，公开 OpenAPI 没有新建模板的接口，`lottery create` 也没有传它的选项。所以三个选项都给对了，`lottery create --type question` 仍在发请求前报错（`--type question needs a question template (questionGroupId) ...`），不会建出残缺的抽奖 |
 
 ## 读回里的设置项
 

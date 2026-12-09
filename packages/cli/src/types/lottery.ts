@@ -46,6 +46,44 @@ export interface LotteryAcceptOptions {
 }
 
 /**
+ * How the questions of a question lottery reach the viewer (the API's answerType)
+ */
+export type LotteryAnswerType = 'pushQuestion' | 'autonomyAnswer';
+
+/**
+ * One prize of a question lottery, won by viewers who answer a set number of
+ * questions correctly (an entry of the API's prizeInfo)
+ */
+export interface LotteryPrizeInfo {
+  /** Prize grade, at most 20 characters */
+  prizeItem: string;
+  /** Questions a viewer must answer correctly to win this prize, from 1 */
+  correctAnswerCount: number;
+  /** Prize name, at most 20 characters */
+  prizeName: string;
+  /** How the winner claims the prize; form when left out */
+  acceptType: Exclude<LotteryAcceptType, 'none'>;
+  /** Winners of this prize, 1-10000 */
+  amount: number;
+  /** Form fields; the form the CLI sends when left out */
+  formInfo?: ReceiveInfoItem[];
+  /** Claim link, required with acceptType link */
+  prizeUrl?: string;
+  /** QR code image URL, required with acceptType qrCode */
+  qrCode?: string;
+  /** Text shown next to the QR code, optional with acceptType qrCode */
+  qrCodeTips?: string;
+  /** Prize image */
+  thumbnail?: string;
+  /** Discount price */
+  realPrice?: number;
+  /** Prize price */
+  price?: number;
+  /** Whether the winner count of this prize is hidden */
+  hiddenWinnerAmount?: LotterySwitch;
+}
+
+/**
  * Winners drawn from one custom group when the draw type is specified
  */
 export interface CustomGroupLotterySpecified {
@@ -111,6 +149,12 @@ export interface LotteryCreateOptions extends LotteryRangeOptions, LotteryAccept
   inviteNum?: number;
   /** Comment content required for comment type */
   comment?: string;
+  /** How the questions reach the viewer (for question type; pushQuestion when left out) */
+  answerType?: LotteryAnswerType;
+  /** Seconds to answer each question (required for question type) */
+  perAnswerDuration?: number;
+  /** The prizes by grade (required for question type) */
+  prizeInfo?: LotteryPrizeInfo[];
   /** Whether a viewer may win more than once */
   repeatWinEnabled?: LotterySwitch;
   /** Whether winners get a redemption code */
@@ -336,6 +380,11 @@ export interface CreateLotteryActivityParams extends LotteryRangeOptions, Lotter
   duration?: number;
   inviteNum?: number;
   comment?: string;
+  answerType?: LotteryAnswerType;
+  perAnswerDuration?: number;
+  prizeInfo?: LotteryPrizeInfo[];
+  /** The channel's question template a question lottery needs; no public API creates one */
+  questionGroupId?: number;
   repeatWinEnabled?: LotterySwitch;
   showWinnerCode?: LotterySwitch;
   showWinners?: LotterySwitch;

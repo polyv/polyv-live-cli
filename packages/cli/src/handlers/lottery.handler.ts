@@ -28,6 +28,7 @@ import { PolyVValidationError } from '../utils/errors';
 import { apiParams, confirmWrite } from '../utils/api-command';
 import { lotteryRangeErrors, pickRangeParams } from '../utils/lottery-range';
 import { lotteryAcceptErrors, pickAcceptParams } from '../utils/lottery-accept';
+import { LOTTERY_PER_ANSWER_DURATION_MAX_SECONDS } from '../utils/lottery-question';
 
 /**
  * Valid lottery condition types
@@ -117,6 +118,14 @@ export class LotteryHandler extends BaseHandler {
         }
         if (options.type === 'comment' && options.comment !== undefined) {
           params.comment = options.comment;
+        }
+        if (options.type === 'question') {
+          // The console always sends the answer type; the API's default is the same
+          Object.assign(params, {
+            answerType: options.answerType ?? 'pushQuestion',
+            ...(options.perAnswerDuration !== undefined ? { perAnswerDuration: options.perAnswerDuration } : {}),
+            ...(options.prizeInfo !== undefined ? { prizeInfo: options.prizeInfo } : {}),
+          });
         }
       }
 
@@ -627,6 +636,29 @@ export class LotteryHandler extends BaseHandler {
       }
     } else if (options.type === 'comment') {
       errors.push('comment is required for comment lottery');
+    }
+
+    const questionOptionGiven = options.answerType !== undefined
+      || options.perAnswerDuration !== undefined
+      || options.prizeInfo !== undefined;
+
+    if (options.type !== 'question') {
+      if (questionOptionGiven) {
+        errors.push('--answer-type, --per-answer-duration and --prize-info are only valid with --type question');
+      }
+    } else {
+      if (options.perAnswerDuration === undefined) {
+        errors.push('--per-answer-duration is required for question lottery');
+      } else if (
+        !Number.isInteger(options.perAnswerDuration)
+        || options.perAnswerDuration < 1
+        || options.perAnswerDuration > LOTTERY_PER_ANSWER_DURATION_MAX_SECONDS
+      ) {
+        errors.push(`perAnswerDuration must be an integer from 1 to ${LOTTERY_PER_ANSWER_DURATION_MAX_SECONDS} seconds`);
+      }
+      if (!options.prizeInfo || options.prizeInfo.length === 0) {
+        errors.push('--prize-info is required for question lottery');
+      }
     }
 
     (['repeatWinEnabled', 'showWinnerCode', 'showWinners'] as const).forEach((key) => {
