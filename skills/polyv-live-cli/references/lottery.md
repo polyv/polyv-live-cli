@@ -158,6 +158,62 @@
 <CLI> lottery legacy-records -c <频道ID> --start-time 1615772426000 --end-time 1615773566000 --page 1 --limit 20 -o json
 ```
 
+## 抽奖分组
+
+抽奖分组（白名单分组）挂在频道下面，用 `lottery group` 管理。分组名称不能为空，最长 15 个字：超过 15 个字时 `lottery group create` 和 `lottery group update` 在发请求前报错（`title must be at most 15 characters`），不会建出或留下后台名称框放不下的名称。
+
+```bash
+# 列出频道的抽奖分组
+<CLI> lottery group list -c <频道ID> -o json
+
+# 新建分组
+<CLI> lottery group create -c <频道ID> --title "幸运组" --force
+
+# 分组改名
+<CLI> lottery group update -c <频道ID> --id 4181 --title "新老朋友" --force
+
+# 删除分组
+<CLI> lottery group delete -c <频道ID> --id 4181 --force
+```
+
+分组成员用 `lottery group-viewer` 管理：`list` 列出成员（`--group-id`），`add` 按观众 ID 添加（`--group-id`、`--viewer-ids`），`add-names` 按观众 ID 和名称添加（`--group-id`、`--viewer-names`），`delete` 按组成员记录 ID 删除（`--group-id`、`--ids`）。参数写法以 `<CLI> lottery group-viewer <子命令> --help` 为准。
+
+### lottery group create
+
+| 选项 | 说明 | 格式 |
+|------|------|------|
+| `-c, --channel-id` | 频道ID（必填） | - |
+| `--title` | 分组名称（必填），不能为空，最多 15 个字 | 字符串 |
+| `-f, --force` | 跳过确认提示 | - |
+| `-o, --output` | 输出格式 | table（默认）/ json |
+
+### lottery group update
+
+| 选项 | 说明 | 格式 |
+|------|------|------|
+| `-c, --channel-id` | 频道ID（必填） | - |
+| `--id` | 分组ID（必填） | - |
+| `--title` | 新的分组名称（必填），不能为空，最多 15 个字 | 字符串 |
+| `-f, --force` | 跳过确认提示 | - |
+| `-o, --output` | 输出格式 | table（默认）/ json |
+
+### lottery group list
+
+| 选项 | 说明 | 格式 |
+|------|------|------|
+| `-c, --channel-id` | 频道ID（必填） | - |
+| `--page` | 页码 | 数字 |
+| `--size` | 每页数量 | 数字 |
+| `-o, --output` | 输出格式 | table（默认）/ json |
+
+### lottery group delete
+
+| 选项 | 说明 | 格式 |
+|------|------|------|
+| `-c, --channel-id` | 频道ID（必填） | - |
+| `--id` | 分组ID（必填） | - |
+| `-f, --force` | 跳过确认提示 | - |
+
 ## 命令选项
 
 ### lottery create

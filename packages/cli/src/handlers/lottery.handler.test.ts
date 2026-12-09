@@ -849,6 +849,50 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
   // ============================================================
   // AC #2: lottery list command
   // ============================================================
+  describe('lottery viewer groups', () => {
+    const longTitle = '一二三四五六七八九十一二三四五六';
+
+    it('should refuse a group name over 15 characters before sending it', async () => {
+      mockLotteryService.createLotteryViewerGroup = jest.fn().mockResolvedValue({ id: 4182 });
+      mockLotteryService.updateLotteryViewerGroup = jest.fn().mockResolvedValue({ success: true });
+
+      await expect(lotteryHandler.createViewerGroup({
+        channelId: '3151318',
+        title: longTitle,
+        force: true,
+        output: 'json',
+      })).rejects.toThrow('Lottery group create options validation failed: title must be at most 15 characters');
+      await expect(lotteryHandler.updateViewerGroup({
+        channelId: '3151318',
+        id: '4181',
+        title: longTitle,
+        force: true,
+        output: 'json',
+      })).rejects.toThrow('Lottery group update options validation failed: title must be at most 15 characters');
+
+      expect(mockLotteryService.createLotteryViewerGroup).not.toHaveBeenCalled();
+      expect(mockLotteryService.updateLotteryViewerGroup).not.toHaveBeenCalled();
+
+      // The limit itself passes
+      await lotteryHandler.createViewerGroup({
+        channelId: '3151318',
+        title: longTitle.slice(0, 15),
+        force: true,
+        output: 'json',
+      });
+      await lotteryHandler.updateViewerGroup({
+        channelId: '3151318',
+        id: '4181',
+        title: longTitle.slice(0, 15),
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockLotteryService.createLotteryViewerGroup).toHaveBeenCalledTimes(1);
+      expect(mockLotteryService.updateLotteryViewerGroup).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('listLottery (AC #2)', () => {
     it('11.5-UNIT-015: should list lottery activities with minimal parameters', async () => {
       const options: LotteryListOptions = {

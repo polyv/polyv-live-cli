@@ -53,6 +53,11 @@ const LOTTERY_WATCH_TIME_MIN_MINUTES = 2;
 const LOTTERY_WATCH_TIME_MAX_MINUTES = 999;
 
 /**
+ * The longest name of a lottery viewer group: the console's dialogs stop here
+ */
+const LOTTERY_GROUP_TITLE_MAX_LENGTH = 15;
+
+/**
  * Handler for lottery-related CLI commands
  */
 export class LotteryHandler extends BaseHandler {
@@ -446,6 +451,7 @@ export class LotteryHandler extends BaseHandler {
   async createViewerGroup(options: Record<string, any>): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateGenericOptions('Lottery group create', options, ['channelId', 'title']);
+      this.validateGroupTitle('Lottery group create', options);
 
       await confirmWrite(options.force, `Create lottery viewer group "${options.title}"?`);
       const result = await this.lotteryService.createLotteryViewerGroup(this.toV4Params(options));
@@ -457,6 +463,7 @@ export class LotteryHandler extends BaseHandler {
   async updateViewerGroup(options: Record<string, any>): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateGenericOptions('Lottery group update', options, ['channelId', 'id', 'title']);
+      this.validateGroupTitle('Lottery group update', options);
 
       await confirmWrite(options.force, `Update lottery viewer group ${options.id}?`);
       const result = await this.lotteryService.updateLotteryViewerGroup(this.toV4Params(options));
@@ -1052,6 +1059,24 @@ export class LotteryHandler extends BaseHandler {
     if (errors.length > 0) {
       throw new PolyVValidationError(
         `${label} options validation failed: ${errors.join(', ')}`,
+        'options',
+        options,
+        'validation_failed'
+      );
+    }
+  }
+
+  /**
+   * Checks the name of a lottery viewer group against the console's limit:
+   * its 新建分组 and 编辑分组 dialogs stop at 15 characters, and a longer
+   * name made through the API shows cut in the edit dialog
+   * @param label The command the name is checked for
+   * @param options The command options, after the required fields were checked
+   */
+  private validateGroupTitle(label: string, options: Record<string, any>): void {
+    if (options.title.length > LOTTERY_GROUP_TITLE_MAX_LENGTH) {
+      throw new PolyVValidationError(
+        `${label} options validation failed: title must be at most ${LOTTERY_GROUP_TITLE_MAX_LENGTH} characters`,
         'options',
         options,
         'validation_failed'

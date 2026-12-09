@@ -17732,7 +17732,7 @@
             "type": "string",
             "flag": "--title",
             "origin": "option",
-            "description": "group title"
+            "description": "group title, at most 15 characters"
           }
         },
         "required": [
@@ -17899,7 +17899,7 @@
             "type": "string",
             "flag": "--title",
             "origin": "option",
-            "description": "group title"
+            "description": "new group title, at most 15 characters"
           }
         },
         "required": [
@@ -36421,7 +36421,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-09T21:13:35.062Z",
+  "generatedAt": "2026-12-09T21:19:49.158Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

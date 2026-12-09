@@ -778,7 +778,7 @@ Examples:
     .command('create')
     .description('Create a lottery viewer whitelist group')
     .requiredOption('-c, --channel-id <id>', 'channel ID')
-    .requiredOption('--title <title>', 'group title')
+    .requiredOption('--title <title>', 'group title, at most 15 characters')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => withLotteryHandler((handler) => handler.createViewerGroup({
@@ -793,7 +793,7 @@ Examples:
     .description('Update a lottery viewer whitelist group')
     .requiredOption('-c, --channel-id <id>', 'channel ID')
     .requiredOption('--id <id>', 'group ID')
-    .requiredOption('--title <title>', 'group title')
+    .requiredOption('--title <title>', 'new group title, at most 15 characters')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => withLotteryHandler((handler) => handler.updateViewerGroup({
