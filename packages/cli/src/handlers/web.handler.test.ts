@@ -45,6 +45,26 @@ describe('WebHandler', () => {
     expect(consoleLog).toHaveBeenCalledWith(JSON.stringify({ success: true, result: 'success' }, null, 2));
   });
 
+  it('passes the channel ID of a cash donate update on to the SDK', async () => {
+    const handler = new WebHandler(authConfig, serviceConfig);
+
+    await handler.updateCash({
+      channelId: '123',
+      cashes: [1.66, 5.2, 9.9, 19.9, 38.8, 68.8],
+      cashMin: 0.5,
+      force: true,
+      output: 'json',
+    });
+
+    // Without the channel ID the SDK would send none, and the API would set the account-wide settings
+    expect(service.updateCash).toHaveBeenCalledWith({
+      channelId: '123',
+      cashes: [1.66, 5.2, 9.9, 19.9, 38.8, 68.8],
+      cashMin: 0.5,
+    });
+    expect(consoleLog).toHaveBeenCalledWith(JSON.stringify({ success: true, result: 'success' }, null, 2));
+  });
+
   it('prints download metadata as json', async () => {
     const handler = new WebHandler(authConfig, serviceConfig);
 

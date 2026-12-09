@@ -680,16 +680,31 @@ describe('WebService', () => {
         enabled: 'Y',
       });
 
+      // The docs sign channelId, timestamp and appId in the URL query; the body stays unsigned
       expect(mockClient.httpClient.post).toHaveBeenCalledWith(
         '/live/v3/channel/donate/update-cash',
         {
-          channelId: '123456',
           cashes: [1, 2, 5, 10, 50, 100],
           cashMin: 1,
           enabled: 'Y',
-        }
+        },
+        { params: { channelId: '123456' } }
       );
       expect(result).toBe('success');
+    });
+
+    it('should send no channelId at all for the global settings, in the URL or the body', async () => {
+      mockClient.httpClient.post.mockResolvedValue('success');
+
+      await service.updateCash({
+        cashes: [1, 2, 5, 10, 50, 100],
+        cashMin: 1,
+      });
+
+      const [path, body, config] = mockClient.httpClient.post.mock.calls[0];
+      expect(path).toBe('/live/v3/channel/donate/update-cash');
+      expect(body).toEqual({ cashes: [1, 2, 5, 10, 50, 100], cashMin: 1 });
+      expect(config).toEqual({ params: {} });
     });
 
     it('should throw validation error for missing cashes', async () => {

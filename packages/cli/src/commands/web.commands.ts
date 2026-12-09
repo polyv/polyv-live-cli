@@ -180,7 +180,7 @@ export function registerWebCommands(program: Command): void {
     .action((options) => withWebHandler(program, handler => handler.getDonate(options)));
 
   addForceOutput(donateCmd.command('cash-update').description('Update cash donate settings')
-    .option('-c, --channel-id <id>', 'channel ID; at present the command writes the account-level global settings whether or not it is given, so do not use it on an account with data')
+    .option('-c, --channel-id <id>', "channel ID; omit it to set the account-level global cash donate settings instead of the channel's")
     .requiredOption('--cashes <values>', 'six cash amount values, comma-separated', parseNumberCsv)
     .requiredOption('--cash-min <amount>', 'minimum cash amount', parseNonNegativeNumber)
     .option('--enabled <value>', 'enabled (Y|N)', validateYn))

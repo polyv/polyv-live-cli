@@ -816,21 +816,30 @@ export class WebService {
       throw new PolyVValidationError('enabled must be Y or N');
     }
 
-    // Build request body
+    // Per update_cash.md the signed parameters (channelId, timestamp, appId)
+    // travel via the URL query; the request body (cashes, cashMin, enabled) is
+    // NOT signed. channelId MUST therefore go into config.params (which the
+    // signing interceptor signs) rather than the body: the server reads it
+    // from the query only, and with none there it sets the account-wide cash
+    // settings instead of the channel's
+    const apiParams: Record<string, unknown> = {};
+    if (params.channelId) {
+      apiParams.channelId = params.channelId;
+    }
+
+    // Build request body (unsigned, application/json)
     const body: Record<string, unknown> = {
       cashes: params.cashes,
       cashMin: params.cashMin,
     };
-    if (params.channelId) {
-      body.channelId = params.channelId;
-    }
     if (params.enabled) {
       body.enabled = params.enabled;
     }
 
     const response = await this.client.httpClient.post<string>(
       '/live/v3/channel/donate/update-cash',
-      body
+      body,
+      { params: apiParams }
     );
     return response as unknown as string;
   }

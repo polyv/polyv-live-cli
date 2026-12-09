@@ -34735,7 +34735,7 @@
             "type": "string",
             "flag": "--channel-id",
             "origin": "option",
-            "description": "channel ID; at present the command writes the account-level global settings whether or not it is given, so do not use it on an account with data"
+            "description": "channel ID; omit it to set the account-level global cash donate settings instead of the channel's"
           },
           "enabled": {
             "type": "string",
@@ -36421,7 +36421,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-09T21:19:49.158Z",
+  "generatedAt": "2026-12-09T21:25:02.510Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

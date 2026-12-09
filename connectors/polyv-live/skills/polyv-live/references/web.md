@@ -15,7 +15,7 @@ help 描述：Manage watch page configuration
 ## 直接子命令
 
 - `web auth`: Watch condition and authorization APIs
-- `web donate`: Watch page donate APIs。调用旧版 v3 接口，对应旧版后台的红包打赏和道具打赏。新版后台「打赏」页的打赏设置用 `donate config get` 读、`donate config update` 写：`web donate good-update` 写的礼物新版后台的「打赏」页不显示，`web donate cash-update` 现在不要执行（它带不带频道号改的都是账号级的全局打赏设置）。见下面「观看页打赏」和 donate.md
+- `web donate`: Watch page donate APIs。调用旧版 v3 接口，对应旧版后台的红包打赏和道具打赏。新版后台「打赏」页的打赏设置用 `donate config get` 读、`donate config update` 写：`web donate good-update` 写的礼物新版后台的「打赏」页不显示；`web donate cash-update` 必须带 `-c`（不带时改的是账号级的全局打赏设置）。见下面「观看页打赏」和 donate.md
 - `web image-upload`: Upload common image assets
 - `web info`: Watch page basic info
 - `web menu`: Watch page menu APIs
@@ -70,7 +70,20 @@ help 描述：Manage watch page configuration
 |---|---|---|
 | `web donate get` | `GET /live/v3/channel/donate/get` | 读旧版的打赏设置。读到的现金礼物以新版存储为先：频道在新版存储里有现金礼物时读到的是它们，没有时才是旧版存储（`web donate good-update` 写的）里的礼物。判断礼物有没有写进去不要用它，读 `donate config get` |
 | `web donate good-update` | `POST /live/v3/channel/donate/update-good` | 写旧版道具打赏的礼物。**它写的礼物新版后台的「打赏」页不显示，`donate config get` 也读不到**，给新版后台添加礼物不要用它，见下 |
-| `web donate cash-update` | `POST /live/v3/channel/donate/update-cash` | **不要执行**：它现在带不带频道号改的都是账号级的全局打赏设置（六个红包金额、最低金额、现金打赏开关），见 donate.md「红包打赏设置」 |
+| `web donate cash-update` | `POST /live/v3/channel/donate/update-cash` | 改频道的六个红包金额、最低打赏金额和旧版的现金打赏开关。**必须带 `-c`**：不带频道号时改的是账号级的全局打赏设置，见 donate.md「红包打赏设置」 |
+
+### web donate cash-update
+
+```bash
+<CLI> web donate cash-update -c <频道ID> --cashes <六个金额，逗号分隔> --cash-min <最低打赏金额> [--enabled <Y|N>] [--force] [-o json]
+```
+
+- `-c, --channel-id <id>` - 频道号，必须带：不带时改的是账号级的全局打赏设置。
+- `--cashes <values>` - 六个红包金额，正好六个，逗号分隔。
+- `--cash-min <amount>` - 最低打赏金额。
+- `--enabled <Y|N>` - 这个频道旧版的现金打赏开关，不传时接口按开启写入；它不是新版后台「打赏」页的「现金打赏」开关。
+- 写完用 `donate config get -c <频道ID>` 读回 `cashDonate.cashs`、`cashDonate.cashMin`。
+- npm 上发布的 polyv-live-cli 1.10.0 及更早的版本里，这条命令带频道号改的也是账号级的全局打赏设置。没修的版本里 `-c` 的说明写的是「at present the command writes the account-level global settings ...」，那时不要执行它；分辨办法见 donate.md「红包打赏设置」。
 
 ### web donate good-update
 
