@@ -57,7 +57,7 @@ help 描述：Manage cross-cutting live interaction APIs
 
 ## 任务奖励（后台「营销互动 › 任务奖励」）
 
-后台这一页的活动列表对应 `interaction task-reward`。活动挂在频道下，命令都要带活动所在的频道；没有读取单个活动的子命令，读回一律用 `list`，再按 `activityId` 挑出要的那一条。
+后台这一页对应 `interaction task-reward`：`list`、`create`、`update` 带频道 ID，`stop`、`delete` 只带活动 ID。没有读取单个活动的子命令，读回一律用 `list`，再按 `activityId` 挑出要的那一条。
 
 ```bash
 # 列出频道下的全部活动
@@ -78,7 +78,7 @@ help 描述：Manage cross-cutting live interaction APIs
 | `status` | 任务状态，取值见下表 |
 | `activityMode` | 活动方式，目前只有 `1`（定时任务：到任务时间才生效） |
 | `startTime`、`endTime` | 任务时间的起止，13 位毫秒时间戳，换成北京时间再汇报 |
-| `tasks` | 规则数组，每条带 `sort`（顺序）、`reachCondition`（达成条件）、`rewardSetting`（奖励内容）、`acceptSetting`（领奖设置）、`participationCondition`（参与用户） |
+| `tasks` | 规则数组，每条带 `sort`（顺序）、`reachCondition`（达成条件）、`rewardSetting`（奖励内容）、`acceptSetting`（领奖设置）、`participationCondition`（参与用户），取值见下一小节 |
 
 后台列表显示的是文案，接口返回的是代码：
 
@@ -89,6 +89,92 @@ help 描述：Manage cross-cutting live interaction APIs
 
 - 新建出来的活动是 `status` `1`（未开始）。后台里未开始的活动可以编辑、删除，进行中的可以结束、查看，已结束的可以查看、删除；`stop` 对未开始的活动报「任务奖励活动未开始，不能结束」。
 - `interaction task-reward stats -c <频道ID> -o json` 是各活动的参与统计，没有人参与时 `totalItems` 是 `0`。它不返回任务状态，任务状态只看 `list` 的 `status`。
+
+### 新建、修改、结束、删除活动
+
+```bash
+# 新建：并行任务，一条规则（累计签到满 1 次，奖励是无奖励）
+<CLI> interaction task-reward create -c <频道ID> --activity-name <任务名称> --task-rule 2 --start-time <毫秒时间戳> --end-time <毫秒时间戳> --tasks-json '[{"reachCondition":{"type":"sign","amount":1},"rewardSetting":{"type":"nothing","amount":0,"limit":0}}]' --force -o json
+
+# 修改名称：规则、任务规则、两个时间每次都要带全，照抄读回的值
+<CLI> interaction task-reward update -c <频道ID> --activity-id <活动ID> --activity-name <新任务名称> --task-rule 2 --start-time <毫秒时间戳> --end-time <毫秒时间戳> --tasks-json '<规则 JSON 数组>' --force -o json
+
+# 结束进行中的活动、删除活动：只认活动 ID，不带频道
+<CLI> interaction task-reward stop --activity-id <活动ID> --force -o json
+<CLI> interaction task-reward delete --activity-id <活动ID> --force -o json
+```
+
+- `create` 成功时 `-o json` 只输出活动 ID，读回用上面的 `list`。`--help` 对 `--tasks-json`、`--task-rule` 各只有一句话，结构和取值以本节为准。
+- 新建、修改、结束、删除在非交互环境都要带 `--force`，全局的 `--yes` 对 `interaction` 下的命令不起作用。
+- 两个时间是 13 位毫秒时间戳，写成日期字符串会被拒绝。开始时间要晚于现在（否则「任务奖励活动开始时间错误」），结束时间要大于开始时间；同一频道里活动的时间不能重叠（否则「该时间段已有其他任务，请重新选择时间」，修改时同样校验）。
+- 任务名称后台最多 20 个字，接口最长 64 个字符，再长报「系统异常」。
+- `stop` 只能结束进行中的活动，对未开始的活动报「任务奖励活动未开始，不能结束」；不想要的活动直接 `delete`。
+- `update` 和 `delete` 对不存在的活动 ID 也返回成功，改完、删完都要用 `list` 读回确认。
+
+`--task-rule` 是任务规则，对应后台的两个选项：
+
+| 取值 | 后台的选项 | 含义 |
+| --- | --- | --- |
+| `1` | 解锁任务 | 观众按顺序解锁任务（按 `tasks` 里的顺序一条条解锁），完成后获得奖励 |
+| `2` | 并行任务 | 观众可同时参与多个任务，达成即获得奖励 |
+
+其它值报「任务规则不合法」。
+
+`--tasks-json` 是规则的 JSON 数组，至少 1 条、最多 10 条（超过报「任务列表超过限制10」）。每条规则：
+
+| 键 | 必填 | 含义 |
+| --- | --- | --- |
+| `reachCondition` | 是 | 达成条件，见下表 |
+| `rewardSetting` | 是 | 奖励内容，见下表 |
+| `acceptSetting` | 否 | 领奖设置，不写等于关闭 |
+| `participationCondition` | 否 | 参与用户，不写等于全部观众 |
+| `sort` | 否 | 顺序，不写按数组顺序排 1、2、3… |
+
+达成条件 `reachCondition` 写成 `{"type":"<类型>","amount":<数值>}`：
+
+| `type` | 后台的达成条件 | `amount` 的单位 | 后台填写的范围 | 备注 |
+| --- | --- | --- | --- | --- |
+| `sign` | 累计签到 | 次 | 1–500 | |
+| `online` | 在线时长 | 分钟 | 1–1440 | 不能超过活动总时长（结束减开始），否则报「在线时长最大分钟数不可超过活动总时长」 |
+| `questionnaire` | 答对题目 | 道 | 1–50 | 必须带 `templateId`，见下 |
+| `custom` | 自定义 | — | — | 公开接口文档里有，后台新建时选不到 |
+
+- 类型名只能是上表的写法，别的（比如监听订阅 `--task-list` 里的 `signCount`、`onlineTime`）报「达成条件类型不合法」；`amount` 小于 1 报「达成条件数值不能小于1」。
+- 同一个活动里，类型和数值都相同的达成条件只能有一条，否则报「达成条件“在线时长”不能重复」这样的提示；类型相同、数值不同可以。
+- `questionnaire` 要带 `templateId`（数字型的题目模板 ID）：不带报「问卷任务问卷模板不能为空」，填不存在的数字报「非法问卷」。`questionnaire create`、`qa add-edit` 返回的问卷和答题卡 ID 是字符串，这个接口不认（报 JSON parse error）。数字模板 ID 的来源公开接口文档没写，后台是在「题目设置」弹窗里选的；CLI 现有的问卷、答题卡命令给不出这种 ID，带「答对题目」的活动目前只能在后台建。
+- 范围是后台输入框的限制，接口不校验：签到 501 次也能建成功，并按填的值保存。按后台的范围填，才和后台建出来的活动一致。
+
+奖励内容 `rewardSetting`：
+
+| `type` | 后台的奖励内容 | 要带的键 | 后台填写的范围 |
+| --- | --- | --- | --- |
+| `custom` | 自定义 | `customReward`（自定义奖励的文字）、`limit`，`amount` 写 0 | `customReward` 最多 10 个字 |
+| `nothing` | 无奖励 | `amount` 写 0、`limit` 写 0 | |
+| `cash` | 现金红包 | `amount`、`limit` | `amount` 的单位是分，只收整数；后台填的是元，0.3–200 元（0.5 元就是 `50`） |
+| `point` | 积分 | `amount`、`limit` | `amount` 1–9999 |
+| `externalPoint` | 外部积分 | `amount`、`limit` | `amount` 1–9999 |
+
+- 奖励份数 `limit`：`-1` 是不限制奖励份数；`1`–`10000` 是限制奖励份数，前 N 名达到的观众才能获得奖励；无奖励写 `0`。
+- 类型名只能是上表的写法，别的报「奖励类型不合法」；现金的 `amount` 是 0 报「现金奖励金额不能为0」。范围同样只是后台的限制，接口不校验。
+- 现金红包规则可以再带 `cashPaymentMethod`：`headquarters`（后台的默认值）或 `inviter`（后台的「由邀请员承担」，后台要频道开启了邀请观看才能勾选；接口两个值都接受）。不写时读回是 `null`。
+- `list` 读回的 `amount`、`limit`、`customReward` 就是写入的值，现金的 `amount` 读回也是分。
+
+领奖设置 `acceptSetting`（后台里是自定义奖励那一行的「领奖设置」按钮）：
+
+```json
+{"activeAcceptEnabled":"Y","acceptType":"form","formInfo":[{"field":"姓名","tips":"请输入您的名称","type":"userName","required":true},{"field":"手机","tips":"请输入您的手机号码","type":"userPhone","required":true}],"prizeUrl":"","qrCode":"","qrCodeTips":""}
+```
+
+| 键 | 含义 |
+| --- | --- |
+| `activeAcceptEnabled` | 观众主动领奖的开关，`Y` 开、`N` 关，别的值报「观众主动领奖开关值异常」。不写 `acceptSetting` 或只写 `{"activeAcceptEnabled":"N"}` 都是关 |
+| `acceptType` | 固定写 `form`（观众填写表单） |
+| `formInfo` | 领奖信息的数组，开关为 `Y` 时必须有，否则报「任务奖励领取方式错误」。每项的 `field` 是字段名、`tips` 是提示语，都不能为空（否则报「字段名不能为空」「提示语不能为空」）；`type` 是 `userName`（姓名）或 `userPhone`（手机）；`required` 是是否必填 |
+| `prizeUrl`、`qrCode`、`qrCodeTips` | 任务奖励用不到，留空字符串或不写 |
+
+参与用户 `participationCondition`：不写，或者写 `{"type":"all","userLabels":[]}`，是全部观众都能参与。按用户标签限定参与人（`{"type":"userLabel","userLabels":["…"]}`）要的标签 ID 是数字，`viewer label list` 返回的 ID 是字符串，这个接口不认，目前只能在后台选。
+
+修改活动：`update` 是整份覆盖，不是只改传了的项。`--tasks-json` 每次都要带；漏了 `--task-rule` 报「任务规则不能为空」，漏了时间报「任务奖励活动时间错误」。只改名称或结束时间时，其余参数照抄 `list` 读回的值。
 
 ## 使用规则
 

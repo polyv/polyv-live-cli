@@ -55,7 +55,7 @@
 - 抽奖、福袋、观众组、黑名单：`lottery`
 - 打赏设置（`donate config get|update`）、打赏记录（`donate list`）：`donate`
 - 互动脚本、互动监听事件、点赞、奖励消息：`interaction`
-- 任务奖励（后台「营销互动 › 任务奖励」的活动列表）：`interaction task-reward list -c <频道ID> -o json` 读，`taskRule` 的 `1` 是解锁任务、`2` 是并行任务，`status` 的 `0` 是已结束、`1` 是未开始、`2` 是进行中；没有读单个活动的命令。见 interaction.md「任务奖励」
+- 任务奖励（后台「营销互动 › 任务奖励」：活动列表，新建、修改、结束、删除活动）：读用 `interaction task-reward list -c <频道ID> -o json`（没有读单个活动的命令），`taskRule` 的 `1` 是解锁任务、`2` 是并行任务，`status` 的 `0` 是已结束、`1` 是未开始、`2` 是进行中；新建和修改用 `create` / `update`，规则写在 `--tasks-json` 里（达成条件 `sign` / `online` / `questionnaire`，奖励内容 `custom` / `nothing` / `cash` / `point` / `externalPoint`，现金金额的单位是分），这些结构 `--help` 不写，照 interaction.md「任务奖励」里的表填。见 interaction.md「任务奖励」
 
 ## 营销和商品
 
@@ -109,4 +109,5 @@
 - 用户说“实时字幕”时，先分清：开播端能不能用实时字幕（后台「角色权限 → 功能配置」里的「实时字幕」）是 `channel role config-update` 的 `asrFunctionEnabled`；频道「字幕」页的实时字幕开关是 `channel subtitle config-update --real-time-subtitle-enabled Y|N`。两者不是一回事，见 channel-management.md「角色权限-功能配置」。
 - 用户说卡片推送的“跳转方式”“弹窗打开 / 当前页打开 / 新页面打开”时，是 `card-push create|update` 的 `--redirectType`：弹窗打开是 `iframe`，当前页打开是 `current`，新页面打开是 `tab`，不要按字面猜（`--help` 只列了 `iframe|tab`，没有 `current`）。见 card-push.md「创建卡片」
 - 用户说卡片推送的“扫码类型”“自定义二维码”“二维码图片”“渠道活码”时，是 `card-push create|update` 的 `--qrCodeImage`（自定义二维码，本地图先用 `web image-upload --type commonImage` 上传成地址）和 `--weixinWordQrCodeId`（企业微信渠道活码的 ID）；二维码卡片（`--cardType qrCode`）没有跳转外链，`create` 不需要 `--link`，`update` 改它的任何一项都要带上 `--cardType qrCode`。见 card-push.md「二维码卡片」
+- 用户说“任务奖励”“解锁任务”“并行任务”“达成条件”“奖励份数”时，是 `interaction task-reward`（后台「营销互动 › 任务奖励」）：不是 `interaction subscribe --task-list`（监听订阅的任务类型，类型名是 `signCount`、`onlineTime`，和任务奖励达成条件的 `sign`、`online` 不是一个词表，照着写会被拒），也不是 `interaction event`（按时间监听一次的互动事件）。
 - 用户说“删除、停止、关闭、推送、导入、合并、转码”时，先判断风险并确认，再执行。
