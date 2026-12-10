@@ -54,7 +54,8 @@
 - 问卷：`questionnaire`
 - 抽奖、福袋、观众组、黑名单：`lottery`
 - 打赏设置（`donate config get|update`）、打赏记录（`donate list`）：`donate`
-- 互动脚本、互动监听事件、任务奖励、点赞、奖励消息：`interaction`
+- 互动脚本、互动监听事件、点赞、奖励消息：`interaction`
+- 任务奖励（后台「营销互动 › 任务奖励」的活动列表）：`interaction task-reward list -c <频道ID> -o json` 读，`taskRule` 的 `1` 是解锁任务、`2` 是并行任务，`status` 的 `0` 是已结束、`1` 是未开始、`2` 是进行中；没有读单个活动的命令。见 interaction.md「任务奖励」
 
 ## 营销和商品
 

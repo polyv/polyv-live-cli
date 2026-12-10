@@ -55,6 +55,41 @@ help 描述：Manage cross-cutting live interaction APIs
 - `--task-list` 是 JSON 数组，每项的 `type` 取：`onlineTime`、`signCount`、`likesCount`、`speakCount`、`customCount`、`loginDays`（观众达标时回调）；`loginCount`、`loginPv`、`loginList`、`taskEndTimeOnline`（本场下课、监听结束时回调）；`parent`（用嵌套的 `taskList` 组合子任务）。每种类型另有必填字段，以接口文档为准。
 - 删除时 `--room-id` 决定删除范围：传入删频道级、不传删账号级；若当前正在上课会先结束本场对应监听再删除订阅配置。
 
+## 任务奖励（后台「营销互动 › 任务奖励」）
+
+后台这一页的活动列表对应 `interaction task-reward`。活动挂在频道下，命令都要带活动所在的频道；没有读取单个活动的子命令，读回一律用 `list`，再按 `activityId` 挑出要的那一条。
+
+```bash
+# 列出频道下的全部活动
+<CLI> interaction task-reward list -c <频道ID> --page 1 --size 100 -o json
+```
+
+- `-c` 必填，只列这一个频道的活动（`interaction subscribe list` 不带频道时查的是账号级订阅，两者不一样）。
+- 默认每页 10 条，活动多时加 `--size`（1–1000）或翻 `--page`。
+- 一律加 `-o json`：默认的表格把整个 `contents` 塞进一个格子，一行一万多个字符，没法读。
+
+`-o json` 返回 `pageNumber`、`pageSize`、`totalPages`、`totalItems`（活动总数）和 `contents`（活动数组）。每个活动的字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| `activityId` | 活动 ID，`update`、`stop`、`delete` 用它 |
+| `activityName` | 任务名称 |
+| `taskRule` | 任务规则，取值见下表 |
+| `status` | 任务状态，取值见下表 |
+| `activityMode` | 活动方式，目前只有 `1`（定时任务：到任务时间才生效） |
+| `startTime`、`endTime` | 任务时间的起止，13 位毫秒时间戳，换成北京时间再汇报 |
+| `tasks` | 规则数组，每条带 `sort`（顺序）、`reachCondition`（达成条件）、`rewardSetting`（奖励内容）、`acceptSetting`（领奖设置）、`participationCondition`（参与用户） |
+
+后台列表显示的是文案，接口返回的是代码：
+
+| 后台的列 | 字段 | 取值 |
+| --- | --- | --- |
+| 任务规则 | `taskRule` | `1` 解锁任务（观众按顺序解锁任务，完成后获得奖励）；`2` 并行任务（观众可同时参与多个任务，达成即获得奖励） |
+| 任务状态 | `status` | `0` 已结束；`1` 未开始；`2` 进行中 |
+
+- 新建出来的活动是 `status` `1`（未开始）。后台里未开始的活动可以编辑、删除，进行中的可以结束、查看，已结束的可以查看、删除；`stop` 对未开始的活动报「任务奖励活动未开始，不能结束」。
+- `interaction task-reward stats -c <频道ID> -o json` 是各活动的参与统计，没有人参与时 `totalItems` 是 `0`。它不返回任务状态，任务状态只看 `list` 的 `status`。
+
 ## 使用规则
 
 - 需要输出给用户或后续处理时，优先加 `-o json` 或 `--output json`，但必须以 help 是否支持为准。
