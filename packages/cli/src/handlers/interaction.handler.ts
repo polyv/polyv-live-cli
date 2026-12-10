@@ -17,6 +17,11 @@ import {
 import { PolyVValidationError } from '../utils/errors';
 import { apiParams, confirmWrite } from '../utils/api-command';
 
+// The console's task reward form stops the name at 20 characters and shows an
+// API-made longer name cut in its edit page; its sign-in counter stops at 500
+const TASK_REWARD_NAME_MAX_LENGTH = 20;
+const TASK_REWARD_SIGN_AMOUNT_MAX = 500;
+
 export class InteractionHandler extends BaseHandler {
   private readonly service: InteractionServiceSdk;
 
@@ -254,6 +259,7 @@ export class InteractionHandler extends BaseHandler {
     return this.executeWithErrorHandling(async () => {
       this.validateRequiredOptions(options, ['channelId', 'activityName', 'taskRule', 'startTime', 'endTime', 'tasks']);
       this.validateArrayOption('tasks', options.tasks);
+      this.validateTaskRewardActivity('Task reward create', options, false);
 
       await confirmWrite(options.force, `Create task reward activity "${options.activityName}"?`);
       const result = await this.service.createTaskRewardActivity(this.toV4Params(options));
@@ -296,6 +302,7 @@ export class InteractionHandler extends BaseHandler {
     return this.executeWithErrorHandling(async () => {
       this.validateRequiredOptions(options, ['channelId', 'activityId', 'tasks']);
       this.validateArrayOption('tasks', options.tasks);
+      this.validateTaskRewardActivity('Task reward update', options, true);
 
       await confirmWrite(options.force, `Update task reward activity ${options.activityId}?`);
       const result = await this.service.updateTaskRewardActivity(this.toV4Params(options));
@@ -406,6 +413,46 @@ export class InteractionHandler extends BaseHandler {
         `${field} must be a non-empty JSON array`,
         field,
         value,
+        'validation_failed'
+      );
+    }
+  }
+
+  /**
+   * Checks a task reward activity against the console's form limits before it is sent
+   * @param label The command the options are checked for
+   * @param options The command options, after the required fields were checked
+   * @param nameOptional True for `update`, where a name left out keeps the stored one
+   */
+  private validateTaskRewardActivity(
+    label: string,
+    options: Record<string, any>,
+    nameOptional: boolean
+  ): void {
+    const errors: string[] = [];
+    const name = options.activityName;
+
+    if (nameOptional && typeof name === 'string' && name.trim() === '') {
+      // The request drops an empty value, so the API would keep the stored name and answer success
+      errors.push('--activity-name cannot be empty; leave it out to keep the current name');
+    } else if (typeof name === 'string' && name.length > TASK_REWARD_NAME_MAX_LENGTH) {
+      errors.push(`--activity-name must be at most ${TASK_REWARD_NAME_MAX_LENGTH} characters`);
+    }
+
+    options.tasks.forEach((task: Record<string, any>, index: number) => {
+      const condition = task?.reachCondition;
+      if (condition?.type === 'sign' && condition.amount > TASK_REWARD_SIGN_AMOUNT_MAX) {
+        errors.push(
+          `tasks[${index}].reachCondition.amount must be at most ${TASK_REWARD_SIGN_AMOUNT_MAX} for sign`
+        );
+      }
+    });
+
+    if (errors.length > 0) {
+      throw new PolyVValidationError(
+        `${label} options validation failed: ${errors.join(', ')}`,
+        'options',
+        options,
         'validation_failed'
       );
     }
