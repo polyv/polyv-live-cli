@@ -15,7 +15,7 @@ The donate commands allow you to:
 | 后台「打赏」页 | 字段 | 写它的命令 |
 |---|---|---|
 | 现金打赏开关 | `donateCashEnabled` | 没有命令（公开接口里没有按频道改它的接口），见「现金打赏开关」 |
-| 六个红包金额、最低打赏金额 | `cashDonate.cashs`、`cashDonate.cashMin` | 没有可靠的命令：`web donate cash-update` 现在带不带频道号改的都是账号级的全局打赏设置，见「红包打赏设置」 |
+| 六个红包金额、最低打赏金额 | `cashDonate.cashs`、`cashDonate.cashMin` | `web donate cash-update -c <频道ID> --cashes <六个金额> --cash-min <最低金额>`，必须带频道号，见「红包打赏设置」 |
 | 礼物打赏开关、支付方式、礼物单位、现金礼物、积分礼物 | `donateGiftEnabled`、`giftDonate.*` | `donate config update` |
 
 ## Commands
@@ -219,10 +219,19 @@ The donate commands allow you to:
 
 ### 红包打赏设置（六个红包金额、最低打赏金额）
 
-后台「打赏」页的红包打赏部分：六个固定红包金额和自定义打赏的最低金额，读回在 `donate config get` 的 `cashDonate.cashs`、`cashDonate.cashMin`。**CLI 现在没有可靠的命令能改它们。**
+后台「打赏」页的红包打赏部分：六个固定红包金额和自定义打赏的最低金额，读回在 `donate config get` 的 `cashDonate.cashs`、`cashDonate.cashMin`。用 `web donate cash-update` 改，写完用 `donate config get` 读回：
 
+```bash
+<CLI> web donate cash-update -c "<频道ID>" --cashes 1.66,5.20,9.90,19.90,38.80,68.80 --cash-min 0.50 --force -o json
+<CLI> donate config get -c "<频道ID>" -o json
+```
+
+- `--cashes` 必填，正好六个金额，逗号分隔；`--cash-min` 必填，最低打赏金额。它调旧版接口 `/live/v3/channel/donate/update-cash`。
+- **必须带 `-c`**：不带频道号时接口改的是账号级的全局打赏设置，不是某一个频道的。
+- `--enabled <Y|N>` 改的是这个频道旧版的现金打赏开关（`web donate get -c` 读回的 `donateCashEnabled`），不是后台「打赏」页页首的「现金打赏」开关，见下一节。不传时接口按开启写入。
+- **版本**：npm 上发布的 polyv-live-cli 1.10.0 及更早的版本里，这条命令带频道号改的也是账号级的全局打赏设置（频道号被放进了请求体，接口读不到），修复在之后的版本里。用 `web donate cash-update --help` 里 `-c` 的说明分辨：写「omit it to set the account-level global ...」的是修好的版本，不带 `-c` 才改全局设置；写「at present the command writes the account-level global settings ...」的还没修，带不带 `-c` 都不要执行。
+- 写完马上读回可能还是旧值，隔几秒再读（见 `donate config get` 一节的「读回可能拿到旧版本」）。
 - `donate config update --amounts` 改的不是它们：它写的是礼物打赏里按金额生成的现金礼物（`giftDonate.cashPays`），见上一节。
-- `web donate cash-update` 是唯一带 `--cash-min` 的命令，调旧版接口 `/live/v3/channel/donate/update-cash`，**现在不要执行**：它带频道号时改的也是账号级的全局打赏设置（六个红包金额、最低金额、现金打赏开关），返回成功，频道的红包金额不变。原因在 SDK：频道号被放在请求体里，而接口从 URL 参数读频道号，读不到就按「不带频道号 = 改全局设置」处理。修好之前，它带不带频道号都只用来改全局设置。要改红包金额，现在请在后台「打赏」页改。
 
 ---
 
@@ -231,7 +240,7 @@ The donate commands allow you to:
 后台「打赏」页页首的「现金打赏」开关，读回是 `donate config get` 的 `donateCashEnabled`。**CLI 现在关不掉它**：公开接口里没有按频道改它的接口（后台走的是登录态接口 `/channel/donate-setting/update-donate-switch`）。
 
 - `donate config update --cash-enabled` 不是它：那是按金额生成的现金礼物条目是否启用，带了 `--amounts` 还会改写礼物设置。
-- `web donate cash-update --enabled N` 返回成功，但改的是账号级的全局设置（见上一节），页面上这个开关不变；它的 `--cashes` 是必填的，没法只改开关。
+- `web donate cash-update -c <频道ID> --enabled N` 返回成功，改的是这个频道旧版的现金打赏开关（见上一节），页面上这个开关不变；它的 `--cashes` 是必填的，还会重写六个红包金额。
 - 用户要关现金打赏时如实说明 CLI 做不到，让他在后台「打赏」页关。不要拿上面两条去试。
 
 ---

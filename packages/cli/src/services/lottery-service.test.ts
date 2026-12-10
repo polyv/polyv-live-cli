@@ -147,6 +147,101 @@ describe('LotteryServiceSdk', () => {
       );
     });
 
+    it('should send the answer settings and the prizes of a question lottery', async () => {
+      mockV4ChannelService.lotteryActivityCreate.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { id: '20531' },
+      });
+
+      await lotteryService.createLotteryActivity({
+        channelId: '3151318',
+        activityName: 'Question Lottery',
+        lotteryCondition: 'question',
+        amount: 2,
+        prizeName: 'Notebook',
+        activityDuration: 15,
+        questionGroupId: 7,
+        answerType: 'autonomyAnswer',
+        perAnswerDuration: 5,
+        prizeInfo: [
+          { prizeItem: '一等奖', correctAnswerCount: 2, prizeName: 'Notebook', acceptType: 'form', amount: 2 },
+          {
+            prizeItem: '二等奖',
+            correctAnswerCount: 1,
+            prizeName: 'Coupon',
+            acceptType: 'link',
+            amount: 5,
+            prizeUrl: 'https://example.com/prize',
+          },
+          {
+            prizeItem: '三等奖',
+            correctAnswerCount: 1,
+            prizeName: 'Card',
+            acceptType: 'form',
+            amount: 3,
+            formInfo: [{ type: 'userPhone', field: 'Phone', tips: 'Please enter phone', required: true }],
+          },
+        ],
+      });
+
+      expect(mockV4ChannelService.lotteryActivityCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          lotteryCondition: 'question',
+          questionGroupId: 7,
+          activityDuration: 15,
+          activityDurationType: 'minute',
+          answerType: 'autonomyAnswer',
+          perAnswerDuration: 5,
+          // A form prize goes without its field list: it gets the default form, a given one is sent as it is
+          prizeInfo: [
+            {
+              prizeItem: '一等奖',
+              correctAnswerCount: 2,
+              prizeName: 'Notebook',
+              acceptType: 'form',
+              amount: 2,
+              formInfo: [{ type: 'userName', field: 'Name', tips: 'Please enter name', required: true }],
+            },
+            {
+              prizeItem: '二等奖',
+              correctAnswerCount: 1,
+              prizeName: 'Coupon',
+              acceptType: 'link',
+              amount: 5,
+              prizeUrl: 'https://example.com/prize',
+            },
+            {
+              prizeItem: '三等奖',
+              correctAnswerCount: 1,
+              prizeName: 'Card',
+              acceptType: 'form',
+              amount: 3,
+              formInfo: [{ type: 'userPhone', field: 'Phone', tips: 'Please enter phone', required: true }],
+            },
+          ],
+        })
+      );
+    });
+
+    it('should refuse a question lottery that names no question template before sending it', async () => {
+      await expect(lotteryService.createLotteryActivity({
+        channelId: '3151318',
+        activityName: 'Question Lottery',
+        lotteryCondition: 'question',
+        amount: 2,
+        prizeName: 'Notebook',
+        perAnswerDuration: 5,
+        prizeInfo: [
+          { prizeItem: '一等奖', correctAnswerCount: 1, prizeName: 'Notebook', acceptType: 'form', amount: 2 },
+        ],
+      })).rejects.toThrow(
+        '--type question needs a question template (questionGroupId); no public API creates one and lottery create has no option for its ID, so a question lottery cannot be created yet'
+      );
+
+      expect(mockV4ChannelService.lotteryActivityCreate).not.toHaveBeenCalled();
+    });
+
     it('11.5-SVC-003: should create lottery activity with receiveInfo', async () => {
       const params: CreateLotteryActivityParams = {
         channelId: '3151318',

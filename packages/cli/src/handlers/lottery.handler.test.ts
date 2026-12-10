@@ -411,6 +411,10 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
         type: 'question',
         amount: 2,
         prizeName: 'Question Prize',
+        perAnswerDuration: 5,
+        prizeInfo: [
+          { prizeItem: '一等奖', correctAnswerCount: 1, prizeName: 'Notebook', acceptType: 'form', amount: 2 },
+        ],
         force: true,
         output: 'table',
       };
@@ -423,11 +427,83 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
 
       await lotteryHandler.createLottery(options);
 
+      // pushQuestion is the API's default and what the console always sends
       expect(mockLotteryService.createLotteryActivity).toHaveBeenCalledWith(
         expect.objectContaining({
           lotteryCondition: 'question',
+          answerType: 'pushQuestion',
+          perAnswerDuration: 5,
+          prizeInfo: [
+            { prizeItem: '一等奖', correctAnswerCount: 1, prizeName: 'Notebook', acceptType: 'form', amount: 2 },
+          ],
         })
       );
+    });
+
+    it('should forward the answer type that was given and require the question options', async () => {
+      mockLotteryService.createLotteryActivity.mockResolvedValue({
+        code: 200,
+        status: 'success',
+        data: { id: '20530' },
+      });
+      const question: LotteryCreateOptions = {
+        channelId: '3151318',
+        name: 'Question Lottery',
+        type: 'question',
+        amount: 2,
+        prizeName: 'Notebook',
+        perAnswerDuration: 5,
+        prizeInfo: [
+          { prizeItem: '一等奖', correctAnswerCount: 1, prizeName: 'Notebook', acceptType: 'form', amount: 2 },
+        ],
+        force: true,
+        output: 'json',
+      };
+
+      await lotteryHandler.createLottery({ ...question, answerType: 'autonomyAnswer' });
+
+      expect(mockLotteryService.createLotteryActivity).toHaveBeenLastCalledWith(
+        expect.objectContaining({ answerType: 'autonomyAnswer', perAnswerDuration: 5 })
+      );
+
+      const { perAnswerDuration, prizeInfo, ...withoutQuestionOptions } = question;
+      await expect(lotteryHandler.createLottery(withoutQuestionOptions)).rejects.toThrow(
+        '--per-answer-duration is required for question lottery, --prize-info is required for question lottery'
+      );
+      await expect(lotteryHandler.createLottery({ ...question, perAnswerDuration: 0 })).rejects.toThrow(
+        'perAnswerDuration must be an integer from 1 to 9999 seconds'
+      );
+      await expect(lotteryHandler.createLottery({ ...question, perAnswerDuration: 10000 })).rejects.toThrow(
+        'perAnswerDuration must be an integer from 1 to 9999 seconds'
+      );
+      await expect(lotteryHandler.createLottery({ ...question, prizeInfo: [] })).rejects.toThrow(
+        '--prize-info is required for question lottery'
+      );
+
+      await expect(lotteryHandler.createLottery({
+        channelId: '3151318',
+        name: 'Comment Lottery',
+        type: 'comment',
+        amount: 2,
+        prizeName: 'Cup',
+        comment: '参与抽奖',
+        activityDuration: 20,
+        perAnswerDuration: 5,
+        force: true,
+        output: 'json',
+      })).rejects.toThrow('--answer-type, --per-answer-duration and --prize-info are only valid with --type question');
+      await expect(lotteryHandler.createLottery({
+        channelId: '3151318',
+        name: 'None Lottery',
+        type: 'none',
+        amount: 2,
+        prizeName: 'Cup',
+        answerType: 'pushQuestion',
+        force: true,
+        output: 'json',
+      })).rejects.toThrow('--answer-type, --per-answer-duration and --prize-info are only valid with --type question');
+
+      expect(mockLotteryService.createLotteryActivity).toHaveBeenCalledTimes(1);
     });
 
     it('11.5-UNIT-007: should create lottery with receiveInfo', async () => {
@@ -773,6 +849,50 @@ describe('LotteryHandler (ATDD RED PHASE)', () => {
   // ============================================================
   // AC #2: lottery list command
   // ============================================================
+  describe('lottery viewer groups', () => {
+    const longTitle = '一二三四五六七八九十一二三四五六';
+
+    it('should refuse a group name over 15 characters before sending it', async () => {
+      mockLotteryService.createLotteryViewerGroup = jest.fn().mockResolvedValue({ id: 4182 });
+      mockLotteryService.updateLotteryViewerGroup = jest.fn().mockResolvedValue({ success: true });
+
+      await expect(lotteryHandler.createViewerGroup({
+        channelId: '3151318',
+        title: longTitle,
+        force: true,
+        output: 'json',
+      })).rejects.toThrow('Lottery group create options validation failed: title must be at most 15 characters');
+      await expect(lotteryHandler.updateViewerGroup({
+        channelId: '3151318',
+        id: '4181',
+        title: longTitle,
+        force: true,
+        output: 'json',
+      })).rejects.toThrow('Lottery group update options validation failed: title must be at most 15 characters');
+
+      expect(mockLotteryService.createLotteryViewerGroup).not.toHaveBeenCalled();
+      expect(mockLotteryService.updateLotteryViewerGroup).not.toHaveBeenCalled();
+
+      // The limit itself passes
+      await lotteryHandler.createViewerGroup({
+        channelId: '3151318',
+        title: longTitle.slice(0, 15),
+        force: true,
+        output: 'json',
+      });
+      await lotteryHandler.updateViewerGroup({
+        channelId: '3151318',
+        id: '4181',
+        title: longTitle.slice(0, 15),
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockLotteryService.createLotteryViewerGroup).toHaveBeenCalledTimes(1);
+      expect(mockLotteryService.updateLotteryViewerGroup).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('listLottery (AC #2)', () => {
     it('11.5-UNIT-015: should list lottery activities with minimal parameters', async () => {
       const options: LotteryListOptions = {

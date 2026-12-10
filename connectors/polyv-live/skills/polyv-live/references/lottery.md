@@ -34,6 +34,9 @@
 # 创建时一并设三个开关：允许重复中奖开，兑换码、中奖名单关
 <CLI> lottery create -c <频道ID> --name "时长抽奖" --type duration --amount 5 --prize-name "定制保温杯" --duration 10 --activity-duration 30 --lottery-range all --repeat-win-enabled Y --show-winner-code N --show-winners N --force
 
+# 答题抽奖的答题方式和按奖项的奖品（目前仍建不成，CLI 在发请求前报错，原因见「抽奖条件类型说明」）
+<CLI> lottery create -c <频道ID> --name "答题抽奖" --type question --amount 2 --prize-name "定制笔记本" --per-answer-duration 5 --prize-info '[{"prizeItem":"一等奖","correctAnswerCount":1,"prizeName":"定制笔记本","amount":2}]' --force
+
 # JSON输出
 <CLI> lottery create -c <频道ID> --name "测试抽奖" --type none --amount 3 --prize-name "奖品" --force -o json
 ```
@@ -155,6 +158,62 @@
 <CLI> lottery legacy-records -c <频道ID> --start-time 1615772426000 --end-time 1615773566000 --page 1 --limit 20 -o json
 ```
 
+## 抽奖分组
+
+抽奖分组（白名单分组）挂在频道下面，用 `lottery group` 管理。分组名称不能为空，最长 15 个字：超过 15 个字时 `lottery group create` 和 `lottery group update` 在发请求前报错（`title must be at most 15 characters`），不会建出或留下后台名称框放不下的名称。
+
+```bash
+# 列出频道的抽奖分组
+<CLI> lottery group list -c <频道ID> -o json
+
+# 新建分组
+<CLI> lottery group create -c <频道ID> --title "幸运组" --force
+
+# 分组改名
+<CLI> lottery group update -c <频道ID> --id 4181 --title "新老朋友" --force
+
+# 删除分组
+<CLI> lottery group delete -c <频道ID> --id 4181 --force
+```
+
+分组成员用 `lottery group-viewer` 管理：`list` 列出成员（`--group-id`），`add` 按观众 ID 添加（`--group-id`、`--viewer-ids`），`add-names` 按观众 ID 和名称添加（`--group-id`、`--viewer-names`），`delete` 按组成员记录 ID 删除（`--group-id`、`--ids`）。参数写法以 `<CLI> lottery group-viewer <子命令> --help` 为准。
+
+### lottery group create
+
+| 选项 | 说明 | 格式 |
+|------|------|------|
+| `-c, --channel-id` | 频道ID（必填） | - |
+| `--title` | 分组名称（必填），不能为空，最多 15 个字 | 字符串 |
+| `-f, --force` | 跳过确认提示 | - |
+| `-o, --output` | 输出格式 | table（默认）/ json |
+
+### lottery group update
+
+| 选项 | 说明 | 格式 |
+|------|------|------|
+| `-c, --channel-id` | 频道ID（必填） | - |
+| `--id` | 分组ID（必填） | - |
+| `--title` | 新的分组名称（必填），不能为空，最多 15 个字 | 字符串 |
+| `-f, --force` | 跳过确认提示 | - |
+| `-o, --output` | 输出格式 | table（默认）/ json |
+
+### lottery group list
+
+| 选项 | 说明 | 格式 |
+|------|------|------|
+| `-c, --channel-id` | 频道ID（必填） | - |
+| `--page` | 页码 | 数字 |
+| `--size` | 每页数量 | 数字 |
+| `-o, --output` | 输出格式 | table（默认）/ json |
+
+### lottery group delete
+
+| 选项 | 说明 | 格式 |
+|------|------|------|
+| `-c, --channel-id` | 频道ID（必填） | - |
+| `--id` | 分组ID（必填） | - |
+| `-f, --force` | 跳过确认提示 | - |
+
 ## 命令选项
 
 ### lottery create
@@ -170,6 +229,9 @@
 | `--duration` | 观看时长，单位分钟，2–999，不能大于活动时长；仅 `duration` 类型必填，其它类型不能传 | 数字 |
 | `--invite-num` | 邀请人数，至少 1；仅 `invite` 类型必填，其它类型不能传 | 数字 |
 | `--comment` | 评论内容，最多 20 个字；仅 `comment` 类型必填，其它类型不能传 | 字符串 |
+| `--answer-type` | 答题方式：pushQuestion（逐题推送）、autonomyAnswer（整套推送）；不传时按 pushQuestion 发送。仅 `question` 类型可用，其它类型不能传 | pushQuestion/autonomyAnswer |
+| `--per-answer-duration` | 每题答题时间，单位秒，1–9999；`question` 类型必填，其它类型不能传 | 数字 |
+| `--prize-info` | 按奖项设置的奖品列表，JSON 数组，1–10 项；`question` 类型必填，其它类型不能传。每项：`prizeItem`（奖项，最多 20 个字）、`correctAnswerCount`（答对几题能中这个奖，至少 1）、`prizeName`（奖品名称，最多 20 个字）、`amount`（中奖人数，1–10000）、`acceptType`（领奖方式 form / link / qrCode，不传按 form，并带默认表单字段）。领奖设置 `formInfo`、`prizeUrl`、`qrCode`、`qrCodeTips` 的含义同 `--accept-type` 下各项，写在同一项里；另可带 `thumbnail`、`realPrice`、`price`、`hiddenWinnerAmount` | JSON数组 |
 | `--repeat-win-enabled` | 允许重复中奖：Y 开、N 关；不传时读回为 `null`（后台显示「关」） | Y/N |
 | `--show-winner-code` | 兑换码（是否展示兑奖码）：Y 开、N 关；不传时读回为 `null`（后台显示「开」） | Y/N |
 | `--show-winners` | 中奖名单（是否展示中奖名单）：Y 开、N 关；不传时读回为 `null`（后台显示「开」） | Y/N |
@@ -285,7 +347,7 @@
 | `invite` | 邀请好友参与 | `--invite-num`（邀请人数，至少 1）、`--activity-duration`（活动时长，单位分钟，1–999） |
 | `duration` | 观看时长抽奖 | `--duration`（观看时长，单位分钟，2–999，不能大于活动时长）、`--activity-duration`（活动时长，单位分钟，1–999） |
 | `comment` | 发送指定评论参与抽奖 | `--comment`（评论内容，最多 20 个字）、`--activity-duration`（活动时长，单位分钟，1–999） |
-| `question` | 回答问题抽奖 | 当前 CLI 无法建成：`lottery create` 未提供题目模板（`questionGroupId`）、答题方式（`answerType`）、每题答题时长（`perAnswerDuration`）和奖项奖品列表（`prizeInfo`）选项，且公开 OpenAPI 没有新建答题抽奖问卷模板的接口 |
+| `question` | 回答问题抽奖 | `--per-answer-duration`（每题答题时间，单位秒，1–9999）、`--prize-info`（按奖项的奖品列表），`--answer-type` 可选（不传按逐题推送）。**目前仍建不成**：接口还要求题目模板 ID（`questionGroupId`），公开接口文档把它列为答题抽奖必填，而题目模板只能在后台「题目配置」里新建，公开 OpenAPI 没有新建模板的接口，`lottery create` 也没有传它的选项。所以三个选项都给对了，`lottery create --type question` 仍在发请求前报错（`--type question needs a question template (questionGroupId) ...`），不会建出残缺的抽奖 |
 
 ## 读回里的设置项
 

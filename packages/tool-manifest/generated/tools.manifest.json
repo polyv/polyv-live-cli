@@ -17120,6 +17120,13 @@
             "origin": "option",
             "description": "number of winners"
           },
+          "answerType": {
+            "type": "string",
+            "flag": "--answer-type",
+            "origin": "option",
+            "description": "how questions reach viewers: pushQuestion (one by one) | autonomyAnswer (the whole set); requires --type question",
+            "enumConfidence": "low"
+          },
           "channelId": {
             "type": "string",
             "flag": "--channel-id",
@@ -17199,6 +17206,18 @@
             ],
             "enumConfidence": "high",
             "default": "table"
+          },
+          "perAnswerDuration": {
+            "type": "number",
+            "flag": "--per-answer-duration",
+            "origin": "option",
+            "description": "seconds to answer each question, 1-9999 (required for question type)"
+          },
+          "prizeInfo": {
+            "type": "string",
+            "flag": "--prize-info",
+            "origin": "option",
+            "description": "prizes by grade as JSON, e.g. [{\"prizeItem\":\"一等奖\",\"correctAnswerCount\":1,\"prizeName\":\"笔记本\",\"acceptType\":\"form\",\"amount\":2}] (required for question type)"
           },
           "prizeName": {
             "type": "string",
@@ -17713,7 +17732,7 @@
             "type": "string",
             "flag": "--title",
             "origin": "option",
-            "description": "group title"
+            "description": "group title, at most 15 characters"
           }
         },
         "required": [
@@ -17880,7 +17899,7 @@
             "type": "string",
             "flag": "--title",
             "origin": "option",
-            "description": "group title"
+            "description": "new group title, at most 15 characters"
           }
         },
         "required": [
@@ -34716,7 +34735,7 @@
             "type": "string",
             "flag": "--channel-id",
             "origin": "option",
-            "description": "channel ID; at present the command writes the account-level global settings whether or not it is given, so do not use it on an account with data"
+            "description": "channel ID; omit it to set the account-level global cash donate settings instead of the channel's"
           },
           "enabled": {
             "type": "string",
@@ -36402,7 +36421,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-08T14:58:46.493Z",
+  "generatedAt": "2026-12-09T21:25:02.510Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

@@ -28,6 +28,7 @@ import { PolyVValidationError } from '../utils/errors';
 import { apiParams, confirmWrite } from '../utils/api-command';
 import { lotteryRangeErrors, pickRangeParams } from '../utils/lottery-range';
 import { lotteryAcceptErrors, pickAcceptParams } from '../utils/lottery-accept';
+import { LOTTERY_PER_ANSWER_DURATION_MAX_SECONDS } from '../utils/lottery-question';
 
 /**
  * Valid lottery condition types
@@ -50,6 +51,11 @@ const LOTTERY_ACTIVITY_DURATION_MAX_MINUTES = 999;
  */
 const LOTTERY_WATCH_TIME_MIN_MINUTES = 2;
 const LOTTERY_WATCH_TIME_MAX_MINUTES = 999;
+
+/**
+ * The longest name of a lottery viewer group: the console's dialogs stop here
+ */
+const LOTTERY_GROUP_TITLE_MAX_LENGTH = 15;
 
 /**
  * Handler for lottery-related CLI commands
@@ -117,6 +123,14 @@ export class LotteryHandler extends BaseHandler {
         }
         if (options.type === 'comment' && options.comment !== undefined) {
           params.comment = options.comment;
+        }
+        if (options.type === 'question') {
+          // The console always sends the answer type; the API's default is the same
+          Object.assign(params, {
+            answerType: options.answerType ?? 'pushQuestion',
+            ...(options.perAnswerDuration !== undefined ? { perAnswerDuration: options.perAnswerDuration } : {}),
+            ...(options.prizeInfo !== undefined ? { prizeInfo: options.prizeInfo } : {}),
+          });
         }
       }
 
@@ -437,6 +451,7 @@ export class LotteryHandler extends BaseHandler {
   async createViewerGroup(options: Record<string, any>): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateGenericOptions('Lottery group create', options, ['channelId', 'title']);
+      this.validateGroupTitle('Lottery group create', options);
 
       await confirmWrite(options.force, `Create lottery viewer group "${options.title}"?`);
       const result = await this.lotteryService.createLotteryViewerGroup(this.toV4Params(options));
@@ -448,6 +463,7 @@ export class LotteryHandler extends BaseHandler {
   async updateViewerGroup(options: Record<string, any>): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateGenericOptions('Lottery group update', options, ['channelId', 'id', 'title']);
+      this.validateGroupTitle('Lottery group update', options);
 
       await confirmWrite(options.force, `Update lottery viewer group ${options.id}?`);
       const result = await this.lotteryService.updateLotteryViewerGroup(this.toV4Params(options));
@@ -627,6 +643,29 @@ export class LotteryHandler extends BaseHandler {
       }
     } else if (options.type === 'comment') {
       errors.push('comment is required for comment lottery');
+    }
+
+    const questionOptionGiven = options.answerType !== undefined
+      || options.perAnswerDuration !== undefined
+      || options.prizeInfo !== undefined;
+
+    if (options.type !== 'question') {
+      if (questionOptionGiven) {
+        errors.push('--answer-type, --per-answer-duration and --prize-info are only valid with --type question');
+      }
+    } else {
+      if (options.perAnswerDuration === undefined) {
+        errors.push('--per-answer-duration is required for question lottery');
+      } else if (
+        !Number.isInteger(options.perAnswerDuration)
+        || options.perAnswerDuration < 1
+        || options.perAnswerDuration > LOTTERY_PER_ANSWER_DURATION_MAX_SECONDS
+      ) {
+        errors.push(`perAnswerDuration must be an integer from 1 to ${LOTTERY_PER_ANSWER_DURATION_MAX_SECONDS} seconds`);
+      }
+      if (!options.prizeInfo || options.prizeInfo.length === 0) {
+        errors.push('--prize-info is required for question lottery');
+      }
     }
 
     (['repeatWinEnabled', 'showWinnerCode', 'showWinners'] as const).forEach((key) => {
@@ -1020,6 +1059,24 @@ export class LotteryHandler extends BaseHandler {
     if (errors.length > 0) {
       throw new PolyVValidationError(
         `${label} options validation failed: ${errors.join(', ')}`,
+        'options',
+        options,
+        'validation_failed'
+      );
+    }
+  }
+
+  /**
+   * Checks the name of a lottery viewer group against the console's limit:
+   * its 新建分组 and 编辑分组 dialogs stop at 15 characters, and a longer
+   * name made through the API shows cut in the edit dialog
+   * @param label The command the name is checked for
+   * @param options The command options, after the required fields were checked
+   */
+  private validateGroupTitle(label: string, options: Record<string, any>): void {
+    if (options.title.length > LOTTERY_GROUP_TITLE_MAX_LENGTH) {
+      throw new PolyVValidationError(
+        `${label} options validation failed: title must be at most ${LOTTERY_GROUP_TITLE_MAX_LENGTH} characters`,
         'options',
         options,
         'validation_failed'

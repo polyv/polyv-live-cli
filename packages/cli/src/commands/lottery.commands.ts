@@ -13,6 +13,7 @@ import { logError } from '../utils/errors';
 import { AuthConfig } from '../types/auth';
 import { OutputFormat } from '../handlers/base.handler';
 import { parseJsonArray, parseNumberList, validateYn } from '../utils/api-command';
+import { parseLotteryPrizeInfo, validateLotteryAnswerType } from '../utils/lottery-question';
 
 /**
  * Validate output format
@@ -173,6 +174,9 @@ export function registerLotteryCommands(program: Command): void {
       .option('--duration <minutes>', 'watch time in minutes, 2-999 (requires --type duration)', parseWholeNumber)
       .option('--invite-num <number>', 'number of invites required (for invite type)', parseWholeNumber)
       .option('--comment <text>', 'comment content, at most 20 characters (requires --type comment)')
+      .option('--answer-type <type>', 'how questions reach viewers: pushQuestion (one by one) | autonomyAnswer (the whole set); requires --type question', validateLotteryAnswerType)
+      .option('--per-answer-duration <seconds>', 'seconds to answer each question, 1-9999 (required for question type)', parseWholeNumber)
+      .option('--prize-info <json>', 'prizes by grade as JSON, e.g. [{"prizeItem":"一等奖","correctAnswerCount":1,"prizeName":"笔记本","acceptType":"form","amount":2}] (required for question type)', parseLotteryPrizeInfo)
       .option('--repeat-win-enabled <Y|N>', 'whether a viewer may win more than once', validateYn)
       .option('--show-winner-code <Y|N>', 'whether winners get a redemption code', validateYn)
       .option('--show-winners <Y|N>', 'whether the winner list is shown', validateYn),
@@ -197,6 +201,9 @@ export function registerLotteryCommands(program: Command): void {
           duration: options.duration,
           inviteNum: options.inviteNum,
           comment: options.comment,
+          answerType: options.answerType,
+          perAnswerDuration: options.perAnswerDuration,
+          prizeInfo: options.prizeInfo,
           repeatWinEnabled: options.repeatWinEnabled,
           showWinnerCode: options.showWinnerCode,
           showWinners: options.showWinners,
@@ -244,6 +251,9 @@ Examples:
 
   # Set the switches: repeat wins on, redemption codes and the winner list off
   $ polyv-live-cli lottery create -c "3151318" --name "Watch Duration Lottery" --type duration --duration 10 --activity-duration 30 --amount 5 --prize-name "Gift Pack" --repeat-win-enabled Y --show-winner-code N --show-winners N
+
+  # Give the answer settings of a question lottery (refused until the channel has a question template: no public API creates one, and there is no option for its ID)
+  $ polyv-live-cli lottery create -c "3151318" --name "Question Lottery" --type question --amount 2 --prize-name "Notebook" --per-answer-duration 5 --prize-info '[{"prizeItem":"一等奖","correctAnswerCount":1,"prizeName":"Notebook","acceptType":"form","amount":2}]'
 
 Output Formats:
   table       - Formatted table output (default)
@@ -768,7 +778,7 @@ Examples:
     .command('create')
     .description('Create a lottery viewer whitelist group')
     .requiredOption('-c, --channel-id <id>', 'channel ID')
-    .requiredOption('--title <title>', 'group title')
+    .requiredOption('--title <title>', 'group title, at most 15 characters')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => withLotteryHandler((handler) => handler.createViewerGroup({
@@ -783,7 +793,7 @@ Examples:
     .description('Update a lottery viewer whitelist group')
     .requiredOption('-c, --channel-id <id>', 'channel ID')
     .requiredOption('--id <id>', 'group ID')
-    .requiredOption('--title <title>', 'group title')
+    .requiredOption('--title <title>', 'new group title, at most 15 characters')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => withLotteryHandler((handler) => handler.updateViewerGroup({

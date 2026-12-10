@@ -6,7 +6,7 @@ import { Command } from 'commander';
 import { registerWebCommands } from './web.commands';
 
 describe('web donate cash-update help', () => {
-  it('says that the command writes the account-level global settings whether or not -c is given', () => {
+  it('says that leaving -c out sets the account-level global settings', () => {
     const program = new Command();
     registerWebCommands(program);
 
@@ -16,7 +16,7 @@ describe('web donate cash-update help', () => {
     const channelId = command?.options.find((opt) => opt.long === '--channel-id');
 
     expect(channelId?.description).toBe(
-      'channel ID; at present the command writes the account-level global settings whether or not it is given, so do not use it on an account with data'
+      "channel ID; omit it to set the account-level global cash donate settings instead of the channel's"
     );
   });
 });
