@@ -106,8 +106,8 @@ help 描述：Manage cross-cutting live interaction APIs
 
 - `create` 成功时 `-o json` 只输出活动 ID，读回用上面的 `list`。`--help` 对 `--tasks-json`、`--task-rule` 各只有一句话，结构和取值以本节为准。
 - 新建、修改、结束、删除在非交互环境都要带 `--force`，全局的 `--yes` 对 `interaction` 下的命令不起作用。
-- 两个时间是 13 位毫秒时间戳，写成日期字符串会被拒绝。开始时间要晚于现在（否则「任务奖励活动开始时间错误」），结束时间要大于开始时间；同一频道里活动的时间不能重叠（否则「该时间段已有其他任务，请重新选择时间」，修改时同样校验）。
-- 任务名称后台最多 20 个字，接口最长 64 个字符，再长报「系统异常」。
+- 两个时间是 13 位毫秒时间戳，写成日期字符串会被拒绝。开始时间要晚于现在（否则「任务奖励活动开始时间错误」），结束时间要大于开始时间（否则报 `endTime must be greater than startTime`；这一条是 SDK 在发请求之前拦的，但输出和接口报错一个样子，前面同样带着 `createTaskRewardActivity failed:` 或 `updateTaskRewardActivity failed:`）；同一频道里活动的时间不能重叠（否则「该时间段已有其他任务，请重新选择时间」，修改时同样校验）。
+- 任务名称最多 20 个字，和后台的名称框一致。`create` 和 `update` 遇到超过 20 个字的名称都在发请求之前拦下，报 `Task reward create options validation failed: --activity-name must be at most 20 characters`（`update` 的前缀是 `Task reward update`）。接口自己最长 64 个字符，再长才报「系统异常」，但后台编辑页的名称框只显示前 20 个字。同一条命令里几处不合规定时，这几条校验一起报出，用逗号分开。
 - `stop` 只能结束进行中的活动，对未开始的活动报「任务奖励活动未开始，不能结束」；不想要的活动直接 `delete`。
 - `update` 和 `delete` 对不存在的活动 ID 也返回成功，改完、删完都要用 `list` 读回确认。
 
@@ -134,7 +134,7 @@ help 描述：Manage cross-cutting live interaction APIs
 
 | `type` | 后台的达成条件 | `amount` 的单位 | 后台填写的范围 | 备注 |
 | --- | --- | --- | --- | --- |
-| `sign` | 累计签到 | 次 | 1–500 | |
+| `sign` | 累计签到 | 次 | 1–500 | 超过 500 时 CLI 在发请求之前拦下 |
 | `online` | 在线时长 | 分钟 | 1–1440 | 不能超过活动总时长（结束减开始），否则报「在线时长最大分钟数不可超过活动总时长」 |
 | `questionnaire` | 答对题目 | 道 | 1–50 | 必须带 `templateId`，见下 |
 | `custom` | 自定义 | — | — | 公开接口文档里有，后台新建时选不到 |
@@ -142,7 +142,8 @@ help 描述：Manage cross-cutting live interaction APIs
 - 类型名只能是上表的写法，别的（比如监听订阅 `--task-list` 里的 `signCount`、`onlineTime`）报「达成条件类型不合法」；`amount` 小于 1 报「达成条件数值不能小于1」。
 - 同一个活动里，类型和数值都相同的达成条件只能有一条，否则报「达成条件“在线时长”不能重复」这样的提示；类型相同、数值不同可以。
 - `questionnaire` 要带 `templateId`（数字型的题目模板 ID）：不带报「问卷任务问卷模板不能为空」，填不存在的数字报「非法问卷」。`questionnaire create`、`qa add-edit` 返回的问卷和答题卡 ID 是字符串，这个接口不认（报 JSON parse error）。数字模板 ID 的来源公开接口文档没写，后台是在「题目设置」弹窗里选的；CLI 现有的问卷、答题卡命令给不出这种 ID，带「答对题目」的活动目前只能在后台建。
-- 范围是后台输入框的限制，接口不校验：签到 501 次也能建成功，并按填的值保存。按后台的范围填，才和后台建出来的活动一致。
+- 累计签到的次数 CLI 按后台的上限校验：`amount` 超过 500 时，`create` 和 `update` 都在发请求之前拦下，报 `Task reward create options validation failed: tasks[0].reachCondition.amount must be at most 500 for sign`（`tasks` 后面的数字是这条规则在数组里的位置，从 0 数起；`update` 的前缀是 `Task reward update`）。小于 1 仍由接口报「达成条件数值不能小于1」。
+- 其它类型的范围只是后台输入框的限制，接口不校验，CLI 也不拦（在线时长只有接口那条不超过活动总时长的校验）：按后台的范围填，才和后台建出来的活动一致。
 
 奖励内容 `rewardSetting`：
 
@@ -175,6 +176,8 @@ help 描述：Manage cross-cutting live interaction APIs
 参与用户 `participationCondition`：不写，或者写 `{"type":"all","userLabels":[]}`，是全部观众都能参与。按用户标签限定参与人（`{"type":"userLabel","userLabels":["…"]}`）要的标签 ID 是数字，`viewer label list` 返回的 ID 是字符串，这个接口不认，目前只能在后台选。
 
 修改活动：`update` 是整份覆盖，不是只改传了的项。`--tasks-json` 每次都要带；漏了 `--task-rule` 报「任务规则不能为空」，漏了时间报「任务奖励活动时间错误」。只改名称或结束时间时，其余参数照抄 `list` 读回的值。
+
+名称是例外：不带 `--activity-name` 就是保留原来的名称。写成空字符串时 CLI 在发请求之前拦下，报 `Task reward update options validation failed: --activity-name cannot be empty; leave it out to keep the current name`：空值会被丢出请求，接口保留原名称却回答成功，要的改动其实没有发生。存量活动的名称超过 20 个字时（旧版 CLI 或接口建的），不要照抄读回的名称，会被上面那条拦下：不带 `--activity-name` 就是保留它，或者借修改换一个 20 个字以内的新名称。
 
 ## 使用规则
 

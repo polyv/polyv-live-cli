@@ -15802,7 +15802,7 @@
             "type": "string",
             "flag": "--activity-name",
             "origin": "option",
-            "description": "activity name"
+            "description": "activity name (at most 20 characters)"
           },
           "channelId": {
             "type": "string",
@@ -16151,7 +16151,7 @@
             "type": "string",
             "flag": "--activity-name",
             "origin": "option",
-            "description": "activity name"
+            "description": "activity name (at most 20 characters; leave it out to keep the current one)"
           },
           "channelId": {
             "type": "string",
@@ -36421,7 +36421,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-09T21:25:02.510Z",
+  "generatedAt": "2026-12-10T21:12:39.030Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
