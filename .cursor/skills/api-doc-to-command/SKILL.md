@@ -113,13 +113,13 @@ pnpm --filter polyv-vod-cli test:coverage
 
 点播 SDK 的 `build` 会先跑 `prebuild`（`packages/vod-sdk/scripts/generate-types.ts`）。文档目录不存在时，生成器直接退出，不改 `packages/vod-sdk/src/types/generated`。文档目录存在时，生成器会清空并重写该目录。构建后看 `git status --short packages/vod-sdk/src/types/generated`。与本次接口无关的差异还原。
 
-点播验收只走 `.cursor/skills/verify-polyv-vod-cli/SKILL.md`。按该技能的 Launch 构建，再 `pvod start`、`pvod doctor`，然后驱动这次命令对应的 feature 文件。`callback`、`stats`、`play token` 还没有 feature 文件时，按该技能 Drive 一节写明地图没覆盖，并用 `pvod` 跑这次的命令。凭证以 doctor 的输出为准。doctor 写 `ABSENT` 时，真实接口没有跑成。把缺失的文件和变量名写进完成说明。不要把这一步写成成功。
+点播验收只走 `.cursor/skills/verify-polyv-vod-cli/SKILL.md`。按该技能的 Launch 构建，再 `pvod start`、`pvod doctor`，然后驱动这次命令对应的 feature 文件。`callback`、`stats`、`play token` 还没有 feature 文件时，按该技能 Drive 一节写明地图没覆盖，并用 `pvod` 跑这次的命令。凭证以 doctor 的 `credentials` 行为准。环境变量和 gitignore 的 `.env.test` 都能让这行变成 `PASS`。这行是 `PASS` 时就继续，密钥可以只来自环境变量。API 命令前先跑 `pvod load-account`，把凭证写入这次 run 的隔离账号。该命令只打印保存结果。doctor 写 `ABSENT` 时，真实接口没有跑成。完成说明只写缺少的变量名。不要把这一步写成成功。
 
 `.cursor/skills/verify-polyv-live-cli/SKILL.md` 不验收点播。`plv doctor` 或 `plv default-pass` 的通过不能写进点播完成说明。
 
 点播的单测、覆盖率和集成测试由 `.cursor/skills/review-polyv-vod-cli/SKILL.md` 第 1 节执行。根脚本 `pnpm test:coverage` 只覆盖直播。跳过的集成测试不是通过。
 
-没有对应产品的测试密钥时，离线 feature 仍可按点播验收技能驱动。API feature 停在 doctor 的 `ABSENT` 行。写出缺少的文件和变量名。不要把未执行的接口调用写成成功。
+没有对应产品的测试密钥时，离线 feature 仍可按点播验收技能驱动。API feature 停在 doctor 的 `ABSENT` 行。写出缺少的变量名。不要把未执行的接口调用写成成功。
 
 改了库存生成文件时，和命令放在同一次提交。不要单独提交库存。工作没做完就不要提交这四份：`docs/api-reference/api-inventory.json`、`docs/api-reference/API_INVENTORY.md`、`docs/api-reference/cli-inventory.json`、`docs/api-reference/CLI_INVENTORY.md`。见 `CLAUDE.md` 的 Doc drift。
 

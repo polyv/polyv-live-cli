@@ -8,7 +8,8 @@ This directory is the maintained source for verifying user-facing behavior of `p
 - Define `pvod` as that skill's Launch section shows.
 - `pvod doctor` prints `PASS` for `cli-entry`, `version`, `sdk-dist`, and `scratch-home`.
 - Drive only a run this verification started. The scratch home is `.verify/polyv-vod-cli/runs/<run id>/home`.
-- API features also need a `PASS credentials` line. An `ABSENT` line names the missing variables. Stop that feature and report the names.
+- API features also need a `PASS credentials` line. An `ABSENT` line names the missing variables. Stop that feature and report the names. Continue when the line is `PASS`, including when `.env.test` is absent and the keys came from the environment.
+- API features run `pvod load-account` once after that `PASS` and before the recipe. Skip it for `account-config` and `cli-conventions`.
 
 ## Driving conventions
 

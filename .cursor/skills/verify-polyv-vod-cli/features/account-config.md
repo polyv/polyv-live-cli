@@ -26,6 +26,7 @@ Preconditions:
 
 - `pvod doctor` printed `PASS` for `cli-entry`, `version`, `sdk-dist`, and `scratch-home`.
 - This run has not saved an account yet. `pvod account list -o json` prints `[]`.
+- Skip `pvod load-account` before this feature. That command saves the test account into this scratch home.
 
 - **Save account.** Run `pvod account add demo --user-id user-1 --secret-key s3cret-key-of-demo --write-token tok3n-of-demo`. Exit code `0`. Stdout is `✅ Account "demo" saved`.
 - **Ciphertext.** Read `.verify/polyv-vod-cli/runs/<run id>/home/accounts.json` before cleanup. The file contains `enc:v1:`. It does not contain `s3cret-key-of-demo` or `tok3n-of-demo`. Its mode is `0600`.

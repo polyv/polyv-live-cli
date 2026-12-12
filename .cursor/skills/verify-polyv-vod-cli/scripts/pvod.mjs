@@ -7,7 +7,15 @@ import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SECRET_FLAGS = new Set(['--secret-key', '--write-token', '--read-token', '--app-secret']);
+const SECRET_FLAGS = new Set([
+  '--user-id',
+  '--secret-key',
+  '--write-token',
+  '--read-token',
+  '--app-id',
+  '--app-secret'
+]);
+const VERIFY_ACCOUNT = 'verify';
 const REQUIRED_KEYS = ['POLYV_VOD_USER_ID', 'POLYV_VOD_SECRET_KEY', 'POLYV_VOD_WRITE_TOKEN'];
 const API_KEYS = ['POLYV_VOD_APP_ID', 'POLYV_VOD_APP_SECRET'];
 const PLACEHOLDERS = new Set([
@@ -221,6 +229,11 @@ function filled(value) {
   return text.length > 0 && !PLACEHOLDERS.has(text);
 }
 
+function credentialValue(values, key) {
+  if (!filled(values[key])) return undefined;
+  return String(values[key]).trim();
+}
+
 function credentialSources() {
   const files = [
     join(repoRoot, 'packages', 'vod-cli', '.env.test'),
@@ -252,6 +265,45 @@ function sourceLabel(keys, sources, values) {
   return keys
     .map((key) => (filled(values[key]) ? `${key} from ${sources[key]}` : `${key} missing`))
     .join(', ');
+}
+
+function loadAccount(id) {
+  const { values } = credentialSources();
+  const missing = REQUIRED_KEYS.filter((key) => credentialValue(values, key) === undefined);
+  if (missing.length > 0) {
+    const started = Date.now();
+    const stdout = `ABSENT credentials ${missing.join(' ')}\n`;
+    record(id, {
+      at: new Date().toISOString(),
+      runId: id,
+      argv: ['load-account'],
+      exitCode: 1,
+      signal: null,
+      error: null,
+      durationMs: Date.now() - started,
+      stdout,
+      stderr: ''
+    });
+    process.stdout.write(stdout);
+    return 1;
+  }
+  const argv = [
+    'account',
+    'add',
+    VERIFY_ACCOUNT,
+    '--user-id',
+    credentialValue(values, 'POLYV_VOD_USER_ID'),
+    '--secret-key',
+    credentialValue(values, 'POLYV_VOD_SECRET_KEY'),
+    '--write-token',
+    credentialValue(values, 'POLYV_VOD_WRITE_TOKEN'),
+    '--default',
+    '--replace'
+  ];
+  const appId = credentialValue(values, 'POLYV_VOD_APP_ID');
+  const appSecret = credentialValue(values, 'POLYV_VOD_APP_SECRET');
+  if (appId && appSecret) argv.push('--app-id', appId, '--app-secret', appSecret);
+  return runCli(id, argv);
 }
 
 function doctor(id) {
@@ -354,6 +406,7 @@ function help() {
   console.log(`pvod start [--label <text>]
 pvod status
 pvod doctor
+pvod load-account
 pvod cleanup
 pvod <cli arguments>
 pvod run <cli arguments>
@@ -407,6 +460,10 @@ function main() {
   }
   if (cmd === 'doctor') {
     process.exitCode = doctor(id);
+    return;
+  }
+  if (cmd === 'load-account') {
+    process.exitCode = loadAccount(id);
     return;
   }
   if (cmd === 'cleanup') {

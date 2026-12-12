@@ -47,6 +47,8 @@ Build once per source change, then start a run.
 
    The credentials line may say `ABSENT`. Offline features in the map can still run. An API feature stops on `ABSENT` and reports the missing names. Do not call that feature passed.
 
+   `PASS credentials` means the three keys were found in the environment or in `packages/vod-cli/.env.test` or `packages/vod-sdk/.env.test`. Continue when that line is `PASS`, including when the keys came from the environment and `.env.test` is absent. The scratch home is still empty. Run `pvod load-account` before the API command. That command writes the default account `verify` and prints the saved-account line only.
+
 ## Doctor
 
 `pvod doctor` is read-only apart from creating the run's empty scratch directory.
@@ -55,7 +57,7 @@ Build once per source change, then start a run.
 2. **version.** `dist/index.js --version` prints the version in `packages/vod-cli/package.json`.
 3. **sdk-dist.** `require.resolve('polyv-vod-api-sdk')` from `packages/vod-cli` lands on a file inside `packages/vod-sdk`, and that file exists.
 4. **scratch-home.** The run home is `.verify/polyv-vod-cli/runs/<run id>/home`, and it is not `~/.polyv-vod`.
-5. **credentials.** Non-empty `POLYV_VOD_USER_ID`, `POLYV_VOD_SECRET_KEY`, and `POLYV_VOD_WRITE_TOKEN`, from the environment or from `packages/vod-cli/.env.test` or `packages/vod-sdk/.env.test`. The example placeholders in `packages/vod-sdk/.env.example` count as absent. The line names the keys and the file. It does not print values.
+5. **credentials.** Non-empty `POLYV_VOD_USER_ID`, `POLYV_VOD_SECRET_KEY`, and `POLYV_VOD_WRITE_TOKEN`, from the environment or from `packages/vod-cli/.env.test` or `packages/vod-sdk/.env.test`. The example placeholders in `packages/vod-sdk/.env.example` count as absent. The line names the keys and the source. It prints no values. Copy the values into the scratch home with `pvod load-account`.
 6. **api-credentials.** `POLYV_VOD_APP_ID` and `POLYV_VOD_APP_SECRET`, same lookup. `callback get` and `callback set` need them. Their absence is not a doctor failure.
 
 Run doctor first whenever a command looks wrong. Exit code 1 means one of the first four checks failed.
@@ -73,7 +75,11 @@ On every CLI call `pvod`:
 - drops every incoming `POLYV_*` variable, so a developer account and a repo `.env` are not used
 - uses that scratch directory as the working directory, so `dotenv` does not load a `.env` from the repo
 - appends one record to `commands.jsonl` and exits with the CLI's exit code
-- replaces `--secret-key`, `--write-token`, `--read-token`, and `--app-secret` values with `<redacted>` in the record and in the text it prints
+- replaces `--user-id`, `--secret-key`, `--write-token`, `--read-token`, `--app-id`, and `--app-secret` values with `<redacted>` in the record and in the text it prints
+
+`pvod load-account` reads the same sources as the credentials check and runs `account add verify --default --replace` in the scratch home. The child process receives an environment without `POLYV_*` variables. Later commands in that run use the default account `verify`. Stdout contains `Account "verify" saved and set as default`. Run it again and it replaces that account. When a required key is missing, or is still a placeholder from `.env.example`, it prints `ABSENT` and the missing names, does not write an account, and exits 1. `POLYV_VOD_APP_ID` and `POLYV_VOD_APP_SECRET` are saved only when both are set.
+
+Skip `load-account` for `account-config` and `cli-conventions`. Those features need an empty scratch home. Injected `POLYV_VOD_*` variables leave that home empty until `load-account` runs.
 
 With a change named, drive the feature whose file covers that behavior, plus any other mapped feature whose recipe exercises the code you touched. Name those features in the report. When the change is outside every feature file, say so. The mapped set is then only a regression check.
 
@@ -123,6 +129,7 @@ When an SDK build changed `packages/vod-sdk/src/types/generated/`, restore only 
 | `pvod start [--label <text>]` | Begins a run and makes it current. Prints the run id and the evidence directory. |
 | `pvod status` | Prints the current run, its evidence directory, and whether scratch `home/` still exists. |
 | `pvod doctor` | Runs the checks above. |
+| `pvod load-account` | Saves the test account into this run's scratch home when the three required keys are set. Prints no values. |
 | `pvod <cli arguments>` | Runs the CLI. Example: `pvod account list -o json`. |
 | `pvod run <cli arguments>` | The same, when the first word is a `pvod` command name. |
 | `pvod cleanup` | Removes the scratch home and keeps the evidence. |
@@ -137,7 +144,7 @@ Environment: `POLYV_VERIFY_REPO_ROOT`, `POLYV_VERIFY_VOD_CLI_ENTRY` (default `pa
 
 Each run has its own scratch home under `.verify/polyv-vod-cli/runs/<run id>/home`. Runs do not share saved accounts. API features share one PolyV test account. Do not drive two upload recipes at once. Address an older run with `pvod --run <id>`.
 
-The harness never reads or writes `~/.polyv-vod`.
+The harness never reads or writes `~/.polyv-vod`. `load-account` is the only command that copies the test keys into the scratch home. Every CLI command still drops incoming `POLYV_*` variables.
 
 ## What a run here does not cover
 

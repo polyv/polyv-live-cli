@@ -18,6 +18,7 @@ Preconditions:
 
 - `pvod doctor` printed `PASS` for `cli-entry`, `version`, `sdk-dist`, and `scratch-home`.
 - The credentials line starts with `PASS credentials`. If it starts with `ABSENT`, stop. Report the missing key names. Do not mark this feature passed.
+- Run `pvod load-account`. Exit code `0`. Stdout contains `Account "verify" saved and set as default`. Stdout does not contain the secret or the write token.
 - Use a test account. This recipe only reads.
 
 - **Search.** Run `pvod video search --page-size 10 --source verify-polyv-vod-cli -o json`. Exit code `0`. Stdout parses as JSON with `totalItems` and `videos`.
