@@ -1,5 +1,5 @@
 /**
- * Video endpoints: search, info, update, delete, recover, move, ban, and waiting for transcoding.
+ * Video endpoints: search, danmaku, info, update, delete, recover, move, ban, and waiting for transcoding.
  *
  * @module services/video
  */
@@ -9,10 +9,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { PolyVVodClient } from '../client.js';
 import { PolyVVodError, isPolyVVodError } from '../errors/index.js';
 import type {
+  DanmuPage,
   DeleteVideosOptions,
   DeleteVideosResult,
   DurationAndSizeItem,
   DurationAndSizeParams,
+  ListDanmuParams,
   MoveVideosParams,
   SearchVideosParams,
   SearchVideosResult,
@@ -82,6 +84,18 @@ export class VideoService {
         sort: params.sort,
         page: params.page,
         pageSize: params.pageSize
+      }
+    });
+  }
+
+  listDanmu(params: ListDanmuParams = {}): Promise<DanmuPage> {
+    return this.client.request({
+      method: 'GET',
+      path: '/v2/danmu/{userid}',
+      params: {
+        vid: params.vid,
+        numPerPage: params.pageSize,
+        pageNum: params.page
       }
     });
   }

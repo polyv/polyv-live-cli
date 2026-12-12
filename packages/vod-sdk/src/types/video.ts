@@ -216,3 +216,50 @@ export type WaitResult =
   | { state: 'published'; info: VideoInfoItem }
   | { state: 'failed'; info: VideoInfoItem }
   | { state: 'timeout'; info: VideoInfoItem | undefined };
+
+export interface ListDanmuParams {
+  /** Video id. Omit to list danmaku for the whole account. */
+  vid?: string;
+  /** API pageNum. Default 1. */
+  page?: number;
+  /** API numPerPage. Default 10. The public doc states no maximum. */
+  pageSize?: number;
+}
+
+export interface DanmuItem {
+  id: number;
+  vid: string;
+  userid: string;
+  msg: string;
+  /** HH:mm:ss */
+  time: string;
+  fontsize: string;
+  /** roll, top, or bottom */
+  fontmode: string;
+  fontcolor: string;
+  timestamp: number;
+  sessionid?: string | null;
+  param2?: string | null;
+  msgtype?: string;
+  /** JSON text of the live-chat user, or an empty string. Do not parse it. */
+  user?: string;
+  /** vod, playback, or chat */
+  origin?: string;
+  viewerId?: string | null;
+}
+
+export interface DanmuPage {
+  pageNumber: number;
+  totalItems: number;
+  totalPages: number;
+  endRow: number;
+  startRow: number;
+  activePageNum: number;
+  firstPage: boolean;
+  lastPage: boolean;
+  nextPageNumber: number;
+  prePageNumber: number;
+  limit: number;
+  offset: number;
+  contents: DanmuItem[];
+}

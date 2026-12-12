@@ -1,5 +1,5 @@
 /**
- * `video` commands: search, inspect, update, move, ban, delete and wait for videos.
+ * `video` commands: search, list danmaku, inspect, update, move, ban, delete and wait for videos.
  */
 import { Command } from 'commander';
 
@@ -29,6 +29,7 @@ export function videoRow(item: VideoInfoItem): Record<string, unknown> {
 }
 
 const SEARCH_COLUMNS = ['vid', 'title', 'status', 'duration', 'size', 'category', 'playTimes', 'created'];
+const DANMU_COLUMNS = ['id', 'vid', 'time', 'msg', 'fontmode', 'origin'];
 const DETAIL_COLUMNS = [...SEARCH_COLUMNS, 'categoryId', 'tags', 'playUrl'];
 
 const CHECK_IDS = 'Check the ids with: polyv-vod-cli video get <vid> --source <id>';
@@ -85,6 +86,35 @@ export function registerVideoCommands(program: Command, ctx: CommandContext): vo
         } else {
           printRows(ctx.out, rows, SEARCH_COLUMNS, options.output);
           ctx.out(`${result.totalItems} video(s) in total, page ${result.pageNumber} of ${result.totalPages}`);
+        }
+      });
+    });
+
+  video
+    .command('danmu')
+    .description('List danmaku for one video, or for the account')
+    .option('--vid <id>', 'video id')
+    .option('--page <n>', 'page number', positiveInteger, 1)
+    .option('--page-size <n>', 'page size', positiveInteger, 10)
+    .option(output, outputHelp, validateOutputFormat, 'table')
+    .action(function (this: Command, ...args: unknown[]) {
+      const options = optionsOf(this, args);
+      return client(options, async (sdk) => {
+        const result = await sdk.video.listDanmu({
+          vid: optionalString(options.vid),
+          page: options.page as number,
+          pageSize: options.pageSize as number
+        });
+        if (isJson(options.output)) {
+          ctx.out(formatJson(result));
+        } else {
+          printRows(
+            ctx.out,
+            result.contents.map((item) => ({ id: item.id, vid: item.vid, time: item.time, msg: item.msg, fontmode: item.fontmode, origin: item.origin })),
+            DANMU_COLUMNS,
+            options.output
+          );
+          ctx.out(`${result.totalItems} danmu in total, page ${result.pageNumber} of ${result.totalPages}`);
         }
       });
     });

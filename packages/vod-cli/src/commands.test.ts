@@ -242,6 +242,24 @@ describe('account, use and auth', () => {
   });
 });
 
+function danmuPage() {
+  return {
+    pageNumber: 2,
+    totalItems: 5,
+    totalPages: 5,
+    endRow: 2,
+    startRow: 2,
+    activePageNum: 2,
+    firstPage: false,
+    lastPage: false,
+    nextPageNumber: 3,
+    prePageNumber: 1,
+    limit: 1,
+    offset: 1,
+    contents: [{ id: 9, vid: 'v_1', userid: 'u', msg: 'hello', time: '00:01:02', fontsize: '16', fontmode: 'roll', fontcolor: '0xFFFFFF', timestamp: 1, origin: 'vod' }]
+  };
+}
+
 describe('video', () => {
   it('searches with the given filters and prints the total', async () => {
     cli.sdk.video.searchVideos.mockResolvedValue({ pageNumber: 2, totalPages: 5, pageSize: 1, totalItems: 5, contents: [videoItem('v_1')] });
@@ -289,6 +307,39 @@ describe('video', () => {
     await expect(cli.run('video', 'search', '--page', '0', '--source', 'test')).resolves.toBe(1);
     expect(cli.stderr.join('\n')).toContain('positive integer');
     expect(cli.sdk.video.searchVideos).not.toHaveBeenCalled();
+  });
+
+  it('lists danmaku for one video and prints the total', async () => {
+    const page = danmuPage();
+    cli.sdk.video.listDanmu.mockResolvedValue(page);
+    await expect(cli.run('video', 'danmu', '--vid', 'v_1', '--page', '2', '--page-size', '1', '--source', 'test')).resolves.toBe(0);
+    expect(cli.sdk.video.listDanmu).toHaveBeenCalledWith({ vid: 'v_1', page: 2, pageSize: 1 });
+    const text = cli.stdout.join('\n');
+    expect(text).toContain('9');
+    expect(text).toContain('hello');
+    expect(text).toContain('5 danmu in total, page 2 of 5');
+  });
+
+  it('prints the danmaku page as JSON', async () => {
+    const page = danmuPage();
+    cli.sdk.video.listDanmu.mockResolvedValue(page);
+    await cli.run('video', 'danmu', '-o', 'json', '--source', 'test');
+    const parsed = json(cli.stdout) as typeof page;
+    expect(parsed).toEqual(page);
+    expect(parsed.contents[0]).toMatchObject({ id: 9, msg: 'hello', time: '00:01:02', origin: 'vod' });
+  });
+
+  it('validates the danmaku page before calling the platform', async () => {
+    await expect(cli.run('video', 'danmu', '--page', '0', '--source', 'test')).resolves.toBe(1);
+    expect(cli.stderr.join('\n')).toContain('positive integer');
+    expect(cli.sdk.video.listDanmu).not.toHaveBeenCalled();
+  });
+
+  it('exits 1 when the platform rejects a danmaku list', async () => {
+    cli.sdk.video.listDanmu.mockRejectedValue(new PolyVVodError('api', 'ptime is too old.', { code: 400 }));
+    await expect(cli.run('video', 'danmu', '--source', 'test')).resolves.toBe(1);
+    expect(cli.stderr.join('\n')).toContain('ptime is too old.');
+    expect(cli.stdout).toEqual([]);
   });
 
   it('updates a video only with a change and a confirmation', async () => {

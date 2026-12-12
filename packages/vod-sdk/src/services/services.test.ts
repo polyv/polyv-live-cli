@@ -22,6 +22,23 @@ describe('VideoService', () => {
     expect(params.has('cataId')).toBe(false);
   });
 
+  it('lists danmaku for one video or the whole account', async () => {
+    const http = recordedFetch();
+    await clientWith(http).video.listDanmu({ vid: 'v_1', page: 1, pageSize: 1 });
+    const params = http.calls[0].params;
+    expect(http.calls[0].init.method).toBe('GET');
+    expect(http.calls[0].url.pathname).toBe('/v2/danmu/userid123');
+    expect(params.get('vid')).toBe('v_1');
+    expect(params.get('numPerPage')).toBe('1');
+    expect(params.get('pageNum')).toBe('1');
+    expect(params.get('sign')).toBe(signSha1(signedOf(params), SECRET_KEY));
+
+    const all = recordedFetch();
+    await clientWith(all).video.listDanmu({});
+    expect(all.calls[0].url.pathname).toBe('/v2/danmu/userid123');
+    expect(all.calls[0].params.has('vid')).toBe(false);
+  });
+
   it('joins vids and limits them to 100 for get-video-info', async () => {
     const http = recordedFetch();
     await clientWith(http).video.getVideoInfo([' a_1 ', 'b_1', '']);
