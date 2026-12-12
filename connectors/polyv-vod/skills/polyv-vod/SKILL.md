@@ -90,6 +90,7 @@ polyv-vod-cli
 - 移动视频到分类、删除、恢复、禁播、解禁：`video`
 - 分类树、新建/改名/移动/删除分类、分类设置：`category`
 - 播放列表：`playlist list`
+- 播放器列表、查播放器 id：`player list`
 - 加密视频的播放凭证（token）：`play`
 - 空间流量、播放量、播放排行、观看日志：`stats`
 - 事件回调地址的查询与设置、校验回调签名：`callback`
@@ -153,6 +154,7 @@ polyv-vod-cli
 - `videos.md`：搜索、详情、修改、删除恢复、禁播、等待转码、状态码。
 - `categories.md`：分类树和分类管理。
 - `playlists.md`：播放列表。
+- `player.md`：播放器。
 - `playback-security.md`：播放凭证。
 - `statistics.md`：空间流量、播放统计、观看日志。
 - `callback.md`：回调地址设置、回调事件类型、签名校验。
