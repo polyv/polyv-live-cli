@@ -46,6 +46,7 @@
 
 ## 播放和统计
 
+- 列出播放器、查播放器 id、哪个是默认播放器：`player list`，`-o json` 看皮肤、logo 和片头片尾
 - 生成播放凭证、拿 token、加密视频怎么播：`play token`
 - 空间和流量用了多少、还剩多少：`stats usage`
 - 播放量、每天的播放量、按周按月统计：`stats play-times`

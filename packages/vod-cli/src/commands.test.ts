@@ -440,6 +440,42 @@ describe('video', () => {
   });
 });
 
+describe('player', () => {
+  const player = {
+    playerId: 'p1',
+    playerName: '默认播放器',
+    isDefault: 1,
+    updateTime: '2026-12-12 00:00:00',
+    skin: { skinTheme: 'dark' },
+    logo: { logoImageUrl: 'https://example.com/logo.png' },
+    teaserTrailer: { teaserShow: 1 }
+  };
+
+  it('prints the player as JSON, including skin, logo and teaser', async () => {
+    cli.sdk.player.listPlayers.mockResolvedValue([player]);
+    await expect(cli.run('player', 'list', '--source', 'test', '-o', 'json')).resolves.toBe(0);
+    expect(cli.sdk.player.listPlayers).toHaveBeenCalledTimes(1);
+    expect(cli.sdk.player.listPlayers).toHaveBeenCalledWith();
+    expect(json(cli.stdout)).toEqual([player]);
+  });
+
+  it('prints the player id and name in the table', async () => {
+    cli.sdk.player.listPlayers.mockResolvedValue([player]);
+    await expect(cli.run('player', 'list', '--source', 'test')).resolves.toBe(0);
+    const text = cli.stdout.join('\n');
+    expect(text).toContain('p1');
+    expect(text).toContain('默认播放器');
+    expect(cli.sdk.player.listPlayers).toHaveBeenCalledTimes(1);
+    expect(cli.sdk.player.listPlayers).toHaveBeenCalledWith();
+  });
+
+  it('exits 1 when the platform rejects the signature', async () => {
+    cli.sdk.player.listPlayers.mockRejectedValue(new PolyVVodError('api', 'the sign is not right.'));
+    await expect(cli.run('player', 'list', '--source', 'test')).resolves.toBe(1);
+    expect(cli.stderr.join('\n')).toContain('the sign is not right.');
+  });
+});
+
 describe('playlist', () => {
   const page = {
     pageNumber: 2,
