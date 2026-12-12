@@ -37,4 +37,5 @@ Preconditions:
 - `pvod --help` prints the harness help, not the CLI help. CLI help is `pvod run -- --help`.
 - `pvod --version` is the CLI. The harness does not own `--version`.
 - After `account-config` saves an account, `auth status` and `video search` no longer match this recipe. Use a run with an empty scratch home.
+- Skip `pvod load-account` in this feature. Test keys in the environment stay out of this scratch home until that command runs.
 - Exit code `1` here is the expected result. Do not rewrite the recipe so these commands exit `0`.

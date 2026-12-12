@@ -21,6 +21,7 @@ Preconditions:
 
 - `pvod doctor` printed `PASS` for `cli-entry`, `version`, `sdk-dist`, and `scratch-home`.
 - The credentials line starts with `PASS credentials`, including `POLYV_VOD_WRITE_TOKEN`. If it starts with `ABSENT`, stop. Report the missing key names. Do not mark this feature passed.
+- Run `pvod load-account`. Exit code `0`. Stdout contains `Account "verify" saved and set as default`. Stdout does not contain the secret or the write token.
 - The fixture `packages/vod-cli/tests/fixtures/tiny.mp4` exists.
 - Set `POLYV_VERIFY_TIMEOUT_MS=600000` for this run. The default `60000` is too small once `--wait` is used.
 - Use a test account. The title must contain the run id.
@@ -34,6 +35,6 @@ Preconditions:
 ## Gotchas
 
 - `pvod cleanup` deletes the scratch home only. It does not delete the platform video. If the delete step did not run, say the vid is still on the account and do not call cleanup a full success.
-- Do not upload into a production account. Credentials come from `packages/vod-sdk/.env.test` or `packages/vod-cli/.env.test`, which the doctor names and does not print.
+- Do not upload into a production account. `pvod load-account` reads the environment, or `packages/vod-cli/.env.test`, or `packages/vod-sdk/.env.test`. Doctor names that source and does not print the values.
 - `--wait` waits for transcoding and can take minutes. This recipe does not pass `--wait`. `video get` can succeed before the video is playable.
 - A second upload in parallel on the same test account shares that account. Do not start a second upload run until this one has deleted its vid.
