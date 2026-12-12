@@ -113,17 +113,13 @@ pnpm --filter polyv-vod-cli test:coverage
 
 点播 SDK 的 `build` 会先跑 `prebuild`（`packages/vod-sdk/scripts/generate-types.ts`）。文档目录不存在时，生成器直接退出，不改 `packages/vod-sdk/src/types/generated`。文档目录存在时，生成器会清空并重写该目录。构建后看 `git status --short packages/vod-sdk/src/types/generated`。与本次接口无关的差异还原。
 
-点播真实调用用刚构建的二进制。凭证在 `packages/vod-sdk/.env.test`，变量是 `POLYV_VOD_USER_ID`、`POLYV_VOD_SECRET_KEY`、`POLYV_VOD_WRITE_TOKEN`。只涉及回调 get 或 set 时，还要 `POLYV_VOD_APP_ID` 和 `POLYV_VOD_APP_SECRET`。业务命令带 `--source`。
+点播验收只走 `.cursor/skills/verify-polyv-vod-cli/SKILL.md`。按该技能的 Launch 构建，再 `pvod start`、`pvod doctor`，然后驱动这次命令对应的 feature 文件。`callback`、`stats`、`play token` 还没有 feature 文件时，按该技能 Drive 一节写明地图没覆盖，并用 `pvod` 跑这次的命令。凭证以 doctor 的输出为准。doctor 写 `ABSENT` 时，真实接口没有跑成。把缺失的文件和变量名写进完成说明。不要把这一步写成成功。
 
-```bash
-node packages/vod-cli/dist/index.js <命令路径> --source api-doc-to-command -o json
-```
+`.cursor/skills/verify-polyv-live-cli/SKILL.md` 不验收点播。`plv doctor` 或 `plv default-pass` 的通过不能写进点播完成说明。
 
-`pnpm --filter polyv-vod-cli test:integration` 会先构建，再跑已构建的 `dist/index.js`。没有上述变量时，真实账号套件按仓库约定跳过。跳过不是调用成功。
+点播的单测、覆盖率和集成测试由 `.cursor/skills/review-polyv-vod-cli/SKILL.md` 第 1 节执行。根脚本 `pnpm test:coverage` 只覆盖直播。跳过的集成测试不是通过。
 
-`.cursor/skills/verify-polyv-live-cli/SKILL.md` 写明不管 `packages/vod-cli`。点播不要把 `plv doctor`、`plv default-pass` 或直播默认验收写成通过。
-
-没有对应产品的测试密钥时，报告停在构建、`--help` 和单元测试。写出缺少的文件和变量名。不要把未执行的接口调用写成成功。
+没有对应产品的测试密钥时，离线 feature 仍可按点播验收技能驱动。API feature 停在 doctor 的 `ABSENT` 行。写出缺少的文件和变量名。不要把未执行的接口调用写成成功。
 
 改了库存生成文件时，和命令放在同一次提交。不要单独提交库存。工作没做完就不要提交这四份：`docs/api-reference/api-inventory.json`、`docs/api-reference/API_INVENTORY.md`、`docs/api-reference/cli-inventory.json`、`docs/api-reference/CLI_INVENTORY.md`。见 `CLAUDE.md` 的 Doc drift。
 
@@ -167,14 +163,24 @@ rsync -a --delete skills/polyv-live-cli/references/ connectors/polyv-live/skills
 
 ## 审查并开拉取请求
 
-第 1 到 8 条有命令输出或测试结果。第 9 条要么有真实调用记录，要么有缺失凭证的记录。然后审查 diff。按 `.cursor/skills/no-comments/SKILL.md` 处理注释。你认同的问题先改掉。
+第 1 到 8 条有命令输出或测试结果。第 9 条要么有真实调用记录，要么有缺失凭证的记录。
+
+直播在此之后按 `.cursor/skills/no-comments/SKILL.md` 处理注释，并按 `.cursor/skills/blast-radius/SKILL.md` 写爆炸范围。你认同的问题先改掉。直播没有单独的 review 技能。
+
+点播在验收通过之后，按 `.cursor/skills/review-polyv-vod-cli/SKILL.md` 审查。该技能不改产品代码，不合并，不推 `main`。它要跑单测覆盖率和集成测试，核对点播验收证据，做代码审查和爆炸范围，并给出是否建议合并。建议合并等人决定。审查指出的产品缺陷由实现者另一次提交修掉，然后重新验收和审查。
 
 审查通过后再开拉取请求。按 `.cursor/skills/poteto-mode/playbooks/opening-a-pr.md`。base 是 `main`。打开即可评审，不要开成草稿，除非仓库说明要求草稿。
 
-正文在一分钟内能读完，含文档 URL、产品、上面 9 条验收标准、本地 `dist/index.js` 的 `--help` 结果，以及真实调用或缺失凭证。
+正文含文档 URL、产品、上面 9 条验收标准、本地 `dist/index.js` 的 `--help` 结果。点播再附上审查技能检查通过的完成说明。直播附上单测覆盖率、集成测试做了哪些或没做的原因、爆炸范围和是否建议合并。
 
 不要合并。不要把分支推到 `main`。
 
 ## 报告
 
-分支名、拉取请求链接、文档 URL、子命令、改过的文件、构建命令、测试命令、真实调用是否执行。没有执行时，写缺少的凭证。
+给用户看的完成说明不要缩成「单测通过」加上两个测试个数。
+
+点播任务把 `.cursor/skills/review-polyv-vod-cli/SKILL.md` 写出的完成说明原文发给用户。发送前运行该技能里的 `check-completion.mjs`，退出码必须是 0。完成说明里要有单测结果和覆盖率、集成测试是否执行以及执行了哪些或没执行的原因、`verify-polyv-vod-cli` 的证据路径、代码审查、爆炸范围、是否建议合并。直播验收的通过不能出现在点播验收那一节里充数。
+
+直播任务的完成说明同样要有单测结果和覆盖率、集成测试是否执行、爆炸范围和是否建议合并。不要把点播审查技能用于直播。
+
+两种产品都另附分支名、拉取请求链接、文档 URL、子命令。没有拉取请求时写明原因。建议合并仍然等人决定。

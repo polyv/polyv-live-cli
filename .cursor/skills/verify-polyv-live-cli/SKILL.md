@@ -184,7 +184,8 @@ Each run has its own scratch `HOME` and its own run ID in every channel name, so
 - Features that need a logged-in session. `channel viewer *` answers `Error: 未登录` under app ID and secret signing, and the CLI has no command that creates such a session.
 - The published package, unless `POLYV_VERIFY_CLI_ENTRY` points the run at a copy installed from npm. A default run drives `packages/cli/dist`.
 - The interactive profiles under the real `~/.polyv`. They are never read or written.
-- `packages/vod-cli`, a separate CLI, and every command that has no feature file.
+- `packages/vod-cli` and `packages/vod-sdk`. Verify those with `.cursor/skills/verify-polyv-vod-cli/SKILL.md`. A pass from this skill does not accept a VOD change.
+- Every live command that has no feature file.
 
 ## Maintenance
 

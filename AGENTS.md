@@ -8,4 +8,10 @@
 
 需求门禁：先核对需求是否符合本仓库的规格，以及验收标准是否足够细、是否正确。不满足就直接拒绝，指出哪些部分不满足，以及还要补哪些验收标准。不要开始实现。例外：请求只给了一个接口文档地址、目的是按该文档实现子命令时，包括帮助中心 URL（例如 `https://help.polyv.net/vod/api/...` 或 `https://help.polyv.net/#/live/api/...`）以及 Slack 里只贴了该地址的 @Build，不要拒绝，也不要向用户索要验收标准，先读并遵循 `.cursor/skills/api-doc-to-command/SKILL.md`，由该 skill 根据文档整理验收标准。
 
-改动完成后，用 `.cursor/skills/verify-polyv-live-cli/SKILL.md` 验收，再开拉取请求。按接口文档实现子命令时，验收改走 `.cursor/skills/api-doc-to-command/SKILL.md`。`.cursor/skills/verify-polyv-live-cli/SKILL.md` 不覆盖 `packages/vod-cli`，点播不能把它的通过当作验收。验收通过并且代码审查通过后，再开拉取请求。不要合并该拉取请求。
+改动完成后先验收，再写给用户看的完成说明，然后开拉取请求。不要合并。不要把分支推到 `main`。
+
+直播改动（`packages/cli`、`packages/sdk`）用 `.cursor/skills/verify-polyv-live-cli/SKILL.md` 验收。本仓库没有直播专用的 review 技能。直播的完成说明仍要写单测结果和覆盖率、集成测试有没有做、做了哪些或没做的原因，并在验收通过后按 `.cursor/skills/blast-radius/SKILL.md` 写爆炸范围和是否建议合并。建议合并等人决定。
+
+点播改动（`packages/vod-cli`、`packages/vod-sdk`）用 `.cursor/skills/verify-polyv-vod-cli/SKILL.md` 验收。直播那份技能的通过不是点播通过。点播给用户看的完成说明走 `.cursor/skills/review-polyv-vod-cli/SKILL.md`。把该文件检查通过的完成说明原文发给用户。只留在运行记录里不算完成。只写「单测通过」和测试个数也不算完成。
+
+按接口文档实现子命令时，顺序和产品分流以 `.cursor/skills/api-doc-to-command/SKILL.md` 为准。点播验收和完成说明仍是上面这两份点播技能。

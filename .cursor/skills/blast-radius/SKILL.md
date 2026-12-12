@@ -47,4 +47,6 @@ Step 4 is usually one small script that imports the same library the app ships a
 
 Write it through `unslop`, cite real code, and strip anything private before it goes anywhere public.
 
+When `.cursor/skills/review-polyv-vod-cli/SKILL.md` invokes this skill, write those blocks into that skill's completion file. The user reads that file. A writeup that stays in the run log is not the completion.
+
 **Reply:** the writeup above, with the one safety fact either proven or marked unproven.
