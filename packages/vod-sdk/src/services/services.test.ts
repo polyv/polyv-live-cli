@@ -434,3 +434,38 @@ describe('PlaylistService', () => {
     await expect(clientWith(http).playlist.listPlaylists()).resolves.toEqual(page);
   });
 });
+
+describe('PlayerService', () => {
+  it('sends GET /v2/player/list signed over every param except sign', async () => {
+    const http = recordedFetch();
+    await clientWith(http).player.listPlayers();
+    const call = http.calls[0];
+    const params = call.params;
+    expect(call.init.method).toBe('GET');
+    expect(call.url.pathname).toBe('/v2/player/list');
+    expect(params.get('userid')).toBe(USER_ID);
+    expect(params.get('ptime')).toMatch(/^\d+$/);
+    expect(params.get('requestId')).toMatch(/^[0-9a-f]{32}$/);
+    expect(params.get('sign')).toBe(signSha1(signedOf(params), SECRET_KEY));
+    expect([...params.keys()].sort()).toEqual(['ptime', 'requestId', 'sign', 'userid']);
+  });
+
+  it('returns the data array from the envelope', async () => {
+    const players = [{
+      playerId: 'p1',
+      playerName: '默认播放器',
+      isDefault: 1,
+      updateTime: '2026-12-12 00:00:00',
+      skin: { skinTheme: 'dark' },
+      logo: { logoImageUrl: 'https://example.com/logo.png' },
+      teaserTrailer: { teaserShow: 1 }
+    }];
+    const http = recordedFetch(() => jsonResponse(envelope(players)));
+    await expect(clientWith(http).player.listPlayers()).resolves.toEqual(players);
+  });
+
+  it('returns an empty list when a 200 response has non-array data', async () => {
+    const http = recordedFetch(() => jsonResponse(envelope({ playerId: 'p1' })));
+    await expect(clientWith(http).player.listPlayers()).resolves.toEqual([]);
+  });
+});

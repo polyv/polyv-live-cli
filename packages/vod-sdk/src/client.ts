@@ -14,6 +14,7 @@ import { compactParams, signMd5, signSha1 } from './auth/signature.js';
 import { PolyVVodError } from './errors/index.js';
 import { VideoService } from './services/video.service.js';
 import { CategoryService } from './services/category.service.js';
+import { PlayerService } from './services/player.service.js';
 import { PlaylistService } from './services/playlist.service.js';
 import { UploadService } from './services/upload.service.js';
 import { PlaySafeService } from './services/playsafe.service.js';
@@ -76,6 +77,7 @@ export class PolyVVodClient {
   readonly config: ResolvedVodClientConfig;
   readonly video: VideoService;
   readonly category: CategoryService;
+  readonly player: PlayerService;
   readonly playlist: PlaylistService;
   readonly upload: UploadService;
   readonly playSafe: PlaySafeService;
@@ -113,6 +115,7 @@ export class PolyVVodClient {
     this.limiter = this.config.rateLimit ? new RateLimiter(this.config.rateLimit.maxRequests, this.config.rateLimit.windowMs) : null;
     this.video = new VideoService(this);
     this.category = new CategoryService(this);
+    this.player = new PlayerService(this);
     this.playlist = new PlaylistService(this);
     this.upload = new UploadService(this);
     this.playSafe = new PlaySafeService(this);
