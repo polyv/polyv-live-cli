@@ -85,7 +85,7 @@ polyv-vod-cli
 高频路由：
 
 - 上传本地视频、上传后等转码、从 URL 拉取、同步任务：`upload`
-- 搜索视频、查详情、改标题/描述/标签、等转码完成：`video`
+- 搜索视频、查详情、查弹幕、改标题/描述/标签、等转码完成：`video`
 - 移动视频到分类、删除、恢复、禁播、解禁：`video`
 - 分类树、新建/改名/移动/删除分类、分类设置：`category`
 - 加密视频的播放凭证（token）：`play`
@@ -95,7 +95,7 @@ polyv-vod-cli
 
 ## 风险规则
 
-只读命令如 `search`、`get`、`list`、`size`、`usage`、`rank`、`tasks`、`current`、`status` 可以直接执行。**所有会改变平台状态的命令在不带 `--force` 时会拒绝执行并退出**（没有交互终端可供确认）：
+只读命令如 `search`、`get`、`danmu`、`list`、`size`、`usage`、`rank`、`tasks`、`current`、`status` 可以直接执行。**所有会改变平台状态的命令在不带 `--force` 时会拒绝执行并退出**（没有交互终端可供确认）：
 
 - `video update`、`video delete`、`video recover`、`video move`、`video ban`、`video unban`
 - `category add`、`category rename`、`category setting`、`category move`、`category delete`

@@ -15,6 +15,7 @@
 
 - 搜索视频、按标题找视频、按标签找视频：`video search`
 - 看某个视频的详情、时长、大小、播放地址、分辨率：`video get`，加 `-o json` 看全部字段
+- 查弹幕、列出某个视频的弹幕、列出账号下的弹幕：`video danmu`，加 `--vid` 限定一个视频，`-o json` 看全部字段
 - 列出某个分类下的视频：`video search --cata-id`
 - 只看已发布的、只看转码中的、只看失败的：`video search --status`
 - 按创建时间或播放次数排序：`video search --sort`

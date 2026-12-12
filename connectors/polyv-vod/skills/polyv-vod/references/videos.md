@@ -1,6 +1,6 @@
 # 视频
 
-搜索、查看、修改、删除与恢复、禁播、等待转码。除 `search`、`get`、`size`、`wait` 外都是写操作，需要 `--force`。
+搜索、查看、弹幕、修改、删除与恢复、禁播、等待转码。除 `search`、`get`、`danmu`、`size`、`wait` 外都是写操作，需要 `--force`。
 
 ## 搜索
 
@@ -34,6 +34,20 @@
 `videos[]` 是平台返回的完整记录。`basicInfo.duration` 单位是秒，`basicInfo.size` 单位是字节。
 
 搜索是模糊匹配，结果为空不一定代表对象不存在。要确认某个视频是否存在，用 `video get <视频ID>`。
+
+## 弹幕
+
+```bash
+<CLI> video danmu --source codex
+<CLI> video danmu --vid <视频ID> --page 1 --page-size 10 -o json --source codex
+```
+
+| 选项 | 说明 |
+|---|---|
+| `--vid` | 视频 ID。不传则列出账号下的弹幕 |
+| `--page` / `--page-size` | 分页。对应接口的 `pageNum` 和 `numPerPage`，默认 1 和 10 |
+
+这是只读命令。表格列是 `id`、`vid`、`time`、`msg`、`fontmode`、`origin`，后面有一行总数和页数。`-o json` 打印平台返回的整页，`contents[]` 里还有 `userid`、`fontsize`、`fontcolor`、`timestamp`、`sessionid`、`param2`、`msgtype`、`user`、`viewerId`。`user` 是字符串，不解析。
 
 ## 详情
 
