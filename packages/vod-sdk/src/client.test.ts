@@ -32,7 +32,7 @@ describe('PolyVVodClient construction', () => {
 
   it('exposes one service per endpoint group', () => {
     const client = new PolyVVodClient({ userId: 'u', secretKey: 's' });
-    const services = [client.video, client.category, client.upload, client.playSafe, client.statistics, client.callback];
+    const services = [client.video, client.category, client.playlist, client.upload, client.playSafe, client.statistics, client.callback];
     expect(services.filter((service) => service == null)).toHaveLength(0);
     expect(new Set(services).size).toBe(services.length);
   });

@@ -34,6 +34,7 @@ export {
   VideoService
 } from './services/video.service.js';
 export { CategoryService } from './services/category.service.js';
+export { PlaylistService } from './services/playlist.service.js';
 export { UploadService } from './services/upload.service.js';
 export { PlaySafeService } from './services/playsafe.service.js';
 export { StatisticsService } from './services/statistics.service.js';
@@ -53,6 +54,7 @@ export type { DirectUploadOptions } from './upload/direct-uploader.js';
 export { RateLimiter } from './utils/rate-limiter.js';
 export * from './types/video.js';
 export * from './types/category.js';
+export * from './types/playlist.js';
 export * from './types/upload.js';
 export * from './types/playsafe.js';
 export type {

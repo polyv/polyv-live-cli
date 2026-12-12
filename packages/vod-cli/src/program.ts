@@ -7,6 +7,7 @@ import { registerAccountCommands } from './commands/account.commands';
 import { registerAuthCommands } from './commands/auth.commands';
 import { registerCallbackCommands } from './commands/callback.commands';
 import { registerCategoryCommands } from './commands/category.commands';
+import { registerPlaylistCommands } from './commands/playlist.commands';
 import { registerPlayCommands } from './commands/play.commands';
 import { registerStatsCommands } from './commands/stats.commands';
 import { registerUploadCommands } from './commands/upload.commands';
@@ -53,6 +54,7 @@ export function buildProgram(ctx: CommandContext = createContext()): Command {
   registerAuthCommands(program, ctx);
   registerVideoCommands(program, ctx);
   registerCategoryCommands(program, ctx);
+  registerPlaylistCommands(program, ctx);
   registerUploadCommands(program, ctx);
   registerPlayCommands(program, ctx);
   registerStatsCommands(program, ctx);

@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 import { Cli } from '../helpers/cli-runner';
 
 const packageVersion: string = JSON.parse(readFileSync(resolve(__dirname, '../../package.json'), 'utf8')).version;
-const COMMAND_GROUPS = ['account', 'use', 'auth', 'video', 'category', 'upload', 'play', 'stats', 'callback'];
+const COMMAND_GROUPS = ['account', 'use', 'auth', 'video', 'category', 'playlist', 'upload', 'play', 'stats', 'callback'];
 /** A saved account whose secrets must never show up in any output. */
 const SECRET = 's3cret-key-of-demo';
 const TOKEN = 'tok3n-of-demo';

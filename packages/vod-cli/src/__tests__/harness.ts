@@ -17,7 +17,7 @@ import { run } from '../program';
 /** Deep stand-in for the SDK client: every method is a jest mock that resolves to `undefined`. */
 export type SdkMock = Record<string, Record<string, jest.Mock>>;
 
-const SERVICES = ['video', 'category', 'upload', 'playSafe', 'statistics', 'callback'];
+const SERVICES = ['video', 'category', 'playlist', 'upload', 'playSafe', 'statistics', 'callback'];
 
 /** A client whose every service method is a `jest.fn()`, e.g. `sdk.video.searchVideos`. */
 export function createSdkMock(): SdkMock {

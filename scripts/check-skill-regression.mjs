@@ -95,7 +95,7 @@ const SKILLS = [
     name: 'polyv-vod-cli',
     npmPackage: 'polyv-vod-cli@latest',
     cliPackage: 'polyv-vod-cli',
-    commands: ['account', 'auth', 'callback', 'category', 'play', 'stats', 'upload', 'use', 'video'],
+    commands: ['account', 'auth', 'callback', 'category', 'play', 'playlist', 'stats', 'upload', 'use', 'video'],
     staleExamples: []
   }
 ];
