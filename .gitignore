@@ -91,7 +91,13 @@ temp/
 junit.xml
 
 # Cursor相关
-.cursor/
+.cursor/*
+!.cursor/skills/
+!.cursor/skills/**
+!.cursor/agents/
+!.cursor/agents/**
+!.cursor/rules/
+!.cursor/rules/**
 .claude/
 
 debug/
@@ -145,3 +151,7 @@ skills-lock.json
 
 # 直播 SDK 的文档类型生成器输出（pnpm --filter polyv-live-api-sdk types:generate），没有代码引用它
 packages/sdk/src/types/generated/
+
+# BMAD 本地文件，不提交
+_bmad/
+_bmad-output/

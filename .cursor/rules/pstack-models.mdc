@@ -1,0 +1,19 @@
+---
+description: pstack per-role model choices (overrides skill defaults)
+alwaysApply: true
+---
+# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
+# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit Task `model` and spawn `generalPurpose`). Alias entries in a panel list still count toward its fan-out.
+# defaults: 3
+# budget: medium (high)
+# NEE: never use -fast slugs. Grok 4.7 always uses context=256k.
+# This project copy is the source of truth for polyv-live-cli. Skills that name ~/.cursor/rules/pstack-models.mdc should use these role lines.
+feature, refactoring: grok-4.7-high[context=256k]
+bug-fix: grok-4.7-high[context=256k]
+perf-issue: grok-4.7-high[context=256k]
+hillclimb: grok-4.7-high[context=256k]
+judgment and prose: claude-opus-5-5-high
+arena runners: claude-opus-5-5-medium, grok-4.7-medium[context=256k]
+arena cross-judge pool: claude-opus-5-5-medium, grok-4.7-medium[context=256k]
+swarm workers: grok-4.7-medium[context=256k]
+interrogate reviewers: claude-opus-5-5-medium, grok-4.7-medium[context=256k]
