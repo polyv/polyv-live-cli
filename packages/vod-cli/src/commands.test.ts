@@ -440,6 +440,91 @@ describe('video', () => {
   });
 });
 
+describe('playlist', () => {
+  const page = {
+    pageNumber: 2,
+    totalPages: 5,
+    pageSize: 1,
+    totalItems: 1,
+    contents: [{
+      id: 1620153765497,
+      title: '课程一',
+      description: '简介',
+      tag: '入门',
+      creationTime: 1600000000000,
+      updateTime: 1600000001000,
+      videoCount: 3,
+      videoList: [{ vid: 'v_1', title: '第一课', duration: 61 }]
+    }]
+  };
+
+  it('lists playlists with the given filters and prints the total', async () => {
+    cli.sdk.playlist.listPlaylists.mockResolvedValue(page);
+    await expect(cli.run('playlist', 'list', '--play-list-ids', '1620153765497,1620142496099', '--title', '课程', '--vid-style', 'LONG_STYLE', '--page', '2', '--page-size', '1', '--source', 'test')).resolves.toBe(0);
+    expect(cli.sdk.playlist.listPlaylists).toHaveBeenCalledWith({
+      playListIds: ['1620153765497', '1620142496099'],
+      title: '课程',
+      vidStyle: 'LONG_STYLE',
+      page: 2,
+      pageSize: 1
+    });
+    const text = cli.stdout.join('\n');
+    expect(text).toContain('1620153765497');
+    expect(text).toContain('课程一');
+    expect(text).toContain('1 playlist(s) in total, page 2 of 5');
+  });
+
+  it('uses the default page when no filters are given', async () => {
+    cli.sdk.playlist.listPlaylists.mockResolvedValue({ ...page, pageNumber: 1, totalPages: 0, pageSize: 10, totalItems: 0, contents: [] });
+    await expect(cli.run('playlist', 'list', '--source', 'test')).resolves.toBe(0);
+    expect(cli.sdk.playlist.listPlaylists).toHaveBeenCalledWith({
+      playListIds: undefined,
+      title: undefined,
+      vidStyle: undefined,
+      page: 1,
+      pageSize: 10
+    });
+  });
+
+  it('prints the page as JSON and keeps the playlist fields', async () => {
+    cli.sdk.playlist.listPlaylists.mockResolvedValue(page);
+    await cli.run('playlist', 'list', '-o', 'json', '--source', 'test');
+    expect(json(cli.stdout)).toEqual({
+      totalItems: page.totalItems,
+      pageNumber: page.pageNumber,
+      totalPages: page.totalPages,
+      pageSize: page.pageSize,
+      playlists: page.contents
+    });
+  });
+
+  it('validates the page before calling the platform', async () => {
+    await expect(cli.run('playlist', 'list', '--page', '0', '--source', 'test')).resolves.toBe(1);
+    expect(cli.stderr.join('\n')).toContain('positive integer');
+    expect(cli.sdk.playlist.listPlaylists).not.toHaveBeenCalled();
+  });
+
+  it('rejects a vid style other than LONG_STYLE or SIMPLE', async () => {
+    await expect(cli.run('playlist', 'list', '--vid-style', 'wide', '--source', 'test')).resolves.toBe(1);
+    expect(cli.stderr.join('\n')).toContain('LONG_STYLE');
+    expect(cli.sdk.playlist.listPlaylists).not.toHaveBeenCalled();
+  });
+
+  it('exits 1 when the SDK rejects a page size above 1000', async () => {
+    cli.sdk.playlist.listPlaylists.mockRejectedValue(new PolyVVodError('validation', 'pageSize must be a positive integer and at most 1000'));
+    await expect(cli.run('playlist', 'list', '--page-size', '1001', '--source', 'test')).resolves.toBe(1);
+    expect(cli.stderr.join('\n')).toContain('at most 1000');
+    expect(cli.sdk.playlist.listPlaylists).toHaveBeenCalledWith(expect.objectContaining({ pageSize: 1001 }));
+  });
+
+  it('exits 1 when the platform rejects the request', async () => {
+    cli.sdk.playlist.listPlaylists.mockRejectedValue(new PolyVVodError('api', 'the sign is not right', { code: 400 }));
+    await expect(cli.run('playlist', 'list', '--source', 'test')).resolves.toBe(1);
+    expect(cli.stderr.join('\n')).toContain('the sign is not right');
+    expect(cli.stdout).toEqual([]);
+  });
+});
+
 describe('category', () => {
   const tree = [
     { text: 'Root (2)', cataname: '默认分类', catatree: '1', cataid: 1, parentid: 0, videos: 2, nodes: [{ text: 'Sub (1)', cataname: '课程', catatree: '1,7', cataid: 7, parentid: 1, videos: 1 }] },

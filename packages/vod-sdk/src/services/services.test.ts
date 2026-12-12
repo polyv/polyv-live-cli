@@ -371,3 +371,66 @@ describe('UploadService endpoint helpers', () => {
     expect(http.calls).toHaveLength(0);
   });
 });
+
+describe('PlaylistService', () => {
+  it('sends GET /v2/play-list/list with the filters and the default signature', async () => {
+    const http = recordedFetch();
+    await clientWith(http).playlist.listPlaylists({
+      playListIds: [' 1620153765497 ', '', '1620142496099'],
+      title: '课程',
+      vidStyle: 'LONG_STYLE',
+      page: 2,
+      pageSize: 1
+    });
+    const call = http.calls[0];
+    const params = call.params;
+    expect(call.init.method).toBe('GET');
+    expect(call.url.pathname).toBe('/v2/play-list/list');
+    expect(params.get('playListIds')).toBe('1620153765497,1620142496099');
+    expect(params.get('title')).toBe('课程');
+    expect(params.get('vidStyle')).toBe('LONG_STYLE');
+    expect(params.get('page')).toBe('2');
+    expect(params.get('pageSize')).toBe('1');
+    expect(params.get('sign')).toBe(signSha1(signedOf(params), SECRET_KEY));
+  });
+
+  it('omits playListIds, title and vidStyle when they are absent or blank', async () => {
+    const absent = recordedFetch();
+    await clientWith(absent).playlist.listPlaylists();
+    expect(absent.calls[0].params.has('playListIds')).toBe(false);
+    expect(absent.calls[0].params.has('title')).toBe(false);
+    expect(absent.calls[0].params.has('vidStyle')).toBe(false);
+
+    const blank = recordedFetch();
+    await clientWith(blank).playlist.listPlaylists({ title: '   ', playListIds: ['', '  '] });
+    expect(blank.calls[0].params.has('playListIds')).toBe(false);
+    expect(blank.calls[0].params.has('title')).toBe(false);
+    expect(blank.calls[0].params.has('vidStyle')).toBe(false);
+
+    const emptyIds = recordedFetch();
+    await clientWith(emptyIds).playlist.listPlaylists({ playListIds: ' , , ' });
+    expect(emptyIds.calls[0].params.has('playListIds')).toBe(false);
+  });
+
+  it('rejects a bad page, page size, id list and vid style before the request', async () => {
+    const http = recordedFetch();
+    const playlist = clientWith(http).playlist;
+    await expect(playlist.listPlaylists({ page: 0 })).rejects.toThrow(PolyVVodError);
+    await expect(playlist.listPlaylists({ pageSize: 1001 })).rejects.toThrow(/at most 1000/);
+    await expect(playlist.listPlaylists({ playListIds: Array.from({ length: 1001 }, (_, index) => String(index)) })).rejects.toThrow(/at most 1000/);
+    await expect(playlist.listPlaylists({ vidStyle: 'wide' as 'LONG_STYLE' })).rejects.toThrow(PolyVVodError);
+    expect(http.calls).toHaveLength(0);
+  });
+
+  it('returns the data page from the envelope', async () => {
+    const page = {
+      pageNumber: 1,
+      totalPages: 1,
+      pageSize: 10,
+      totalItems: 1,
+      contents: [{ id: 1620153765497, title: '课程', videoCount: 2 }]
+    };
+    const http = recordedFetch(() => jsonResponse(envelope(page)));
+    await expect(clientWith(http).playlist.listPlaylists()).resolves.toEqual(page);
+  });
+});

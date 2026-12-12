@@ -40,6 +40,10 @@
 - 删除分类（连同它下面的全部子分类，视频移到默认分类）：`category delete`
 - 设置分类的加密、源文件播放、录屏优化、移动端授权：`category setting`
 
+## 播放列表
+
+- 列出播放列表、按标题找、按 id 查：`playlist list`，`--title` 按标题，`--play-list-ids` 按 id，`--vid-style` 取 `LONG_STYLE` 或 `SIMPLE`
+
 ## 播放和统计
 
 - 生成播放凭证、拿 token、加密视频怎么播：`play token`
