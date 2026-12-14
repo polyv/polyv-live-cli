@@ -46,6 +46,10 @@ const PRODUCT_HOT_EFFECT_TIPS_OPTIONS: Record<string, string> = {
  * @param text Text to measure
  * @returns 1 per character over U+00FF, 0.5 per other character
  */
+// The console's tag dialog keeps the first 20 characters of a tag name, for a new
+// tag and for a rename alike (pc-product-list, plv-input maxlength 20), counted the same way.
+const CHANNEL_PRODUCT_TAG_NAME_MAX_LENGTH = 20;
+
 function consoleTextLength(text: string): number {
   return Array.from(text).reduce((length, char) => length + (char.charCodeAt(0) > 255 ? 1 : 0.5), 0);
 }
@@ -735,6 +739,7 @@ export class ProductHandler extends BaseHandler {
   async createChannelProductTag(options: { channelId: string; name: string; force?: boolean; output?: OutputFormat }): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId', 'name']);
+      this.validateChannelProductTagName(options.name);
       await confirmWrite(options.force, `Create channel product tag "${options.name}" in channel ${options.channelId}?`);
       const result = await this.productService.createChannelProductTag(options);
       this.displayWriteResult('Channel product tag created successfully', result, options.output);
@@ -744,6 +749,7 @@ export class ProductHandler extends BaseHandler {
   async updateChannelProductTag(options: { channelId: string; id: number; name: string; force?: boolean; output?: OutputFormat }): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.requireFields(options, ['channelId', 'id', 'name']);
+      this.validateChannelProductTagName(options.name);
       await confirmWrite(options.force, `Update channel product tag ${options.id} in channel ${options.channelId}?`);
       await this.productService.updateChannelProductTag(options);
       this.displayWriteResult('Channel product tag updated successfully', { channelId: options.channelId, id: options.id, name: options.name }, options.output);
@@ -829,6 +835,23 @@ export class ProductHandler extends BaseHandler {
   private validateYn(value: string, fieldName: string): void {
     if (value !== 'Y' && value !== 'N') {
       throw new PolyVValidationError(`${fieldName} must be Y or N`, fieldName, value, 'invalid_value');
+    }
+  }
+
+  /**
+   * Refuses a tag name the console's input could not hold, before any request
+   * @param name Tag name as given
+   * @throws {PolyVValidationError} When the name is longer than the console allows
+   */
+  private validateChannelProductTagName(name: string): void {
+    if (consoleTextLength(name) > CHANNEL_PRODUCT_TAG_NAME_MAX_LENGTH) {
+      throw new PolyVValidationError(
+        `--name must be at most ${CHANNEL_PRODUCT_TAG_NAME_MAX_LENGTH} characters `
+        + '(a Chinese character counts 1, an ASCII character 0.5, as the console\'s input counts them)',
+        'name',
+        name,
+        'validation_failed'
+      );
     }
   }
 

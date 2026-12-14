@@ -789,7 +789,7 @@ Note:
   channelTagCmd.command('create')
     .description('Create a channel product tag')
     .requiredOption('-c, --channel-id <channelId>', 'channel ID')
-    .requiredOption('-n, --name <name>', 'tag name')
+    .requiredOption('-n, --name <name>', 'tag name, at most 20 characters as the console counts them (Chinese 1, ASCII 0.5)')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => withProductHandler(program, handler => handler.createChannelProductTag({
@@ -803,7 +803,7 @@ Note:
     .description('Update a channel product tag')
     .requiredOption('-c, --channel-id <channelId>', 'channel ID')
     .requiredOption('--id <id>', 'tag ID', parseInteger)
-    .requiredOption('-n, --name <name>', 'tag name')
+    .requiredOption('-n, --name <name>', 'tag name, at most 20 characters as the console counts them (Chinese 1, ASCII 0.5)')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => withProductHandler(program, handler => handler.updateChannelProductTag({

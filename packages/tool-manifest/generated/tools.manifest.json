@@ -22718,7 +22718,7 @@
             "type": "string",
             "flag": "--name",
             "origin": "option",
-            "description": "tag name"
+            "description": "tag name, at most 20 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "output": {
             "type": "string",
@@ -22887,7 +22887,7 @@
             "type": "string",
             "flag": "--name",
             "origin": "option",
-            "description": "tag name"
+            "description": "tag name, at most 20 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "output": {
             "type": "string",
@@ -36427,7 +36427,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-14T21:36:11.383Z",
+  "generatedAt": "2026-12-14T21:43:40.642Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

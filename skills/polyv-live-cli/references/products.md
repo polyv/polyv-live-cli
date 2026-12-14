@@ -202,6 +202,30 @@
 
 `get` 还会返回没有对应修改选项的开关，例如 AI 手卡 `productAiCardEnabled`。
 
+## 商品标签
+
+频道的商品标签，挂在频道下，对应后台商品库页的「商品标签」弹窗。它和商品的特色标签（`features` 字段）、账号级的平台商品标签（`product tag`）都不是一回事。
+
+```bash
+<CLI> product channel-tag list -c <频道ID> -P 1 -s 100 -o json
+<CLI> product channel-tag create -c <频道ID> -n "热销" --force -o json
+<CLI> product channel-tag update -c <频道ID> --id <标签ID> -n "上新" --force -o json
+<CLI> product channel-tag delete -c <频道ID> --id <标签ID> --force -o json
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `-c, --channel-id` | 频道 ID |
+| `-n, --name` | 标签名称，最多 20 个字 |
+| `--id` | 标签 ID，改名和删除时使用 |
+| `-P, --page`、`-s, --size` | 只用于 `list`，默认第 `1` 页、每页 `20` 条 |
+| `-f, --force` | 跳过确认提示 |
+| `-o, --output` | `table` 或 `json` |
+
+名称最多 20 个字，按后台输入框的算法计：汉字算 1 个字，英文、数字、半角符号算半个字，所以 20 个汉字或 40 个半角字符都可以；按命令收到的原字符串计，首尾的空格也算在内。新建和改名超出时命令都在发请求前报错，例如 `Error: --name must be at most 20 characters (a Chinese character counts 1, an ASCII character 0.5, as the console's input counts them)`。
+
+`list -o json` 返回 `{ pageNumber, pageSize, totalPages, totalItems, contents: [{ id, channelId, name, type, createTime, updateTime }] }`，新的在前，不支持按关键字搜索。它不带每个标签下的商品数；CLI 也没有「按标签列出商品」或「把标签贴到商品上」的命令，商品带了哪些标签看 `product list -o json` 条目的 `tags` 字段。
+
 ## 常用参数
 
 | 参数 | 说明 |

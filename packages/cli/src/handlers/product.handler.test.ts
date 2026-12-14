@@ -57,6 +57,8 @@ describe('ProductHandler', () => {
       updateProduct: jest.fn(),
       updateChannelProductEnabled: jest.fn(),
       updateProductPushRule: jest.fn(),
+      createChannelProductTag: jest.fn(),
+      updateChannelProductTag: jest.fn(),
       deleteProduct: jest.fn()
     } as any;
 
@@ -899,6 +901,46 @@ describe('ProductHandler', () => {
 
     it('still refuses an update without any setting', async () => {
       await expect(productHandler.updateProductPushRule({ channelId: '789', force: true })).rejects.toThrow('At least one option is required');
+    });
+  });
+
+  describe('channel product tag name', () => {
+    const base = { channelId: '789', force: true, output: 'json' as const };
+    // 5 characters each; 4 x 5 = 20, 5 x 5 = 25
+    const cjk = (blocks: number) => '超长标签名'.repeat(blocks);
+    const ascii = (length: number) => 'a'.repeat(length);
+
+    beforeEach(() => {
+      mockProductService.createChannelProductTag.mockResolvedValue({ id: 1 });
+      mockProductService.updateChannelProductTag.mockResolvedValue(undefined);
+    });
+
+    it.each([
+      ['25 Chinese characters', cjk(5)],
+      ['21 Chinese characters', `${cjk(4)}多`],
+      ['41 ASCII characters', ascii(41)],
+    ])('refuses a name of %s on create and update before the request', async (_case, name) => {
+      const limit = '--name must be at most 20 characters';
+
+      await expect(productHandler.createChannelProductTag({ ...base, name })).rejects.toThrow(limit);
+      await expect(productHandler.updateChannelProductTag({ ...base, id: 7, name })).rejects.toThrow(limit);
+      expect(mockProductService.createChannelProductTag).not.toHaveBeenCalled();
+      expect(mockProductService.updateChannelProductTag).not.toHaveBeenCalled();
+    });
+
+    it('accepts 20 Chinese characters, 40 ASCII characters and a mix that weighs 20', async () => {
+      await productHandler.createChannelProductTag({ ...base, name: cjk(4) });
+      await productHandler.createChannelProductTag({ ...base, name: ascii(40) });
+      await productHandler.createChannelProductTag({ ...base, name: `${'汉'.repeat(10)}${ascii(20)}` });
+      await productHandler.updateChannelProductTag({ ...base, id: 7, name: cjk(4) });
+
+      expect(mockProductService.createChannelProductTag).toHaveBeenCalledTimes(3);
+      expect(mockProductService.updateChannelProductTag).toHaveBeenCalledTimes(1);
+    });
+
+    it('still refuses a missing name on create and update', async () => {
+      await expect(productHandler.createChannelProductTag({ ...base, name: '' })).rejects.toThrow('Missing required option(s): name');
+      await expect(productHandler.updateChannelProductTag({ ...base, id: 7, name: '' })).rejects.toThrow('Missing required option(s): name');
     });
   });
 

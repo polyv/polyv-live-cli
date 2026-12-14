@@ -127,6 +127,16 @@ describe('Product Commands', () => {
       }
       expect(helpText.match(/at most 3 characters/g)).toHaveLength(3);
     });
+
+    it('should state the length limit of a channel product tag name on create and update', () => {
+      const productCmd = program.commands.find(cmd => cmd.name() === 'product');
+      const tagCmd = productCmd?.commands.find(cmd => cmd.name() === 'channel-tag');
+
+      for (const action of ['create', 'update']) {
+        const helpText = tagCmd?.commands.find(cmd => cmd.name() === action)?.helpInformation() || '';
+        expect(helpText).toContain('at most 20 characters');
+      }
+    });
   });
 
   describe('parseInteger', () => {
