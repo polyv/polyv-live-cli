@@ -8,6 +8,7 @@ import { BaseHandler, OutputFormat } from './base.handler';
 import { ProductServiceSdk } from '../services/product.service.sdk';
 import {
   ProductListRequest,
+  ProductListResult,
   ProductListItem,
   ProductServiceConfig,
   ProductAddOptions,
@@ -42,6 +43,8 @@ export interface ProductListOptions {
   channelId?: string;
   /** List platform products instead of channel products */
   platform?: boolean;
+  /** Shelf status filter for channel products: 1 (on shelf) | 2 (off shelf) */
+  status?: number;
   /** Output format (table or json) */
   output?: OutputFormat;
 }
@@ -95,10 +98,10 @@ export class ProductHandler extends BaseHandler {
       const request = this.transformToListRequest(options);
 
       // List products via service
-      const products = await this.productService.listProducts(request);
+      const result = await this.productService.listProducts(request);
 
       // Display results
-      this.displayProductsList(products, request, options.output);
+      this.displayProductsList(result, request, options.output);
 
     }, 'product.list');
   }
@@ -132,6 +135,16 @@ export class ProductHandler extends BaseHandler {
       }
     }
 
+    // Validate status parameter
+    if (options.status !== undefined && options.status !== 1 && options.status !== 2) {
+      errors.push('status must be 1 (on-shelf) or 2 (off-shelf)');
+    }
+
+    // The platform product library has no shelf status
+    if (options.status !== undefined && options.platform) {
+      errors.push('status cannot be combined with platform (the platform product library has no shelf status)');
+    }
+
     // Validate output format
     if (options.output !== undefined && !['table', 'json'].includes(options.output)) {
       errors.push('output must be either "table" or "json"');
@@ -157,29 +170,29 @@ export class ProductHandler extends BaseHandler {
       ...(options.page !== undefined && { page: options.page }),
       ...(options.size !== undefined && { size: options.size }),
       ...(options.channelId !== undefined && { channelId: options.channelId }),
-      ...(options.platform !== undefined && { platform: options.platform })
+      ...(options.platform !== undefined && { platform: options.platform }),
+      ...(options.status !== undefined && { status: options.status })
     };
   }
 
   /**
-   * Displays products list in the specified format
-   * @param products Array of product items
+   * Displays one page of products in the specified format
+   * @param result One page of products and the total count
    * @param request Original API request for context
    * @param format Output format (table or json)
    */
   private displayProductsList(
-    products: ProductListItem[],
+    result: ProductListResult,
     request: ProductListRequest,
     format: OutputFormat = 'table'
   ): void {
-    const page = request.page || 1;
-    const size = request.size || 20;
+    const { products, page, size } = result;
 
     if (products.length === 0) {
       if (request.platform) {
         this.displayInfo('No platform products found');
       } else if (request.channelId) {
-        this.displayInfo(`No products found for channel ${request.channelId}`);
+        this.displayInfo(`No products found for channel ${request.channelId}${this.describeStatusFilter(request.status)}`);
       } else {
         this.displayInfo('No products found');
       }
@@ -189,21 +202,29 @@ export class ProductHandler extends BaseHandler {
     // Display pagination info
     const fromItem = (page - 1) * size + 1;
     const toItem = Math.min(fromItem + products.length - 1, fromItem + size - 1);
+    const total = result.total !== undefined ? ` of ${result.total}` : '';
 
-    this.displayInfo(`Showing products ${fromItem}-${toItem} (page ${page}, size ${size})`);
+    this.displayInfo(`Showing products ${fromItem}-${toItem}${total} (page ${page}, size ${size})`);
 
     if (request.platform) {
       this.displayInfo('Platform products (user-level product library)');
     } else if (request.channelId) {
-      this.displayInfo(`Filtered by channel: ${request.channelId}`);
+      this.displayInfo(`Filtered by channel: ${request.channelId}${this.describeStatusFilter(request.status)}`);
     }
 
     // Display products in the requested format
     if (format === 'json') {
-      this.displayData(products, 'json');
+      this.displayData({ page, size, total: result.total, products }, 'json');
     } else {
       this.displayProductsTable(products, request.platform);
     }
+  }
+
+  private describeStatusFilter(status?: number): string {
+    if (status === undefined) {
+      return '';
+    }
+    return `, status ${status} (${this.formatProductStatus(status)})`;
   }
 
   /**
@@ -231,7 +252,8 @@ export class ProductHandler extends BaseHandler {
         row['Status'] = this.formatProductStatus(product.status);
       }
 
-      row['Price'] = this.formatPrice(product.price, product.realPrice);
+      // The list API sends null for a price a product type does not use
+      row['Price'] = this.formatProductPrice(product);
       row['Created'] = product.createdAt.toLocaleDateString();
       row['Updated'] = product.updatedAt.toLocaleDateString();
 
@@ -272,22 +294,42 @@ export class ProductHandler extends BaseHandler {
   }
 
   /**
-   * Formats product price for display
-   * @param price Original price
-   * @param realPrice Real/discounted price
+   * Formats the price column of one product
+   *
+   * A normal product shows its real price and, when it differs, its original price, each an
+   * amount (¥) or a custom text as its price type says. A finance product shows its yield and a
+   * position product has no price.
+   * @param product Product list item
    * @returns Formatted price string
    */
-  private formatPrice(price?: number, realPrice?: number): string {
-    if (price === undefined && realPrice === undefined) {
+  private formatProductPrice(product: ProductListItem): string {
+    if (product.productType === 'finance') {
+      return product.yield || '-';
+    }
+    if (product.productType === 'position') {
       return '-';
     }
 
-    if (price !== undefined && realPrice !== undefined && price !== realPrice) {
-      return `¥${realPrice} (was ¥${price})`;
+    const realPrice = this.formatPricePart(product.priceType, product.realPrice, product.customPrice);
+    const price = this.formatPricePart(product.originalPriceType, product.price, product.customOriginalPrice);
+    if (price === undefined || price === realPrice) {
+      return realPrice ?? '-';
     }
+    return realPrice === undefined ? price : `${realPrice} (was ${price})`;
+  }
 
-    const displayPrice = realPrice !== undefined ? realPrice : price;
-    return `¥${displayPrice}`;
+  /**
+   * Formats one of a product's two prices
+   * @param priceType AMOUNT or CUSTOM
+   * @param amount The price as an amount
+   * @param customText The price as a custom text
+   * @returns The formatted price, or undefined when the product has none
+   */
+  private formatPricePart(priceType: string | undefined, amount?: number | null, customText?: string | null): string | undefined {
+    if (priceType === 'CUSTOM') {
+      return customText || undefined;
+    }
+    return typeof amount === 'number' ? `¥${amount}` : undefined;
   }
 
   // ========================================

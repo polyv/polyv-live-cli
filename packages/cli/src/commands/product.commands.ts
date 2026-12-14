@@ -329,6 +329,7 @@ export function registerProductCommands(program: Command): void {
     .option('--platform', 'list platform products (user-level product library) instead of channel products')
     .option('-P, --page <number>', 'page number (optional, minimum 1, default 1)', parseInteger, 1)
     .option('-s, --size <number>', 'items per page (optional, 1-100, default 20)', validateSize, 20)
+    .option('--status <status>', 'list channel products with this shelf status only: 1 (on-shelf) | 2 (off-shelf)', validateProductStatus)
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -351,6 +352,7 @@ export function registerProductCommands(program: Command): void {
           size: options.size,
           channelId: options.channelId,
           platform: options.platform,
+          status: options.status,
           output: options.output
         };
 
@@ -383,6 +385,7 @@ Examples:
   # List channel products (requires channel ID)
   $ polyv-live-cli product list -c "3151318"
   $ polyv-live-cli product list -c "3151318" -P 2 -s 10
+  $ polyv-live-cli product list -c "3151318" --status 1 -o json
   $ polyv-live-cli product list -c "3151318" -o json
 
   # List platform products (user-level product library)
@@ -401,9 +404,21 @@ Pagination:
   --page, -P      Page number (minimum 1, default 1)
   --size, -s      Items per page (1-100, default 20)
 
+Filters (channel products only):
+  --status        Shelf status: 1 (on-shelf) or 2 (off-shelf). Cannot be combined with --platform.
+                  No filter by product type, keyword, tag or source exists: list all pages
+                  (-s 100) and filter the JSON output yourself.
+
 Output Formats:
   table       - Formatted table output (default)
-  json        - JSON format for programmatic use
+  json        - { page, size, total, products: [...] }. total is the number of products on
+                all pages. Each channel product carries every field of the list API:
+                cover, link, linkType, the per-platform links, btnShow, features,
+                productDesc, productDetail, tags, yield (finance products), priceType,
+                realPrice, customPrice, originalPriceType, price, originId, params, ext,
+                rank, createdTime, lastModified, plus productId, channelId, productType,
+                status, createdAt and updatedAt. Platform products carry the table fields only.
+                The two info lines come before the JSON on stdout.
 
 Notes:
   - Use --channel-id for channel-specific products

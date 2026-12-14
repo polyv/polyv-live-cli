@@ -69,6 +69,8 @@ export type {
   UpdateChannelProductParams,
   DeleteChannelProductParams,
   UpdateChannelProductEnabledParams,
+  ChannelProductItem,
+  ChannelProductTag,
   UpdateChannelConfigParams,
   ChannelViewerApiScope,
   ChannelViewerScopedParams,

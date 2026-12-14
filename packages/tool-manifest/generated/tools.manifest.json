@@ -23566,6 +23566,12 @@
             "origin": "option",
             "description": "items per page (optional, 1-100, default 20)",
             "default": 20
+          },
+          "status": {
+            "type": "integer",
+            "flag": "--status",
+            "origin": "option",
+            "description": "list channel products with this shelf status only: 1 (on-shelf) | 2 (off-shelf)"
           }
         },
         "required": [],
@@ -36421,7 +36427,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-10T21:12:39.030Z",
+  "generatedAt": "2026-12-14T21:21:21.399Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
