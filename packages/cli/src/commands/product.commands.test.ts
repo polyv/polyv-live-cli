@@ -114,6 +114,19 @@ describe('Product Commands', () => {
       expect(helpText).toContain('--status');
       expect(helpText).toContain('--output');
     });
+
+    it('should state the length limit of the three hot effect tips', () => {
+      const productCmd = program.commands.find(cmd => cmd.name() === 'product');
+      const pushRuleCmd = productCmd?.commands.find(cmd => cmd.name() === 'push-rule');
+      const updateCmd = pushRuleCmd?.commands.find(cmd => cmd.name() === 'update');
+
+      const helpText = updateCmd?.helpInformation() || '';
+
+      for (const option of ['--normal-product-hot-effect-tips', '--job-product-hot-effect-tips', '--finance-product-hot-effect-tips']) {
+        expect(helpText).toContain(option);
+      }
+      expect(helpText.match(/at most 3 characters/g)).toHaveLength(3);
+    });
   });
 
   describe('parseInteger', () => {

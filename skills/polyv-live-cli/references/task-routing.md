@@ -61,7 +61,8 @@
 
 - 商品列表、创建、更新、删除、商品开关：`product`
 - 用户说“观看页展示商品”“直播间显示商品列表”“打开商品库”：先用 `product enabled` 查询，必要时用 `product update-enabled --enabled Y` 打开；不要只创建或上架商品。
-- 商品标签、商品统计、商品设置：`product`
+- 商品标签、商品统计：`product`
+- 商品设置（后台「商品设置」弹窗：推送规则、热卖特效等）：`product push-rule get|update`，见 products.md「商品设置」
 - 优惠券：`coupon`
 - 用户说“观看页展示优惠券”“直播间可领券”“打开领券入口”：先用 `coupon channel add` 绑定优惠券到频道，再用 `coupon channel enabled` 查询，必要时用 `coupon channel update-enabled --enabled Y` 打开；不要只创建账号级优惠券。
 - 卡片推送、推送/取消/删除卡片：`card-push`

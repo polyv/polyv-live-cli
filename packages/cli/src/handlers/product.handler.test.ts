@@ -56,6 +56,7 @@ describe('ProductHandler', () => {
       addProduct: jest.fn(),
       updateProduct: jest.fn(),
       updateChannelProductEnabled: jest.fn(),
+      updateProductPushRule: jest.fn(),
       deleteProduct: jest.fn()
     } as any;
 
@@ -848,6 +849,56 @@ describe('ProductHandler', () => {
       })).rejects.toThrow(PolyVValidationError);
 
       expect(mockProductService.updateChannelProductEnabled).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateProductPushRule', () => {
+    const base = { channelId: '789', force: true, output: 'json' as const };
+
+    it.each([
+      ['--normal-product-hot-effect-tips', 'normalProductHotEffectTips'],
+      ['--job-product-hot-effect-tips', 'jobProductHotEffectTips'],
+      ['--finance-product-hot-effect-tips', 'financeProductHotEffectTips'],
+    ])('refuses a five-character %s before the request', async (option, field) => {
+      await expect(productHandler.updateProductPushRule({ ...base, [field]: '火爆热卖中' })).rejects.toThrow(
+        `${option} must be at most 3 characters`
+      );
+      expect(mockProductService.updateProductPushRule).not.toHaveBeenCalled();
+    });
+
+    it('counts as the console does: 3 Chinese characters or 6 ASCII characters fit, 4 or 7 do not', async () => {
+      await expect(productHandler.updateProductPushRule({ ...base, normalProductHotEffectTips: '火爆热卖' })).rejects.toThrow(
+        '--normal-product-hot-effect-tips must be at most 3 characters'
+      );
+      await expect(productHandler.updateProductPushRule({ ...base, normalProductHotEffectTips: 'SALE!!!' })).rejects.toThrow(
+        '--normal-product-hot-effect-tips must be at most 3 characters'
+      );
+      expect(mockProductService.updateProductPushRule).not.toHaveBeenCalled();
+
+      // The text is measured as given, as the API does: the spaces of a padded tip count
+      await expect(productHandler.updateProductPushRule({ ...base, financeProductHotEffectTips: ' 选购中 ' })).rejects.toThrow(
+        '--finance-product-hot-effect-tips must be at most 3 characters'
+      );
+
+      mockProductService.updateProductPushRule.mockResolvedValue(undefined);
+      await productHandler.updateProductPushRule({ ...base, normalProductHotEffectTips: '限时抢' });
+      await productHandler.updateProductPushRule({ ...base, jobProductHotEffectTips: 'SALE!!' });
+      expect(mockProductService.updateProductPushRule).toHaveBeenCalledTimes(2);
+    });
+
+    it('names every tip that is too long and blocks the whole update', async () => {
+      await expect(productHandler.updateProductPushRule({
+        ...base,
+        normalProductHotEffectTips: '热卖中',
+        jobProductHotEffectTips: '投递进行中',
+        financeProductHotEffectTips: '选购进行中',
+        productExplainEnabled: 'Y'
+      })).rejects.toThrow('--job-product-hot-effect-tips, --finance-product-hot-effect-tips must be at most 3 characters');
+      expect(mockProductService.updateProductPushRule).not.toHaveBeenCalled();
+    });
+
+    it('still refuses an update without any setting', async () => {
+      await expect(productHandler.updateProductPushRule({ channelId: '789', force: true })).rejects.toThrow('At least one option is required');
     });
   });
 

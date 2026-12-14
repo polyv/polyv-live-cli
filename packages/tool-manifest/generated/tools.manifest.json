@@ -23846,7 +23846,7 @@
             "type": "string",
             "flag": "--finance-product-hot-effect-tips",
             "origin": "option",
-            "description": "finance product hot effect tips"
+            "description": "finance product hot effect tips, at most 3 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "force": {
             "type": "boolean",
@@ -23858,13 +23858,13 @@
             "type": "string",
             "flag": "--job-product-hot-effect-tips",
             "origin": "option",
-            "description": "job product hot effect tips"
+            "description": "job product hot effect tips, at most 3 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "normalProductHotEffectTips": {
             "type": "string",
             "flag": "--normal-product-hot-effect-tips",
             "origin": "option",
-            "description": "normal product hot effect tips"
+            "description": "normal product hot effect tips, at most 3 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "outLinkProductRedirectEnabled": {
             "type": "string",
@@ -36427,7 +36427,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-14T21:21:21.399Z",
+  "generatedAt": "2026-12-14T21:36:11.383Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

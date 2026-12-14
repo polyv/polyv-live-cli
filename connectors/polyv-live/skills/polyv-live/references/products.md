@@ -162,6 +162,46 @@
 <CLI> product delete -c <频道ID> -p 12345 --force
 ```
 
+## 商品设置
+
+对应后台商品库页的「商品设置」弹窗，按频道保存。
+
+查询：
+
+```bash
+<CLI> product push-rule get -c <频道ID> -o json
+```
+
+修改时只带要改的项，没带的保持原值：
+
+```bash
+<CLI> product push-rule update -c <频道ID> --product-push-rule bigCard --force -o json
+<CLI> product push-rule update -c <频道ID> --product-hot-effect-enabled Y --normal-product-hot-effect-tips 热卖中 --finance-product-hot-effect-tips 选购中 --job-product-hot-effect-tips 投送中 --force -o json
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `-c, --channel-id` | 频道 ID |
+| `--product-push-rule <rule>` | 推送规则：`smallCard` 小卡片、`bigCard` 大卡片、`chooseCard` 推送时选择；其它值接口报「推送规则错误」 |
+| `--product-explain-enabled <yn>` | 商品讲解开关 |
+| `--product-explaining-auto-push-and-sticky <yn>` | 讲解中自动推送并置顶 |
+| `--product-list-sort-type <type>` | 商品列表排序：`DESC`、`ASC` |
+| `--product-tag-sort-type <type>` | 标签排序：`DEFAULT`、`CUSTOM` |
+| `--product-tag-sort-order-ids <ids>` | `CUSTOM` 时的标签顺序，标签 ID 用逗号分隔 |
+| `--product-hot-effect-enabled <yn>` | 商品热卖特效开关 |
+| `--normal-product-hot-effect-tips <text>` | 普通产品的热卖文案，最多 3 个字 |
+| `--job-product-hot-effect-tips <text>` | 职位产品的热卖文案，最多 3 个字 |
+| `--finance-product-hot-effect-tips <text>` | 金融产品的热卖文案，最多 3 个字 |
+| `--out-link-product-redirect-enabled <yn>` | 外链商品是否直接跳转 |
+| `-f, --force` | 跳过确认提示 |
+| `-o, --output` | `table` 或 `json` |
+
+三条热卖文案最多 3 个字，按后台输入框的算法计：汉字算 1 个字，英文、数字、半角符号算半个字，所以 3 个汉字或 6 个半角字符都可以。按命令收到的原字符串计，首尾的空格也算在内。超长时命令在发请求前报错，整条命令都不写入，例如 `Error: --normal-product-hot-effect-tips must be at most 3 characters (a Chinese character counts 1, an ASCII character 0.5, as the console's input counts them)`。
+
+一条要改的设置都不带时命令报 `At least one option is required`。新频道的默认值：推送规则 `chooseCard`，讲解、讲解中自动推送、热卖特效、外链直接跳转都是 `N`，文案是 `热卖中`、`投送中`、`选购中`。
+
+`get` 还会返回没有对应修改选项的开关，例如 AI 手卡 `productAiCardEnabled`。
+
 ## 常用参数
 
 | 参数 | 说明 |

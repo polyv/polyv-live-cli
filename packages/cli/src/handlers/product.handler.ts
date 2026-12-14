@@ -31,6 +31,25 @@ import { PolyVValidationError } from '../utils/errors';
 import { confirmDeletion } from '../utils/confirmation';
 import { confirmWrite } from '../utils/api-command';
 
+// The console's product setting dialog stops each hot effect tip at 3 characters
+// (product-setting.vue, plv-input maxlength 3). plv-input weighs a character over
+// U+00FF, such as a Chinese character, as 1 and any other character as 0.5.
+const PRODUCT_HOT_EFFECT_TIPS_MAX_LENGTH = 3;
+const PRODUCT_HOT_EFFECT_TIPS_OPTIONS: Record<string, string> = {
+  normalProductHotEffectTips: '--normal-product-hot-effect-tips',
+  jobProductHotEffectTips: '--job-product-hot-effect-tips',
+  financeProductHotEffectTips: '--finance-product-hot-effect-tips',
+};
+
+/**
+ * Length of a text as the console's inputs count it for their maxlength
+ * @param text Text to measure
+ * @returns 1 per character over U+00FF, 0.5 per other character
+ */
+function consoleTextLength(text: string): number {
+  return Array.from(text).reduce((length, char) => length + (char.charCodeAt(0) > 255 ? 1 : 0.5), 0);
+}
+
 /**
  * Options for product list command from CLI
  */
@@ -674,10 +693,35 @@ export class ProductHandler extends BaseHandler {
         'outLinkProductRedirectEnabled',
         'productTagSortOrderIds',
       ]);
+      this.validateHotEffectTips(options);
       await confirmWrite(options.force, `Update product push rule for channel ${options.channelId}?`);
       await this.productService.updateProductPushRule(options);
       this.displayWriteResult('Product push rule updated successfully', { channelId: options.channelId }, options.output);
     }, 'product.push-rule.update');
+  }
+
+  /**
+   * Refuses a hot effect tip the console's input could not hold, before any request
+   * @param options Command options
+   * @throws {PolyVValidationError} When a tip is longer than the console allows
+   */
+  private validateHotEffectTips(options: Record<string, any>): void {
+    // The text is measured as given: the API counts the spaces too (it answered
+    // 金融商品热卖提示长度不正确 to a padded finance tip).
+    const tooLong = Object.entries(PRODUCT_HOT_EFFECT_TIPS_OPTIONS)
+      .filter(([field]) => typeof options[field] === 'string'
+        && consoleTextLength(options[field]) > PRODUCT_HOT_EFFECT_TIPS_MAX_LENGTH)
+      .map(([, option]) => option);
+
+    if (tooLong.length > 0) {
+      throw new PolyVValidationError(
+        `${tooLong.join(', ')} must be at most ${PRODUCT_HOT_EFFECT_TIPS_MAX_LENGTH} characters `
+        + '(a Chinese character counts 1, an ASCII character 0.5, as the console\'s input counts them)',
+        'options',
+        options,
+        'validation_failed'
+      );
+    }
   }
 
   async listChannelProductTags(options: { channelId: string; page?: number; size?: number; output?: OutputFormat }): Promise<void> {
