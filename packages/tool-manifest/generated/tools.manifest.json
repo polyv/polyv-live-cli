@@ -19417,6 +19417,12 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "actor": {
+            "type": "string",
+            "flag": "--actor",
+            "origin": "option",
+            "description": "title shown before the nickname (头衔), at most 100 characters"
+          },
           "addChannelIds": {
             "type": "integer",
             "flag": "--add-channel-ids",
@@ -19440,6 +19446,12 @@
             "flag": "--force",
             "origin": "option",
             "description": "skip confirmation prompt"
+          },
+          "mobile": {
+            "type": "string",
+            "flag": "--mobile",
+            "origin": "option",
+            "description": "mobile phone number (主讲手机), at most 20 characters"
           },
           "nickname": {
             "type": "string",
@@ -19469,6 +19481,12 @@
               "W"
             ],
             "enumConfidence": "medium"
+          },
+          "wxQrCode": {
+            "type": "string",
+            "flag": "--wx-qr-code",
+            "origin": "option",
+            "description": "WeChat QR code image URL (主讲微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn"
           }
         },
         "required": [
@@ -36427,7 +36445,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-14T21:43:40.642Z",
+  "generatedAt": "2026-12-15T21:09:30.744Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

@@ -409,6 +409,9 @@ export class PlatformHandler extends BaseHandler {
         avatar: options.avatar ?? DEFAULT_ANCHOR_AVATAR,
         description: options.description,
         addChannelIds: options.addChannelIds,
+        actor: options.actor,
+        wxQrCode: options.wxQrCode,
+        mobile: options.mobile,
       }) as any);
       this.displayData(result, options.output || 'table');
     }, 'platform.createAnchor');

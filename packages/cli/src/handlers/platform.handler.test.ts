@@ -963,6 +963,46 @@ describe('PlatformHandler', () => {
   });
 
   // ========================================
+  // Anchor Create Tests
+  // ========================================
+  describe('createAnchor', () => {
+    it('should pass the title, WeChat QR code and mobile to createAnchor', async () => {
+      mockPlatformService.createAnchor.mockResolvedValueOnce(9490);
+
+      await platformHandler.createAnchor({
+        nickname: '张老师',
+        sex: 'W',
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+        force: true,
+      });
+
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledTimes(1);
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
+        nickname: '张老师',
+        sex: 'W',
+        avatar: DEFAULT_ANCHOR_AVATAR,
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+      });
+    });
+
+    it('should leave the title, WeChat QR code and mobile out of the request when they are not given', async () => {
+      mockPlatformService.createAnchor.mockResolvedValueOnce(9491);
+
+      await platformHandler.createAnchor({ nickname: '张老师', sex: 'M', force: true });
+
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
+        nickname: '张老师',
+        sex: 'M',
+        avatar: DEFAULT_ANCHOR_AVATAR,
+      });
+    });
+  });
+
+  // ========================================
   // Anchor Update Tests
   // ========================================
   describe('updateAnchor', () => {

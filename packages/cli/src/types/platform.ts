@@ -182,6 +182,12 @@ export interface PlatformAnchorCreateOptions {
   avatar?: string;
   description?: string;
   addChannelIds?: number[];
+  /** 头衔 */
+  actor?: string;
+  /** 主讲微信二维码，an image URL */
+  wxQrCode?: string;
+  /** 主讲手机 */
+  mobile?: string;
   force?: boolean;
   output?: OutputFormat;
 }

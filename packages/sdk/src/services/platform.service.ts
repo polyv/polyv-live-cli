@@ -24,6 +24,12 @@ import type { PaginationResponse } from '../types/pagination.js';
 import { PolyVValidationError } from '../errors/polyv-validation-error.js';
 
 /**
+ * The image hosts the anchor API accepts for a QR code and a profile photo,
+ * the same rule the API checks (`非法图片域名` when it fails).
+ */
+const ANCHOR_IMAGE_URL = /^(http:|https:)?(\/\/)?([^/.]+\.)*(videocc\.net|polyv\.net|polyv\.cn)\/.*$/;
+
+/**
  * PlatformService
  *
  * Provides methods to interact with PolyV Platform APIs.
@@ -89,6 +95,15 @@ export class PlatformService {
     if (params.addChannelIds !== undefined) {
       this.validateChannelIds(params.addChannelIds, 'addChannelIds');
     }
+    if (params.actor !== undefined) {
+      this.validateLength(params.actor, 100, 'actor');
+    }
+    if (params.wxQrCode !== undefined) {
+      this.validateAnchorImageUrl(params.wxQrCode, 'wxQrCode');
+    }
+    if (params.mobile !== undefined) {
+      this.validateLength(params.mobile, 20, 'mobile');
+    }
 
     // Build request body
     const body: Record<string, unknown> = {
@@ -101,6 +116,15 @@ export class PlatformService {
     }
     if (params.addChannelIds !== undefined) {
       body.addChannelIds = params.addChannelIds;
+    }
+    if (params.actor !== undefined) {
+      body.actor = params.actor;
+    }
+    if (params.wxQrCode !== undefined) {
+      body.wxQrCode = params.wxQrCode;
+    }
+    if (params.mobile !== undefined) {
+      body.mobile = params.mobile;
     }
 
     const response = await this.client.httpClient.post<number>(
@@ -450,6 +474,26 @@ export class PlatformService {
     }
     if (avatar && avatar.length > 255) {
       throw new PolyVValidationError('avatar cannot exceed 255 characters');
+    }
+  }
+
+  /**
+   * Validate the length of a text field against the API's own limit
+   */
+  private validateLength(value: string, max: number, field: string): void {
+    if (value.length > max) {
+      throw new PolyVValidationError(`${field} cannot exceed ${max} characters`);
+    }
+  }
+
+  /**
+   * Validate an image URL of the anchor API: empty, or hosted on one of its image hosts
+   */
+  private validateAnchorImageUrl(url: string, field: string): void {
+    if (url !== '' && !ANCHOR_IMAGE_URL.test(url)) {
+      throw new PolyVValidationError(
+        `${field} must be an image URL on videocc.net, polyv.net or polyv.cn`
+      );
     }
   }
 

@@ -700,6 +700,9 @@ Note:
     .option('--avatar <url>', 'avatar URL (default: the PolyV system avatar)')
     .option('--description <text>', 'description')
     .option('--add-channel-ids <ids>', 'channel IDs to associate, comma-separated', parseIdList)
+    .option('--actor <title>', 'title shown before the nickname (头衔), at most 100 characters')
+    .option('--mobile <phone>', 'mobile phone number (主讲手机), at most 20 characters')
+    .option('--wx-qr-code <url>', 'WeChat QR code image URL (主讲微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn')
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -713,6 +716,9 @@ Note:
           avatar: options.avatar,
           description: options.description,
           addChannelIds: options.addChannelIds,
+          actor: options.actor,
+          wxQrCode: options.wxQrCode,
+          mobile: options.mobile,
           force: options.force,
           output: options.output,
         };

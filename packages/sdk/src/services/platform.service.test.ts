@@ -65,6 +65,62 @@ describe('PlatformService', () => {
       expect(result).toBe(2);
     });
 
+    it('should create anchor with title, WeChat QR code and mobile', async () => {
+      mockClient.httpClient.post.mockResolvedValue(3);
+
+      const result = await service.createAnchor({
+        nickname: '主播3',
+        sex: 'W',
+        avatar: 'https://s1.videocc.net/default-img/avatar/teacher.png',
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+      });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/anchor/create',
+        {
+          nickname: '主播3',
+          sex: 'W',
+          avatar: 'https://s1.videocc.net/default-img/avatar/teacher.png',
+          actor: '首席讲师',
+          wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+          mobile: '13800138000',
+        }
+      );
+      expect(result).toBe(3);
+    });
+
+    it('should throw validation error for actor too long', async () => {
+      await expect(service.createAnchor({
+        nickname: '主播',
+        sex: 'W',
+        avatar: 'https://example.com/avatar.png',
+        actor: 'a'.repeat(101),
+      })).rejects.toThrow('actor cannot exceed 100 characters');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('should throw validation error for mobile too long', async () => {
+      await expect(service.createAnchor({
+        nickname: '主播',
+        sex: 'W',
+        avatar: 'https://example.com/avatar.png',
+        mobile: '1'.repeat(21),
+      })).rejects.toThrow('mobile cannot exceed 20 characters');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('should throw validation error for wxQrCode outside the image hosts', async () => {
+      await expect(service.createAnchor({
+        nickname: '主播',
+        sex: 'W',
+        avatar: 'https://example.com/avatar.png',
+        wxQrCode: 'https://example.com/qr.png',
+      })).rejects.toThrow('wxQrCode must be an image URL on videocc.net, polyv.net or polyv.cn');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
     it('should throw validation error for missing nickname', async () => {
       await expect(service.createAnchor({
         nickname: '',

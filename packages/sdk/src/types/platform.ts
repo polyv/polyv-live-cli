@@ -46,6 +46,12 @@ export interface CreateAnchorParams {
   description?: string;
   /** Channel IDs to associate (optional, max 1000) */
   addChannelIds?: number[];
+  /** Title shown before the nickname, 头衔 (optional, max 100 characters) */
+  actor?: string;
+  /** WeChat QR code image, 主讲微信二维码 (optional; an image URL on videocc.net, polyv.net or polyv.cn) */
+  wxQrCode?: string;
+  /** Mobile phone number, 主讲手机 (optional, max 20 characters) */
+  mobile?: string;
 }
 
 /**
