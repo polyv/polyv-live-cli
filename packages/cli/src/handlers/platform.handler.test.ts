@@ -10,6 +10,7 @@ import {
   PlatformSwitchGetOptions,
   PlatformSwitchUpdateOptions,
   DEFAULT_ANCHOR_AVATAR,
+  DEFAULT_ANCHOR_SEX,
 } from './platform.handler';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
@@ -963,72 +964,6 @@ describe('PlatformHandler', () => {
   });
 
   // ========================================
-  // Anchor Create Tests
-  // ========================================
-  describe('createAnchor', () => {
-    it('should pass the title, WeChat QR code and mobile to createAnchor', async () => {
-      mockPlatformService.createAnchor.mockResolvedValueOnce(9490);
-
-      await platformHandler.createAnchor({
-        nickname: '张老师',
-        sex: 'W',
-        actor: '首席讲师',
-        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
-        mobile: '13800138000',
-        force: true,
-      });
-
-      expect(mockPlatformService.createAnchor).toHaveBeenCalledTimes(1);
-      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
-        nickname: '张老师',
-        sex: 'W',
-        avatar: DEFAULT_ANCHOR_AVATAR,
-        actor: '首席讲师',
-        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
-        mobile: '13800138000',
-      });
-    });
-
-    it('should pass the WeCom QR code and profile photos to createAnchor', async () => {
-      mockPlatformService.createAnchor.mockResolvedValueOnce(9492);
-
-      await platformHandler.createAnchor({
-        nickname: '张老师',
-        sex: 'M',
-        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
-        profilePhotoList: [
-          'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
-          'https://s1.videocc.net/default-img/avatar/teacher.png',
-        ],
-        force: true,
-      });
-
-      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
-        nickname: '张老师',
-        sex: 'M',
-        avatar: DEFAULT_ANCHOR_AVATAR,
-        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
-        profilePhotoList: [
-          'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
-          'https://s1.videocc.net/default-img/avatar/teacher.png',
-        ],
-      });
-    });
-
-    it('should leave the title, WeChat QR code and mobile out of the request when they are not given', async () => {
-      mockPlatformService.createAnchor.mockResolvedValueOnce(9491);
-
-      await platformHandler.createAnchor({ nickname: '张老师', sex: 'M', force: true });
-
-      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
-        nickname: '张老师',
-        sex: 'M',
-        avatar: DEFAULT_ANCHOR_AVATAR,
-      });
-    });
-  });
-
-  // ========================================
   // Anchor Update Tests
   // ========================================
   describe('updateAnchor', () => {
@@ -1324,6 +1259,72 @@ describe('PlatformHandler', () => {
       });
     });
 
+    it('should send U when --sex is omitted', async () => {
+      mockPlatformService.createAnchor.mockResolvedValueOnce(9486);
+
+      await platformHandler.createAnchor({
+        nickname: '主播1',
+        force: true,
+        output: 'json',
+      });
+
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
+        nickname: '主播1',
+        sex: 'U',
+        avatar: DEFAULT_ANCHOR_AVATAR,
+      });
+      expect(DEFAULT_ANCHOR_SEX).toBe('U');
+    });
+
+    it('should pass the title, mobile and both QR codes to createAnchor', async () => {
+      mockPlatformService.createAnchor.mockResolvedValueOnce(9490);
+
+      await platformHandler.createAnchor({
+        nickname: '张老师',
+        sex: 'U',
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        force: true,
+      });
+
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledTimes(1);
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
+        nickname: '张老师',
+        sex: 'U',
+        avatar: DEFAULT_ANCHOR_AVATAR,
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+      });
+    });
+
+    it('should pass the profile photos to createAnchor', async () => {
+      mockPlatformService.createAnchor.mockResolvedValueOnce(9492);
+
+      await platformHandler.createAnchor({
+        nickname: '张老师',
+        sex: 'M',
+        profilePhotoList: [
+          'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+          'https://s1.videocc.net/default-img/avatar/teacher.png',
+        ],
+        force: true,
+      });
+
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
+        nickname: '张老师',
+        sex: 'M',
+        avatar: DEFAULT_ANCHOR_AVATAR,
+        profilePhotoList: [
+          'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+          'https://s1.videocc.net/default-img/avatar/teacher.png',
+        ],
+      });
+    });
+
     it('should reject an empty avatar before calling the service', async () => {
       await expect(
         platformHandler.createAnchor({
@@ -1351,15 +1352,15 @@ describe('PlatformHandler', () => {
       expect(mockPlatformService.createAnchor).not.toHaveBeenCalled();
     });
 
-    it('should reject a sex outside M and W before calling the service', async () => {
+    it('should reject a sex outside U, M and W before calling the service', async () => {
       await expect(
         platformHandler.createAnchor({
           nickname: '主播1',
-          sex: 'U' as 'M',
+          sex: 'X' as 'M',
           force: true,
           output: 'json',
         })
-      ).rejects.toThrow('sex must be M or W');
+      ).rejects.toThrow('sex must be U, M or W');
 
       expect(mockPlatformService.createAnchor).not.toHaveBeenCalled();
     });

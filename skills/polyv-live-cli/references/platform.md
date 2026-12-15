@@ -432,7 +432,7 @@
 |------|------|
 | `<CLI> platform anchor list` | 分页列出主讲，不带条件时是第 1 页、每页 10 条；支持 `--nickname`（模糊匹配）、`--sex (M\|W)`、`--status (0\|1，0=禁用，1=启用)`、`--page`、`--page-size`（最大 1000）；返回字段的含义见下面「主讲列表的返回字段」 |
 | `<CLI> platform anchor get --anchor-id <ID>` | 获取主讲详情 |
-| `<CLI> platform anchor create --nickname <昵称> --sex <M\|W> [--avatar <URL>] [--actor <头衔>] [--mobile <手机号>] [--wx-qr-code <图片URL>] [--wx-work-qr-code <图片URL>] [--profile-photos <图片URL,...>]` | 创建主讲，昵称最长 20 个字。`--avatar` 可省略，省略时用系统默认头像 `https://s1.videocc.net/default-img/avatar/teacher.png`（与后台新建表单的预填值相同）；可选 `--description`、`--add-channel-ids`、`--force`。后台表单「更多设置」里的头衔、主讲手机、主讲微信二维码、企业微信二维码、主讲形象分别是 `--actor`（最长 100 个字符）、`--mobile`（最长 20 个字符）、`--wx-qr-code`（主讲微信二维码图片的 URL）、`--wx-work-qr-code`（企业微信二维码图片的 URL）、`--profile-photos`（主讲形象图片的 URL，多张用英文逗号分隔，最多 6 张） |
+| `<CLI> platform anchor create --nickname <昵称> [--sex <U\|M\|W>] [--avatar <URL>] [--actor <头衔>] [--mobile <手机号>] [--wx-qr-code <图片URL>] [--wx-work-qr-code <图片URL>] [--profile-photos <图片URL,...>]` | 创建主讲，昵称最长 20 个字。`--sex` 省略时是 `U`（未知）；`--avatar` 可省略，省略时用系统默认头像 `https://s1.videocc.net/default-img/avatar/teacher.png`（与后台新建表单的预填值相同）；可选 `--description`、`--add-channel-ids`、`--force`。后台表单「更多设置」里的头衔、主讲手机、主讲微信二维码、企业微信二维码、主讲形象分别是 `--actor`（最长 100 个字符）、`--mobile`（最长 20 个字符）、`--wx-qr-code`（主讲微信二维码图片的 URL）、`--wx-work-qr-code`（企业微信二维码图片的 URL）、`--profile-photos`（主讲形象图片的 URL，多张用英文逗号分隔，最多 6 张） |
 | `<CLI> platform anchor update --anchor-id <ID>` | 更新主讲信息或关联频道，支持 `--nickname`、`--sex`、`--avatar`、`--description`、`--add-channel-ids <ID,ID>`、`--del-channel-ids <ID,ID>`、`--force` |
 | `<CLI> platform anchor update-status --anchor-id <ID> --status <0\|1>` | 启用（`1`）或禁用（`0`）主讲 |
 | `<CLI> platform anchor relation-list --anchor-id <ID>` | 查询主讲已关联的频道列表 |
@@ -440,7 +440,7 @@
 | `<CLI> platform anchor wechat-bind-qr-code --anchor-id <ID> --output-file <图片路径> [--rebind]` | 取主讲微信绑定邀请链接，并把它的二维码存成本地 PNG；`--rebind` 取换绑链接 |
 
 **注意：**
-- `platform anchor create` 只必须给 `--nickname` 和 `--sex`。`--sex` 只收 `M`（男）或 `W`（女），公开接口没有后台表单的「未知」选项；头像留空即可，不要为了通过校验随手编一个 URL。
+- `platform anchor create` 只必须给 `--nickname`。`--sex` 可省略，省略时是 `U`（未知，后台表单的默认值），也收 `M`（男）、`W`（女），别的值在发请求前报 `sex must be U, M or W`；头像留空即可，不要为了通过校验随手编一个 URL。`platform anchor update --sex` 和 `platform anchor list --sex` 目前仍只收 `M`、`W`。
 - 主讲没有删除命令（CLI 和后台都不能删），新建前先向用户确认确实需要。
 - `--wx-qr-code`、`--wx-work-qr-code`、`--profile-photos` 的图片必须放在 `videocc.net`、`polyv.net` 或 `polyv.cn` 的域名下，这是接口自己的规则（别处的图片接口报 `非法图片域名`），CLI 在发请求前按同样的规则拦下，退出码 1。`--actor`、`--mobile` 超长，或 `--profile-photos` 超过 6 张、一张都没给，同样在发请求前报错。这几项建好后用 `platform anchor get --anchor-id <ID>` 读回，字段名和选项一致：`actor`、`mobile`、`wxQrCode`、`wxWorkQrCode`、`profilePhotoList`（数组）。
 - `platform anchor update` 传入 `--add-channel-ids` 时，CLI 会先逐个校验频道 ID 是否存在，不存在时直接报错退出，避免服务端静默忽略非法频道号。
@@ -461,7 +461,7 @@
 | `contents[].status` | `0` 是禁用，`1` 是启用，对应后台列表的「启用 / 禁用」；和筛选参数 `--status` 的取值相同 |
 | `contents[].channelCount` | 当前关联的频道数；关联了哪些频道用 `platform anchor relation-list --anchor-id <ID>` 读 |
 | `contents[].sessionCount`、`contents[].watchDuration` | 开播场次数、观看累计时长（分钟） |
-| `contents[].sex`、`contents[].avatar` | 性别（`M` 男、`W` 女）、头像 |
+| `contents[].sex`、`contents[].avatar` | 性别（`U` 未知、`M` 男、`W` 女）、头像 |
 | `contents[].wxBound` | 是否已绑定微信 |
 | `contents[].encryptedAnchorId` | 加密后的主讲 ID，微信绑定链接用它拼出来 |
 
@@ -479,9 +479,12 @@
 <CLI> platform anchor list --status 0 -o json
 <CLI> platform anchor list --nickname 张老师 -o json
 
-# 只给昵称和性别新建主讲（头像用系统默认），再读回
-<CLI> platform anchor create --nickname 张老师 --sex M --force -o json
+# 只给昵称新建主讲：性别是默认的未知（U），头像用系统默认；再读回
+<CLI> platform anchor create --nickname 张老师 --force -o json
 <CLI> platform anchor get --anchor-id 9481 -o json
+
+# 指定性别新建主讲
+<CLI> platform anchor create --nickname 李老师 --sex W --force -o json
 
 # 连头衔、主讲手机、主讲微信二维码一起新建，再读回核对
 <CLI> platform anchor create --nickname 张老师 --sex W --actor 首席讲师 --mobile 13800138000 --wx-qr-code https://liveimages.videocc.net/assets/wimages/pc_images/logo.png --force -o json

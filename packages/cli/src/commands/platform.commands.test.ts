@@ -172,9 +172,31 @@ describe('Platform Commands', () => {
       // Commander: `mandatory` is set by requiredOption, `required` only means the option takes a value
       const option = (long: string) => options.find(opt => opt.long === long);
       expect(option('--nickname')?.mandatory).toBe(true);
-      expect(option('--sex')?.mandatory).toBe(true);
       expect(option('--avatar')).toBeDefined();
       expect(option('--avatar')?.mandatory).toBe(false);
+    });
+
+    it('should make --sex optional on platform anchor create and accept U', () => {
+      const createCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'create');
+      const sexOption = createCmd?.options.find(opt => opt.long === '--sex');
+
+      expect(sexOption?.mandatory).toBe(false);
+      expect(sexOption?.description).toBe('sex (U|M|W): U unknown, M male, W female (default: U)');
+      const parse = sexOption?.parseArg as (value: string) => string;
+      expect(parse('U')).toBe('U');
+      expect(parse('M')).toBe('M');
+      expect(parse('W')).toBe('W');
+      expect(() => parse('X')).toThrow('sex must be U, M or W');
+    });
+
+    it('should keep --sex on anchor update and list limited to M and W', () => {
+      const anchorCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor');
+      const sexParser = (name: string) => anchorCmd?.commands.find(cmd => cmd.name() === name)?.options.find(opt => opt.long === '--sex')?.parseArg as (value: string) => string;
+
+      for (const name of ['list', 'update']) {
+        expect(sexParser(name)('M')).toBe('M');
+        expect(() => sexParser(name)('U')).toThrow('sex must be M or W');
+      }
     });
 
     it('should register the title, mobile, QR code and profile photo options on platform anchor create', () => {

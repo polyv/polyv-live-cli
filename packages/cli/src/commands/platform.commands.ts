@@ -197,6 +197,14 @@ function validateSex(value: string): 'M' | 'W' {
   return value;
 }
 
+/** The create API's sex also takes U (unknown), the console form's default. */
+function validateSexOnCreate(value: string): 'U' | 'M' | 'W' {
+  if (value !== 'U' && value !== 'M' && value !== 'W') {
+    throw new Error('sex must be U, M or W');
+  }
+  return value;
+}
+
 function validateContentGroupType(value: string): 'script' | 'robot' {
   if (value !== 'script' && value !== 'robot') {
     throw new Error('type must be script or robot');
@@ -704,7 +712,7 @@ Note:
     .command('create')
     .description('Create anchor')
     .requiredOption('--nickname <nickname>', 'anchor nickname')
-    .requiredOption('--sex <sex>', 'sex (M|W)', validateSex)
+    .option('--sex <sex>', 'sex (U|M|W): U unknown, M male, W female (default: U)', validateSexOnCreate)
     .option('--avatar <url>', 'avatar URL (default: the PolyV system avatar)')
     .option('--description <text>', 'description')
     .option('--add-channel-ids <ids>', 'channel IDs to associate, comma-separated', parseIdList)

@@ -201,12 +201,31 @@ describe('PlatformService', () => {
       })).rejects.toThrow('nickname cannot exceed 20 characters');
     });
 
+    it('should create anchor with the unknown sex', async () => {
+      mockClient.httpClient.post.mockResolvedValue(5);
+
+      await service.createAnchor({
+        nickname: '主播',
+        sex: 'U',
+        avatar: 'https://example.com/avatar.png',
+      });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/anchor/create',
+        {
+          nickname: '主播',
+          sex: 'U',
+          avatar: 'https://example.com/avatar.png',
+        }
+      );
+    });
+
     it('should throw validation error for invalid sex', async () => {
       await expect(service.createAnchor({
         nickname: '主播',
         sex: 'X' as 'M',
         avatar: 'https://example.com/avatar.png',
-      })).rejects.toThrow('sex must be "M" or "W"');
+      })).rejects.toThrow('sex must be "U", "M" or "W"');
     });
 
     it('should throw validation error for missing avatar', async () => {
@@ -333,7 +352,7 @@ describe('PlatformService', () => {
 
     it('should throw validation error for invalid sex', async () => {
       await expect(service.listAnchors({ sex: 'X' as 'M' }))
-        .rejects.toThrow('sex must be "M" or "W"');
+        .rejects.toThrow('sex must be "U", "M" or "W"');
     });
 
     it('should throw validation error for pageNumber < 1', async () => {
@@ -463,7 +482,7 @@ describe('PlatformService', () => {
 
     it('should throw validation error for invalid sex', async () => {
       await expect(service.updateAnchor({ anchorId: 1, sex: 'X' as 'M' }))
-        .rejects.toThrow('sex must be "M" or "W"');
+        .rejects.toThrow('sex must be "U", "M" or "W"');
     });
 
     it('should throw validation error for delChannelIds not array', async () => {

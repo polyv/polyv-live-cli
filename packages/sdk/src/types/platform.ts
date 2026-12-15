@@ -12,9 +12,9 @@
 
 /**
  * Sex type for anchors
- * M = Male, W = Female
+ * U = Unknown, M = Male, W = Female
  */
-export type SexType = 'M' | 'W';
+export type SexType = 'U' | 'M' | 'W';
 
 /**
  * Content group type
@@ -38,7 +38,7 @@ export type ContentGroupTypeExtended = 'SYS' | 'USER' | 'USER_NEW';
 export interface CreateAnchorParams {
   /** Anchor nickname (required, max 20 characters) */
   nickname: string;
-  /** Sex: M (male) or W (female) (required) */
+  /** Sex: U (unknown), M (male) or W (female) (required) */
   sex: SexType;
   /** Avatar URL (required, max 255 characters) */
   avatar: string;
@@ -66,7 +66,7 @@ export interface AnchorDetail {
   anchorId: number;
   /** Anchor nickname */
   nickname: string;
-  /** Sex: M or W */
+  /** Sex: U (unknown), M or W */
   sex: SexType;
   /** Avatar URL */
   avatar: string;
@@ -86,7 +86,7 @@ export interface ListAnchorsParams {
   pageSize?: number;
   /** Status filter: 0 (disabled) or 1 (enabled) */
   status?: 0 | 1;
-  /** Sex filter: M or W */
+  /** Sex filter: U (unknown), M or W */
   sex?: SexType;
   /** Nickname filter (supports fuzzy search) */
   nickname?: string;
@@ -104,7 +104,7 @@ export interface AnchorItem {
   anchorId: number;
   /** Anchor nickname */
   nickname: string;
-  /** Sex: M or W */
+  /** Sex: U (unknown), M or W */
   sex: SexType;
   /** Avatar URL */
   avatar: string;
@@ -164,7 +164,7 @@ export interface UpdateAnchorParams {
   anchorId: number;
   /** Anchor nickname (optional, max 20 characters) */
   nickname?: string;
-  /** Sex: M or W (optional) */
+  /** Sex: U (unknown), M or W (optional) */
   sex?: SexType;
   /** Avatar URL (optional, max 255 characters) */
   avatar?: string;

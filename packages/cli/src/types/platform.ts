@@ -177,7 +177,8 @@ export interface PlatformAnchorWechatBindQrCodeOptions {
 
 export interface PlatformAnchorCreateOptions {
   nickname: string;
-  sex: 'M' | 'W';
+  /** Omitted: U (unknown), the console form's default; the API needs a value, so the handler sends it */
+  sex?: 'U' | 'M' | 'W';
   /** Omitted: the PolyV system avatar is used, as the console form pre-fills it */
   avatar?: string;
   description?: string;

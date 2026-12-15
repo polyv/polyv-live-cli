@@ -68,6 +68,12 @@ export type {
 export const DEFAULT_ANCHOR_AVATAR = 'https://s1.videocc.net/default-img/avatar/teacher.png';
 
 /**
+ * The sex the console's anchor form starts with. The create API still requires a sex,
+ * hence this default.
+ */
+export const DEFAULT_ANCHOR_SEX = 'U';
+
+/**
  * The page the console sends an anchor to for binding WeChat. The console assembles
  * its address from the anchor's encrypted ID, and `rebind=1` turns it into the
  * rebinding page; no API returns the link.
@@ -405,7 +411,7 @@ export class PlatformHandler extends BaseHandler {
       await this.confirmWrite(options.force, `Create anchor "${options.nickname}"?`);
       const result = await this.platformService.createAnchor(this.compact({
         nickname: options.nickname,
-        sex: options.sex,
+        sex: options.sex ?? DEFAULT_ANCHOR_SEX,
         avatar: options.avatar ?? DEFAULT_ANCHOR_AVATAR,
         description: options.description,
         addChannelIds: options.addChannelIds,
@@ -889,8 +895,9 @@ export class PlatformHandler extends BaseHandler {
     if (options.avatar !== undefined) {
       this.validateRequiredString(options.avatar, 'avatar');
     }
-    if (options.sex !== 'M' && options.sex !== 'W') {
-      throw this.validationError('sex must be M or W', 'sex', options.sex);
+    const sex = options.sex ?? DEFAULT_ANCHOR_SEX;
+    if (sex !== 'U' && sex !== 'M' && sex !== 'W') {
+      throw this.validationError('sex must be U, M or W', 'sex', options.sex);
     }
   }
 

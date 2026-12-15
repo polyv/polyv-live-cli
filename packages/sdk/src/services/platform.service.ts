@@ -460,8 +460,8 @@ export class PlatformService {
    * Validate sex type
    */
   private validateSex(sex: SexType): void {
-    if (sex !== 'M' && sex !== 'W') {
-      throw new PolyVValidationError('sex must be "M" or "W"');
+    if (sex !== 'U' && sex !== 'M' && sex !== 'W') {
+      throw new PolyVValidationError('sex must be "U", "M" or "W"');
     }
   }
 
