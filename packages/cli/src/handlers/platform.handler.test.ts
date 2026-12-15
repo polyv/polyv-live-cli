@@ -989,6 +989,32 @@ describe('PlatformHandler', () => {
       });
     });
 
+    it('should pass the WeCom QR code and profile photos to createAnchor', async () => {
+      mockPlatformService.createAnchor.mockResolvedValueOnce(9492);
+
+      await platformHandler.createAnchor({
+        nickname: '张老师',
+        sex: 'M',
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        profilePhotoList: [
+          'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+          'https://s1.videocc.net/default-img/avatar/teacher.png',
+        ],
+        force: true,
+      });
+
+      expect(mockPlatformService.createAnchor).toHaveBeenCalledWith({
+        nickname: '张老师',
+        sex: 'M',
+        avatar: DEFAULT_ANCHOR_AVATAR,
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        profilePhotoList: [
+          'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+          'https://s1.videocc.net/default-img/avatar/teacher.png',
+        ],
+      });
+    });
+
     it('should leave the title, WeChat QR code and mobile out of the request when they are not given', async () => {
       mockPlatformService.createAnchor.mockResolvedValueOnce(9491);
 

@@ -182,6 +182,14 @@ function parseJsonObject(value: string): Record<string, unknown> {
   return parsed as Record<string, unknown>;
 }
 
+function parsePhotoList(value: string): string[] {
+  const photos = value.split(',').map(item => item.trim()).filter(Boolean);
+  if (photos.length === 0) {
+    throw new Error('profile photos must not be empty');
+  }
+  return photos;
+}
+
 function validateSex(value: string): 'M' | 'W' {
   if (value !== 'M' && value !== 'W') {
     throw new Error('sex must be M or W');
@@ -703,6 +711,8 @@ Note:
     .option('--actor <title>', 'title shown before the nickname (头衔), at most 100 characters')
     .option('--mobile <phone>', 'mobile phone number (主讲手机), at most 20 characters')
     .option('--wx-qr-code <url>', 'WeChat QR code image URL (主讲微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn')
+    .option('--wx-work-qr-code <url>', 'WeCom QR code image URL (企业微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn')
+    .option('--profile-photos <urls>', 'profile photo image URLs (主讲形象), comma-separated, at most 6; each image must be hosted on videocc.net, polyv.net or polyv.cn', parsePhotoList)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -719,6 +729,8 @@ Note:
           actor: options.actor,
           wxQrCode: options.wxQrCode,
           mobile: options.mobile,
+          wxWorkQrCode: options.wxWorkQrCode,
+          profilePhotoList: options.profilePhotoList,
           force: options.force,
           output: options.output,
         };

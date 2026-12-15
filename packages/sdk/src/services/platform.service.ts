@@ -104,6 +104,12 @@ export class PlatformService {
     if (params.mobile !== undefined) {
       this.validateLength(params.mobile, 20, 'mobile');
     }
+    if (params.wxWorkQrCode !== undefined) {
+      this.validateAnchorImageUrl(params.wxWorkQrCode, 'wxWorkQrCode');
+    }
+    if (params.profilePhotoList !== undefined) {
+      this.validateProfilePhotos(params.profilePhotoList);
+    }
 
     // Build request body
     const body: Record<string, unknown> = {
@@ -125,6 +131,12 @@ export class PlatformService {
     }
     if (params.mobile !== undefined) {
       body.mobile = params.mobile;
+    }
+    if (params.wxWorkQrCode !== undefined) {
+      body.wxWorkQrCode = params.wxWorkQrCode;
+    }
+    if (params.profilePhotoList !== undefined) {
+      body.profilePhotoList = params.profilePhotoList;
     }
 
     const response = await this.client.httpClient.post<number>(
@@ -495,6 +507,19 @@ export class PlatformService {
         `${field} must be an image URL on videocc.net, polyv.net or polyv.cn`
       );
     }
+  }
+
+  /**
+   * Validate the profile photos of an anchor: at most 6, each an image URL of the anchor API
+   */
+  private validateProfilePhotos(photos: string[]): void {
+    if (!Array.isArray(photos)) {
+      throw new PolyVValidationError('profilePhotoList must be an array');
+    }
+    if (photos.length > 6) {
+      throw new PolyVValidationError('profilePhotoList cannot exceed 6 items');
+    }
+    photos.forEach((photo) => this.validateAnchorImageUrl(photo, 'profilePhotoList'));
   }
 
   /**

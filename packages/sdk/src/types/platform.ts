@@ -52,6 +52,10 @@ export interface CreateAnchorParams {
   wxQrCode?: string;
   /** Mobile phone number, 主讲手机 (optional, max 20 characters) */
   mobile?: string;
+  /** WeCom QR code image, 企业微信二维码 (optional; same image hosts as wxQrCode) */
+  wxWorkQrCode?: string;
+  /** Profile photos, 主讲形象 (optional; at most 6 image URLs on the same hosts) */
+  profilePhotoList?: string[];
 }
 
 /**

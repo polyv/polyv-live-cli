@@ -316,6 +316,8 @@ describe('PlatformServiceSdk', () => {
         actor: '首席讲师',
         wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
         mobile: '13800138000',
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        profilePhotoList: ['https://s1.videocc.net/default-img/avatar/teacher.png'],
       };
 
       await service.createAnchor(params);

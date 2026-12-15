@@ -188,6 +188,10 @@ export interface PlatformAnchorCreateOptions {
   wxQrCode?: string;
   /** 主讲手机 */
   mobile?: string;
+  /** 企业微信二维码，an image URL */
+  wxWorkQrCode?: string;
+  /** 主讲形象图片，image URLs, at most 6 */
+  profilePhotoList?: string[];
   force?: boolean;
   output?: OutputFormat;
 }

@@ -91,6 +91,70 @@ describe('PlatformService', () => {
       expect(result).toBe(3);
     });
 
+    it('should create anchor with WeCom QR code and profile photos', async () => {
+      mockClient.httpClient.post.mockResolvedValue(4);
+
+      const result = await service.createAnchor({
+        nickname: '主播4',
+        sex: 'M',
+        avatar: 'https://s1.videocc.net/default-img/avatar/teacher.png',
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        profilePhotoList: [
+          'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+          'https://s1.videocc.net/default-img/avatar/teacher.png',
+        ],
+      });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/anchor/create',
+        {
+          nickname: '主播4',
+          sex: 'M',
+          avatar: 'https://s1.videocc.net/default-img/avatar/teacher.png',
+          wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+          profilePhotoList: [
+            'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+            'https://s1.videocc.net/default-img/avatar/teacher.png',
+          ],
+        }
+      );
+      expect(result).toBe(4);
+    });
+
+    it('should throw validation error for wxWorkQrCode outside the image hosts', async () => {
+      await expect(service.createAnchor({
+        nickname: '主播',
+        sex: 'W',
+        avatar: 'https://example.com/avatar.png',
+        wxWorkQrCode: 'https://example.com/qr.png',
+      })).rejects.toThrow('wxWorkQrCode must be an image URL on videocc.net, polyv.net or polyv.cn');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('should throw validation error for more than 6 profile photos', async () => {
+      const photo = 'https://s1.videocc.net/default-img/avatar/teacher.png';
+      await expect(service.createAnchor({
+        nickname: '主播',
+        sex: 'W',
+        avatar: 'https://example.com/avatar.png',
+        profilePhotoList: Array(7).fill(photo),
+      })).rejects.toThrow('profilePhotoList cannot exceed 6 items');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('should throw validation error for a profile photo outside the image hosts', async () => {
+      await expect(service.createAnchor({
+        nickname: '主播',
+        sex: 'W',
+        avatar: 'https://example.com/avatar.png',
+        profilePhotoList: [
+          'https://s1.videocc.net/default-img/avatar/teacher.png',
+          'https://example.com/photo.png',
+        ],
+      })).rejects.toThrow('profilePhotoList must be an image URL on videocc.net, polyv.net or polyv.cn');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
     it('should throw validation error for actor too long', async () => {
       await expect(service.createAnchor({
         nickname: '主播',

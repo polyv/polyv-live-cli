@@ -177,14 +177,25 @@ describe('Platform Commands', () => {
       expect(option('--avatar')?.mandatory).toBe(false);
     });
 
-    it('should register the title, mobile and WeChat QR code options on platform anchor create', () => {
+    it('should register the title, mobile, QR code and profile photo options on platform anchor create', () => {
       const createCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'create');
       const option = (long: string) => createCmd?.options.find(opt => opt.long === long);
 
-      for (const long of ['--actor', '--mobile', '--wx-qr-code']) {
+      for (const long of ['--actor', '--mobile', '--wx-qr-code', '--wx-work-qr-code', '--profile-photos']) {
         expect(option(long)).toBeDefined();
         expect(option(long)?.mandatory).toBe(false);
       }
+    });
+
+    it('should split --profile-photos on commas and refuse an empty list', () => {
+      const createCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'create');
+      const parse = createCmd?.options.find(opt => opt.long === '--profile-photos')?.parseArg as (value: string) => string[];
+
+      expect(parse(' https://s1.videocc.net/a.png , https://s1.videocc.net/b.png,')).toEqual([
+        'https://s1.videocc.net/a.png',
+        'https://s1.videocc.net/b.png',
+      ]);
+      expect(() => parse(' , ')).toThrow('profile photos must not be empty');
     });
 
     it('should register platform anchor wechat-bind-qr-code with anchor-id and output-file required', () => {

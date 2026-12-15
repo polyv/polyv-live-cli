@@ -412,6 +412,8 @@ export class PlatformHandler extends BaseHandler {
         actor: options.actor,
         wxQrCode: options.wxQrCode,
         mobile: options.mobile,
+        wxWorkQrCode: options.wxWorkQrCode,
+        profilePhotoList: options.profilePhotoList,
       }) as any);
       this.displayData(result, options.output || 'table');
     }, 'platform.createAnchor');
