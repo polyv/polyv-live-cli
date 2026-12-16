@@ -4,6 +4,8 @@
  * @since 7.1.0
  */
 
+import type { ChannelProductItem } from 'polyv-live-api-sdk';
+
 /**
  * Product types available in PolyV
  */
@@ -49,6 +51,22 @@ export interface ProductListRequest {
   channelId?: string;
   /** List platform products (user-level product library) instead of channel products */
   platform?: boolean;
+  /** Shelf status filter for channel products: 1 (on shelf) | 2 (off shelf) */
+  status?: number;
+}
+
+/**
+ * One page of products, as `product list` prints it
+ */
+export interface ProductListResult {
+  /** Products on this page */
+  products: ProductListItem[];
+  /** Number of products on all pages, when the API reports it */
+  total?: number;
+  /** Page number this page holds */
+  page: number;
+  /** Page size that was requested */
+  size: number;
 }
 
 /**
@@ -94,28 +112,24 @@ export interface ProductServiceConfig {
 }
 
 /**
- * Simplified product list item for table display
+ * One product of `product list`
+ *
+ * Channel products carry every field the list API returns (cover, link, yield, tags, ...)
+ * with the identifiers as strings and the two times as dates. Platform products carry
+ * the fields of the base shape only.
  */
-export interface ProductListItem {
+export type ProductListItem = Omit<ChannelProductItem, 'productId' | 'channelId' | 'productType'> & {
   /** Product ID */
   productId: string;
   /** Associated channel ID */
   channelId: string;
-  /** Product name */
-  name: string;
   /** Product type */
   productType: ProductType;
-  /** Product status */
-  status: number;
-  /** Product price (if available) */
-  price?: number;
-  /** Real price (if available) */
-  realPrice?: number;
   /** Creation date */
   createdAt: Date;
   /** Last update date */
   updatedAt: Date;
-}
+};
 
 /**
  * Product request validation errors

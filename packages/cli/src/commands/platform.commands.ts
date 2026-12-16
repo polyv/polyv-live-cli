@@ -182,9 +182,33 @@ function parseJsonObject(value: string): Record<string, unknown> {
   return parsed as Record<string, unknown>;
 }
 
+function parsePhotoList(value: string): string[] {
+  const photos = value.split(',').map(item => item.trim()).filter(Boolean);
+  if (photos.length === 0) {
+    throw new Error('profile photos must not be empty');
+  }
+  return photos;
+}
+
+/** The update API stores an empty list, which clears the photos; create has nothing to clear. */
+function parsePhotoListOnUpdate(value: string): string[] {
+  if (value.trim() === '') {
+    return [];
+  }
+  return parsePhotoList(value);
+}
+
 function validateSex(value: string): 'M' | 'W' {
   if (value !== 'M' && value !== 'W') {
     throw new Error('sex must be M or W');
+  }
+  return value;
+}
+
+/** The create and update APIs also take U (unknown), the console form's default. */
+function validateSexWithUnknown(value: string): 'U' | 'M' | 'W' {
+  if (value !== 'U' && value !== 'M' && value !== 'W') {
+    throw new Error('sex must be U, M or W');
   }
   return value;
 }
@@ -696,10 +720,15 @@ Note:
     .command('create')
     .description('Create anchor')
     .requiredOption('--nickname <nickname>', 'anchor nickname')
-    .requiredOption('--sex <sex>', 'sex (M|W)', validateSex)
+    .option('--sex <sex>', 'sex (U|M|W): U unknown, M male, W female (default: U)', validateSexWithUnknown)
     .option('--avatar <url>', 'avatar URL (default: the PolyV system avatar)')
     .option('--description <text>', 'description')
     .option('--add-channel-ids <ids>', 'channel IDs to associate, comma-separated', parseIdList)
+    .option('--actor <title>', 'title shown before the nickname (头衔), at most 100 characters')
+    .option('--mobile <phone>', 'mobile phone number (主讲手机), at most 20 characters')
+    .option('--wx-qr-code <url>', 'WeChat QR code image URL (主讲微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn')
+    .option('--wx-work-qr-code <url>', 'WeCom QR code image URL (企业微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn')
+    .option('--profile-photos <urls>', 'profile photo image URLs (主讲形象), comma-separated, at most 6; each image must be hosted on videocc.net, polyv.net or polyv.cn', parsePhotoList)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -713,6 +742,11 @@ Note:
           avatar: options.avatar,
           description: options.description,
           addChannelIds: options.addChannelIds,
+          actor: options.actor,
+          wxQrCode: options.wxQrCode,
+          mobile: options.mobile,
+          wxWorkQrCode: options.wxWorkQrCode,
+          profilePhotoList: options.profilePhotoList,
           force: options.force,
           output: options.output,
         };
@@ -728,9 +762,14 @@ Note:
     .description('Update anchor')
     .requiredOption('--anchor-id <id>', 'anchor ID', parsePositiveInteger)
     .option('--nickname <nickname>', 'anchor nickname')
-    .option('--sex <sex>', 'sex (M|W)', validateSex)
+    .option('--sex <sex>', 'sex (U|M|W): U unknown, M male, W female', validateSexWithUnknown)
     .option('--avatar <url>', 'avatar URL')
     .option('--description <text>', 'description')
+    .option('--actor <title>', 'title shown before the nickname (头衔), at most 100 characters; an empty string clears it')
+    .option('--mobile <phone>', 'mobile phone number (主讲手机), at most 20 characters; an empty string clears it')
+    .option('--wx-qr-code <url>', 'WeChat QR code image URL (主讲微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn; an empty string clears it')
+    .option('--wx-work-qr-code <url>', 'WeCom QR code image URL (企业微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn; an empty string clears it')
+    .option('--profile-photos <urls>', 'profile photo image URLs (主讲形象), comma-separated, at most 6; they replace every stored photo and an empty value clears them; each image must be hosted on videocc.net, polyv.net or polyv.cn', parsePhotoListOnUpdate)
     .option('--add-channel-ids <ids>', 'channel IDs to add, comma-separated', parseIdList)
     .option('--del-channel-ids <ids>', 'channel IDs to remove, comma-separated', parseIdList)
     .option('-f, --force', 'skip confirmation prompt')
@@ -746,6 +785,11 @@ Note:
           sex: options.sex,
           avatar: options.avatar,
           description: options.description,
+          actor: options.actor,
+          wxQrCode: options.wxQrCode,
+          mobile: options.mobile,
+          wxWorkQrCode: options.wxWorkQrCode,
+          profilePhotoList: options.profilePhotos,
           addChannelIds: options.addChannelIds,
           delChannelIds: options.delChannelIds,
           force: options.force,

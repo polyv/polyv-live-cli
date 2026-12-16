@@ -172,9 +172,92 @@ describe('Platform Commands', () => {
       // Commander: `mandatory` is set by requiredOption, `required` only means the option takes a value
       const option = (long: string) => options.find(opt => opt.long === long);
       expect(option('--nickname')?.mandatory).toBe(true);
-      expect(option('--sex')?.mandatory).toBe(true);
       expect(option('--avatar')).toBeDefined();
       expect(option('--avatar')?.mandatory).toBe(false);
+    });
+
+    it('should make --sex optional on platform anchor create and accept U', () => {
+      const createCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'create');
+      const sexOption = createCmd?.options.find(opt => opt.long === '--sex');
+
+      expect(sexOption?.mandatory).toBe(false);
+      expect(sexOption?.description).toBe('sex (U|M|W): U unknown, M male, W female (default: U)');
+      const parse = sexOption?.parseArg as (value: string) => string;
+      expect(parse('U')).toBe('U');
+      expect(parse('M')).toBe('M');
+      expect(parse('W')).toBe('W');
+      expect(() => parse('X')).toThrow('sex must be U, M or W');
+    });
+
+    it('should accept U on anchor update and keep anchor list limited to M and W', () => {
+      const anchorCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor');
+      const sexParser = (name: string) => anchorCmd?.commands.find(cmd => cmd.name() === name)?.options.find(opt => opt.long === '--sex')?.parseArg as (value: string) => string;
+
+      const updateParse = sexParser('update');
+      expect(updateParse('U')).toBe('U');
+      expect(updateParse('M')).toBe('M');
+      expect(updateParse('W')).toBe('W');
+      expect(() => updateParse('X')).toThrow('sex must be U, M or W');
+      expect(anchorCmd?.commands.find(cmd => cmd.name() === 'update')?.options.find(opt => opt.long === '--sex')?.description)
+        .toBe('sex (U|M|W): U unknown, M male, W female');
+
+      const listParse = sexParser('list');
+      expect(listParse('M')).toBe('M');
+      expect(() => listParse('U')).toThrow('sex must be M or W');
+    });
+
+    it('should register the title, mobile, QR code and profile photo options on platform anchor create', () => {
+      const createCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'create');
+      const option = (long: string) => createCmd?.options.find(opt => opt.long === long);
+
+      for (const long of ['--actor', '--mobile', '--wx-qr-code', '--wx-work-qr-code', '--profile-photos']) {
+        expect(option(long)).toBeDefined();
+        expect(option(long)?.mandatory).toBe(false);
+      }
+    });
+
+    it('should split --profile-photos on commas and refuse an empty list', () => {
+      const createCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'create');
+      const parse = createCmd?.options.find(opt => opt.long === '--profile-photos')?.parseArg as (value: string) => string[];
+
+      expect(parse(' https://s1.videocc.net/a.png , https://s1.videocc.net/b.png,')).toEqual([
+        'https://s1.videocc.net/a.png',
+        'https://s1.videocc.net/b.png',
+      ]);
+      expect(() => parse(' , ')).toThrow('profile photos must not be empty');
+    });
+
+    it('should register the title, mobile and WeChat QR code options on platform anchor update', () => {
+      const updateCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'update');
+      const option = (long: string) => updateCmd?.options.find(opt => opt.long === long);
+
+      for (const long of ['--actor', '--mobile', '--wx-qr-code']) {
+        expect(option(long)).toBeDefined();
+        expect(option(long)?.mandatory).toBe(false);
+      }
+    });
+
+    it('should register the WeCom QR code and profile photo options on platform anchor update', () => {
+      const updateCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'update');
+      const option = (long: string) => updateCmd?.options.find(opt => opt.long === long);
+
+      for (const long of ['--wx-work-qr-code', '--profile-photos']) {
+        expect(option(long)).toBeDefined();
+        expect(option(long)?.mandatory).toBe(false);
+      }
+    });
+
+    it('should let --profile-photos on anchor update clear the photos with an empty value', () => {
+      const updateCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'update');
+      const parse = updateCmd?.options.find(opt => opt.long === '--profile-photos')?.parseArg as (value: string) => string[];
+
+      expect(parse('')).toEqual([]);
+      expect(parse(' ')).toEqual([]);
+      expect(parse(' https://s1.videocc.net/a.png , https://s1.videocc.net/b.png,')).toEqual([
+        'https://s1.videocc.net/a.png',
+        'https://s1.videocc.net/b.png',
+      ]);
+      expect(() => parse(' , ')).toThrow('profile photos must not be empty');
     });
 
     it('should register platform anchor wechat-bind-qr-code with anchor-id and output-file required', () => {

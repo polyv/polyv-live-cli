@@ -68,6 +68,12 @@ export type {
 export const DEFAULT_ANCHOR_AVATAR = 'https://s1.videocc.net/default-img/avatar/teacher.png';
 
 /**
+ * The sex the console's anchor form starts with. The create API still requires a sex,
+ * hence this default.
+ */
+export const DEFAULT_ANCHOR_SEX = 'U';
+
+/**
  * The page the console sends an anchor to for binding WeChat. The console assembles
  * its address from the anchor's encrypted ID, and `rebind=1` turns it into the
  * rebinding page; no API returns the link.
@@ -405,10 +411,15 @@ export class PlatformHandler extends BaseHandler {
       await this.confirmWrite(options.force, `Create anchor "${options.nickname}"?`);
       const result = await this.platformService.createAnchor(this.compact({
         nickname: options.nickname,
-        sex: options.sex,
+        sex: options.sex ?? DEFAULT_ANCHOR_SEX,
         avatar: options.avatar ?? DEFAULT_ANCHOR_AVATAR,
         description: options.description,
         addChannelIds: options.addChannelIds,
+        actor: options.actor,
+        wxQrCode: options.wxQrCode,
+        mobile: options.mobile,
+        wxWorkQrCode: options.wxWorkQrCode,
+        profilePhotoList: options.profilePhotoList,
       }) as any);
       this.displayData(result, options.output || 'table');
     }, 'platform.createAnchor');
@@ -422,6 +433,11 @@ export class PlatformHandler extends BaseHandler {
         options.sex === undefined &&
         options.avatar === undefined &&
         options.description === undefined &&
+        options.actor === undefined &&
+        options.wxQrCode === undefined &&
+        options.mobile === undefined &&
+        options.wxWorkQrCode === undefined &&
+        options.profilePhotoList === undefined &&
         options.addChannelIds === undefined &&
         options.delChannelIds === undefined
       ) {
@@ -440,6 +456,11 @@ export class PlatformHandler extends BaseHandler {
         sex: options.sex,
         avatar: options.avatar,
         description: options.description,
+        actor: options.actor,
+        wxQrCode: options.wxQrCode,
+        mobile: options.mobile,
+        wxWorkQrCode: options.wxWorkQrCode,
+        profilePhotoList: options.profilePhotoList,
         addChannelIds: options.addChannelIds,
         delChannelIds: options.delChannelIds,
       }) as any);
@@ -884,8 +905,9 @@ export class PlatformHandler extends BaseHandler {
     if (options.avatar !== undefined) {
       this.validateRequiredString(options.avatar, 'avatar');
     }
-    if (options.sex !== 'M' && options.sex !== 'W') {
-      throw this.validationError('sex must be M or W', 'sex', options.sex);
+    const sex = options.sex ?? DEFAULT_ANCHOR_SEX;
+    if (sex !== 'U' && sex !== 'M' && sex !== 'W') {
+      throw this.validationError('sex must be U, M or W', 'sex', options.sex);
     }
   }
 

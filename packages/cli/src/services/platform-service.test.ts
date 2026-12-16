@@ -308,6 +308,48 @@ describe('PlatformServiceSdk', () => {
       expect(mockSdkClient.v4Channel.getChannel).toHaveBeenCalledWith({ channelId: '123456' });
     });
 
+    it('should pass the title, WeChat QR code and mobile through to the SDK', async () => {
+      const params = {
+        nickname: 'host',
+        sex: 'W' as const,
+        avatar: 'https://s1.videocc.net/default-img/avatar/teacher.png',
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        profilePhotoList: ['https://s1.videocc.net/default-img/avatar/teacher.png'],
+      };
+
+      await service.createAnchor(params);
+
+      expect(mockSdkClient.platform.createAnchor).toHaveBeenCalledWith(params);
+    });
+
+    it('should pass the title, WeChat QR code and mobile through to the SDK on update', async () => {
+      const params = {
+        anchorId: 1,
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+      };
+
+      await service.updateAnchor(params);
+
+      expect(mockSdkClient.platform.updateAnchor).toHaveBeenCalledWith(params);
+    });
+
+    it('should pass the WeCom QR code and profile photos through to the SDK on update', async () => {
+      const params = {
+        anchorId: 1,
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        profilePhotoList: [] as string[],
+      };
+
+      await service.updateAnchor(params);
+
+      expect(mockSdkClient.platform.updateAnchor).toHaveBeenCalledWith(params);
+    });
+
     it('should call content group and coupon APIs', async () => {
       await service.listContentGroups('script');
       await service.searchCouponViewers({ couponId: 'coupon-1', pageNumber: 1 });

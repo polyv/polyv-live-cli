@@ -61,7 +61,8 @@
 
 - 商品列表、创建、更新、删除、商品开关：`product`
 - 用户说“观看页展示商品”“直播间显示商品列表”“打开商品库”：先用 `product enabled` 查询，必要时用 `product update-enabled --enabled Y` 打开；不要只创建或上架商品。
-- 商品标签、商品统计、商品设置：`product`
+- 商品标签（频道商品标签的查询、新建、改名、删除）：`product channel-tag`；商品统计：`product stats`
+- 商品设置（后台「商品设置」弹窗：推送规则、热卖特效等）：`product push-rule get|update`，见 products.md「商品设置」
 - 优惠券：`coupon`
 - 用户说“观看页展示优惠券”“直播间可领券”“打开领券入口”：先用 `coupon channel add` 绑定优惠券到频道，再用 `coupon channel enabled` 查询，必要时用 `coupon channel update-enabled --enabled Y` 打开；不要只创建账号级优惠券。
 - 卡片推送、推送/取消/删除卡片：`card-push`
@@ -102,7 +103,7 @@
 - 用户说“用户”时，区分观众用户用 `viewer`，账号/子账号/组织用 `user`，平台账号信息用 `platform`。
 - 用户说“主讲昵称”“主讲的名字”时，是主讲账号的 `nickname`（`chat role teacher-get` / `channel role teacher-list`），不是频道的 `publisher`（主持人）。
 - 用户说“观众设置”“提问区标签”“观众头衔”“等级展示”时，是频道级的 `channel role viewer-get|viewer-update`（等级展示只能读：`viewer-update` 没有它的开关选项，反而每次都会把它打开）：不是 `viewer` 域（观众详情、列表、标签），也不是 `viewer config`（账号级的观众体系配置）。这里的头衔是观众头衔，主讲、助教、嘉宾的头衔是 `chat role teacher-*`、`channel role account-*`。
-- 用户说“标签”时，先分清对象：给频道贴标签用 `viewer label channel-ref add`，素材标签用 `material`，商品标签用 `product`，平台标签用 `platform`。
+- 用户说“标签”时，先分清对象：给频道贴标签用 `viewer label channel-ref add`，素材标签用 `material`，频道商品标签用 `product channel-tag`，平台标签用 `platform`。
 - 用户说“密码观看”时，是 `watch-condition set --auth-type code --auth-code <密码>`，配合 `--rank 1 --enabled Y`。
 - 用户说“直播预告”“预告直播”“预告了哪场直播”时，是频道预约设置里的 `otherChannelIds`（读 `channel booking get`）：不是 `user live-calendar`（账号的直播日历，只读），也不是直播预约开关（`channel booking update`）。
 - 用户说“和后台列表的某一页对不上”“按后台的顺序列直播”时：`channel list` 默认按创建时间从新到旧，先按后台那张列表的排序加 `--order-by`（开播时间从早到晚是 `startTimeAsc`），再翻页。

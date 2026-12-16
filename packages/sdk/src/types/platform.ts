@@ -12,9 +12,9 @@
 
 /**
  * Sex type for anchors
- * M = Male, W = Female
+ * U = Unknown, M = Male, W = Female
  */
-export type SexType = 'M' | 'W';
+export type SexType = 'U' | 'M' | 'W';
 
 /**
  * Content group type
@@ -38,7 +38,7 @@ export type ContentGroupTypeExtended = 'SYS' | 'USER' | 'USER_NEW';
 export interface CreateAnchorParams {
   /** Anchor nickname (required, max 20 characters) */
   nickname: string;
-  /** Sex: M (male) or W (female) (required) */
+  /** Sex: U (unknown), M (male) or W (female) (required) */
   sex: SexType;
   /** Avatar URL (required, max 255 characters) */
   avatar: string;
@@ -46,6 +46,16 @@ export interface CreateAnchorParams {
   description?: string;
   /** Channel IDs to associate (optional, max 1000) */
   addChannelIds?: number[];
+  /** Title shown before the nickname, 头衔 (optional, max 100 characters) */
+  actor?: string;
+  /** WeChat QR code image, 主讲微信二维码 (optional; an image URL on videocc.net, polyv.net or polyv.cn) */
+  wxQrCode?: string;
+  /** Mobile phone number, 主讲手机 (optional, max 20 characters) */
+  mobile?: string;
+  /** WeCom QR code image, 企业微信二维码 (optional; same image hosts as wxQrCode) */
+  wxWorkQrCode?: string;
+  /** Profile photos, 主讲形象 (optional; at most 6 image URLs on the same hosts) */
+  profilePhotoList?: string[];
 }
 
 /**
@@ -56,7 +66,7 @@ export interface AnchorDetail {
   anchorId: number;
   /** Anchor nickname */
   nickname: string;
-  /** Sex: M or W */
+  /** Sex: U (unknown), M or W */
   sex: SexType;
   /** Avatar URL */
   avatar: string;
@@ -76,7 +86,7 @@ export interface ListAnchorsParams {
   pageSize?: number;
   /** Status filter: 0 (disabled) or 1 (enabled) */
   status?: 0 | 1;
-  /** Sex filter: M or W */
+  /** Sex filter: U (unknown), M or W */
   sex?: SexType;
   /** Nickname filter (supports fuzzy search) */
   nickname?: string;
@@ -94,7 +104,7 @@ export interface AnchorItem {
   anchorId: number;
   /** Anchor nickname */
   nickname: string;
-  /** Sex: M or W */
+  /** Sex: U (unknown), M or W */
   sex: SexType;
   /** Avatar URL */
   avatar: string;
@@ -154,7 +164,7 @@ export interface UpdateAnchorParams {
   anchorId: number;
   /** Anchor nickname (optional, max 20 characters) */
   nickname?: string;
-  /** Sex: M or W (optional) */
+  /** Sex: U (unknown), M or W (optional) */
   sex?: SexType;
   /** Avatar URL (optional, max 255 characters) */
   avatar?: string;
@@ -164,6 +174,16 @@ export interface UpdateAnchorParams {
   addChannelIds?: number[];
   /** Channel IDs to remove (optional, max 1000) */
   delChannelIds?: number[];
+  /** Title shown before the nickname, 头衔 (optional, max 100 characters; an empty string clears it) */
+  actor?: string;
+  /** WeChat QR code image, 主讲微信二维码 (optional; an image URL on videocc.net, polyv.net or polyv.cn, or an empty string to clear it) */
+  wxQrCode?: string;
+  /** Mobile phone number, 主讲手机 (optional, max 20 characters; an empty string clears it) */
+  mobile?: string;
+  /** WeCom QR code image, 企业微信二维码 (optional; same image hosts as wxQrCode; an empty string clears it) */
+  wxWorkQrCode?: string;
+  /** Profile photos, 主讲形象 (optional; at most 6 image URLs on the same hosts; replaces every stored photo, an empty list clears them) */
+  profilePhotoList?: string[];
 }
 
 /**

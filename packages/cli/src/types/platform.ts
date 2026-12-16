@@ -177,11 +177,22 @@ export interface PlatformAnchorWechatBindQrCodeOptions {
 
 export interface PlatformAnchorCreateOptions {
   nickname: string;
-  sex: 'M' | 'W';
+  /** Omitted: U (unknown), the console form's default; the API needs a value, so the handler sends it */
+  sex?: 'U' | 'M' | 'W';
   /** Omitted: the PolyV system avatar is used, as the console form pre-fills it */
   avatar?: string;
   description?: string;
   addChannelIds?: number[];
+  /** 头衔 */
+  actor?: string;
+  /** 主讲微信二维码，an image URL */
+  wxQrCode?: string;
+  /** 主讲手机 */
+  mobile?: string;
+  /** 企业微信二维码，an image URL */
+  wxWorkQrCode?: string;
+  /** 主讲形象图片，image URLs, at most 6 */
+  profilePhotoList?: string[];
   force?: boolean;
   output?: OutputFormat;
 }
@@ -189,11 +200,22 @@ export interface PlatformAnchorCreateOptions {
 export interface PlatformAnchorUpdateOptions {
   anchorId: number;
   nickname?: string;
-  sex?: 'M' | 'W';
+  /** Omitted: the stored sex is kept */
+  sex?: 'U' | 'M' | 'W';
   avatar?: string;
   description?: string;
   addChannelIds?: number[];
   delChannelIds?: number[];
+  /** 头衔；an empty string clears it */
+  actor?: string;
+  /** 主讲微信二维码，an image URL; an empty string clears it */
+  wxQrCode?: string;
+  /** 主讲手机；an empty string clears it */
+  mobile?: string;
+  /** 企业微信二维码，an image URL; an empty string clears it */
+  wxWorkQrCode?: string;
+  /** 主讲形象图片，image URLs, at most 6; replaces every stored photo, an empty list clears them */
+  profilePhotoList?: string[];
   force?: boolean;
   output?: OutputFormat;
 }
