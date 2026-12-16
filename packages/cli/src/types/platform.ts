@@ -205,6 +205,12 @@ export interface PlatformAnchorUpdateOptions {
   description?: string;
   addChannelIds?: number[];
   delChannelIds?: number[];
+  /** 头衔；an empty string clears it */
+  actor?: string;
+  /** 主讲微信二维码，an image URL; an empty string clears it */
+  wxQrCode?: string;
+  /** 主讲手机；an empty string clears it */
+  mobile?: string;
   force?: boolean;
   output?: OutputFormat;
 }

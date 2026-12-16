@@ -220,6 +220,16 @@ describe('Platform Commands', () => {
       expect(() => parse(' , ')).toThrow('profile photos must not be empty');
     });
 
+    it('should register the title, mobile and WeChat QR code options on platform anchor update', () => {
+      const updateCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'update');
+      const option = (long: string) => updateCmd?.options.find(opt => opt.long === long);
+
+      for (const long of ['--actor', '--mobile', '--wx-qr-code']) {
+        expect(option(long)).toBeDefined();
+        expect(option(long)?.mandatory).toBe(false);
+      }
+    });
+
     it('should register platform anchor wechat-bind-qr-code with anchor-id and output-file required', () => {
       const anchorCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor');
       const qrCmd = anchorCmd?.commands.find(cmd => cmd.name() === 'wechat-bind-qr-code');

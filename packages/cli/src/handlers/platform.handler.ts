@@ -433,6 +433,9 @@ export class PlatformHandler extends BaseHandler {
         options.sex === undefined &&
         options.avatar === undefined &&
         options.description === undefined &&
+        options.actor === undefined &&
+        options.wxQrCode === undefined &&
+        options.mobile === undefined &&
         options.addChannelIds === undefined &&
         options.delChannelIds === undefined
       ) {
@@ -451,6 +454,9 @@ export class PlatformHandler extends BaseHandler {
         sex: options.sex,
         avatar: options.avatar,
         description: options.description,
+        actor: options.actor,
+        wxQrCode: options.wxQrCode,
+        mobile: options.mobile,
         addChannelIds: options.addChannelIds,
         delChannelIds: options.delChannelIds,
       }) as any);

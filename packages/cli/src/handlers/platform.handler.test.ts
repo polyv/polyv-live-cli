@@ -1212,6 +1212,47 @@ describe('PlatformHandler', () => {
 
       expect(mockPlatformService.listAnchorRelations).not.toHaveBeenCalled();
     });
+
+    it('should pass the title, WeChat QR code and mobile to updateAnchor', async () => {
+      mockPlatformService.updateAnchor.mockResolvedValueOnce(undefined);
+
+      await platformHandler.updateAnchor({
+        anchorId: 9481,
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+        force: true,
+      });
+
+      expect(mockPlatformService.getChannel).not.toHaveBeenCalled();
+      expect(mockPlatformService.listAnchorRelations).not.toHaveBeenCalled();
+      expect(mockPlatformService.updateAnchor).toHaveBeenCalledWith({
+        anchorId: 9481,
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+      });
+    });
+
+    it('should accept the title, WeChat QR code or mobile as the only update option', async () => {
+      mockPlatformService.updateAnchor.mockResolvedValue(undefined);
+
+      for (const only of [{ actor: '高级讲师' }, { wxQrCode: '' }, { mobile: '' }]) {
+        await platformHandler.updateAnchor({ anchorId: 9481, ...only, force: true });
+      }
+
+      expect(mockPlatformService.updateAnchor).toHaveBeenNthCalledWith(1, { anchorId: 9481, actor: '高级讲师' });
+      expect(mockPlatformService.updateAnchor).toHaveBeenNthCalledWith(2, { anchorId: 9481, wxQrCode: '' });
+      expect(mockPlatformService.updateAnchor).toHaveBeenNthCalledWith(3, { anchorId: 9481, mobile: '' });
+    });
+
+    it('should still refuse an update that carries no option but the anchor ID', async () => {
+      await expect(
+        platformHandler.updateAnchor({ anchorId: 9481, force: true, output: 'json' })
+      ).rejects.toThrow('At least one update option is required');
+
+      expect(mockPlatformService.updateAnchor).not.toHaveBeenCalled();
+    });
   });
 
   // ========================================

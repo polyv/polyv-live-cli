@@ -325,6 +325,19 @@ describe('PlatformServiceSdk', () => {
       expect(mockSdkClient.platform.createAnchor).toHaveBeenCalledWith(params);
     });
 
+    it('should pass the title, WeChat QR code and mobile through to the SDK on update', async () => {
+      const params = {
+        anchorId: 1,
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+      };
+
+      await service.updateAnchor(params);
+
+      expect(mockSdkClient.platform.updateAnchor).toHaveBeenCalledWith(params);
+    });
+
     it('should call content group and coupon APIs', async () => {
       await service.listContentGroups('script');
       await service.searchCouponViewers({ couponId: 'coupon-1', pageNumber: 1 });

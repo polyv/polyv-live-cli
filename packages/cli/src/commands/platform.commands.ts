@@ -757,6 +757,9 @@ Note:
     .option('--sex <sex>', 'sex (M|W)', validateSex)
     .option('--avatar <url>', 'avatar URL')
     .option('--description <text>', 'description')
+    .option('--actor <title>', 'title shown before the nickname (头衔), at most 100 characters; an empty string clears it')
+    .option('--mobile <phone>', 'mobile phone number (主讲手机), at most 20 characters; an empty string clears it')
+    .option('--wx-qr-code <url>', 'WeChat QR code image URL (主讲微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn; an empty string clears it')
     .option('--add-channel-ids <ids>', 'channel IDs to add, comma-separated', parseIdList)
     .option('--del-channel-ids <ids>', 'channel IDs to remove, comma-separated', parseIdList)
     .option('-f, --force', 'skip confirmation prompt')
@@ -772,6 +775,9 @@ Note:
           sex: options.sex,
           avatar: options.avatar,
           description: options.description,
+          actor: options.actor,
+          wxQrCode: options.wxQrCode,
+          mobile: options.mobile,
           addChannelIds: options.addChannelIds,
           delChannelIds: options.delChannelIds,
           force: options.force,

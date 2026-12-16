@@ -353,6 +353,15 @@ export class PlatformService {
     if (params.delChannelIds !== undefined) {
       this.validateChannelIds(params.delChannelIds, 'delChannelIds');
     }
+    if (params.actor !== undefined) {
+      this.validateLength(params.actor, 100, 'actor');
+    }
+    if (params.wxQrCode !== undefined) {
+      this.validateAnchorImageUrl(params.wxQrCode, 'wxQrCode');
+    }
+    if (params.mobile !== undefined) {
+      this.validateLength(params.mobile, 20, 'mobile');
+    }
 
     // Build request body
     const body: Record<string, unknown> = { anchorId: params.anchorId };
@@ -373,6 +382,15 @@ export class PlatformService {
     }
     if (params.delChannelIds !== undefined) {
       body.delChannelIds = params.delChannelIds;
+    }
+    if (params.actor !== undefined) {
+      body.actor = params.actor;
+    }
+    if (params.wxQrCode !== undefined) {
+      body.wxQrCode = params.wxQrCode;
+    }
+    if (params.mobile !== undefined) {
+      body.mobile = params.mobile;
     }
 
     await this.client.httpClient.post<void>(

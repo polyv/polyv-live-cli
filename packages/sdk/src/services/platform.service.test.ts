@@ -470,6 +470,56 @@ describe('PlatformService', () => {
       );
     });
 
+    it('should update anchor with title, WeChat QR code and mobile', async () => {
+      mockClient.httpClient.post.mockResolvedValue(undefined);
+
+      await service.updateAnchor({
+        anchorId: 1,
+        actor: '首席讲师',
+        wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        mobile: '13800138000',
+      });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/anchor/update',
+        {
+          anchorId: 1,
+          actor: '首席讲师',
+          wxQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+          mobile: '13800138000',
+        }
+      );
+    });
+
+    it('should send empty title, WeChat QR code and mobile as given, which clears them', async () => {
+      mockClient.httpClient.post.mockResolvedValue(undefined);
+
+      await service.updateAnchor({ anchorId: 1, actor: '', wxQrCode: '', mobile: '' });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/anchor/update',
+        { anchorId: 1, actor: '', wxQrCode: '', mobile: '' }
+      );
+    });
+
+    it('should throw validation error for actor too long on update', async () => {
+      await expect(service.updateAnchor({ anchorId: 1, actor: 'a'.repeat(101) }))
+        .rejects.toThrow('actor cannot exceed 100 characters');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('should throw validation error for mobile too long on update', async () => {
+      await expect(service.updateAnchor({ anchorId: 1, mobile: '1'.repeat(21) }))
+        .rejects.toThrow('mobile cannot exceed 20 characters');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('should throw validation error for wxQrCode outside the image hosts on update', async () => {
+      await expect(service.updateAnchor({ anchorId: 1, wxQrCode: 'https://example.com/qr.png' }))
+        .rejects.toThrow('wxQrCode must be an image URL on videocc.net, polyv.net or polyv.cn');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
     it('should throw validation error for invalid anchorId', async () => {
       await expect(service.updateAnchor({ anchorId: NaN, nickname: 'test' }))
         .rejects.toThrow('anchorId must be a number');

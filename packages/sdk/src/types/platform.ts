@@ -174,6 +174,12 @@ export interface UpdateAnchorParams {
   addChannelIds?: number[];
   /** Channel IDs to remove (optional, max 1000) */
   delChannelIds?: number[];
+  /** Title shown before the nickname, 头衔 (optional, max 100 characters; an empty string clears it) */
+  actor?: string;
+  /** WeChat QR code image, 主讲微信二维码 (optional; an image URL on videocc.net, polyv.net or polyv.cn, or an empty string to clear it) */
+  wxQrCode?: string;
+  /** Mobile phone number, 主讲手机 (optional, max 20 characters; an empty string clears it) */
+  mobile?: string;
 }
 
 /**
