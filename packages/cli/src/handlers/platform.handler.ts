@@ -436,6 +436,8 @@ export class PlatformHandler extends BaseHandler {
         options.actor === undefined &&
         options.wxQrCode === undefined &&
         options.mobile === undefined &&
+        options.wxWorkQrCode === undefined &&
+        options.profilePhotoList === undefined &&
         options.addChannelIds === undefined &&
         options.delChannelIds === undefined
       ) {
@@ -457,6 +459,8 @@ export class PlatformHandler extends BaseHandler {
         actor: options.actor,
         wxQrCode: options.wxQrCode,
         mobile: options.mobile,
+        wxWorkQrCode: options.wxWorkQrCode,
+        profilePhotoList: options.profilePhotoList,
         addChannelIds: options.addChannelIds,
         delChannelIds: options.delChannelIds,
       }) as any);

@@ -211,6 +211,10 @@ export interface PlatformAnchorUpdateOptions {
   wxQrCode?: string;
   /** 主讲手机；an empty string clears it */
   mobile?: string;
+  /** 企业微信二维码，an image URL; an empty string clears it */
+  wxWorkQrCode?: string;
+  /** 主讲形象图片，image URLs, at most 6; replaces every stored photo, an empty list clears them */
+  profilePhotoList?: string[];
   force?: boolean;
   output?: OutputFormat;
 }

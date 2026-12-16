@@ -362,6 +362,12 @@ export class PlatformService {
     if (params.mobile !== undefined) {
       this.validateLength(params.mobile, 20, 'mobile');
     }
+    if (params.wxWorkQrCode !== undefined) {
+      this.validateAnchorImageUrl(params.wxWorkQrCode, 'wxWorkQrCode');
+    }
+    if (params.profilePhotoList !== undefined) {
+      this.validateProfilePhotos(params.profilePhotoList);
+    }
 
     // Build request body
     const body: Record<string, unknown> = { anchorId: params.anchorId };
@@ -391,6 +397,12 @@ export class PlatformService {
     }
     if (params.mobile !== undefined) {
       body.mobile = params.mobile;
+    }
+    if (params.wxWorkQrCode !== undefined) {
+      body.wxWorkQrCode = params.wxWorkQrCode;
+    }
+    if (params.profilePhotoList !== undefined) {
+      body.profilePhotoList = params.profilePhotoList;
     }
 
     await this.client.httpClient.post<void>(

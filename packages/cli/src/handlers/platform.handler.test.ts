@@ -1253,6 +1253,39 @@ describe('PlatformHandler', () => {
 
       expect(mockPlatformService.updateAnchor).not.toHaveBeenCalled();
     });
+
+    it('should pass the WeCom QR code and profile photos to updateAnchor', async () => {
+      mockPlatformService.updateAnchor.mockResolvedValueOnce(undefined);
+      const profilePhotoList = [
+        'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        'https://s1.videocc.net/default-img/avatar/teacher.png',
+      ];
+
+      await platformHandler.updateAnchor({
+        anchorId: 9481,
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        profilePhotoList,
+        force: true,
+      });
+
+      expect(mockPlatformService.getChannel).not.toHaveBeenCalled();
+      expect(mockPlatformService.listAnchorRelations).not.toHaveBeenCalled();
+      expect(mockPlatformService.updateAnchor).toHaveBeenCalledWith({
+        anchorId: 9481,
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        profilePhotoList,
+      });
+    });
+
+    it('should pass an empty WeCom QR code and an empty photo list through, which clears them', async () => {
+      mockPlatformService.updateAnchor.mockResolvedValue(undefined);
+
+      await platformHandler.updateAnchor({ anchorId: 9481, wxWorkQrCode: '', force: true });
+      await platformHandler.updateAnchor({ anchorId: 9481, profilePhotoList: [], force: true });
+
+      expect(mockPlatformService.updateAnchor).toHaveBeenNthCalledWith(1, { anchorId: 9481, wxWorkQrCode: '' });
+      expect(mockPlatformService.updateAnchor).toHaveBeenNthCalledWith(2, { anchorId: 9481, profilePhotoList: [] });
+    });
   });
 
   // ========================================

@@ -230,6 +230,29 @@ describe('Platform Commands', () => {
       }
     });
 
+    it('should register the WeCom QR code and profile photo options on platform anchor update', () => {
+      const updateCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'update');
+      const option = (long: string) => updateCmd?.options.find(opt => opt.long === long);
+
+      for (const long of ['--wx-work-qr-code', '--profile-photos']) {
+        expect(option(long)).toBeDefined();
+        expect(option(long)?.mandatory).toBe(false);
+      }
+    });
+
+    it('should let --profile-photos on anchor update clear the photos with an empty value', () => {
+      const updateCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor')?.commands.find(cmd => cmd.name() === 'update');
+      const parse = updateCmd?.options.find(opt => opt.long === '--profile-photos')?.parseArg as (value: string) => string[];
+
+      expect(parse('')).toEqual([]);
+      expect(parse(' ')).toEqual([]);
+      expect(parse(' https://s1.videocc.net/a.png , https://s1.videocc.net/b.png,')).toEqual([
+        'https://s1.videocc.net/a.png',
+        'https://s1.videocc.net/b.png',
+      ]);
+      expect(() => parse(' , ')).toThrow('profile photos must not be empty');
+    });
+
     it('should register platform anchor wechat-bind-qr-code with anchor-id and output-file required', () => {
       const anchorCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor');
       const qrCmd = anchorCmd?.commands.find(cmd => cmd.name() === 'wechat-bind-qr-code');

@@ -520,6 +520,60 @@ describe('PlatformService', () => {
       expect(mockClient.httpClient.post).not.toHaveBeenCalled();
     });
 
+    it('should update anchor with WeCom QR code and profile photos', async () => {
+      mockClient.httpClient.post.mockResolvedValue(undefined);
+      const photos = [
+        'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        'https://s1.videocc.net/default-img/avatar/teacher.png',
+      ];
+
+      await service.updateAnchor({
+        anchorId: 1,
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        profilePhotoList: photos,
+      });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/anchor/update',
+        {
+          anchorId: 1,
+          wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+          profilePhotoList: photos,
+        }
+      );
+    });
+
+    it('should send an empty WeCom QR code and an empty photo list as given, which clears them', async () => {
+      mockClient.httpClient.post.mockResolvedValue(undefined);
+
+      await service.updateAnchor({ anchorId: 1, wxWorkQrCode: '', profilePhotoList: [] });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/anchor/update',
+        { anchorId: 1, wxWorkQrCode: '', profilePhotoList: [] }
+      );
+    });
+
+    it('should throw validation error for wxWorkQrCode outside the image hosts on update', async () => {
+      await expect(service.updateAnchor({ anchorId: 1, wxWorkQrCode: 'https://example.com/qr.png' }))
+        .rejects.toThrow('wxWorkQrCode must be an image URL on videocc.net, polyv.net or polyv.cn');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('should throw validation error for more than 6 profile photos on update', async () => {
+      await expect(service.updateAnchor({
+        anchorId: 1,
+        profilePhotoList: Array.from({ length: 7 }, () => 'https://s1.videocc.net/a.png'),
+      })).rejects.toThrow('profilePhotoList cannot exceed 6 items');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('should throw validation error for a profile photo outside the image hosts on update', async () => {
+      await expect(service.updateAnchor({ anchorId: 1, profilePhotoList: ['https://example.com/a.png'] }))
+        .rejects.toThrow('profilePhotoList must be an image URL on videocc.net, polyv.net or polyv.cn');
+      expect(mockClient.httpClient.post).not.toHaveBeenCalled();
+    });
+
     it('should throw validation error for invalid anchorId', async () => {
       await expect(service.updateAnchor({ anchorId: NaN, nickname: 'test' }))
         .rejects.toThrow('anchorId must be a number');

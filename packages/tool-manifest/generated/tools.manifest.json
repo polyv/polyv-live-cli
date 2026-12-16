@@ -19822,6 +19822,12 @@
             "enumConfidence": "high",
             "default": "table"
           },
+          "profilePhotos": {
+            "type": "string",
+            "flag": "--profile-photos",
+            "origin": "option",
+            "description": "profile photo image URLs (主讲形象), comma-separated, at most 6; they replace every stored photo and an empty value clears them; each image must be hosted on videocc.net, polyv.net or polyv.cn"
+          },
           "sex": {
             "type": "string",
             "flag": "--sex",
@@ -19838,6 +19844,12 @@
             "flag": "--wx-qr-code",
             "origin": "option",
             "description": "WeChat QR code image URL (主讲微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn; an empty string clears it"
+          },
+          "wxWorkQrCode": {
+            "type": "string",
+            "flag": "--wx-work-qr-code",
+            "origin": "option",
+            "description": "WeCom QR code image URL (企业微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn; an empty string clears it"
           }
         },
         "required": [
@@ -36475,7 +36487,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-16T21:07:37.699Z",
+  "generatedAt": "2026-12-16T21:11:19.248Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

@@ -190,6 +190,14 @@ function parsePhotoList(value: string): string[] {
   return photos;
 }
 
+/** The update API stores an empty list, which clears the photos; create has nothing to clear. */
+function parsePhotoListOnUpdate(value: string): string[] {
+  if (value.trim() === '') {
+    return [];
+  }
+  return parsePhotoList(value);
+}
+
 function validateSex(value: string): 'M' | 'W' {
   if (value !== 'M' && value !== 'W') {
     throw new Error('sex must be M or W');
@@ -760,6 +768,8 @@ Note:
     .option('--actor <title>', 'title shown before the nickname (头衔), at most 100 characters; an empty string clears it')
     .option('--mobile <phone>', 'mobile phone number (主讲手机), at most 20 characters; an empty string clears it')
     .option('--wx-qr-code <url>', 'WeChat QR code image URL (主讲微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn; an empty string clears it')
+    .option('--wx-work-qr-code <url>', 'WeCom QR code image URL (企业微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn; an empty string clears it')
+    .option('--profile-photos <urls>', 'profile photo image URLs (主讲形象), comma-separated, at most 6; they replace every stored photo and an empty value clears them; each image must be hosted on videocc.net, polyv.net or polyv.cn', parsePhotoListOnUpdate)
     .option('--add-channel-ids <ids>', 'channel IDs to add, comma-separated', parseIdList)
     .option('--del-channel-ids <ids>', 'channel IDs to remove, comma-separated', parseIdList)
     .option('-f, --force', 'skip confirmation prompt')
@@ -778,6 +788,8 @@ Note:
           actor: options.actor,
           wxQrCode: options.wxQrCode,
           mobile: options.mobile,
+          wxWorkQrCode: options.wxWorkQrCode,
+          profilePhotoList: options.profilePhotos,
           addChannelIds: options.addChannelIds,
           delChannelIds: options.delChannelIds,
           force: options.force,

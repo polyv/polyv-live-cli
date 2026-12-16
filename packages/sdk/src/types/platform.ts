@@ -180,6 +180,10 @@ export interface UpdateAnchorParams {
   wxQrCode?: string;
   /** Mobile phone number, 主讲手机 (optional, max 20 characters; an empty string clears it) */
   mobile?: string;
+  /** WeCom QR code image, 企业微信二维码 (optional; same image hosts as wxQrCode; an empty string clears it) */
+  wxWorkQrCode?: string;
+  /** Profile photos, 主讲形象 (optional; at most 6 image URLs on the same hosts; replaces every stored photo, an empty list clears them) */
+  profilePhotoList?: string[];
 }
 
 /**

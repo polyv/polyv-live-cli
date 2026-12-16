@@ -338,6 +338,18 @@ describe('PlatformServiceSdk', () => {
       expect(mockSdkClient.platform.updateAnchor).toHaveBeenCalledWith(params);
     });
 
+    it('should pass the WeCom QR code and profile photos through to the SDK on update', async () => {
+      const params = {
+        anchorId: 1,
+        wxWorkQrCode: 'https://liveimages.videocc.net/assets/wimages/pc_images/logo.png',
+        profilePhotoList: [] as string[],
+      };
+
+      await service.updateAnchor(params);
+
+      expect(mockSdkClient.platform.updateAnchor).toHaveBeenCalledWith(params);
+    });
+
     it('should call content group and coupon APIs', async () => {
       await service.listContentGroups('script');
       await service.searchCouponViewers({ couponId: 'coupon-1', pageNumber: 1 });
