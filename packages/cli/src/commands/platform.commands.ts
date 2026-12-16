@@ -205,8 +205,8 @@ function validateSex(value: string): 'M' | 'W' {
   return value;
 }
 
-/** The create API's sex also takes U (unknown), the console form's default. */
-function validateSexOnCreate(value: string): 'U' | 'M' | 'W' {
+/** The create and update APIs also take U (unknown), the console form's default. */
+function validateSexWithUnknown(value: string): 'U' | 'M' | 'W' {
   if (value !== 'U' && value !== 'M' && value !== 'W') {
     throw new Error('sex must be U, M or W');
   }
@@ -720,7 +720,7 @@ Note:
     .command('create')
     .description('Create anchor')
     .requiredOption('--nickname <nickname>', 'anchor nickname')
-    .option('--sex <sex>', 'sex (U|M|W): U unknown, M male, W female (default: U)', validateSexOnCreate)
+    .option('--sex <sex>', 'sex (U|M|W): U unknown, M male, W female (default: U)', validateSexWithUnknown)
     .option('--avatar <url>', 'avatar URL (default: the PolyV system avatar)')
     .option('--description <text>', 'description')
     .option('--add-channel-ids <ids>', 'channel IDs to associate, comma-separated', parseIdList)
@@ -762,7 +762,7 @@ Note:
     .description('Update anchor')
     .requiredOption('--anchor-id <id>', 'anchor ID', parsePositiveInteger)
     .option('--nickname <nickname>', 'anchor nickname')
-    .option('--sex <sex>', 'sex (M|W)', validateSex)
+    .option('--sex <sex>', 'sex (U|M|W): U unknown, M male, W female', validateSexWithUnknown)
     .option('--avatar <url>', 'avatar URL')
     .option('--description <text>', 'description')
     .option('--actor <title>', 'title shown before the nickname (头衔), at most 100 characters; an empty string clears it')

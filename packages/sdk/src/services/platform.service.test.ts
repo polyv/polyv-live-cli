@@ -574,6 +574,17 @@ describe('PlatformService', () => {
       expect(mockClient.httpClient.post).not.toHaveBeenCalled();
     });
 
+    it('should send sex U on update', async () => {
+      mockClient.httpClient.post.mockResolvedValue(undefined);
+
+      await service.updateAnchor({ anchorId: 1, sex: 'U' });
+
+      expect(mockClient.httpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/anchor/update',
+        { anchorId: 1, sex: 'U' }
+      );
+    });
+
     it('should throw validation error for invalid anchorId', async () => {
       await expect(service.updateAnchor({ anchorId: NaN, nickname: 'test' }))
         .rejects.toThrow('anchorId must be a number');

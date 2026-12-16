@@ -189,14 +189,21 @@ describe('Platform Commands', () => {
       expect(() => parse('X')).toThrow('sex must be U, M or W');
     });
 
-    it('should keep --sex on anchor update and list limited to M and W', () => {
+    it('should accept U on anchor update and keep anchor list limited to M and W', () => {
       const anchorCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor');
       const sexParser = (name: string) => anchorCmd?.commands.find(cmd => cmd.name() === name)?.options.find(opt => opt.long === '--sex')?.parseArg as (value: string) => string;
 
-      for (const name of ['list', 'update']) {
-        expect(sexParser(name)('M')).toBe('M');
-        expect(() => sexParser(name)('U')).toThrow('sex must be M or W');
-      }
+      const updateParse = sexParser('update');
+      expect(updateParse('U')).toBe('U');
+      expect(updateParse('M')).toBe('M');
+      expect(updateParse('W')).toBe('W');
+      expect(() => updateParse('X')).toThrow('sex must be U, M or W');
+      expect(anchorCmd?.commands.find(cmd => cmd.name() === 'update')?.options.find(opt => opt.long === '--sex')?.description)
+        .toBe('sex (U|M|W): U unknown, M male, W female');
+
+      const listParse = sexParser('list');
+      expect(listParse('M')).toBe('M');
+      expect(() => listParse('U')).toThrow('sex must be M or W');
     });
 
     it('should register the title, mobile, QR code and profile photo options on platform anchor create', () => {

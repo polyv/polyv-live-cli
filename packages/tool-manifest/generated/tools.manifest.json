@@ -19832,8 +19832,9 @@
             "type": "string",
             "flag": "--sex",
             "origin": "option",
-            "description": "sex (M|W)",
+            "description": "sex (U|M|W): U unknown, M male, W female",
             "enum": [
+              "U",
               "M",
               "W"
             ],
@@ -36487,7 +36488,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-16T21:11:19.248Z",
+  "generatedAt": "2026-12-16T21:13:26.887Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

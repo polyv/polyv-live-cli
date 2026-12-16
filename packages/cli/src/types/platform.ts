@@ -200,7 +200,8 @@ export interface PlatformAnchorCreateOptions {
 export interface PlatformAnchorUpdateOptions {
   anchorId: number;
   nickname?: string;
-  sex?: 'M' | 'W';
+  /** Omitted: the stored sex is kept */
+  sex?: 'U' | 'M' | 'W';
   avatar?: string;
   description?: string;
   addChannelIds?: number[];

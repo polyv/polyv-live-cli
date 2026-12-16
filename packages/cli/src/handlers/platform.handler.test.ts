@@ -1286,6 +1286,16 @@ describe('PlatformHandler', () => {
       expect(mockPlatformService.updateAnchor).toHaveBeenNthCalledWith(1, { anchorId: 9481, wxWorkQrCode: '' });
       expect(mockPlatformService.updateAnchor).toHaveBeenNthCalledWith(2, { anchorId: 9481, profilePhotoList: [] });
     });
+
+    it('should pass sex U to updateAnchor and leave the sex out when it is omitted', async () => {
+      mockPlatformService.updateAnchor.mockResolvedValue(undefined);
+
+      await platformHandler.updateAnchor({ anchorId: 9481, sex: 'U', force: true });
+      await platformHandler.updateAnchor({ anchorId: 9481, nickname: 'New Nickname', force: true });
+
+      expect(mockPlatformService.updateAnchor).toHaveBeenNthCalledWith(1, { anchorId: 9481, sex: 'U' });
+      expect(mockPlatformService.updateAnchor).toHaveBeenNthCalledWith(2, { anchorId: 9481, nickname: 'New Nickname' });
+    });
   });
 
   // ========================================
