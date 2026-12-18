@@ -3929,8 +3929,11 @@ export interface ListRewardLikesParams extends V4PaginationParams {
 export type ListRewardLikesResponse = V4ChannelPageResponse<RewardLikeRecord>;
 
 export interface TaskRewardReachCondition {
-  type: 'sign' | 'online' | 'questionnaire' | 'custom' | string;
-  amount: number;
+  type: 'sign' | 'online' | 'questionnaire' | 'custom' | 'comment' | string;
+  /** Required for every type but `comment`, whose amount the server fixes at 1 */
+  amount?: number;
+  /** Required for `comment`: the text a viewer sends once to finish the task, at most 200 characters */
+  speakContent?: string;
   templateId?: number;
   customEvent?: string;
   customEventName?: string;

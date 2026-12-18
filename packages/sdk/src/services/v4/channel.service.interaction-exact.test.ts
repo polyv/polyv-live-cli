@@ -339,6 +339,66 @@ describe('V4ChannelService interaction exact API paths', () => {
     );
   });
 
+  it('sends a comment condition of a task reward without an amount', async () => {
+    mockHttpClient.post.mockResolvedValue(100);
+    const commentTask = {
+      reachCondition: { type: 'comment', speakContent: '直播很精彩' },
+      rewardSetting: { type: 'nothing' },
+    };
+
+    await service.createTaskRewardActivity({
+      channelId: '123',
+      activityName: 'Task reward',
+      taskRule: 1,
+      startTime: 1730000000000,
+      endTime: 1730003600000,
+      tasks: [commentTask],
+    });
+    await service.updateTaskRewardActivity({ channelId: '123', activityId: '100', tasks: [commentTask] });
+
+    expect(mockHttpClient.post).toHaveBeenNthCalledWith(
+      1,
+      '/live/v4/channel/task-reward-activity/save',
+      expect.objectContaining({ tasks: [commentTask] })
+    );
+    expect(mockHttpClient.post).toHaveBeenNthCalledWith(
+      2,
+      '/live/v4/channel/task-reward-activity/update',
+      { channelId: '123', activityId: '100', tasks: [commentTask] }
+    );
+  });
+
+  it('validates the speak content of a comment condition and keeps the amount of the other types required', async () => {
+    const schedule = {
+      channelId: '123',
+      activityName: 'Task reward',
+      taskRule: 1,
+      startTime: 1730000000000,
+      endTime: 1730003600000,
+    };
+    const rewardSetting = { type: 'nothing' };
+
+    await expect(service.createTaskRewardActivity({
+      ...schedule,
+      tasks: [{ reachCondition: { type: 'comment' }, rewardSetting }],
+    })).rejects.toThrow('tasks[0].reachCondition.speakContent is required and cannot be empty');
+    await expect(service.createTaskRewardActivity({
+      ...schedule,
+      tasks: [{ reachCondition: { type: 'comment', speakContent: '   ' }, rewardSetting }],
+    })).rejects.toThrow('tasks[0].reachCondition.speakContent is required and cannot be empty');
+    await expect(service.updateTaskRewardActivity({
+      channelId: '123',
+      activityId: '100',
+      tasks: [{ reachCondition: { type: 'comment', speakContent: 'a'.repeat(201) }, rewardSetting }],
+    })).rejects.toThrow('tasks[0].reachCondition.speakContent cannot exceed 200 characters for comment');
+    await expect(service.createTaskRewardActivity({
+      ...schedule,
+      tasks: [{ reachCondition: { type: 'sign' }, rewardSetting }],
+    })).rejects.toThrow('tasks[0].reachCondition.amount is required and must be a number');
+
+    expect(mockHttpClient.post).not.toHaveBeenCalled();
+  });
+
   it('validates required interaction parameters', async () => {
     await expect(service.lotteryActivityCreate({
       channelId: '123',
