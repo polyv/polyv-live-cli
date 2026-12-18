@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 775,
-    "leafTools": 606,
+    "treeNodes": 776,
+    "leafTools": 607,
     "maxDepth": 4,
     "toolsByVerbClass": {
       "read": 276,
-      "write": 292,
+      "write": 293,
       "unknown": 38
     },
     "enumCoverage": {
-      "high": 420,
+      "high": 421,
       "medium": 168,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 560,
+    "sourceInjectedTools": 561,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -8962,6 +8962,65 @@
           }
         },
         "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_chat_censor_ai_update",
+      "description": "Update chat AI censor enabled setting",
+      "commandPath": [
+        "chat",
+        "censor",
+        "ai-update"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "enabled": {
+            "type": "string",
+            "flag": "--enabled",
+            "origin": "option",
+            "description": "AI censor enabled flag (Y|N)",
+            "enum": [
+              "Y",
+              "N"
+            ],
+            "enumConfidence": "medium"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          }
+        },
+        "required": [
+          "channelId",
+          "enabled"
+        ],
         "additionalProperties": false
       }
     },
@@ -36421,7 +36480,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-10T21:12:39.030Z",
+  "generatedAt": "2026-12-18T18:45:00.747Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
