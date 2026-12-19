@@ -3818,7 +3818,21 @@ export class V4ChannelService {
         throw new PolyVValidationError(`tasks[${index}].reachCondition is required`, `tasks[${index}].reachCondition`);
       }
       this.validateRequiredString(task.reachCondition.type, `tasks[${index}].reachCondition.type`);
-      this.validateRequiredNumber(task.reachCondition.amount, `tasks[${index}].reachCondition.amount`);
+      if (task.reachCondition.type === 'comment') {
+        // The server fixes the amount of a comment condition at 1 and answers
+        // 「指定评论不能为空或超过200个字符」 to a blank or a longer speakContent
+        const { speakContent } = task.reachCondition;
+        this.validateRequiredString(speakContent, `tasks[${index}].reachCondition.speakContent`);
+        if (speakContent !== undefined && speakContent.length > 200) {
+          throw new PolyVValidationError(
+            `tasks[${index}].reachCondition.speakContent cannot exceed 200 characters for comment`,
+            `tasks[${index}].reachCondition.speakContent`,
+            speakContent
+          );
+        }
+      } else {
+        this.validateRequiredNumber(task.reachCondition.amount, `tasks[${index}].reachCondition.amount`);
+      }
       if (!task.rewardSetting) {
         throw new PolyVValidationError(`tasks[${index}].rewardSetting is required`, `tasks[${index}].rewardSetting`);
       }

@@ -294,3 +294,22 @@ export interface DisplayOnlineUserCount {
   /** Real online users */
   realCount: number;
 }
+
+/**
+ * Parameters for updating the chat AI censor switch of a channel.
+ * The body is not signed: only appId, timestamp and sign go in the query.
+ */
+export interface UpdateAiCensorEnabledParams {
+  /** Channel ID; the channel must belong to the calling account */
+  channelId: string | number;
+  /** Chat AI censor switch: Y on, N off */
+  enabled: 'Y' | 'N';
+}
+
+/**
+ * Chat AI censor switch set by the request
+ */
+export interface UpdateAiCensorEnabledResponse {
+  /** The switch value this request set, Y or N */
+  enabled: 'Y' | 'N';
+}

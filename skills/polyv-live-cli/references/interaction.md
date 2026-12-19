@@ -130,7 +130,7 @@ help 描述：Manage cross-cutting live interaction APIs
 | `participationCondition` | 否 | 参与用户，不写等于全部观众 |
 | `sort` | 否 | 顺序，不写按数组顺序排 1、2、3… |
 
-达成条件 `reachCondition` 写成 `{"type":"<类型>","amount":<数值>}`：
+达成条件 `reachCondition` 写成 `{"type":"<类型>","amount":<数值>}`，只有 `comment` 例外（见下表）：
 
 | `type` | 后台的达成条件 | `amount` 的单位 | 后台填写的范围 | 备注 |
 | --- | --- | --- | --- | --- |
@@ -138,11 +138,13 @@ help 描述：Manage cross-cutting live interaction APIs
 | `online` | 在线时长 | 分钟 | 1–1440 | 不能超过活动总时长（结束减开始），否则报「在线时长最大分钟数不可超过活动总时长」 |
 | `questionnaire` | 答对题目 | 道 | 1–50 | 必须带 `templateId`，见下 |
 | `custom` | 自定义 | — | — | 公开接口文档里有，后台新建时选不到 |
+| `comment` | 发送指定评论 | — | — | 不写 `amount`，必带 `speakContent`，见下 |
 
 - 类型名只能是上表的写法，别的（比如监听订阅 `--task-list` 里的 `signCount`、`onlineTime`）报「达成条件类型不合法」；`amount` 小于 1 报「达成条件数值不能小于1」。
 - 同一个活动里，类型和数值都相同的达成条件只能有一条，否则报「达成条件“在线时长”不能重复」这样的提示；类型相同、数值不同可以。
 - `questionnaire` 要带 `templateId`（数字型的题目模板 ID）：不带报「问卷任务问卷模板不能为空」，填不存在的数字报「非法问卷」。`questionnaire create`、`qa add-edit` 返回的问卷和答题卡 ID 是字符串，这个接口不认（报 JSON parse error）。数字模板 ID 的来源公开接口文档没写，后台是在「题目设置」弹窗里选的；CLI 现有的问卷、答题卡命令给不出这种 ID，带「答对题目」的活动目前只能在后台建。
 - 累计签到的次数 CLI 按后台的上限校验：`amount` 超过 500 时，`create` 和 `update` 都在发请求之前拦下，报 `Task reward create options validation failed: tasks[0].reachCondition.amount must be at most 500 for sign`（`tasks` 后面的数字是这条规则在数组里的位置，从 0 数起；`update` 的前缀是 `Task reward update`）。小于 1 仍由接口报「达成条件数值不能小于1」。
+- `comment` 是发送指定评论：`reachCondition` 写成 `{"type":"comment","speakContent":"<评论内容>"}`，观众在聊天室发送一次完全一致的评论即达成。`speakContent` 不能为空、最多 200 个字，只写空格也算空；不合规时 CLI 在发请求之前拦下，报 `createTaskRewardActivity failed: tasks[0].reachCondition.speakContent is required and cannot be empty` 或 `…speakContent cannot exceed 200 characters for comment`（接口自己的文案是「指定评论不能为空或超过200个字符」）。`amount` 不用写，写了也会被接口改成 `1`，`list` 读回的 `amount` 固定是 `1`。
 - 其它类型的范围只是后台输入框的限制，接口不校验，CLI 也不拦（在线时长只有接口那条不超过活动总时长的校验）：按后台的范围填，才和后台建出来的活动一致。
 
 奖励内容 `rewardSetting`：

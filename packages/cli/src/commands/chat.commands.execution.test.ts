@@ -94,6 +94,7 @@ describe('Chat Commands - Command Execution', () => {
       cleanNotices: jest.fn(),
       listQa: jest.fn(),
       updateCensorEnabled: jest.fn(),
+      updateAiCensorEnabled: jest.fn(),
       getAdminInfo: jest.fn(),
       updateAdminInfo: jest.fn(),
       getTeacherInfo: jest.fn(),
@@ -713,6 +714,32 @@ describe('Chat Commands - Command Execution', () => {
           force: true
         })
       );
+    });
+
+    it('[P0] should execute censor ai-update with the switch and force flag', async () => {
+      mockChatHandler.updateAiCensorEnabled.mockResolvedValue(undefined);
+
+      await program.parseAsync(['node', 'test', 'chat', 'censor', 'ai-update',
+        '--channel-id', '12345678',
+        '--enabled', 'Y',
+        '--force'
+      ]);
+
+      expect(mockChatHandler.updateAiCensorEnabled).toHaveBeenCalledWith(
+        expect.objectContaining({
+          channelId: '12345678',
+          enabled: 'Y',
+          force: true
+        })
+      );
+    });
+
+    it('[P1] should refuse censor ai-update without --enabled before the action', async () => {
+      await expect(
+        program.parseAsync(['node', 'test', 'chat', 'censor', 'ai-update', '--channel-id', '12345678', '--force'])
+      ).rejects.toThrow("required option '--enabled <value>' not specified");
+
+      expect(mockChatHandler.updateAiCensorEnabled).not.toHaveBeenCalled();
     });
   });
 });

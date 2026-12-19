@@ -688,6 +688,8 @@ export type {
   ListQaResponse,
   BatchCheckinItem,
   BatchCheckinParams,
+  UpdateAiCensorEnabledParams,
+  UpdateAiCensorEnabledResponse,
 } from './v4-chat.js';
 
 // V4 Statistics types
