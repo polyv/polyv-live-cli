@@ -3930,8 +3930,11 @@ export type ListRewardLikesResponse = V4ChannelPageResponse<RewardLikeRecord>;
 
 export interface TaskRewardReachCondition {
   type: 'sign' | 'online' | 'questionnaire' | 'custom' | 'comment' | string;
-  /** Required for every type but `comment`, whose amount the server fixes at 1 */
-  amount?: number;
+  /**
+   * Present on every listed rule; the server fixes it at 1 for `comment`.
+   * The type requires it, although the validator lets a `comment` rule leave it out
+   */
+  amount: number;
   /** Required for `comment`: the text a viewer sends once to finish the task, at most 200 characters */
   speakContent?: string;
   templateId?: number;

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { PolyVClient } from '../../client.js';
+import type { CreateTaskRewardActivityParams } from '../../types/v4-channel.js';
 import { PolyVValidationError } from '../../errors/polyv-validation-error.js';
 import { V4ChannelService } from './channel.service.js';
 
@@ -16,6 +17,10 @@ const taskRewardTask = {
   reachCondition: { type: 'sign', amount: 1 },
   rewardSetting: { type: 'nothing' },
 };
+
+// A rule list the type cannot express, as the CLI sends it: untyped JSON
+const untypedRules = (reachCondition: object) =>
+  [{ reachCondition, rewardSetting: { type: 'nothing' } }] as unknown as CreateTaskRewardActivityParams['tasks'];
 
 describe('V4ChannelService interaction exact API paths', () => {
   let service: V4ChannelService;
@@ -341,10 +346,7 @@ describe('V4ChannelService interaction exact API paths', () => {
 
   it('sends a comment condition of a task reward without an amount', async () => {
     mockHttpClient.post.mockResolvedValue(100);
-    const commentTask = {
-      reachCondition: { type: 'comment', speakContent: '直播很精彩' },
-      rewardSetting: { type: 'nothing' },
-    };
+    const commentRules = untypedRules({ type: 'comment', speakContent: '直播很精彩' });
 
     await service.createTaskRewardActivity({
       channelId: '123',
@@ -352,19 +354,19 @@ describe('V4ChannelService interaction exact API paths', () => {
       taskRule: 1,
       startTime: 1730000000000,
       endTime: 1730003600000,
-      tasks: [commentTask],
+      tasks: commentRules,
     });
-    await service.updateTaskRewardActivity({ channelId: '123', activityId: '100', tasks: [commentTask] });
+    await service.updateTaskRewardActivity({ channelId: '123', activityId: '100', tasks: commentRules });
 
     expect(mockHttpClient.post).toHaveBeenNthCalledWith(
       1,
       '/live/v4/channel/task-reward-activity/save',
-      expect.objectContaining({ tasks: [commentTask] })
+      expect.objectContaining({ tasks: commentRules })
     );
     expect(mockHttpClient.post).toHaveBeenNthCalledWith(
       2,
       '/live/v4/channel/task-reward-activity/update',
-      { channelId: '123', activityId: '100', tasks: [commentTask] }
+      { channelId: '123', activityId: '100', tasks: commentRules }
     );
   });
 
@@ -376,24 +378,23 @@ describe('V4ChannelService interaction exact API paths', () => {
       startTime: 1730000000000,
       endTime: 1730003600000,
     };
-    const rewardSetting = { type: 'nothing' };
 
     await expect(service.createTaskRewardActivity({
       ...schedule,
-      tasks: [{ reachCondition: { type: 'comment' }, rewardSetting }],
+      tasks: untypedRules({ type: 'comment' }),
     })).rejects.toThrow('tasks[0].reachCondition.speakContent is required and cannot be empty');
     await expect(service.createTaskRewardActivity({
       ...schedule,
-      tasks: [{ reachCondition: { type: 'comment', speakContent: '   ' }, rewardSetting }],
+      tasks: untypedRules({ type: 'comment', speakContent: '   ' }),
     })).rejects.toThrow('tasks[0].reachCondition.speakContent is required and cannot be empty');
     await expect(service.updateTaskRewardActivity({
       channelId: '123',
       activityId: '100',
-      tasks: [{ reachCondition: { type: 'comment', speakContent: 'a'.repeat(201) }, rewardSetting }],
+      tasks: untypedRules({ type: 'comment', speakContent: 'a'.repeat(201) }),
     })).rejects.toThrow('tasks[0].reachCondition.speakContent cannot exceed 200 characters for comment');
     await expect(service.createTaskRewardActivity({
       ...schedule,
-      tasks: [{ reachCondition: { type: 'sign' }, rewardSetting }],
+      tasks: untypedRules({ type: 'sign' }),
     })).rejects.toThrow('tasks[0].reachCondition.amount is required and must be a number');
 
     expect(mockHttpClient.post).not.toHaveBeenCalled();
