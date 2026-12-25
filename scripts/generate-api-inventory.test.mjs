@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { extractRequestParams, requiredParamNames } from './generate-api-inventory.mjs';
+import {
+  extractEndpoint,
+  extractMethod,
+  extractRequestParams,
+  requiredParamNames
+} from './generate-api-inventory.mjs';
 import { contentMatches } from './lib/stable-inventory-output.mjs';
 
 const names = (markdown) => extractRequestParams(markdown).map((param) => (param.group ? `${param.group}.${param.name}` : param.name));
@@ -190,4 +195,43 @@ test('contentMatches ignores generatedAt and rejects an undefined-valued key', (
   assert.equal(contentMatches({ generatedAt: '2026-01-01T00:00:00.000Z', apis: [{ type: undefined }] }, { apis: [{}] }), false);
   assert.equal(contentMatches({ apis: [] }, { apis: [{}] }), false);
   assert.equal(contentMatches(null, { apis: [] }), false);
+});
+
+const spacedLabelDoc = `
+# 分页查询频道异常观看详情数据
+
+### 接口描述
+
+\`\`\`
+分页获取频道下被系统判定为异常的观看日志明细
+\`\`\`
+
+### 接口 URL
+
+\`\`\`
+https://api.polyv.net/live/v4/statistics/{channelId}/invalid-viewlog
+\`\`\`
+
+### 请求方式
+
+\`\`\`
+GET
+\`\`\`
+
+### 请求参数描述
+| 参数名 | 位置 | 必选 | 类型 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| appId | Query | true | String | 账号 appId |
+| channelId | Path | true | Integer | 直播频道号 |
+| currentDay | Query | false | String | 查询日期 |
+`;
+
+test('a label spaced between its Chinese and Latin words names the same section', () => {
+  assert.equal(
+    extractEndpoint(spacedLabelDoc),
+    'https://api.polyv.net/live/v4/statistics/{channelId}/invalid-viewlog'
+  );
+  assert.equal(extractMethod(spacedLabelDoc), 'GET');
+  assert.deepEqual(names(spacedLabelDoc), ['channelId', 'currentDay']);
+  assert.deepEqual(requiredParamNames(extractRequestParams(spacedLabelDoc)), ['channelId']);
 });
