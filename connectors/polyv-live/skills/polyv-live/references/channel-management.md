@@ -465,6 +465,7 @@
 >
 > 几项容易弄错的：
 > - 「实时字幕」是 `asrFunctionEnabled`，它是开播端能不能用实时字幕的权限，按角色存。关着时后台「字幕」页不让打开实时字幕（提示「实时字幕使用权限已关闭」）。频道「字幕」页自己的实时字幕开关是另一份配置，用 `channel subtitle config-get` 读、`channel subtitle config-update --real-time-subtitle-enabled Y|N` 改，两边不是一回事。`channel subtitle config-get` 的返回里也有一个 `asrFunctionEnabled`，它就是功能配置里这个值（一边改了两边都变），不是字幕页的开关。接口不拦权限：权限是 `N` 时，`channel subtitle config-update --real-time-subtitle-enabled Y` 照样写得进去。
+> - 开播端「实时字幕」入口显不显示是第三样东西，用 `channel subtitle client-enabled-update --channel-id <频道ID> --enabled Y|N` 改：`Y` 展示入口，`N` 不展示。它只管入口，不开通实时字幕服务、不给权限，也不改字幕页的配置。公开接口里没有能读回它的，`channel subtitle config-get` 不返回这一项，写入成功（退出码 0）是唯一的确认。频道不存在报 `找不到频道`，退出码 1。
 > - 「画面方向切换入口」的 `hideFramesDirectionEnabled` 取值反向：`N` 是展示，`Y` 是不展示。
 > - 「混流布局默认应用」：`1` 单人模式、`2` 平铺模式、`3` 主讲模式，主讲和助教的配置里有，嘉宾的没有。
 > - 「AI抠像背景图」是 `aiVirtualBgUrl`，默认图是 `https://polyv-doc.oss-cn-shenzhen.aliyuncs.com/images/default/default_ai_virtual_bg.jpg`。换成自己的图：先用 `web image-upload --type cameraImage --files <图片> --force -o json` 上传（1280×720，png 或 jpg，不超过 2 MB），再把返回的图片地址写进 `aiVirtualBgUrl`；恢复默认就把 `aiVirtualBgUrl` 写回上面这个地址。值不是合法的图片地址报 `AI抠像背景图URL格式不正确`。上传后的图片没有删除命令，不要拿上传来试探。
