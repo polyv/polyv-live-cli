@@ -664,6 +664,7 @@ export type {
   SetPullBitrateExactParams,
   UpdateTemplateExactParams,
   UpdateSubtitleConfigParams,
+  UpdateSubtitleClientEnabledParams,
   BatchCreatePopularizationParams,
   PopularizationItem,
   PopularizationInfo,

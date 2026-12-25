@@ -3632,6 +3632,14 @@ export interface UpdateSubtitleConfigParams extends SubtitleConfig {
   channelId: string | number;
 }
 
+/** Shows or hides the realtime subtitle entry of the lecturer client; it grants no service or permission */
+export interface UpdateSubtitleClientEnabledParams {
+  /** Channel ID */
+  channelId: string | number;
+  /** Y shows the entry, N hides it */
+  enabled: YNFlag;
+}
+
 // ============================================
 // V4 Channel Interaction Exact API Types
 // ============================================

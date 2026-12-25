@@ -1225,6 +1225,17 @@ Note:
       `Update subtitle config for channel ${options.channelId}?`,
       (service) => service.updateSubtitleConfig(apiParams(options))
     ));
+  subtitleCmd.command('client-enabled-update')
+    .description('Show or hide the realtime subtitle entry of the lecturer client')
+    .requiredOption('--channel-id <id>', 'channel ID')
+    .requiredOption('--enabled <Y|N>', 'show the entry (Y) or hide it (N)', validateYnFlag)
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runChannelApiWriteCommand(
+      options,
+      `Update the realtime subtitle entry of channel ${options.channelId} to ${options.enabled}?`,
+      (service) => service.updateSubtitleClientEnabled(apiParams(options))
+    ));
 
   const distributeCmd = channelCmd.command('distribute').description('Manage V4 cloud distribution');
   distributeCmd.command('list')

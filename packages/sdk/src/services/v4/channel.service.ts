@@ -252,6 +252,7 @@ import type {
   SetPullBitrateExactParams,
   UpdateTemplateExactParams,
   UpdateSubtitleConfigParams,
+  UpdateSubtitleClientEnabledParams,
   ListLotteryGroupViewersParams,
   ListLotteryGroupViewersResponse,
   ListLotteryViewerGroupsParams,
@@ -2906,6 +2907,23 @@ export class V4ChannelService {
       params
     );
     return response as unknown as SubtitleConfig;
+  }
+
+  /**
+   * Show or hide the realtime subtitle entry of the lecturer client. It only controls the
+   * entry: it grants no subtitle service or permission and changes no subtitle config.
+   */
+  async updateSubtitleClientEnabled(params: UpdateSubtitleClientEnabledParams): Promise<void> {
+    this.validateChannelId(params.channelId);
+    this.validateRequiredString(params.enabled, 'enabled');
+    this.validateOptionalYn(params.enabled, 'enabled');
+
+    const { channelId, ...body } = params;
+    await this.client.httpClient.post(
+      '/live/v4/channel/subtitle/config/update-client-enabled',
+      body,
+      { params: { channelId } }
+    );
   }
 
   /**
