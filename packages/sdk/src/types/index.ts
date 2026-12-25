@@ -187,6 +187,9 @@ export type {
   SeminarRecordMode,
   SetSeminarRecordSettingParams,
   SeminarRecordSetting,
+  GetInvalidViewlogPageParams,
+  InvalidViewlogItem,
+  GetInvalidViewlogPageResponse,
 } from './channel.js';
 
 // Live Interaction types

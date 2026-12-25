@@ -85,6 +85,8 @@ import type {
   RealviewersDataItem,
   ViewlogV2Item,
   GetViewlogPageV3Response,
+  GetInvalidViewlogPageParams,
+  GetInvalidViewlogPageResponse,
   // Story 2-6 Types
   SetDiyUrlMarqueeRequest,
   GetSessionDataListRequest,
@@ -4388,6 +4390,37 @@ export class ChannelService {
     );
 
     return response as unknown as GetViewlogPageV3Response;
+  }
+
+  /**
+   * Get invalid viewlog page (分页查询频道异常观看详情数据)
+   *
+   * Reads the viewing logs of one channel that the offline analysis judged abnormal.
+   * The data is produced a day later and kept for 90 days. Error 1177 means a day in the
+   * range is not ready yet, and is not the same as an empty page.
+   *
+   * @param channelId - The channel ID (required)
+   * @param options - Query options: currentDay, or startTime and endTime
+   * @returns One page of abnormal viewing logs
+   * @throws PolyVValidationError if channelId is empty
+   */
+  async getInvalidViewlogPage(
+    channelId: string,
+    options?: GetInvalidViewlogPageParams
+  ): Promise<GetInvalidViewlogPageResponse> {
+    if (!channelId || channelId.trim() === '') {
+      throw PolyVValidationError.required('channelId');
+    }
+
+    const params = Object.fromEntries(
+      Object.entries(options ?? {}).filter(([, value]) => value !== undefined)
+    );
+    const response = await this.client.httpClient.get<GetInvalidViewlogPageResponse>(
+      `/live/v4/statistics/${channelId}/invalid-viewlog`,
+      { params }
+    );
+
+    return response as unknown as GetInvalidViewlogPageResponse;
   }
 
   // ============================================
