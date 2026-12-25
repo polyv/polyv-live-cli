@@ -271,6 +271,12 @@ export class PolyVClient {
           ...config.params,
         };
 
+        // The API signs non-empty values only. A param named in X-Unsigned-Params stays in
+        // the request but leaves the signature, so an empty value can be sent to clear a field.
+        const unsignedParams = String(config.headers?.['X-Unsigned-Params'] ?? '').split(',');
+        if (config.headers) delete config.headers['X-Unsigned-Params'];
+        for (const name of unsignedParams) delete signatureParams[name];
+
         // Generate signature
         const { sign } = generateSignature(signatureParams, {
           appSecret: this.config.appSecret,

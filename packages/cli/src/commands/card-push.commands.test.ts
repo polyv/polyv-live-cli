@@ -1155,6 +1155,35 @@ describe('action execution', () => {
     });
   });
 
+  describe('share update action', () => {
+    const shareUpdateArgs = [
+      'node', 'test', 'card-push', 'share', 'update',
+      '--channelId', '123456', '--share-btn-enable', 'Y', '--title-type', 'follow',
+    ];
+
+    it('[P1] should pass a WeChat share icon to updateShare, an empty one included', async () => {
+      const mockHandler = { updateShare: jest.fn().mockResolvedValue(undefined) };
+      MockCardPushHandler.mockImplementation(() => mockHandler);
+
+      // "" clears the icon, so the empty value must reach the handler. Commander keeps
+      // option values on its command, so each parse needs its own program.
+      const parse = async (...args: string[]) => {
+        const program = createTestProgram();
+        registerCardPushCommands(program);
+        await program.parseAsync([...shareUpdateArgs, ...args]);
+      };
+      await parse('--weixin-share-cover-img', '');
+      await parse('--weixin-share-cover-img', 'https://liveimages.videocc.net/a.jpeg');
+      await parse();
+
+      expect(mockHandler.updateShare.mock.calls.map(([options]) => options.weixinShareCoverImg)).toEqual([
+        '',
+        'https://liveimages.videocc.net/a.jpeg',
+        undefined,
+      ]);
+    });
+  });
+
   describe('push action', () => {
     it('[P0] should call pushCard handler with correct params', async () => {
       const mockHandler = { pushCard: jest.fn().mockResolvedValue(undefined) };

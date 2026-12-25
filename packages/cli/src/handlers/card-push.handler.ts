@@ -723,6 +723,16 @@ export class CardPushHandler extends BaseHandler {
         );
       }
     }
+
+    // An empty weixinShareCoverImg clears the icon, so only its length is checked here.
+    if (options.weixinShareCoverImg !== undefined && options.weixinShareCoverImg.length > 256) {
+      throw new PolyVValidationError(
+        'weixinShareCoverImg cannot exceed 256 characters',
+        'weixinShareCoverImg',
+        options.weixinShareCoverImg,
+        'invalid_length'
+      );
+    }
   }
 
   // ========================================

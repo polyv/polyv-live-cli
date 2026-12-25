@@ -465,6 +465,25 @@ export function registerStatisticsCommands(program: Command): void {
       (service) => service.getViewlog2(apiParams(options))
     ));
 
+  statisticsCmd.command('invalid-viewlog')
+    .description('Get paged viewing logs judged abnormal (produced a day later, kept 90 days, vod only)')
+    .requiredOption('-c, --channel-id <channelId>', 'channel ID')
+    .option('--current-day <date>', 'query date (yyyy-MM-dd); a time range wins when both are given', validateDateFormat)
+    .option('--start-time <ms>', 'start time, 13-digit ms timestamp; same calendar month as --end-time', parseInt)
+    .option('--end-time <ms>', 'end time, 13-digit ms timestamp', parseInt)
+    .option('--view-log-type <type>', 'view log type, vod only (the default)')
+    .option('--page <page>', 'page number', parseInt)
+    .option('--page-size <size>', 'page size, 1-65536', parseInt)
+    .option('--param1 <id>', 'viewer user ID')
+    .option('--param1s <json>', 'viewer user IDs as a JSON array string, such as [\'u1\',\'u2\']')
+    .option('--param2 <name>', 'viewer nickname')
+    .option('--session-ids <ids>', 'session IDs, comma-separated')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action((options) => runV4StatisticsCommand(
+      options,
+      (service) => service.getInvalidViewlog(apiParams(options))
+    ));
+
   // Statistics view command
   const viewCmd = statisticsCmd
     .command('view')

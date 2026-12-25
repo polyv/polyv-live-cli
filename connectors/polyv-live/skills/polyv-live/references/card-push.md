@@ -1,6 +1,6 @@
 # 卡片推送
 
-管理直播间的卡片配置，并在直播中推送或取消推送卡片。
+管理直播间的卡片配置，并在直播中推送或取消推送卡片。频道分享设置（`card-push share`）也在这个命令组下，见下面「分享设置」。
 
 ## 当前 npm 命令面
 
@@ -11,6 +11,8 @@
 <CLI> card-push push --channelId <频道ID> --cardPushId <卡片ID>
 <CLI> card-push cancel --channelId <频道ID> --cardPushId <卡片ID>
 <CLI> card-push delete --channelId <频道ID> --cardPushId <卡片ID>
+<CLI> card-push share get --channelId <频道ID>
+<CLI> card-push share update --channelId <频道ID> --share-btn-enable <Y|N> --title-type <follow|custom> ...
 ```
 
 `card-push` 使用 camelCase 参数，例如 `--channelId`、`--cardPushId`、`--imageType`、`--showCondition`。
@@ -164,6 +166,37 @@
 >
 > 用 `card-push list` 读回 `pushStatus` 核对：`N` 未推送，`Y` 推送中，`L` 上次推送。设了倒计时的卡片会在倒计时结束后自己离开推送中，时刻不固定，所以判断「是不是推送中」要看紧跟在 `push` 之后的那次读回。
 
+## 分享设置
+
+```bash
+# 读频道的分享设置
+<CLI> card-push share get --channelId <频道ID> -o json
+
+# 设置微信分享图标；--share-btn-enable 和 --title-type 是必填的，带上频道当前的值
+<CLI> card-push share update \
+  --channelId <频道ID> \
+  --share-btn-enable Y \
+  --title-type follow \
+  --weixin-share-cover-img "https://liveimages.videocc.net/uploaded/images/2026/03/xxxx.jpeg" \
+  --force
+
+# 清空微信分享图标
+<CLI> card-push share update \
+  --channelId <频道ID> \
+  --share-btn-enable Y \
+  --title-type follow \
+  --weixin-share-cover-img "" \
+  --force
+```
+
+> `card-push share get` 读回接口的全部字段。`weixinShareCoverImg` 是微信分享图标的地址，没设置时是 `null` 或空字符串。
+>
+> `--weixin-share-cover-img` 有三种用法：不带这个选项，图标保持原值；给一个地址，就存上；给空字符串 `""`，就清空，读回是空字符串，观看页回退用直播间图标。不带协议的地址（`//liveimages.videocc.net/...`）原样保存。改完用 `card-push share get` 读回核对。
+>
+> 地址最长 256 个字符，超出时在发请求前报错退出，退出码 1。只支持保利威图片域名（`videocc.net`、`polyv.net`、`polyv.cn`），其它域名接口报 `Unexpected error: 图片地址不正确`，退出码 1，图标不变。本地图要先上传：按接口文档是上传频道所有装修图片素材接口（`type` 传 `coverImage`），CLI 里是 `web image-upload --type coverImage`，上传后的图片是账号级的对象，没有删除命令（见 web.md「通用图片上传」）。
+>
+> `--share-btn-enable` 和 `--title-type` 每次都要带，发出去的就是新的值，所以只改图标时先 `card-push share get` 读出当前的值再带上。`--title-type custom` 要同时给 `--weixin-share-title` 和 `--weixin-share-desc`，缺哪个接口就报哪个不能为空（`分享标题不能为空`、`分享简介不能为空`），退出码 1。
+
 ## 常用参数
 
 | 参数 | 说明 |
@@ -187,6 +220,9 @@
 | `--enterEnabled` | 卡片入口，`Y` 开启、`N` 关闭；`create` 不带时为后台默认的 `Y` |
 | `--linkEnabled` | `Y` 或 `N` |
 | `--redirectType` | 跳转方式：`iframe` 弹窗打开、`current` 当前页打开、`tab` 新页面打开；`create` 不带时为后台默认的 `tab` |
+| `--share-btn-enable` | `card-push share update` 必填，分享按钮 `Y` 显示、`N` 隐藏 |
+| `--title-type` | `card-push share update` 必填，`follow` 跟随频道、`custom` 自定义；`custom` 要同时给 `--weixin-share-title` 和 `--weixin-share-desc` |
+| `--weixin-share-cover-img` | `card-push share update` 的微信分享图标地址，最长 256 个字符，只支持保利威图片域名；不带保持原值，`""` 清空 |
 
 ## 使用注意
 

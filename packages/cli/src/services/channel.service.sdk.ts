@@ -809,6 +809,11 @@ export class ChannelServiceSdk {
     return client.v4Channel.updateSubtitleConfig(params);
   }
 
+  async updateSubtitleClientEnabled(params: any): Promise<any> {
+    const client = createSdkClient(this.authConfig, this.config.baseUrl);
+    return client.v4Channel.updateSubtitleClientEnabled(params);
+  }
+
   async listSubtitleLanguages(): Promise<any> {
     const client = createSdkClient(this.authConfig, this.config.baseUrl);
     return client.v4Channel.listSubtitleLanguages();
