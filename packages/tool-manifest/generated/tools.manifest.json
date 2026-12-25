@@ -11,21 +11,21 @@
   },
   "stats": {
     "topLevelCommands": 41,
-    "treeNodes": 776,
-    "leafTools": 607,
+    "treeNodes": 778,
+    "leafTools": 609,
     "maxDepth": 4,
     "toolsByVerbClass": {
-      "read": 276,
-      "write": 293,
+      "read": 277,
+      "write": 294,
       "unknown": 38
     },
     "enumCoverage": {
-      "high": 421,
+      "high": 423,
       "medium": 168,
       "low": 0,
       "none": 18
     },
-    "sourceInjectedTools": 561,
+    "sourceInjectedTools": 563,
     "sourceExemptTools": 46,
     "sourceParamShadowed": [
       [
@@ -2347,6 +2347,12 @@
               "N"
             ],
             "enumConfidence": "medium"
+          },
+          "weixinShareCoverImg": {
+            "type": "string",
+            "flag": "--weixin-share-cover-img",
+            "origin": "option",
+            "description": "WeChat share icon address, at most 256 characters on a PolyV image domain; \"\" clears it"
           },
           "weixinShareCustomUrl": {
             "type": "string",
@@ -6597,6 +6603,60 @@
         "required": [
           "channelId",
           "subChannelsJson"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp_polyv_channel_subtitle_client_enabled_update",
+      "description": "Show or hide the realtime subtitle entry of the lecturer client",
+      "commandPath": [
+        "channel",
+        "subtitle",
+        "client-enabled-update"
+      ],
+      "verbClass": "write",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "enabled": {
+            "type": "string",
+            "flag": "--enabled",
+            "origin": "option",
+            "description": "show the entry (Y) or hide it (N)"
+          },
+          "force": {
+            "type": "boolean",
+            "flag": "--force",
+            "origin": "option",
+            "description": "skip confirmation prompt"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          }
+        },
+        "required": [
+          "channelId",
+          "enabled"
         ],
         "additionalProperties": false
       }
@@ -28559,6 +28619,106 @@
       }
     },
     {
+      "name": "mcp_polyv_statistics_invalid_viewlog",
+      "description": "Get paged viewing logs judged abnormal (produced a day later, kept 90 days, vod only)",
+      "commandPath": [
+        "statistics",
+        "invalid-viewlog"
+      ],
+      "verbClass": "read",
+      "sourceExempt": false,
+      "serverInjected": [
+        "source"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "flag": "--channel-id",
+            "origin": "option",
+            "description": "channel ID"
+          },
+          "currentDay": {
+            "type": "string",
+            "flag": "--current-day",
+            "origin": "option",
+            "description": "query date (yyyy-MM-dd); a time range wins when both are given"
+          },
+          "endTime": {
+            "type": "integer",
+            "flag": "--end-time",
+            "origin": "option",
+            "description": "end time, 13-digit ms timestamp"
+          },
+          "output": {
+            "type": "string",
+            "flag": "--output",
+            "origin": "option",
+            "description": "output format (table|json)",
+            "enum": [
+              "table",
+              "json"
+            ],
+            "enumConfidence": "high",
+            "default": "table"
+          },
+          "page": {
+            "type": "integer",
+            "flag": "--page",
+            "origin": "option",
+            "description": "page number"
+          },
+          "pageSize": {
+            "type": "integer",
+            "flag": "--page-size",
+            "origin": "option",
+            "description": "page size, 1-65536"
+          },
+          "param1": {
+            "type": "string",
+            "flag": "--param1",
+            "origin": "option",
+            "description": "viewer user ID"
+          },
+          "param1s": {
+            "type": "string",
+            "flag": "--param1s",
+            "origin": "option",
+            "description": "viewer user IDs as a JSON array string, such as ['u1','u2']"
+          },
+          "param2": {
+            "type": "string",
+            "flag": "--param2",
+            "origin": "option",
+            "description": "viewer nickname"
+          },
+          "sessionIds": {
+            "type": "string",
+            "flag": "--session-ids",
+            "origin": "option",
+            "description": "session IDs, comma-separated"
+          },
+          "startTime": {
+            "type": "integer",
+            "flag": "--start-time",
+            "origin": "option",
+            "description": "start time, 13-digit ms timestamp; same calendar month as --end-time"
+          },
+          "viewLogType": {
+            "type": "string",
+            "flag": "--view-log-type",
+            "origin": "option",
+            "description": "view log type, vod only (the default)"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "mcp_polyv_statistics_invite_list",
       "description": "List V4 invite statistics records",
       "commandPath": [
@@ -36480,7 +36640,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-18T18:45:00.747Z",
+  "generatedAt": "2026-12-25T18:57:38.129Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
