@@ -1965,6 +1965,8 @@ export interface ShareSettings {
   webShareCustomUrl?: string;
   weixinShareCustomUrlWithParamEnabled?: YNFlag;
   webShareCustomUrlWithParamEnabled?: YNFlag;
+  /** WeChat share icon; empty or null when the watch page falls back to the channel icon */
+  weixinShareCoverImg?: string;
   [key: string]: unknown;
 }
 
@@ -1990,6 +1992,8 @@ export interface ShareUpdateParams {
   webShareCustomUrl?: string;
   weixinShareCustomUrlWithParamEnabled?: YNFlag;
   webShareCustomUrlWithParamEnabled?: YNFlag;
+  /** WeChat share icon, at most 256 characters on a PolyV image domain; omitted keeps it, an empty string clears it */
+  weixinShareCoverImg?: string;
 }
 
 /**

@@ -1644,9 +1644,14 @@ export class V4ChannelService {
     this.validateOptionalYn(params.weixinShareCustomUrlWithParamEnabled, 'weixinShareCustomUrlWithParamEnabled');
     this.validateOptionalYn(params.webShareCustomUrlWithParamEnabled, 'webShareCustomUrlWithParamEnabled');
 
+    // An empty weixinShareCoverImg clears the icon, and the API signs non-empty values only:
+    // the param is sent and left out of the sign.
+    const config = params.weixinShareCoverImg === ''
+      ? { params, headers: { 'X-Unsigned-Params': 'weixinShareCoverImg' } }
+      : { params };
     const response = await this.client.httpClient.get<ShareSettings>(
       '/live/v4/channel/share/update',
-      { params }
+      config
     );
     return response as unknown as ShareSettings;
   }
