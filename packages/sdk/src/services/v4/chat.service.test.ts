@@ -200,6 +200,38 @@ describe('V4ChatService', () => {
   });
 
   // ============================================
+  // updateAiCensorEnabled Tests
+  // ============================================
+
+  describe('updateAiCensorEnabled', () => {
+    it('[P0] should send the switch in an unsigned JSON body', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ enabled: 'Y' });
+
+      const result = await service.updateAiCensorEnabled({ channelId: '123456', enabled: 'Y' });
+
+      expect(result).toEqual({ enabled: 'Y' });
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/chat/channel/ai-censor/save',
+        { channelId: 123456, enabled: 'Y' }
+      );
+    });
+
+    it('[P1] should throw error when enabled is not Y or N', async () => {
+      await expect(
+        service.updateAiCensorEnabled({ channelId: '123456', enabled: 'X' as 'Y' })
+      ).rejects.toThrow('enabled must be Y or N');
+
+      expect(mockHttpClient.post).not.toHaveBeenCalled();
+    });
+
+    it('[P1] should throw error when channelId is empty', async () => {
+      await expect(
+        service.updateAiCensorEnabled({ channelId: '', enabled: 'N' })
+      ).rejects.toThrow('channelId is required and cannot be empty');
+    });
+  });
+
+  // ============================================
   // listQa Tests
   // ============================================
 

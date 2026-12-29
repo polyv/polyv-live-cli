@@ -63,7 +63,8 @@ describe('ChatHandler', () => {
       updateTeacherInfo: jest.fn(),
       getSessionSpeakSummary: jest.fn(),
       getSessionSpeakTimes: jest.fn(),
-      getDisplayOnlineUserCount: jest.fn()
+      getDisplayOnlineUserCount: jest.fn(),
+      updateAiCensorEnabled: jest.fn()
     } as any;
 
     // Mock ChatService constructor
@@ -117,6 +118,20 @@ describe('ChatHandler', () => {
       expect(mockChatService.getDisplayOnlineUserCount).toHaveBeenCalledWith({ roomId: '3151318' });
       expect(mockConsoleLog).toHaveBeenCalledWith(expect.stringContaining('"displayCount": 100'));
       await expect(chatHandler.getDisplayOnlineUserCount({ roomId: ' ', output: 'json' })).rejects.toThrow('roomId is required');
+    });
+  });
+
+  describe('updateAiCensorEnabled', () => {
+    it('prints the switch the service set and refuses a value other than Y or N', async () => {
+      mockChatService.updateAiCensorEnabled.mockResolvedValue({ enabled: 'Y' });
+
+      await chatHandler.updateAiCensorEnabled({ channelId: '3151318', enabled: 'Y', force: true, output: 'json' });
+
+      expect(mockChatService.updateAiCensorEnabled).toHaveBeenCalledWith({ channelId: '3151318', enabled: 'Y' });
+      expect(mockConsoleLog).toHaveBeenCalledWith(expect.stringContaining('"enabled": "Y"'));
+      await expect(chatHandler.updateAiCensorEnabled({ channelId: '3151318', enabled: 'X' as 'Y', force: true, output: 'json' }))
+        .rejects.toThrow('enabled must be Y or N');
+      expect(mockChatService.updateAiCensorEnabled).toHaveBeenCalledTimes(1);
     });
   });
 

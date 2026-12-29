@@ -753,6 +753,15 @@ Note:
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async options => withChatHandler(handler => handler.updateCensorEnabled(options)));
 
+  censorCmd
+    .command('ai-update')
+    .description('Update chat AI censor enabled setting')
+    .requiredOption('-c, --channel-id <id>', 'channel ID')
+    .requiredOption('--enabled <value>', 'AI censor enabled flag (Y|N)')
+    .option('-f, --force', 'skip confirmation prompt')
+    .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
+    .action(async options => withChatHandler(handler => handler.updateAiCensorEnabled(options)));
+
   const roleCmd = chatCmd.command('role');
   roleCmd.description('Manage chat role information');
 

@@ -83,7 +83,8 @@ describe('ChatServiceSdk', () => {
         updateRobotListSetting: jest.fn(),
         getSessionSpeakSummary: jest.fn(),
         getSessionSpeakTimes: jest.fn(),
-        getDisplayOnlineUserCount: jest.fn()
+        getDisplayOnlineUserCount: jest.fn(),
+        updateAiCensorEnabled: jest.fn()
       },
       v4Robot: {
         getRobotStats: jest.fn(),
@@ -549,6 +550,17 @@ describe('ChatServiceSdk', () => {
       await chatService.getDisplayOnlineUserCount({ roomId: '3151318' });
 
       expect(mockClient.v4Chat.getDisplayOnlineUserCount).toHaveBeenCalledWith({ roomId: '3151318' });
+    });
+  });
+
+  describe('updateAiCensorEnabled', () => {
+    it('asks the SDK for the channel and the switch', async () => {
+      mockClient.v4Chat.updateAiCensorEnabled.mockResolvedValue({ enabled: 'N' });
+
+      const result = await chatService.updateAiCensorEnabled({ channelId: '3151318', enabled: 'N' });
+
+      expect(mockClient.v4Chat.updateAiCensorEnabled).toHaveBeenCalledWith({ channelId: '3151318', enabled: 'N' });
+      expect(result).toEqual({ enabled: 'N' });
     });
   });
 });

@@ -112,4 +112,24 @@ describe('InteractionHandler task reward limits', () => {
 
     expect(mockInteractionService.createTaskRewardActivity).toHaveBeenCalledTimes(3);
   });
+
+  it('sends a comment condition without an amount on create and update', async () => {
+    const comment = (speakContent: string) => [
+      { reachCondition: { type: 'comment', speakContent }, rewardSetting: { type: 'nothing', amount: 0, limit: 0 } },
+    ];
+
+    await interactionHandler.createTaskRewardActivity({
+      ...schedule, ...write, activityName: '评论有礼', tasks: comment('直播很精彩'),
+    });
+    await interactionHandler.updateTaskRewardActivity({
+      ...schedule, ...write, activityId: '66249', tasks: comment('直播很精彩'),
+    });
+
+    expect(mockInteractionService.createTaskRewardActivity).toHaveBeenCalledWith(
+      expect.objectContaining({ tasks: comment('直播很精彩') })
+    );
+    expect(mockInteractionService.updateTaskRewardActivity).toHaveBeenCalledWith(
+      expect.objectContaining({ tasks: comment('直播很精彩') })
+    );
+  });
 });

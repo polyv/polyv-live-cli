@@ -479,6 +479,14 @@ export class ChatServiceSdk {
     }));
   }
 
+  async updateAiCensorEnabled(options: { channelId: string; enabled: 'Y' | 'N' }): Promise<any> {
+    const client = createSdkClient(this.authConfig, this.config.baseUrl);
+    return await client.v4Chat.updateAiCensorEnabled(compactParams({
+      channelId: options.channelId,
+      enabled: options.enabled,
+    }));
+  }
+
   async getAdminInfo(options: { channelId: string }): Promise<any> {
     const client = createSdkClient(this.authConfig, this.config.baseUrl);
     return await client.chat.getAdminInfo(options.channelId);

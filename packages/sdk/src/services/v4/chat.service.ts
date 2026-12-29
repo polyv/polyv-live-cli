@@ -24,6 +24,8 @@ import type {
   SessionSpeakTimes,
   GetDisplayOnlineUserCountParams,
   DisplayOnlineUserCount,
+  UpdateAiCensorEnabledParams,
+  UpdateAiCensorEnabledResponse,
 } from '../../types/v4-chat.js';
 import type {
   GetRobotSettingParams,
@@ -217,6 +219,43 @@ export class V4ChatService {
       null,
       { params }
     );
+  }
+
+  // ============================================
+  // Chat AI censor API (1 method)
+  // ============================================
+
+  /**
+   * Update the chat AI censor switch of a channel
+   *
+   * Only the switch changes: the AI censor rules, the special roles and the
+   * image message audit stay as they are. The account needs the chat AI censor
+   * feature, or the API answers 1173 「接口访问受限」. No API reads the switch
+   * back; the result carries the value this request set.
+   *
+   * @param params - Channel and switch value
+   *
+   * @example
+   * ```typescript
+   * await client.v4Chat.updateAiCensorEnabled({ channelId: '123456', enabled: 'Y' });
+   * ```
+   */
+  async updateAiCensorEnabled(params: UpdateAiCensorEnabledParams): Promise<UpdateAiCensorEnabledResponse> {
+    this.validateChannelId(String(params.channelId));
+    if (params.enabled !== 'Y' && params.enabled !== 'N') {
+      throw new PolyVValidationError('enabled must be Y or N', 'enabled', params.enabled);
+    }
+
+    // The body is not signed; appId, timestamp and sign go in the query
+    const numericChannelId = Number(params.channelId);
+    const response = await this.client.httpClient.post<UpdateAiCensorEnabledResponse>(
+      '/live/v4/chat/channel/ai-censor/save',
+      {
+        channelId: Number.isNaN(numericChannelId) ? params.channelId : numericChannelId,
+        enabled: params.enabled,
+      }
+    );
+    return response as unknown as UpdateAiCensorEnabledResponse;
   }
 
   // ============================================

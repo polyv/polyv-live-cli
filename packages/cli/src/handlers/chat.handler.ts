@@ -535,6 +535,19 @@ export class ChatHandler extends BaseHandler {
     }, 'chat.censor.update');
   }
 
+  async updateAiCensorEnabled(options: { channelId: string; enabled: 'Y' | 'N'; force?: boolean; output?: OutputFormat }): Promise<void> {
+    return this.executeWithErrorHandling(async () => {
+      this.validateRequiredOptions(options, ['channelId', 'enabled']);
+      this.validateYN('enabled', options.enabled);
+      if (!(await this.confirmIfNeeded(options.force, `Update chat AI censor setting for channel ${options.channelId}?`))) return;
+      const result = await this.chatService.updateAiCensorEnabled(this.compactOptions({
+        channelId: options.channelId,
+        enabled: options.enabled
+      }));
+      this.displayGenericResult(result, options.output, 'Chat AI censor setting updated successfully');
+    }, 'chat.censor.ai-update');
+  }
+
   async getAdminInfo(options: { channelId: string; output?: OutputFormat }): Promise<void> {
     return this.executeWithErrorHandling(async () => {
       this.validateRequiredOptions(options, ['channelId']);

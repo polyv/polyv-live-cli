@@ -474,6 +474,36 @@
 
 `fixed_time` 让展示的人数在 `--change-time` 秒内从旧值逐渐变到新值，读回的 `virtualBookingNumber` 是目标值。`timely` 模式下服务端忽略 `--change-time`。
 
+## 聊天 AI 审核开关
+
+### chat censor ai-update - 设置频道的聊天 AI 审核开关
+
+设置指定频道的聊天 AI 审核总开关。只改总开关，不改 AI 审核规则、特殊角色设置和图片消息审核设置。它和 `chat censor update`（聊天审核开关）是两个开关。
+
+```bash
+<CLI> chat censor ai-update -c <频道ID> --enabled <Y|N> [选项]
+```
+
+#### 选项
+
+| 选项 | 说明 |
+|------|------|
+| `-c, --channel-id <id>` | 频道 ID（必填），频道必须属于当前账号 |
+| `--enabled <value>` | `Y` 开启，`N` 关闭（必填） |
+| `-f, --force` | 跳过确认提示 |
+| `-o, --output <格式>` | 输出格式：table（默认）或 json |
+
+#### 示例
+
+```bash
+# 打开频道的聊天 AI 审核
+<CLI> chat censor ai-update -c <频道ID> --enabled Y -f -o json
+```
+
+- `-o json` 输出 `{"enabled":"Y"}`，是本次请求设置的值。公开接口没有读取这个开关的接口，CLI 读不回；重复提交当前的开关值时接口也按成功处理，不要靠再写一次来判断上一次是否生效。
+- `--enabled` 只收 `Y`、`N`，别的值在发请求之前拦下，报 `enabled must be Y or N`。
+- 接口文档写明：当前账号没有开通聊天 AI 审核功能时，接口返回错误码 `1173` 和「接口访问受限」，命令以非 0 退出。
+
 ## 错误处理
 
 | 错误信息 | 原因 | 解决方案 |
