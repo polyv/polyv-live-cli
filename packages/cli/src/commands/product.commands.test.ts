@@ -75,6 +75,7 @@ describe('Product Commands', () => {
       expect(optionNames).toContain('--page');
       expect(optionNames).toContain('--size');
       expect(optionNames).toContain('--channel-id');
+      expect(optionNames).toContain('--status');
       expect(optionNames).toContain('--output');
     });
 
@@ -110,7 +111,31 @@ describe('Product Commands', () => {
       expect(helpText).toContain('--page');
       expect(helpText).toContain('--size');
       expect(helpText).toContain('--channel-id');
+      expect(helpText).toContain('--status');
       expect(helpText).toContain('--output');
+    });
+
+    it('should state the length limit of the three hot effect tips', () => {
+      const productCmd = program.commands.find(cmd => cmd.name() === 'product');
+      const pushRuleCmd = productCmd?.commands.find(cmd => cmd.name() === 'push-rule');
+      const updateCmd = pushRuleCmd?.commands.find(cmd => cmd.name() === 'update');
+
+      const helpText = updateCmd?.helpInformation() || '';
+
+      for (const option of ['--normal-product-hot-effect-tips', '--job-product-hot-effect-tips', '--finance-product-hot-effect-tips']) {
+        expect(helpText).toContain(option);
+      }
+      expect(helpText.match(/at most 3 characters/g)).toHaveLength(3);
+    });
+
+    it('should state the length limit of a channel product tag name on create and update', () => {
+      const productCmd = program.commands.find(cmd => cmd.name() === 'product');
+      const tagCmd = productCmd?.commands.find(cmd => cmd.name() === 'channel-tag');
+
+      for (const action of ['create', 'update']) {
+        const helpText = tagCmd?.commands.find(cmd => cmd.name() === action)?.helpInformation() || '';
+        expect(helpText).toContain('at most 20 characters');
+      }
     });
   });
 
@@ -565,6 +590,43 @@ describe('action execution', () => {
         platform: undefined,
         output: 'json',
       });
+    });
+
+    it('[P1] should call listProducts with the shelf status filter', async () => {
+      const mockHandler = { listProducts: jest.fn().mockResolvedValue(undefined) };
+      MockProductHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerProductCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'product', 'list',
+        '-c', '123456',
+        '--status', '2',
+      ]);
+
+      expect(mockHandler.listProducts).toHaveBeenCalledWith({
+        page: 1,
+        size: 20,
+        channelId: '123456',
+        platform: undefined,
+        status: 2,
+        output: 'table',
+      });
+    });
+
+    it('[P1] should refuse a shelf status other than 1 or 2 before the handler runs', async () => {
+      const mockHandler = { listProducts: jest.fn().mockResolvedValue(undefined) };
+      MockProductHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerProductCommands(program);
+      await expect(program.parseAsync([
+        'node', 'test', 'product', 'list',
+        '-c', '123456',
+        '--status', '3',
+      ])).rejects.toThrow('Product status must be 1 (上架) or 2 (下架)');
+
+      expect(mockHandler.listProducts).not.toHaveBeenCalled();
     });
 
     it('[P1] should call listProducts with platform option', async () => {

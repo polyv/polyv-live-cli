@@ -49,6 +49,33 @@ describe('V4ChannelService', () => {
         service.create({ name: '', newScene: 'topclass', template: 'ppt' })
       ).rejects.toThrow('name is required');
     });
+
+    it('[P1] should send the seminar camera switch as given', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ channelId: '12345679' });
+
+      await service.create({
+        name: 'Seminar',
+        newScene: 'seminar',
+        template: 'seminar',
+        seminarPushPhotoStreamEnabled: 'N',
+      });
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/create',
+        { name: 'Seminar', newScene: 'seminar', template: 'seminar', seminarPushPhotoStreamEnabled: 'N' }
+      );
+    });
+
+    it('[P1] should send the proactive latency switch as given', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ channelId: '12345680' });
+
+      await service.create({ name: 'Training', newScene: 'train', template: 'portrait_ppt', highLatencyEnabled: 'Y' });
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith(
+        '/live/v4/channel/create',
+        { name: 'Training', newScene: 'train', template: 'portrait_ppt', highLatencyEnabled: 'Y' }
+      );
+    });
   });
 
   // ============================================
@@ -72,6 +99,24 @@ describe('V4ChannelService', () => {
           { name: 'Channel 2', newScene: 'topclass', template: 'ppt' },
         ]
       );
+    });
+
+    it('[P1] should send the seminar camera switch of a batch channel as given', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ createdCount: 1 });
+      const channels = [{ name: 'Seminar', newScene: 'seminar', template: 'seminar', seminarPushPhotoStreamEnabled: 'Y' }];
+
+      await service.createBatch({ channels });
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith('/live/v4/channel/create-batch', channels);
+    });
+
+    it('[P1] should send the proactive latency switch of a batch channel as given', async () => {
+      mockHttpClient.post.mockResolvedValueOnce({ createdCount: 1 });
+      const channels = [{ name: 'Training', newScene: 'train', template: 'portrait_ppt', highLatencyEnabled: 'Y' }];
+
+      await service.createBatch({ channels });
+
+      expect(mockHttpClient.post).toHaveBeenCalledWith('/live/v4/channel/create-batch', channels);
     });
 
     it('[P1] should throw error when channels is empty', async () => {

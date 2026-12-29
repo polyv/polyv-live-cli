@@ -17,6 +17,7 @@ import {
   CreateAnchorParams,
   ListAnchorsParams,
   ListAnchorRelationsParams,
+  ListAnchorUnrelationsParams,
   UpdateAnchorParams,
   UpdateAnchorStatusParams,
   SearchCouponViewersParams,
@@ -297,7 +298,7 @@ export class PlatformServiceSdk {
     return client.platform.listAnchorRelations(params);
   }
 
-  async listAnchorUnrelations(params: ListAnchorRelationsParams) {
+  async listAnchorUnrelations(params: ListAnchorUnrelationsParams) {
     const client = createSdkClient(this.authConfig, this.config.baseUrl);
     return client.platform.listAnchorUnrelations(params);
   }

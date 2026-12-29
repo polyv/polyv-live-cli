@@ -39,6 +39,10 @@ export interface ChannelCreateRequest {
   splashImg?: string;
   /** Low latency switch of the mobile H5 watch page (optional, Y or N) */
   h5LowLatencyFlvEnabled?: 'Y' | 'N';
+  /** Seminar switch 参会者摄像头显示 (optional, seminar scene only, Y or N): attendees may replace their camera with an image; the API stores N unless it is given */
+  seminarPushPhotoStreamEnabled?: 'Y' | 'N';
+  /** Proactive latency 主动延迟 (optional, Y or N): Y creates the channel on the high-latency live domain; the API stores N unless it is given */
+  highLatencyEnabled?: 'Y' | 'N';
   /** Enable pure RTC (optional) */
   pureRtcEnabled?: boolean;
   /** Link mic limit (optional, 0-16; 0 disables link mic) */
@@ -142,6 +146,10 @@ export interface ChannelCreateOptions {
   splashImg?: string;
   /** Low latency switch of the mobile H5 watch page (optional, Y or N) */
   h5LowLatencyFlvEnabled?: 'Y' | 'N';
+  /** Seminar switch 参会者摄像头显示 (optional, seminar scene only, Y or N) */
+  seminarPushPhotoStreamEnabled?: 'Y' | 'N';
+  /** Proactive latency 主动延迟 (optional, Y or N) */
+  highLatencyEnabled?: 'Y' | 'N';
   /** The removed `--auto-record` flag. The command still parses it so that it can explain why it has no effect */
   autoRecord?: boolean;
 }

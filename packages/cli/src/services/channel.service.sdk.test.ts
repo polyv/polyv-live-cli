@@ -215,6 +215,38 @@ describe('ChannelServiceSdk', () => {
       });
     });
 
+    it('should send the seminar camera switch as it is and leave it out when not given', async () => {
+      mockSdkClient.v4Channel.create.mockResolvedValue({ channelId: '3151324' });
+
+      await service.createChannel({ ...validRequest, newScene: 'seminar', seminarPushPhotoStreamEnabled: 'Y' });
+      await service.createChannel(validRequest);
+
+      expect(mockSdkClient.v4Channel.create).toHaveBeenNthCalledWith(1, {
+        name: 'Test Channel',
+        newScene: 'seminar',
+        template: 'ppt',
+        seminarPushPhotoStreamEnabled: 'Y',
+      });
+      expect(mockSdkClient.v4Channel.create).toHaveBeenNthCalledWith(2, {
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt',
+      });
+    });
+
+    it('should send the proactive latency switch as it is', async () => {
+      mockSdkClient.v4Channel.create.mockResolvedValue({ channelId: '3151325' });
+
+      await service.createChannel({ ...validRequest, highLatencyEnabled: 'Y' });
+
+      expect(mockSdkClient.v4Channel.create).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt',
+        highLatencyEnabled: 'Y',
+      });
+    });
+
     it('should forward linkMicLimit, splashImg, and h5LowLatencyFlvEnabled to v4Channel.create', async () => {
       mockSdkClient.v4Channel.create.mockResolvedValue({ channelId: '3151323' });
 

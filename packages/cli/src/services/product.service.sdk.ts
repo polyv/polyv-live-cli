@@ -6,7 +6,8 @@
 
 import {
   ProductListRequest,
-  ProductListItem,
+  ProductListResult,
+  ProductType,
   ProductAddOptions,
   ProductAddResult,
   ProductUpdateOptions,
@@ -68,26 +69,24 @@ export class ProductServiceSdk {
   /**
    * Lists products with pagination support
    * @param request Product list request parameters
-   * @returns Promise resolving to array of product list items
+   * @returns Promise resolving to one page of products and the total count
    */
-  async listProducts(request: ProductListRequest = {}): Promise<ProductListItem[]> {
+  async listProducts(request: ProductListRequest = {}): Promise<ProductListResult> {
     try {
       this.validateListRequest(request);
 
       const client = createSdkClient(this.authConfig, this.config.baseUrl);
+      const page = request.page ?? 1;
+      const size = request.size ?? 20;
 
       // Platform products (平台商品库) - V4 User API
       if (request.platform) {
         const result = await client.v4User.listProducts({
-          pageNumber: request.page ?? 1,
-          pageSize: request.size ?? 20,
+          pageNumber: page,
+          pageSize: size,
         });
 
-        if (!result?.contents || result.contents.length === 0) {
-          return [];
-        }
-
-        return result.contents.map((product: any) => ({
+        const products = (result?.contents || []).map((product: any) => ({
           productId: String(product.productId),
           channelId: '', // Platform products don't have channelId
           name: product.name,
@@ -98,35 +97,47 @@ export class ProductServiceSdk {
           createdAt: product.createdTime ? new Date(product.createdTime) : new Date(0),
           updatedAt: product.updatedTime ? new Date(product.updatedTime) : new Date(0)
         }));
+
+        const total = result?.totalItems;
+
+        return {
+          products,
+          ...(total !== undefined && { total }),
+          page,
+          size
+        };
       }
 
       // Channel products (频道商品列表) - V3 Channel API
       if (request.channelId) {
         const result = await client.channel.listChannelProducts({
           channelId: request.channelId,
-          pageNumber: request.page ?? 1,
-          pageSize: request.size ?? 20,
+          pageNumber: page,
+          pageSize: size,
+          ...(request.status !== undefined && { status: request.status }),
         });
 
-        if (!result?.contents || result.contents.length === 0) {
-          return [];
-        }
-
-        return result.contents.map((product) => ({
+        // Every field of the list API is kept; only the identifiers and the times are normalised.
+        const products = (result?.contents || []).map((product) => ({
+          ...product,
           productId: String(product.productId),
           channelId: String(product.channelId || ''),
-          name: product.name,
-          productType: (product.productType || 'normal') as 'normal' | 'finance' | 'position',
-          status: product.status,
-          ...(product.price && { price: product.price }),
-          ...(product.realPrice && { realPrice: product.realPrice }),
+          productType: (product.productType || 'normal') as ProductType,
           createdAt: product.createdTime ? new Date(product.createdTime) : new Date(0),
           updatedAt: product.lastModified ? new Date(product.lastModified) : new Date(0)
         }));
+        const total = result?.totalItems ?? result?.total;
+
+        return {
+          products,
+          ...(total !== undefined && { total }),
+          page,
+          size
+        };
       }
 
       // Should not reach here if validation is correct
-      return [];
+      return { products: [], page, size };
     } catch (error) {
       throw this.handleError(error, 'listProducts');
     }
@@ -693,6 +704,14 @@ export class ProductServiceSdk {
 
     if (request.channelId !== undefined && (typeof request.channelId !== 'string' || request.channelId.trim().length === 0)) {
       errors.push('channelId must be a non-empty string');
+    }
+
+    if (request.status !== undefined && request.status !== 1 && request.status !== 2) {
+      errors.push('status must be 1 (on-shelf) or 2 (off-shelf)');
+    }
+
+    if (request.status !== undefined && request.platform) {
+      errors.push('status cannot be combined with platform (the platform product library has no shelf status)');
     }
 
     if (errors.length > 0) {

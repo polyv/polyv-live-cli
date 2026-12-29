@@ -7,6 +7,7 @@ import type {
   ChannelAdvert,
   ChannelProductEnabledResponse,
   GetUserChildrenChannelsResponse,
+  ListChannelProductsResponse,
   ListChannelsFollowResponse,
   ListPptRecordTasksResponse,
   PptRecordSettingResponse,
@@ -97,6 +98,43 @@ describe('ChannelService historical read-only APIs', () => {
       { params: { channelId: '123456' } }
     );
     expect(result.enabled).toBe('N');
+  });
+
+  it('lists channel products with the page, size and status names of the API', async () => {
+    const mockResponse: ListChannelProductsResponse = {
+      contents: [],
+      totalItems: 11,
+      pageNumber: 2,
+      pageSize: 5,
+      totalPages: 3,
+      firstPage: false,
+      lastPage: false,
+    };
+    mockAxiosInstance.get.mockResolvedValueOnce(mockResponse);
+
+    const result = await channelService.listChannelProducts({ channelId: '123456', pageNumber: 2, pageSize: 5, status: 2 });
+
+    expect(mockAxiosInstance.get).toHaveBeenCalledWith(
+      '/live/v3/channel/product/list',
+      { params: { channelId: '123456', page: 2, size: 5, status: 2 } }
+    );
+    expect(result.totalItems).toBe(11);
+    expect(result.lastPage).toBe(false);
+  });
+
+  it('lists channel products without paging or status when none is given', async () => {
+    mockAxiosInstance.get.mockResolvedValueOnce({ contents: [], totalItems: 0 } as ListChannelProductsResponse);
+
+    await channelService.listChannelProducts({ channelId: '123456' });
+
+    expect(mockAxiosInstance.get).toHaveBeenCalledWith(
+      '/live/v3/channel/product/list',
+      { params: { channelId: '123456' } }
+    );
+  });
+
+  it('refuses to list channel products without a channel', async () => {
+    await expect(channelService.listChannelProducts({ channelId: ' ' })).rejects.toThrow(PolyVValidationError);
   });
 
   it('gets PPT record setting', async () => {

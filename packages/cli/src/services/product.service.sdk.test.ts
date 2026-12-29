@@ -72,7 +72,7 @@ describe('ProductServiceSdk', () => {
           contents: [
             { productId: 1, name: 'Product 1', productType: 'normal', status: 1, createdTime: 1000, updatedTime: 2000 }
           ],
-          total: 1
+          totalItems: 1
         };
 
         mockClient.v4User.listProducts.mockResolvedValue(mockResponse);
@@ -83,25 +83,29 @@ describe('ProductServiceSdk', () => {
           pageNumber: 1,
           pageSize: 20
         });
-        expect(result).toHaveLength(1);
-        expect(result[0].productId).toBe('1');
-        expect(result[0].channelId).toBe(''); // Platform products don't have channelId
+        expect(result.products).toHaveLength(1);
+        expect(result.products[0].productId).toBe('1');
+        expect(result.products[0].channelId).toBe(''); // Platform products don't have channelId
+        expect(result.total).toBe(1);
+        expect(result.page).toBe(1);
+        expect(result.size).toBe(20);
       });
 
       it('should list platform products with custom pagination', async () => {
         const mockResponse = {
           contents: [],
-          total: 0
+          totalItems: 0
         };
 
         mockClient.v4User.listProducts.mockResolvedValue(mockResponse);
 
-        await service.listProducts({ platform: true, page: 2, size: 50 });
+        const result = await service.listProducts({ platform: true, page: 2, size: 50 });
 
         expect(mockClient.v4User.listProducts).toHaveBeenCalledWith({
           pageNumber: 2,
           pageSize: 50
         });
+        expect(result).toEqual({ products: [], total: 0, page: 2, size: 50 });
       });
     });
 
@@ -111,15 +115,18 @@ describe('ProductServiceSdk', () => {
           contents: [
             { productId: 1, channelId: '123', name: 'Product 1', productType: 'normal', status: 1, createdTime: 1000, lastModified: 2000 }
           ],
-          total: 1
+          totalItems: 1,
+          pageNumber: 1,
+          pageSize: 20
         };
 
         mockClient.channel.listChannelProducts.mockResolvedValue(mockResponse);
 
         const result = await service.listProducts({ channelId: '123' });
 
-        expect(result).toHaveLength(1);
-        expect(result[0].channelId).toBe('123');
+        expect(result.products).toHaveLength(1);
+        expect(result.products[0].channelId).toBe('123');
+        expect(result.total).toBe(1);
         expect(mockClient.channel.listChannelProducts).toHaveBeenCalledWith({
           channelId: '123',
           pageNumber: 1,
@@ -132,43 +139,106 @@ describe('ProductServiceSdk', () => {
           contents: [
             { productId: 1, channelId: '123', name: 'Product 1', productType: 'normal', status: 1, createdTime: 1000, lastModified: 2000 }
           ],
-          total: 1
+          totalItems: 51
         };
 
         mockClient.channel.listChannelProducts.mockResolvedValue(mockResponse);
 
-        await service.listProducts({ channelId: '123', page: 2, size: 50 });
+        const result = await service.listProducts({ channelId: '123', page: 2, size: 50 });
 
         expect(mockClient.channel.listChannelProducts).toHaveBeenCalledWith({
           channelId: '123',
           pageNumber: 2,
           pageSize: 50
         });
+        expect(result).toMatchObject({ total: 51, page: 2, size: 50 });
+      });
+
+      it('should send the shelf status filter to the list API', async () => {
+        mockClient.channel.listChannelProducts.mockResolvedValue({ contents: [], totalItems: 0 });
+
+        await service.listProducts({ channelId: '123', status: 2 });
+
+        expect(mockClient.channel.listChannelProducts).toHaveBeenCalledWith({
+          channelId: '123',
+          pageNumber: 1,
+          pageSize: 20,
+          status: 2
+        });
+      });
+
+      it('should keep every field the list API returns', async () => {
+        const stored = {
+          productId: 1164017,
+          channelId: '123',
+          name: '金融上架',
+          productType: 'finance',
+          status: 1,
+          cover: 'https://example.com/cover.png',
+          link: 'https://example.com/finance-on',
+          linkType: 10,
+          btnShow: '立即了解',
+          features: '["低风险"]',
+          productDesc: '理财产品',
+          yield: '5.5%',
+          price: null,
+          realPrice: 0,
+          tags: [{ id: 4937, name: '热销' }],
+          originId: null,
+          params: '{"treatment":"7-8k"}',
+          ext: '{"jumpWay":"NEW_WINDOW"}',
+          rank: 3,
+          createdTime: 1700000000000,
+          lastModified: 1700000000001
+        };
+        mockClient.channel.listChannelProducts.mockResolvedValue({ contents: [stored], totalItems: 1 });
+
+        const result = await service.listProducts({ channelId: '123' });
+
+        expect(result.products).toEqual([{
+          ...stored,
+          productId: '1164017',
+          productType: 'finance',
+          createdAt: new Date(1700000000000),
+          updatedAt: new Date(1700000000001)
+        }]);
+      });
+
+      it('should keep a price of 0 and report the total when the API names it total', async () => {
+        mockClient.channel.listChannelProducts.mockResolvedValue({
+          contents: [{ productId: 7, channelId: '123', name: '免费课', productType: 'normal', status: 1, price: 0, realPrice: 0 }],
+          total: 12
+        });
+
+        const result = await service.listProducts({ channelId: '123' });
+
+        expect(result.products[0]).toMatchObject({ price: 0, realPrice: 0 });
+        expect(result.total).toBe(12);
+      });
+
+      it('should report an empty page with its total', async () => {
+        mockClient.channel.listChannelProducts.mockResolvedValue({ contents: [], totalItems: 4, pageNumber: 3, pageSize: 2 });
+
+        const result = await service.listProducts({ channelId: '123', page: 3, size: 2 });
+
+        expect(result).toEqual({ products: [], total: 4, page: 3, size: 2 });
       });
     });
 
-    it('should return empty array when neither platform nor channelId is specified', async () => {
+    it('should return an empty page when neither platform nor channelId is specified', async () => {
       const result = await service.listProducts({});
 
-      expect(result).toEqual([]);
+      expect(result).toEqual({ products: [], page: 1, size: 20 });
       expect(mockClient.v4User.listProducts).not.toHaveBeenCalled();
       expect(mockClient.channel.listChannelProducts).not.toHaveBeenCalled();
     });
 
-    it('should return empty array when no products (platform)', async () => {
+    it('should return an empty page when no products (platform)', async () => {
       mockClient.v4User.listProducts.mockResolvedValue({ contents: [] });
 
       const result = await service.listProducts({ platform: true });
 
-      expect(result).toEqual([]);
-    });
-
-    it('should return empty array when no products (channel)', async () => {
-      mockClient.channel.listChannelProducts.mockResolvedValue({ contents: [] });
-
-      const result = await service.listProducts({ channelId: '123' });
-
-      expect(result).toEqual([]);
+      expect(result).toEqual({ products: [], total: undefined, page: 1, size: 20 });
     });
 
     it('should validate page parameter', async () => {
@@ -182,6 +252,20 @@ describe('ProductServiceSdk', () => {
 
     it('should validate channelId parameter', async () => {
       await expect(service.listProducts({ channelId: '' })).rejects.toThrow(PolyVValidationError);
+    });
+
+    it('should refuse a shelf status other than 1 or 2 before any request', async () => {
+      await expect(service.listProducts({ channelId: '123', status: 3 as number })).rejects.toThrow(
+        'status must be 1 (on-shelf) or 2 (off-shelf)'
+      );
+      expect(mockClient.channel.listChannelProducts).not.toHaveBeenCalled();
+    });
+
+    it('should refuse a shelf status on the platform list before any request', async () => {
+      await expect(service.listProducts({ platform: true, status: 1 })).rejects.toThrow(
+        'status cannot be combined with platform'
+      );
+      expect(mockClient.v4User.listProducts).not.toHaveBeenCalled();
     });
   });
 

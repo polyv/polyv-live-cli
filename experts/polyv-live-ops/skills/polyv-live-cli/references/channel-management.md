@@ -36,6 +36,23 @@
   --seminar-attendee-password Join2026b \
   -o json
 
+# 研讨会：关闭「参会者摄像头显示」（参会者不能用图片替代摄像头）
+<CLI> channel create \
+  -n "内部研讨会" \
+  --scene seminar \
+  --template seminar \
+  --seminar-push-photo-stream-enabled N \
+  -o json
+
+# 主动延迟（约 70 秒）：和后台一致，同时关掉低延迟观看
+<CLI> channel create \
+  -n "全员大会" \
+  --scene train \
+  --template portrait_ppt \
+  --high-latency-enabled Y \
+  --h5-low-latency-flv-enabled N \
+  -o json
+
 # 系列直播（多场次模式）：同时设置封面、低延迟观看（H5 低延迟）、连麦人数（0=关闭，1-16=人数上限）
 <CLI> channel create \
   -n "系列直播全参" \
@@ -60,11 +77,15 @@
   --force
 ```
 
-> `channel create` 创建系列直播（多场次模式）请直接传 `--new-session-enabled Y`；不要用 `channel create-init --basic-setting-json`（其接口会静默忽略 `newSessionEnabled`）。`--link-mic-limit` 取值 `0`（关闭连麦）到 `16`，不传则沿用账号默认（读回为 `-1`）。`--h5-low-latency-flv-enabled Y|N` 控制手机 H5 观看页低延迟，写入成功但 `channel get` 等公开查询接口不返回该字段（无法经 CLI 读回核验）；公开接口也不支持主动延迟（`highLatencyEnabled`）。
+> `channel create` 创建系列直播（多场次模式）请直接传 `--new-session-enabled Y`；不要用 `channel create-init --basic-setting-json`（其接口会静默忽略 `newSessionEnabled`）。`--link-mic-limit` 取值 `0`（关闭连麦）到 `16`，不传则沿用账号默认（读回为 `-1`）。`--h5-low-latency-flv-enabled Y|N` 控制手机 H5 观看页低延迟，写入成功但 `channel get` 等公开查询接口不返回该字段（无法经 CLI 读回核验）；主动延迟在创建时用 `--high-latency-enabled Y|N` 设，见下面「直播延迟」。
 
 > 研讨会的「主持密码」「参会人密码」在创建时用 `--seminar-host-password`、`--seminar-attendee-password` 设置，和后台「新建直播」表单里的两项对应，不是 `-p/--password`（那是普通频道的讲师登录密码）。它们只对 `--scene seminar` 生效，其它场景带了会在发请求前报 `--seminar-host-password applies only to --scene seminar`（退出码 1），因为接口在其它场景会不声不响地丢掉它们。长度和取值由服务端校验：6~16 位，位数不对报 `主持人密码长度应在6~16之间` 或 `参会人密码长度应在6~16之间`；两个不能相同，相同报 `主持人密码不能与参会人密码相同`；报错时不会建出频道。后台表单和 `channel update-setting` 还要求密码同时含字母和数字（`密码格式为6~16位，且必须包含数字与字母的组合`），创建接口不查这一条，所以取值时带上字母和数字，免得以后在后台保存不了。不给这两个选项时由服务端随机生成。公开查询接口（`channel get`、`channel basic-list`）不返回这两个密码，唯一的读回是创建结果里的 `seminarHostPassword`、`seminarAttendeePassword`：`***` 表示接口存下的和传入的一致，`not stored` 表示接口没有存。创建后要改，用 `channel update-setting`。
 
-> 后台表单里的「低延迟观看」勾选框就是 `--h5-low-latency-flv-enabled Y`。「直播延迟」下拉里的「无延迟」（`pureRtcEnabled`）和「主动延迟」（`highLatencyEnabled`）创建时设不了：`highLatencyEnabled` 不在公开接口里；`pureRtcEnabled` 在创建接口里不可靠（实测传 `Y` 不报错，读回仍是 `N`），所以 `channel create` 没有这个选项。
+> 后台表单里的「低延迟观看」勾选框就是 `--h5-low-latency-flv-enabled Y`。「直播延迟」下拉里的「无延迟」（`pureRtcEnabled`）创建时设不了：它在创建接口里不可靠（实测传 `Y` 不报错，读回仍是 `N`），所以 `channel create` 没有这个选项。「主动延迟」见下一条。
+
+> 后台「直播延迟」下拉里的「主动延迟≈70s」是 `--high-latency-enabled Y`（接口字段 `highLatencyEnabled`）：`Y` 把频道建在高延迟的直播域名上，观众端画面落后约 70 秒；`N` 是正常延迟（约 3 秒）。不带这个选项时接口按 `N` 存，`Y`、`N` 以外的值在发请求前报 `Invalid value. Must be Y or N`。`channel batch-create` 在元素里写同名字段 `highLatencyEnabled`（`"Y"` 或 `"N"`），写错时接口拒绝整批（`高延迟开关`）。CLI 和后台表单有两处差别，都是接口照存、后台表单自己拦的：研讨会上后台会强制改成正常延迟，CLI 带 `--scene seminar --high-latency-enabled Y` 接口照样按 `Y` 存，要和后台一致就不要在研讨会上带它；选了主动延迟时后台会顺手关掉「低延迟观看」，CLI 两个都带（`--high-latency-enabled Y --h5-low-latency-flv-enabled Y`）接口两个都存，要和后台一致就同时给 `--h5-low-latency-flv-enabled N`。`channel create -o json` 的结果里回显 `highLatencyEnabled`（传入的值），`channel batch-create` 的返回里没有它；公开查询接口（`channel get`、`channel basic-list`）不返回它，创建后 CLI 读不回来，要核对请到后台频道的编辑页看「直播延迟」。
+
+> 研讨会表单里的「参会者摄像头显示」勾选框是 `--seminar-push-photo-stream-enabled Y|N`（接口字段 `seminarPushPhotoStreamEnabled`）：`Y` 开启，参会者可以用图片替代摄像头；`N` 关闭。它只对 `--scene seminar` 生效，其它场景带了会在发请求前报 `--seminar-push-photo-stream-enabled applies only to --scene seminar`（退出码 1），因为后台在其它场景会丢掉这一项。后台新建表单默认勾选（发 `Y`）；不带这个选项时接口按 `N` 存。`Y`、`N` 以外的值在发请求前报 `Invalid value. Must be Y or N`。`channel batch-create` 在元素里写同名字段 `seminarPushPhotoStreamEnabled`（JSON 字符串 `"Y"` 或 `"N"`），写错时接口拒绝整批（`图片作为画面来源开关值不正确`），一场都不会建出。公开查询接口（`channel get`、`channel basic-list`）不返回它，CLI 读不回来：`channel create -o json` 的结果里回显 `seminarPushPhotoStreamEnabled`（传入的值），这是 CLI 侧唯一的核对点，而 `channel batch-create -o json` 的返回里没有它，批量路径建完后 CLI 核对不了，要到后台该频道的研讨会设置页确认。创建后要改，CLI 目前没有对应选项（`channel update-setting` 不收它）。
 
 > `channel create-init` 用于创建并初始化 V4 频道。基础信息直接用平铺参数 `-n/--name`、`-d/--description`、`--scene`、`--template`、`-p/--password`；要一次写入观看条件、回放、角色时，再配合 `--basic-setting-json`、`--master-auth-setting-json`、`--playback-setting-json`、`--roles-json`，平铺参数优先于 JSON。名称、场景、模板缺任何一项，命令会一次报出全部缺失项，例如 `channel create-init is missing required settings: --name, --scene, --template.`。它没有 `--max-viewers` 和 `--auto-record`。只需要一个频道、不需要初始化配置时，用上面的 `channel create`。
 
@@ -203,7 +224,7 @@
 > - `--start-time` / `--end-time` 为 **13 位毫秒时间戳**；清空结束时间用 `--reset-end-time Y`（不可与 `--end-time` 同传）。
 > - `--link-mic-limit` 取值 `0`（关闭连麦）到 `16`；支持随时切换并通过 `channel get` 读回核对。
 > - `--splash-img` 修改直播封面；本地图片先用 `<CLI> web image-upload --type splashImage --files <本地路径> --force -o json` 上传，若返回协议相对地址 `//...` 补上 `https:` 前缀即可。
-> - `--h5-low-latency-flv-enabled Y|N` 可写入手机 H5 低延迟开关，但 `channel get`/`channel basic-list` 不返回该字段（无法经 CLI 读回核验）；公开接口不支持主动延迟（`highLatencyEnabled`）及研讨会「参会者摄像头显示」（`seminarPushPhotoStreamEnabled`）。
+> - `--h5-low-latency-flv-enabled Y|N` 可写入手机 H5 低延迟开关，但 `channel get`/`channel basic-list` 不返回该字段（无法经 CLI 读回核验）。主动延迟（`highLatencyEnabled`）只能在创建时设（`channel create --high-latency-enabled Y|N`，见上面「新建直播」）。研讨会「参会者摄像头显示」（`seminarPushPhotoStreamEnabled`）同样只能在创建时设（`channel create --seminar-push-photo-stream-enabled Y|N`），`update-setting` 没有这两个选项。
 > - 研讨会场景请使用 `--seminar-host-password`（主持密码）和 `--seminar-attendee-password`（参会人密码），不要误用 `--channel-passwd`（普通频道密码）。`channel get` 会脱敏 `channelPasswd`，如需读回明文普通密码可用 `channel basic-list --channel-ids <ID>`；研讨会密码由公开查询接口不直接返回明文。
 > - 修改观看布局（横屏/竖屏）使用 `channel template-update --channel-id <ID> --template <模板> --force`（三分屏可用 `ppt`/`portrait_ppt`，纯视频可用 `alone`/`portrait_alone`）。
 
