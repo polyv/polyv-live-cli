@@ -15,6 +15,7 @@
 - 助教 / 嘉宾账号（给直播加助教或嘉宾、改他们的头衔昵称密码头像、设或改助教的角色权限和互动应用权限、嘉宾的「禁言时可发言」、读列表、删除）：`channel role account-create|account-update|list|get|delete`，新建时 `--actor` 和 `--nick-name` 必填；权限用 `--purview-list-json '[{"code":"chatListEnabled","enabled":"N"}]'`，元素只有 `code` 和 `enabled` 两个键，权限码就是 `channel role get` 读回的字段名（如 `chatWhenBannedEnabled`），权限码对照表见 channel-management.md「角色账号」
 - 批量生成助教或嘉宾（后台「批量生成嘉宾」）：`channel role batch-create --channel-id <频道ID> --accounts-json '[{"role":"Guest","nickname":"嘉宾一"},{"role":"Guest","nickname":"嘉宾二"}]' --force -o json`，要关掉「禁言时可发言」加 `--chat-when-banned-enabled N`；元素字段是 `role`、`nickname`、`passwd`、`actor`、`avatar`，放不了别的权限，见 channel-management.md「角色账号」
 - 主讲信息（后台「主讲设置」：频道这位主讲的头衔、昵称、密码、头像，读和改）：读用 `chat role teacher-get -c <频道ID> -o json`，改用 `chat role teacher-update -c <频道ID> --actor|--nickname|--passwd|--avatar <值> --force`，批量读用 `channel role teacher-list --channel-ids <频道ID>`。主讲密码就是频道密码。账号级的「主讲管理」（主讲列表、关联频道）是 `platform anchor`，不是这个；`channel update --publisher` 改的也不是主讲昵称。见 channel-management.md「主讲信息」
+- 主讲管理（后台「主讲管理」：主讲列表、新建、编辑、主讲已关联的频道）：`platform anchor list|get|create|update|relation-list`。已关联频道按开播时间升序 / 降序用 `platform anchor relation-list --anchor-id <主讲ID> --order-by startTimeAsc|startTimeDesc -o json`，排序由接口完成，每条的 `startTime` 是毫秒时间戳。见 platform.md「主讲管理」
 - 角色权限-功能配置（后台「角色权限 → 功能配置」页签，开播端的功能开关：摄像头状态跟随、混流布局默认应用、摄像头单人模式、纯视频-模板中心、提词器功能、数据大屏功能、实时字幕、画面方向切换入口、混音开关默认开启、AI抠像背景图，以及开播端展示哪些应用）：读用 `channel role config-get --channel-id <频道ID> --role Teacher|Assistant|Guest -o json`，改用 `channel role config-update --channel-id <频道ID> --role <角色> --config-json '{"键": "值"}' --force`，只写要改的键。`channel get`、`channel basic-list` 读不到这些配置，`channel update-setting` 也改不到。键名和页面文案的对照见 channel-management.md「角色权限-功能配置」
 - 观众设置（后台「角色管理」下的「观众设置」页：提问区标签的开关和名称、头衔的开关和名称、等级展示的开关）：读用 `channel role viewer-get --channel-id <频道ID> -o json`，改用 `channel role viewer-update --channel-id <频道ID> --question-student-title-enabled <Y|N> --question-student-title <名称> --actor-enabled <Y|N> --actor <名称> --force -o json`。四个字段每次都要带全（整份覆盖，不是合并），只改一项时先用 `viewer-get` 取出现值。每次 `viewer-update` 都会把等级展示置为开启，并清空头衔图标和底色：`levelEnabled` 是 `N` 的频道先告诉用户，等确认后再改；要把等级展示关掉，CLI 做不到，要去后台改。`channel get` 读不到这几项；`viewer config` 是账号级的观众体系配置，不是这一页。见 channel-management.md「观众设置」
 - 引导关注（后台「引导关注」页：关注公众号入口的总开关、入口文案、二维码、移动端和 PC 两段弹窗文案、主动弹窗）：读用 `channel follow list --channel-ids <频道ID> -o json`，改用 `channel follow update --channel-ids <频道ID> --qr-code-url <二维码图片地址> --enabled|--auto-show-enabled <Y|N> --entrance-text|--tips|--pc-follow-tips <文案> --force -o json`，只带要改的项。`--qr-code-url` 每次都要带，只改文案或开关时照抄读回来的地址；三段文案不能传空值（CLI 做不到清空文案，后台也不允许），入口文案最多 8 个字，两段弹窗文案最多 30 个字。见 channel-management.md「引导关注」
@@ -61,7 +62,8 @@
 
 - 商品列表、创建、更新、删除、商品开关：`product`
 - 用户说“观看页展示商品”“直播间显示商品列表”“打开商品库”：先用 `product enabled` 查询，必要时用 `product update-enabled --enabled Y` 打开；不要只创建或上架商品。
-- 商品标签、商品统计、商品设置：`product`
+- 商品标签（频道商品标签的查询、新建、改名、删除）：`product channel-tag`；商品统计：`product stats`
+- 商品设置（后台「商品设置」弹窗：推送规则、热卖特效等）：`product push-rule get|update`，见 products.md「商品设置」
 - 优惠券：`coupon`
 - 用户说“观看页展示优惠券”“直播间可领券”“打开领券入口”：先用 `coupon channel add` 绑定优惠券到频道，再用 `coupon channel enabled` 查询，必要时用 `coupon channel update-enabled --enabled Y` 打开；不要只创建账号级优惠券。
 - 卡片推送、推送/取消/删除卡片：`card-push`
@@ -102,7 +104,7 @@
 - 用户说“用户”时，区分观众用户用 `viewer`，账号/子账号/组织用 `user`，平台账号信息用 `platform`。
 - 用户说“主讲昵称”“主讲的名字”时，是主讲账号的 `nickname`（`chat role teacher-get` / `channel role teacher-list`），不是频道的 `publisher`（主持人）。
 - 用户说“观众设置”“提问区标签”“观众头衔”“等级展示”时，是频道级的 `channel role viewer-get|viewer-update`（等级展示只能读：`viewer-update` 没有它的开关选项，反而每次都会把它打开）：不是 `viewer` 域（观众详情、列表、标签），也不是 `viewer config`（账号级的观众体系配置）。这里的头衔是观众头衔，主讲、助教、嘉宾的头衔是 `chat role teacher-*`、`channel role account-*`。
-- 用户说“标签”时，先分清对象：给频道贴标签用 `viewer label channel-ref add`，素材标签用 `material`，商品标签用 `product`，平台标签用 `platform`。
+- 用户说“标签”时，先分清对象：给频道贴标签用 `viewer label channel-ref add`，素材标签用 `material`，频道商品标签用 `product channel-tag`，平台标签用 `platform`。
 - 用户说“密码观看”时，是 `watch-condition set --auth-type code --auth-code <密码>`，配合 `--rank 1 --enabled Y`。
 - 用户说“直播预告”“预告直播”“预告了哪场直播”时，是频道预约设置里的 `otherChannelIds`（读 `channel booking get`）：不是 `user live-calendar`（账号的直播日历，只读），也不是直播预约开关（`channel booking update`）。
 - 用户说“和后台列表的某一页对不上”“按后台的顺序列直播”时：`channel list` 默认按创建时间从新到旧，先按后台那张列表的排序加 `--order-by`（开播时间从早到晚是 `startTimeAsc`），再翻页。

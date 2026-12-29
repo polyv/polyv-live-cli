@@ -16,7 +16,7 @@ import {
   GlobalChannelSettingsResponse,
   GlobalChannelSettingsUpdateParams,
 } from '../services/platform-service';
-import type { CallbackSettings, SwitchGetResponse } from 'polyv-live-api-sdk';
+import type { AnchorRelationSortField, CallbackSettings, SwitchGetResponse } from 'polyv-live-api-sdk';
 import {
   PlatformGetOptions,
   PlatformSwitchGetOptions,
@@ -38,6 +38,7 @@ import {
   PlatformCouponUpdateOptions,
   PlatformCouponViewerListOptions,
   PlatformListAnchorsOptions,
+  AnchorRelationOrderBy,
 } from '../types/platform';
 
 export type {
@@ -66,6 +67,21 @@ export type {
  * input it asks for. The create API still requires an avatar, hence this default.
  */
 export const DEFAULT_ANCHOR_AVATAR = 'https://s1.videocc.net/default-img/avatar/teacher.png';
+
+/**
+ * The sex the console's anchor form starts with. The create API still requires a sex,
+ * hence this default.
+ */
+export const DEFAULT_ANCHOR_SEX = 'U';
+
+/**
+ * The `--order-by` values of `platform anchor relation-list` as the API's
+ * `sortField` values. The unrelation endpoint takes no sort field.
+ */
+const ANCHOR_RELATION_SORT_FIELD: Record<AnchorRelationOrderBy, AnchorRelationSortField> = {
+  startTimeAsc: 'startTime_asc',
+  startTimeDesc: 'startTime_desc',
+};
 
 /**
  * The page the console sends an anchor to for binding WeChat. The console assembles
@@ -405,10 +421,15 @@ export class PlatformHandler extends BaseHandler {
       await this.confirmWrite(options.force, `Create anchor "${options.nickname}"?`);
       const result = await this.platformService.createAnchor(this.compact({
         nickname: options.nickname,
-        sex: options.sex,
+        sex: options.sex ?? DEFAULT_ANCHOR_SEX,
         avatar: options.avatar ?? DEFAULT_ANCHOR_AVATAR,
         description: options.description,
         addChannelIds: options.addChannelIds,
+        actor: options.actor,
+        wxQrCode: options.wxQrCode,
+        mobile: options.mobile,
+        wxWorkQrCode: options.wxWorkQrCode,
+        profilePhotoList: options.profilePhotoList,
       }) as any);
       this.displayData(result, options.output || 'table');
     }, 'platform.createAnchor');
@@ -422,6 +443,11 @@ export class PlatformHandler extends BaseHandler {
         options.sex === undefined &&
         options.avatar === undefined &&
         options.description === undefined &&
+        options.actor === undefined &&
+        options.wxQrCode === undefined &&
+        options.mobile === undefined &&
+        options.wxWorkQrCode === undefined &&
+        options.profilePhotoList === undefined &&
         options.addChannelIds === undefined &&
         options.delChannelIds === undefined
       ) {
@@ -440,6 +466,11 @@ export class PlatformHandler extends BaseHandler {
         sex: options.sex,
         avatar: options.avatar,
         description: options.description,
+        actor: options.actor,
+        wxQrCode: options.wxQrCode,
+        mobile: options.mobile,
+        wxWorkQrCode: options.wxWorkQrCode,
+        profilePhotoList: options.profilePhotoList,
         addChannelIds: options.addChannelIds,
         delChannelIds: options.delChannelIds,
       }) as any);
@@ -469,6 +500,7 @@ export class PlatformHandler extends BaseHandler {
         anchorId: options.anchorId,
         pageNumber: options.pageNumber,
         pageSize: options.pageSize,
+        sortField: options.orderBy === undefined ? undefined : ANCHOR_RELATION_SORT_FIELD[options.orderBy],
       }) as any);
       this.displayData(result, options.output || 'table');
     }, 'platform.listAnchorRelations');
@@ -884,8 +916,9 @@ export class PlatformHandler extends BaseHandler {
     if (options.avatar !== undefined) {
       this.validateRequiredString(options.avatar, 'avatar');
     }
-    if (options.sex !== 'M' && options.sex !== 'W') {
-      throw this.validationError('sex must be M or W', 'sex', options.sex);
+    const sex = options.sex ?? DEFAULT_ANCHOR_SEX;
+    if (sex !== 'U' && sex !== 'M' && sex !== 'W') {
+      throw this.validationError('sex must be U, M or W', 'sex', options.sex);
     }
   }
 

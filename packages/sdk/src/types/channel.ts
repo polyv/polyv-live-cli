@@ -3399,10 +3399,12 @@ export interface UpdateChannelConfigParams {
 export interface ListChannelProductsParams {
   /** Channel ID - REQUIRED */
   channelId: string;
-  /** Page number, default 1 */
+  /** Page number, default 1 (sent as the API's `page` query parameter) */
   pageNumber?: number;
-  /** Page size, default 20, max 100 */
+  /** Page size, default 20, max 100 (sent as the API's `size` query parameter) */
   pageSize?: number;
+  /** Shelf status to list: 1 (on shelf) | 2 (off shelf); omitted lists both */
+  status?: number;
 }
 
 /**
@@ -3411,6 +3413,8 @@ export interface ListChannelProductsParams {
 export interface ChannelProductItem {
   /** Product ID */
   productId: number;
+  /** POLYV user ID */
+  userId?: string;
   /** Channel ID */
   channelId: string;
   /** Product name */
@@ -3425,6 +3429,50 @@ export interface ChannelProductItem {
   link?: string;
   /** Link type: 10 (universal) | 11 (multi-platform) */
   linkType?: number;
+  /** Sort rank in the channel */
+  rank?: number | null;
+  /** Platform flag, `live` */
+  type?: string;
+  /** Multi-platform link, PC */
+  pcLink?: string;
+  /** Multi-platform link, mobile web */
+  mobileLink?: string;
+  /** Multi-platform link, WeChat mini program page path */
+  wxMiniprogramLink?: string;
+  /** Multi-platform link, WeChat mini program original ID */
+  wxMiniprogramOriginalId?: string;
+  /** Multi-platform link, WeChat mini program app ID (not in the public doc, returned by the live API) */
+  wxMiniprogramAppId?: string | null;
+  /** Multi-platform link, mobile app */
+  mobileAppLink?: string;
+  /** Multi-platform link, Android native page */
+  androidLink?: string;
+  /** Multi-platform link, iOS native page */
+  iosLink?: string;
+  /** Custom parameters, a JSON object string; a position product keeps its treatment here */
+  params?: string | null;
+  /** Display ID */
+  showId?: number | null;
+  /** Feature tags, a JSON array string */
+  features?: string | null;
+  /** Yield / price text of a finance product */
+  yield?: string | null;
+  /** Source ID, set on a product copied from the platform product library */
+  originId?: string | null;
+  /** Where the product came from: `v1` created in the channel, `v3` copied from the platform product library (not in the public doc) */
+  version?: string | null;
+  /** Product detail: the address of a JSON file that holds the rich text */
+  productDetail?: string | null;
+  /** Extended info, a JSON object string (coverList, videoList, jumpWay) */
+  ext?: string | null;
+  /** Product tags; null when the product has none */
+  tags?: ChannelProductTag[] | null;
+  /** Whether the product is topped, `Y` | `N` (not in the public doc) */
+  toppingEnable?: string | null;
+  /** Custom text of the real price */
+  customPrice?: string | null;
+  /** Custom text of the original price */
+  customOriginalPrice?: string | null;
   /** Price */
   price?: number;
   /** Real price */
@@ -3444,13 +3492,35 @@ export interface ChannelProductItem {
 }
 
 /**
+ * Product tag bound to a channel product
+ */
+export interface ChannelProductTag {
+  /** Tag ID */
+  id: number;
+  /** Tag name */
+  name: string;
+}
+
+/**
  * List Channel Products Response
  */
 export interface ListChannelProductsResponse {
   /** Array of product items */
   contents: ChannelProductItem[];
+  /** Total number of products over all pages */
+  totalItems?: number;
+  /** Current page number */
+  pageNumber?: number;
+  /** Page size */
+  pageSize?: number;
+  /** Total number of pages */
+  totalPages?: number;
+  /** Whether this is the first page */
+  firstPage?: boolean;
+  /** Whether this is the last page */
+  lastPage?: boolean;
   /** Total count */
-  total: number;
+  total?: number;
   /** Has more pages */
   hasMore?: boolean;
 }

@@ -3660,6 +3660,12 @@
             ],
             "enumConfidence": "medium"
           },
+          "highLatencyEnabled": {
+            "type": "string",
+            "flag": "--high-latency-enabled",
+            "origin": "option",
+            "description": "proactive latency 主动延迟: Y creates the channel with about 70 s of delay, N with the normal delay (N unless given)"
+          },
           "isRecord": {
             "type": "string",
             "flag": "--is-record",
@@ -3747,6 +3753,12 @@
             "flag": "--seminar-host-password",
             "origin": "option",
             "description": "seminar host password (研讨会主持密码; seminar scene, 6-16 characters)"
+          },
+          "seminarPushPhotoStreamEnabled": {
+            "type": "string",
+            "flag": "--seminar-push-photo-stream-enabled",
+            "origin": "option",
+            "description": "seminar switch 参会者摄像头显示: Y lets attendees replace their camera with an image, N keeps the camera (seminar scene only; N unless given)"
           },
           "smallClassSizeLimit": {
             "type": "integer",
@@ -19476,6 +19488,12 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "actor": {
+            "type": "string",
+            "flag": "--actor",
+            "origin": "option",
+            "description": "title shown before the nickname (头衔), at most 100 characters"
+          },
           "addChannelIds": {
             "type": "integer",
             "flag": "--add-channel-ids",
@@ -19500,6 +19518,12 @@
             "origin": "option",
             "description": "skip confirmation prompt"
           },
+          "mobile": {
+            "type": "string",
+            "flag": "--mobile",
+            "origin": "option",
+            "description": "mobile phone number (主讲手机), at most 20 characters"
+          },
           "nickname": {
             "type": "string",
             "flag": "--nickname",
@@ -19518,21 +19542,39 @@
             "enumConfidence": "high",
             "default": "table"
           },
+          "profilePhotos": {
+            "type": "string",
+            "flag": "--profile-photos",
+            "origin": "option",
+            "description": "profile photo image URLs (主讲形象), comma-separated, at most 6; each image must be hosted on videocc.net, polyv.net or polyv.cn"
+          },
           "sex": {
             "type": "string",
             "flag": "--sex",
             "origin": "option",
-            "description": "sex (M|W)",
+            "description": "sex (U|M|W): U unknown, M male, W female (default: U)",
             "enum": [
+              "U",
               "M",
               "W"
             ],
             "enumConfidence": "medium"
+          },
+          "wxQrCode": {
+            "type": "string",
+            "flag": "--wx-qr-code",
+            "origin": "option",
+            "description": "WeChat QR code image URL (主讲微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn"
+          },
+          "wxWorkQrCode": {
+            "type": "string",
+            "flag": "--wx-work-qr-code",
+            "origin": "option",
+            "description": "WeCom QR code image URL (企业微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn"
           }
         },
         "required": [
-          "nickname",
-          "sex"
+          "nickname"
         ],
         "additionalProperties": false
       }
@@ -19685,6 +19727,17 @@
             "origin": "option",
             "description": "anchor ID"
           },
+          "orderBy": {
+            "type": "string",
+            "flag": "--order-by",
+            "origin": "option",
+            "description": "sort by channel start time (startTimeAsc|startTimeDesc); omitted: the API default order",
+            "enum": [
+              "startTimeAsc",
+              "startTimeDesc"
+            ],
+            "enumConfidence": "medium"
+          },
           "output": {
             "type": "string",
             "flag": "--output",
@@ -19785,6 +19838,12 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "actor": {
+            "type": "string",
+            "flag": "--actor",
+            "origin": "option",
+            "description": "title shown before the nickname (头衔), at most 100 characters; an empty string clears it"
+          },
           "addChannelIds": {
             "type": "integer",
             "flag": "--add-channel-ids",
@@ -19821,6 +19880,12 @@
             "origin": "option",
             "description": "skip confirmation prompt"
           },
+          "mobile": {
+            "type": "string",
+            "flag": "--mobile",
+            "origin": "option",
+            "description": "mobile phone number (主讲手机), at most 20 characters; an empty string clears it"
+          },
           "nickname": {
             "type": "string",
             "flag": "--nickname",
@@ -19839,16 +19904,35 @@
             "enumConfidence": "high",
             "default": "table"
           },
+          "profilePhotos": {
+            "type": "string",
+            "flag": "--profile-photos",
+            "origin": "option",
+            "description": "profile photo image URLs (主讲形象), comma-separated, at most 6; they replace every stored photo and an empty value clears them; each image must be hosted on videocc.net, polyv.net or polyv.cn"
+          },
           "sex": {
             "type": "string",
             "flag": "--sex",
             "origin": "option",
-            "description": "sex (M|W)",
+            "description": "sex (U|M|W): U unknown, M male, W female",
             "enum": [
+              "U",
               "M",
               "W"
             ],
             "enumConfidence": "medium"
+          },
+          "wxQrCode": {
+            "type": "string",
+            "flag": "--wx-qr-code",
+            "origin": "option",
+            "description": "WeChat QR code image URL (主讲微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn; an empty string clears it"
+          },
+          "wxWorkQrCode": {
+            "type": "string",
+            "flag": "--wx-work-qr-code",
+            "origin": "option",
+            "description": "WeCom QR code image URL (企业微信二维码); the image must be hosted on videocc.net, polyv.net or polyv.cn; an empty string clears it"
           }
         },
         "required": [
@@ -22777,7 +22861,7 @@
             "type": "string",
             "flag": "--name",
             "origin": "option",
-            "description": "tag name"
+            "description": "tag name, at most 20 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "output": {
             "type": "string",
@@ -22946,7 +23030,7 @@
             "type": "string",
             "flag": "--name",
             "origin": "option",
-            "description": "tag name"
+            "description": "tag name, at most 20 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "output": {
             "type": "string",
@@ -23625,6 +23709,12 @@
             "origin": "option",
             "description": "items per page (optional, 1-100, default 20)",
             "default": 20
+          },
+          "status": {
+            "type": "integer",
+            "flag": "--status",
+            "origin": "option",
+            "description": "list channel products with this shelf status only: 1 (on-shelf) | 2 (off-shelf)"
           }
         },
         "required": [],
@@ -23899,7 +23989,7 @@
             "type": "string",
             "flag": "--finance-product-hot-effect-tips",
             "origin": "option",
-            "description": "finance product hot effect tips"
+            "description": "finance product hot effect tips, at most 3 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "force": {
             "type": "boolean",
@@ -23911,13 +24001,13 @@
             "type": "string",
             "flag": "--job-product-hot-effect-tips",
             "origin": "option",
-            "description": "job product hot effect tips"
+            "description": "job product hot effect tips, at most 3 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "normalProductHotEffectTips": {
             "type": "string",
             "flag": "--normal-product-hot-effect-tips",
             "origin": "option",
-            "description": "normal product hot effect tips"
+            "description": "normal product hot effect tips, at most 3 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "outLinkProductRedirectEnabled": {
             "type": "string",
@@ -36480,7 +36570,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-18T18:45:00.747Z",
+  "generatedAt": "2026-12-29T08:53:40.816Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

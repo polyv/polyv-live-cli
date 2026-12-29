@@ -6503,11 +6503,15 @@ export class ChannelService {
     const queryParams: Record<string, unknown> = {
       channelId: params.channelId,
     };
+    // The API names its query parameters page and size; pageNumber and pageSize are this SDK's option names.
     if (params.pageNumber !== undefined) {
-      queryParams.pageNumber = params.pageNumber;
+      queryParams.page = params.pageNumber;
     }
     if (params.pageSize !== undefined) {
-      queryParams.pageSize = params.pageSize;
+      queryParams.size = params.pageSize;
+    }
+    if (params.status !== undefined) {
+      queryParams.status = params.status;
     }
 
     const response = await this.client.httpClient.get<ListChannelProductsResponse>(

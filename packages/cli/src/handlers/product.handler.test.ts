@@ -6,7 +6,7 @@
 
 import { ProductHandler, ProductListOptions } from './product.handler';
 import { ProductServiceSdk } from '../services/product.service.sdk';
-import { ProductServiceConfig, ProductListItem, ProductType } from '../types/product';
+import { ProductListResult, ProductServiceConfig, ProductListItem, ProductType } from '../types/product';
 import { AuthConfig } from '../types/auth';
 import { PolyVValidationError, PolyVError } from '../utils/errors';
 
@@ -56,6 +56,9 @@ describe('ProductHandler', () => {
       addProduct: jest.fn(),
       updateProduct: jest.fn(),
       updateChannelProductEnabled: jest.fn(),
+      updateProductPushRule: jest.fn(),
+      createChannelProductTag: jest.fn(),
+      updateChannelProductTag: jest.fn(),
       deleteProduct: jest.fn()
     } as any;
 
@@ -101,13 +104,22 @@ describe('ProductHandler', () => {
       }
     ];
 
+    // One page as the service returns it
+    const pageOf = (products: ProductListItem[], page: Partial<ProductListResult> = {}) => ({
+      products,
+      total: products.length,
+      page: 1,
+      size: 20,
+      ...page
+    });
+
     it('should list products successfully with default options', async () => {
-      mockProductService.listProducts.mockResolvedValue(mockProductItems);
+      mockProductService.listProducts.mockResolvedValue(pageOf(mockProductItems));
 
       await productHandler.listProducts();
 
       expect(mockProductService.listProducts).toHaveBeenCalledWith({});
-      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Showing products 1-2 (page 1, size 20)');
+      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Showing products 1-2 of 2 (page 1, size 20)');
     });
 
     it('should list products with custom options', async () => {
@@ -118,7 +130,7 @@ describe('ProductHandler', () => {
         output: 'json'
       };
 
-      mockProductService.listProducts.mockResolvedValue(mockProductItems);
+      mockProductService.listProducts.mockResolvedValue(pageOf(mockProductItems, { page: 2, size: 10, total: 42 }));
 
       await productHandler.listProducts(options);
 
@@ -127,24 +139,75 @@ describe('ProductHandler', () => {
         size: 10,
         channelId: '789'
       });
-      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Showing products 11-12 (page 2, size 10)');
+      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Showing products 11-12 of 42 (page 2, size 10)');
       expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Filtered by channel: 789');
     });
 
-    it('should display products in JSON format', async () => {
+    it('should pass the shelf status filter to the service and name it', async () => {
+      const options: ProductListOptions = {
+        channelId: '789',
+        status: 2
+      };
+
+      mockProductService.listProducts.mockResolvedValue(pageOf([mockProductItems[0]], { total: 1 }));
+
+      await productHandler.listProducts(options);
+
+      expect(mockProductService.listProducts).toHaveBeenCalledWith({
+        channelId: '789',
+        status: 2
+      });
+      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Showing products 1-1 of 1 (page 1, size 20)');
+      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Filtered by channel: 789, status 2 (下架)');
+    });
+
+    it('should name the status filter when no product matches', async () => {
+      mockProductService.listProducts.mockResolvedValue(pageOf([], { total: 0 }));
+
+      await productHandler.listProducts({ channelId: '789', status: 1 });
+
+      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  No products found for channel 789, status 1 (上架)');
+    });
+
+    it('should throw before the service on a shelf status other than 1 or 2', async () => {
+      await expect(productHandler.listProducts({ channelId: '789', status: 3 })).rejects.toThrow(
+        'status must be 1 (on-shelf) or 2 (off-shelf)'
+      );
+      expect(mockProductService.listProducts).not.toHaveBeenCalled();
+    });
+
+    it('should throw before the service on a shelf status with the platform list', async () => {
+      await expect(productHandler.listProducts({ platform: true, status: 1 })).rejects.toThrow(
+        'status cannot be combined with platform'
+      );
+      expect(mockProductService.listProducts).not.toHaveBeenCalled();
+    });
+
+    it('should display the page, the total and the products in JSON format', async () => {
       const options: ProductListOptions = {
         output: 'json'
       };
 
-      mockProductService.listProducts.mockResolvedValue(mockProductItems);
+      mockProductService.listProducts.mockResolvedValue(pageOf(mockProductItems));
 
       await productHandler.listProducts(options);
 
-      expect(mockConsoleLog).toHaveBeenCalledWith(JSON.stringify(mockProductItems, null, 2));
+      expect(mockConsoleLog).toHaveBeenCalledWith(
+        JSON.stringify({ page: 1, size: 20, total: 2, products: mockProductItems }, null, 2)
+      );
+    });
+
+    it('should leave the total out of the output when the API reports none', async () => {
+      mockProductService.listProducts.mockResolvedValue({ products: mockProductItems, page: 1, size: 20 });
+
+      await productHandler.listProducts({ output: 'json' });
+
+      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Showing products 1-2 (page 1, size 20)');
+      expect(mockConsoleLog).toHaveBeenCalledWith(JSON.stringify({ page: 1, size: 20, products: mockProductItems }, null, 2));
     });
 
     it('should display products in table format (default)', async () => {
-      mockProductService.listProducts.mockResolvedValue(mockProductItems);
+      mockProductService.listProducts.mockResolvedValue(pageOf(mockProductItems));
 
       await productHandler.listProducts();
 
@@ -153,7 +216,7 @@ describe('ProductHandler', () => {
     });
 
     it('should handle empty product list', async () => {
-      mockProductService.listProducts.mockResolvedValue([]);
+      mockProductService.listProducts.mockResolvedValue(pageOf([]));
 
       await productHandler.listProducts();
 
@@ -165,7 +228,7 @@ describe('ProductHandler', () => {
         channelId: '789'
       };
 
-      mockProductService.listProducts.mockResolvedValue([]);
+      mockProductService.listProducts.mockResolvedValue(pageOf([]));
 
       await productHandler.listProducts(options);
 
@@ -238,10 +301,11 @@ describe('ProductHandler', () => {
         page: undefined,
         size: undefined,
         channelId: undefined,
+        status: undefined,
         output: undefined
       };
 
-      mockProductService.listProducts.mockResolvedValue([]);
+      mockProductService.listProducts.mockResolvedValue({ products: [], page: 1, size: 20 });
 
       await expect(productHandler.listProducts(options)).resolves.toBeUndefined();
     });
@@ -270,24 +334,41 @@ describe('ProductHandler', () => {
     });
   });
 
-  describe('formatPrice', () => {
-    it('should format prices correctly', () => {
-      const handler = productHandler as any;
-      
+  describe('formatProductPrice', () => {
+    const priceOf = (product: Partial<ProductListItem>) =>
+      (productHandler as any).formatProductPrice({ productType: 'normal', ...product });
+
+    it('formats the two amounts of a normal product', () => {
       // No price
-      expect(handler.formatPrice(undefined, undefined)).toBe('-');
-      
+      expect(priceOf({})).toBe('-');
+
       // Only original price
-      expect(handler.formatPrice(100, undefined)).toBe('¥100');
-      
+      expect(priceOf({ price: 100 })).toBe('¥100');
+
       // Only real price
-      expect(handler.formatPrice(undefined, 90)).toBe('¥90');
-      
+      expect(priceOf({ realPrice: 90 })).toBe('¥90');
+
       // Same price and real price
-      expect(handler.formatPrice(100, 100)).toBe('¥100');
-      
+      expect(priceOf({ price: 100, realPrice: 100 })).toBe('¥100');
+
       // Different price and real price (discounted)
-      expect(handler.formatPrice(100, 90)).toBe('¥90 (was ¥100)');
+      expect(priceOf({ price: 100, realPrice: 90 })).toBe('¥90 (was ¥100)');
+
+      // A free product keeps its price of 0
+      expect(priceOf({ price: null, realPrice: 0 })).toBe('¥0');
+    });
+
+    it('shows the custom texts of a custom-price product', () => {
+      expect(priceOf({ priceType: 'CUSTOM', realPrice: 0, customPrice: '面议' })).toBe('面议');
+      expect(priceOf({ priceType: 'CUSTOM', realPrice: 0, customPrice: '面议', price: 100 })).toBe('面议 (was ¥100)');
+      expect(priceOf({ realPrice: 99, originalPriceType: 'CUSTOM', customOriginalPrice: '原价 199' })).toBe('¥99 (was 原价 199)');
+      expect(priceOf({ priceType: 'CUSTOM', realPrice: 0, customPrice: null })).toBe('-');
+    });
+
+    it('shows the yield of a finance product and no price for a position product', () => {
+      expect(priceOf({ productType: 'finance', yield: '5.5%' })).toBe('5.5%');
+      expect(priceOf({ productType: 'finance', yield: null, realPrice: 0 })).toBe('-');
+      expect(priceOf({ productType: 'position', realPrice: 0 })).toBe('-');
     });
   });
 
@@ -308,7 +389,7 @@ describe('ProductHandler', () => {
         updatedAt: new Date('2023-01-02')
       };
 
-      mockProductService.listProducts.mockResolvedValue([singleItem]);
+      mockProductService.listProducts.mockResolvedValue({ products: [singleItem], page: 3, size: 5 });
 
       await productHandler.listProducts(options);
 
@@ -770,6 +851,96 @@ describe('ProductHandler', () => {
       })).rejects.toThrow(PolyVValidationError);
 
       expect(mockProductService.updateChannelProductEnabled).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateProductPushRule', () => {
+    const base = { channelId: '789', force: true, output: 'json' as const };
+
+    it.each([
+      ['--normal-product-hot-effect-tips', 'normalProductHotEffectTips'],
+      ['--job-product-hot-effect-tips', 'jobProductHotEffectTips'],
+      ['--finance-product-hot-effect-tips', 'financeProductHotEffectTips'],
+    ])('refuses a five-character %s before the request', async (option, field) => {
+      await expect(productHandler.updateProductPushRule({ ...base, [field]: '火爆热卖中' })).rejects.toThrow(
+        `${option} must be at most 3 characters`
+      );
+      expect(mockProductService.updateProductPushRule).not.toHaveBeenCalled();
+    });
+
+    it('counts as the console does: 3 Chinese characters or 6 ASCII characters fit, 4 or 7 do not', async () => {
+      await expect(productHandler.updateProductPushRule({ ...base, normalProductHotEffectTips: '火爆热卖' })).rejects.toThrow(
+        '--normal-product-hot-effect-tips must be at most 3 characters'
+      );
+      await expect(productHandler.updateProductPushRule({ ...base, normalProductHotEffectTips: 'SALE!!!' })).rejects.toThrow(
+        '--normal-product-hot-effect-tips must be at most 3 characters'
+      );
+      expect(mockProductService.updateProductPushRule).not.toHaveBeenCalled();
+
+      // The text is measured as given, as the API does: the spaces of a padded tip count
+      await expect(productHandler.updateProductPushRule({ ...base, financeProductHotEffectTips: ' 选购中 ' })).rejects.toThrow(
+        '--finance-product-hot-effect-tips must be at most 3 characters'
+      );
+
+      mockProductService.updateProductPushRule.mockResolvedValue(undefined);
+      await productHandler.updateProductPushRule({ ...base, normalProductHotEffectTips: '限时抢' });
+      await productHandler.updateProductPushRule({ ...base, jobProductHotEffectTips: 'SALE!!' });
+      expect(mockProductService.updateProductPushRule).toHaveBeenCalledTimes(2);
+    });
+
+    it('names every tip that is too long and blocks the whole update', async () => {
+      await expect(productHandler.updateProductPushRule({
+        ...base,
+        normalProductHotEffectTips: '热卖中',
+        jobProductHotEffectTips: '投递进行中',
+        financeProductHotEffectTips: '选购进行中',
+        productExplainEnabled: 'Y'
+      })).rejects.toThrow('--job-product-hot-effect-tips, --finance-product-hot-effect-tips must be at most 3 characters');
+      expect(mockProductService.updateProductPushRule).not.toHaveBeenCalled();
+    });
+
+    it('still refuses an update without any setting', async () => {
+      await expect(productHandler.updateProductPushRule({ channelId: '789', force: true })).rejects.toThrow('At least one option is required');
+    });
+  });
+
+  describe('channel product tag name', () => {
+    const base = { channelId: '789', force: true, output: 'json' as const };
+    // 5 characters each; 4 x 5 = 20, 5 x 5 = 25
+    const cjk = (blocks: number) => '超长标签名'.repeat(blocks);
+    const ascii = (length: number) => 'a'.repeat(length);
+
+    beforeEach(() => {
+      mockProductService.createChannelProductTag.mockResolvedValue({ id: 1 });
+      mockProductService.updateChannelProductTag.mockResolvedValue(undefined);
+    });
+
+    it.each([
+      ['25 Chinese characters', cjk(5)],
+      ['21 Chinese characters', `${cjk(4)}多`],
+      ['41 ASCII characters', ascii(41)],
+    ])('refuses a name of %s on create and update before the request', async (_case, name) => {
+      const limit = '--name must be at most 20 characters';
+
+      await expect(productHandler.createChannelProductTag({ ...base, name })).rejects.toThrow(limit);
+      await expect(productHandler.updateChannelProductTag({ ...base, id: 7, name })).rejects.toThrow(limit);
+      expect(mockProductService.createChannelProductTag).not.toHaveBeenCalled();
+      expect(mockProductService.updateChannelProductTag).not.toHaveBeenCalled();
+    });
+
+    it('accepts 20 Chinese characters, 40 ASCII characters and a mix that weighs 20', async () => {
+      await productHandler.createChannelProductTag({ ...base, name: cjk(4) });
+      await productHandler.createChannelProductTag({ ...base, name: ascii(40) });
+      await productHandler.createChannelProductTag({ ...base, name: `${'汉'.repeat(10)}${ascii(20)}` });
+      await productHandler.updateChannelProductTag({ ...base, id: 7, name: cjk(4) });
+
+      expect(mockProductService.createChannelProductTag).toHaveBeenCalledTimes(3);
+      expect(mockProductService.updateChannelProductTag).toHaveBeenCalledTimes(1);
+    });
+
+    it('still refuses a missing name on create and update', async () => {
+      await expect(productHandler.createChannelProductTag({ ...base, name: '' })).rejects.toThrow('Missing required option(s): name');
+      await expect(productHandler.updateChannelProductTag({ ...base, id: 7, name: '' })).rejects.toThrow('Missing required option(s): name');
     });
   });
 
