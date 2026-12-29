@@ -105,6 +105,8 @@ export interface CreateChannelParams {
   liveCdnBackgroundUrl?: string;
   /** H5 low latency FLV enabled */
   h5LowLatencyFlvEnabled?: YNFlag;
+  /** Seminar switch 参会者摄像头显示 (Y or N, seminar scene only): attendees may replace their camera with an image. The console checks it by default; the API stores N unless it is given */
+  seminarPushPhotoStreamEnabled?: YNFlag;
 }
 
 /**

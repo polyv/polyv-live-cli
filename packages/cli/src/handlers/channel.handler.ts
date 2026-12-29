@@ -1086,6 +1086,14 @@ export class ChannelHandler extends BaseHandler {
     if (options.h5LowLatencyFlvEnabled !== undefined && options.h5LowLatencyFlvEnabled !== 'Y' && options.h5LowLatencyFlvEnabled !== 'N') {
       errors.push('H5-low-latency-flv-enabled must be Y or N');
     }
+    // The console shows the 参会者摄像头显示 checkbox for the seminar scene only and drops it on every other scene
+    if (options.seminarPushPhotoStreamEnabled !== undefined) {
+      if (scene !== 'seminar') {
+        errors.push('--seminar-push-photo-stream-enabled applies only to --scene seminar');
+      } else if (options.seminarPushPhotoStreamEnabled !== 'Y' && options.seminarPushPhotoStreamEnabled !== 'N') {
+        errors.push('Seminar-push-photo-stream-enabled must be Y or N');
+      }
+    }
     // The create API drops the seminar passwords on every other scene without a word
     if (options.seminarHostPassword !== undefined && scene !== 'seminar') {
       errors.push('--seminar-host-password applies only to --scene seminar');
@@ -1171,6 +1179,9 @@ export class ChannelHandler extends BaseHandler {
     if (options.h5LowLatencyFlvEnabled !== undefined) {
       request.h5LowLatencyFlvEnabled = options.h5LowLatencyFlvEnabled;
     }
+    if (options.seminarPushPhotoStreamEnabled !== undefined) {
+      request.seminarPushPhotoStreamEnabled = options.seminarPushPhotoStreamEnabled;
+    }
     if (options.seminarHostPassword !== undefined) {
       request.seminarHostPassword = options.seminarHostPassword;
     }
@@ -1205,6 +1216,7 @@ export class ChannelHandler extends BaseHandler {
       ...(options.recordMode !== undefined ? { recordMode: options.recordMode } : {}),
       ...(options.isRecord !== undefined ? { isRecord: options.isRecord } : {}),
       ...(options.newSessionEnabled !== undefined ? { newSessionEnabled: options.newSessionEnabled } : {}),
+      ...(options.seminarPushPhotoStreamEnabled !== undefined ? { seminarPushPhotoStreamEnabled: options.seminarPushPhotoStreamEnabled } : {}),
       ...(options.seminarHostPassword !== undefined
         ? { seminarHostPassword: echoedPassword(options.seminarHostPassword, channel.seminarHostPassword) }
         : {}),

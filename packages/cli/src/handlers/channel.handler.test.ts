@@ -267,6 +267,35 @@ describe('ChannelHandler', () => {
       expect(mockChannelService.createChannel).not.toHaveBeenCalled();
     });
 
+    it('should send the seminar camera switch with the create request of a seminar channel', async () => {
+      mockChannelService.createChannel.mockResolvedValue({ ...mockChannel, newScene: 'seminar' });
+
+      await channelHandler.create({ ...validOptions, scene: 'seminar', template: 'seminar', seminarPushPhotoStreamEnabled: 'N' });
+
+      expect(mockChannelService.createChannel).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'seminar',
+        template: 'seminar',
+        seminarPushPhotoStreamEnabled: 'N'
+      });
+    });
+
+    it('should reject the seminar camera switch on every other scene', async () => {
+      await expect(channelHandler.create({ ...validOptions, scene: 'topclass', seminarPushPhotoStreamEnabled: 'Y' }))
+        .rejects
+        .toThrow(/--seminar-push-photo-stream-enabled applies only to --scene seminar/);
+
+      expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+    });
+
+    it('should reject a seminar camera switch other than Y or N', async () => {
+      await expect(channelHandler.create({ ...validOptions, scene: 'seminar', seminarPushPhotoStreamEnabled: 'yes' as 'Y' }))
+        .rejects
+        .toThrow(/Seminar-push-photo-stream-enabled must be Y or N/);
+
+      expect(mockChannelService.createChannel).not.toHaveBeenCalled();
+    });
+
     it('should send linkMicLimit, splashImg, and h5LowLatencyFlvEnabled with the create request', async () => {
       mockChannelService.createChannel.mockResolvedValue(mockChannel);
 
@@ -417,6 +446,18 @@ describe('ChannelHandler', () => {
 
       expect(printedCreateJson()).not.toHaveProperty('seminarHostPassword');
       expect(printedCreateJson()).not.toHaveProperty('seminarAttendeePassword');
+    });
+
+    it('should echo the seminar camera switch in the JSON output and leave it out when it was not asked for', async () => {
+      mockChannelService.createChannel.mockResolvedValue({ ...mockChannel, newScene: 'seminar' });
+      consoleSpy.log.mockClear();
+
+      await channelHandler.create({ ...validOptions, output: 'json', scene: 'seminar', seminarPushPhotoStreamEnabled: 'N' });
+      expect(printedCreateJson()).toMatchObject({ seminarPushPhotoStreamEnabled: 'N' });
+
+      consoleSpy.log.mockClear();
+      await channelHandler.create({ ...validOptions, output: 'json' });
+      expect(printedCreateJson()).not.toHaveProperty('seminarPushPhotoStreamEnabled');
     });
 
     it('should create channel with password', async () => {

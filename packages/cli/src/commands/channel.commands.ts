@@ -206,6 +206,7 @@ export function registerChannelCommands(program: Command): void {
     .option('--h5-low-latency-flv-enabled <Y|N>', 'low latency switch of the mobile H5 watch page (Y|N)', validateYnFlag)
     .option('--seminar-host-password <password>', 'seminar host password (研讨会主持密码; seminar scene, 6-16 characters)')
     .option('--seminar-attendee-password <password>', 'seminar attendee password (研讨会参会人密码; seminar scene, 6-16 characters)')
+    .option('--seminar-push-photo-stream-enabled <Y|N>', 'seminar switch 参会者摄像头显示: Y lets attendees replace their camera with an image, N keeps the camera (seminar scene only; N unless given)', validateYnFlag)
     .option('-p, --password <password>', 'channel password (optional, 6-16 alphanumeric characters)')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     // Removed: no scene has such a setting when a channel is created. It is still parsed
@@ -236,6 +237,7 @@ export function registerChannelCommands(program: Command): void {
           h5LowLatencyFlvEnabled: options.h5LowLatencyFlvEnabled,
           seminarHostPassword: options.seminarHostPassword,
           seminarAttendeePassword: options.seminarAttendeePassword,
+          seminarPushPhotoStreamEnabled: options.seminarPushPhotoStreamEnabled,
           password: options.password,
           output: options.output,
           autoRecord: options.autoRecord

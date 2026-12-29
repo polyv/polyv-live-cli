@@ -3748,6 +3748,12 @@
             "origin": "option",
             "description": "seminar host password (研讨会主持密码; seminar scene, 6-16 characters)"
           },
+          "seminarPushPhotoStreamEnabled": {
+            "type": "string",
+            "flag": "--seminar-push-photo-stream-enabled",
+            "origin": "option",
+            "description": "seminar switch 参会者摄像头显示: Y lets attendees replace their camera with an image, N keeps the camera (seminar scene only; N unless given)"
+          },
           "smallClassSizeLimit": {
             "type": "integer",
             "flag": "--small-class-size-limit",
@@ -36558,7 +36564,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-29T08:20:24.721Z",
+  "generatedAt": "2026-12-29T08:36:39.859Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

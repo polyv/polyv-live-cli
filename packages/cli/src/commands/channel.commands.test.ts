@@ -630,6 +630,38 @@ describe('Channel Commands', () => {
       );
     });
 
+    it('should pass --seminar-push-photo-stream-enabled to the handler and refuse a value outside Y and N', async () => {
+      registerChannelCommands(program);
+      program.opts = jest.fn().mockReturnValue({});
+
+      try {
+        await program.parseAsync([
+          'node', 'test', 'channel', 'create',
+          '--scene', 'seminar', '--template', 'seminar',
+          '--name', 'Camera off', '--seminar-push-photo-stream-enabled', 'N'
+        ]);
+      } catch (error) {
+        // Expected due to possible process.exit
+      }
+
+      expect(mockChannelHandler.create).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Camera off', seminarPushPhotoStreamEnabled: 'N' })
+      );
+
+      mockChannelHandler.create.mockClear();
+      try {
+        await program.parseAsync([
+          'node', 'test', 'channel', 'create',
+          '--scene', 'seminar', '--template', 'seminar',
+          '--name', 'Camera off', '--seminar-push-photo-stream-enabled', 'yes'
+        ]);
+      } catch (error) {
+        // Refused by the option parser
+      }
+
+      expect(mockChannelHandler.create).not.toHaveBeenCalled();
+    });
+
     it('should pass --link-mic-limit, --splash-img, and --h5-low-latency-flv-enabled to the handler', async () => {
       registerChannelCommands(program);
       program.opts = jest.fn().mockReturnValue({});

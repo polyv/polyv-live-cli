@@ -85,7 +85,7 @@
 <CLI> stream type-update -c <第一场的频道ID> --stream-type disk --force
 ```
 
-- `channel batch-create --channels-json` 是 JSON 数组，每个元素是一场直播，字段和 `channel create` 的接口参数同名：`name`、`newScene`、`template` 必填，可选 `linkMicLimit`（连麦人数）等；一次最多 30 场。`-o json` 返回 `{"success": true, "result": [...]}`，`result` 数组里每场的 `channelId` 就是频道号。
+- `channel batch-create --channels-json` 是 JSON 数组，每个元素是一场直播，字段和 `channel create` 的接口参数同名：`name`、`newScene`、`template` 必填，可选 `linkMicLimit`（连麦人数）、`seminarPushPhotoStreamEnabled`（研讨会「参会者摄像头显示」，`"Y"` 或 `"N"`，见 channel-management.md「新建直播」）等；一次最多 30 场。`-o json` 返回 `{"success": true, "result": [...]}`，`result` 数组里每场的 `channelId` 就是频道号。
 - 接口成功和失败都返回空字符串，命令打印的 `Stream type updated successfully` 不能当证据。切换后用 `channel get -c <频道ID> -o json` 读 `streamType`，是 `disk` 才算切过去。
 - 直播过程中不能修改直播方式（接口约束）。
 - `--stream-type` 只收 `client`、`pull`、`thirdpull`、`disk`、`audio`，其它值在发请求前就被拒：`stream type must be one of: client, pull, thirdpull, disk, audio`（退出码 1）。
