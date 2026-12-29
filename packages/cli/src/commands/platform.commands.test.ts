@@ -907,6 +907,34 @@ describe('action execution', () => {
     });
   });
 
+  describe('platform anchor create action', () => {
+    it('should pass --profile-photos to createAnchor as profilePhotoList', async () => {
+      const mockHandler = { createAnchor: jest.fn().mockResolvedValue(undefined) };
+      MockPlatformHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerPlatformCommands(program);
+      await program.parseAsync([
+        'node', 'test', 'platform', 'anchor', 'create',
+        '--nickname', 'anchor-nick',
+        '--avatar', 'https://s1.videocc.net/avatar.png',
+        '--profile-photos', 'https://s1.videocc.net/photo-1.png,https://s1.videocc.net/photo-2.png',
+        '--force', '-o', 'json',
+      ]);
+
+      expect(mockHandler.createAnchor).toHaveBeenCalledWith({
+        nickname: 'anchor-nick',
+        avatar: 'https://s1.videocc.net/avatar.png',
+        profilePhotoList: [
+          'https://s1.videocc.net/photo-1.png',
+          'https://s1.videocc.net/photo-2.png',
+        ],
+        force: true,
+        output: 'json',
+      });
+    });
+  });
+
   describe('platform get action', () => {
     it('[P0] should call getAccountInfo handler with correct params', async () => {
       const mockHandler = { getAccountInfo: jest.fn().mockResolvedValue(undefined) };
