@@ -80,6 +80,7 @@ export class ChannelServiceSdk {
         ...(request.splashImg !== undefined ? { splashImg: request.splashImg } : {}),
         ...(request.h5LowLatencyFlvEnabled !== undefined ? { h5LowLatencyFlvEnabled: request.h5LowLatencyFlvEnabled } : {}),
         ...(request.seminarPushPhotoStreamEnabled !== undefined ? { seminarPushPhotoStreamEnabled: request.seminarPushPhotoStreamEnabled } : {}),
+        ...(request.highLatencyEnabled !== undefined ? { highLatencyEnabled: request.highLatencyEnabled } : {}),
         ...(request.seminarHostPassword !== undefined ? { seminarHostPassword: request.seminarHostPassword } : {}),
         ...(request.seminarAttendeePassword !== undefined ? { seminarAttendeePassword: request.seminarAttendeePassword } : {}),
         // The create API has no description field at the top level; the 直播介绍

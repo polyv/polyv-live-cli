@@ -3660,6 +3660,12 @@
             ],
             "enumConfidence": "medium"
           },
+          "highLatencyEnabled": {
+            "type": "string",
+            "flag": "--high-latency-enabled",
+            "origin": "option",
+            "description": "proactive latency 主动延迟: Y creates the channel with about 70 s of delay, N with the normal delay (N unless given)"
+          },
           "isRecord": {
             "type": "string",
             "flag": "--is-record",
@@ -36564,7 +36570,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-29T08:36:39.859Z",
+  "generatedAt": "2026-12-29T08:53:40.816Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

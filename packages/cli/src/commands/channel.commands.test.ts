@@ -662,6 +662,37 @@ describe('Channel Commands', () => {
       expect(mockChannelHandler.create).not.toHaveBeenCalled();
     });
 
+    it('should pass --high-latency-enabled to the handler and refuse a value outside Y and N', async () => {
+      registerChannelCommands(program);
+      program.opts = jest.fn().mockReturnValue({});
+
+      try {
+        await program.parseAsync([
+          'node', 'test', 'channel', 'create',
+          '--scene', 'train', '--template', 'portrait_ppt',
+          '--name', 'Delayed', '--high-latency-enabled', 'Y'
+        ]);
+      } catch (error) {
+        // Expected due to possible process.exit
+      }
+
+      expect(mockChannelHandler.create).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Delayed', highLatencyEnabled: 'Y' })
+      );
+
+      mockChannelHandler.create.mockClear();
+      try {
+        await program.parseAsync([
+          'node', 'test', 'channel', 'create',
+          '--name', 'Delayed', '--high-latency-enabled', 'maybe'
+        ]);
+      } catch (error) {
+        // Refused by the option parser
+      }
+
+      expect(mockChannelHandler.create).not.toHaveBeenCalled();
+    });
+
     it('should pass --link-mic-limit, --splash-img, and --h5-low-latency-flv-enabled to the handler', async () => {
       registerChannelCommands(program);
       program.opts = jest.fn().mockReturnValue({});

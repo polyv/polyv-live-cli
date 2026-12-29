@@ -1094,6 +1094,10 @@ export class ChannelHandler extends BaseHandler {
         errors.push('Seminar-push-photo-stream-enabled must be Y or N');
       }
     }
+    // The proactive latency switch is stored as given for every scene (the console form is what forces N on a seminar)
+    if (options.highLatencyEnabled !== undefined && options.highLatencyEnabled !== 'Y' && options.highLatencyEnabled !== 'N') {
+      errors.push('High-latency-enabled must be Y or N');
+    }
     // The create API drops the seminar passwords on every other scene without a word
     if (options.seminarHostPassword !== undefined && scene !== 'seminar') {
       errors.push('--seminar-host-password applies only to --scene seminar');
@@ -1182,6 +1186,9 @@ export class ChannelHandler extends BaseHandler {
     if (options.seminarPushPhotoStreamEnabled !== undefined) {
       request.seminarPushPhotoStreamEnabled = options.seminarPushPhotoStreamEnabled;
     }
+    if (options.highLatencyEnabled !== undefined) {
+      request.highLatencyEnabled = options.highLatencyEnabled;
+    }
     if (options.seminarHostPassword !== undefined) {
       request.seminarHostPassword = options.seminarHostPassword;
     }
@@ -1217,6 +1224,7 @@ export class ChannelHandler extends BaseHandler {
       ...(options.isRecord !== undefined ? { isRecord: options.isRecord } : {}),
       ...(options.newSessionEnabled !== undefined ? { newSessionEnabled: options.newSessionEnabled } : {}),
       ...(options.seminarPushPhotoStreamEnabled !== undefined ? { seminarPushPhotoStreamEnabled: options.seminarPushPhotoStreamEnabled } : {}),
+      ...(options.highLatencyEnabled !== undefined ? { highLatencyEnabled: options.highLatencyEnabled } : {}),
       ...(options.seminarHostPassword !== undefined
         ? { seminarHostPassword: echoedPassword(options.seminarHostPassword, channel.seminarHostPassword) }
         : {}),

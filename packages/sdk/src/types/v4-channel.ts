@@ -107,6 +107,8 @@ export interface CreateChannelParams {
   h5LowLatencyFlvEnabled?: YNFlag;
   /** Seminar switch 参会者摄像头显示 (Y or N, seminar scene only): attendees may replace their camera with an image. The console checks it by default; the API stores N unless it is given */
   seminarPushPhotoStreamEnabled?: YNFlag;
+  /** Proactive latency 主动延迟 (Y or N): Y creates the channel on the high-latency live domain (about 70 s behind). The API stores N unless it is given and does not force it off for any scene; the console form forces N for the seminar scene */
+  highLatencyEnabled?: YNFlag;
 }
 
 /**

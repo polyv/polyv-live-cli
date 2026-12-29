@@ -234,6 +234,19 @@ describe('ChannelServiceSdk', () => {
       });
     });
 
+    it('should send the proactive latency switch as it is', async () => {
+      mockSdkClient.v4Channel.create.mockResolvedValue({ channelId: '3151325' });
+
+      await service.createChannel({ ...validRequest, highLatencyEnabled: 'Y' });
+
+      expect(mockSdkClient.v4Channel.create).toHaveBeenCalledWith({
+        name: 'Test Channel',
+        newScene: 'topclass',
+        template: 'ppt',
+        highLatencyEnabled: 'Y',
+      });
+    });
+
     it('should forward linkMicLimit, splashImg, and h5LowLatencyFlvEnabled to v4Channel.create', async () => {
       mockSdkClient.v4Channel.create.mockResolvedValue({ channelId: '3151323' });
 

@@ -204,6 +204,7 @@ export function registerChannelCommands(program: Command): void {
     .option('--link-mic-limit <number>', 'link mic limit (0-16; 0 disables link mic)', parseInteger)
     .option('--splash-img <url>', 'live cover image URL (直播封面/引导页图片)')
     .option('--h5-low-latency-flv-enabled <Y|N>', 'low latency switch of the mobile H5 watch page (Y|N)', validateYnFlag)
+    .option('--high-latency-enabled <Y|N>', 'proactive latency 主动延迟: Y creates the channel with about 70 s of delay, N with the normal delay (N unless given)', validateYnFlag)
     .option('--seminar-host-password <password>', 'seminar host password (研讨会主持密码; seminar scene, 6-16 characters)')
     .option('--seminar-attendee-password <password>', 'seminar attendee password (研讨会参会人密码; seminar scene, 6-16 characters)')
     .option('--seminar-push-photo-stream-enabled <Y|N>', 'seminar switch 参会者摄像头显示: Y lets attendees replace their camera with an image, N keeps the camera (seminar scene only; N unless given)', validateYnFlag)
@@ -238,6 +239,7 @@ export function registerChannelCommands(program: Command): void {
           seminarHostPassword: options.seminarHostPassword,
           seminarAttendeePassword: options.seminarAttendeePassword,
           seminarPushPhotoStreamEnabled: options.seminarPushPhotoStreamEnabled,
+          highLatencyEnabled: options.highLatencyEnabled,
           password: options.password,
           output: options.output,
           autoRecord: options.autoRecord
