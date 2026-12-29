@@ -14,6 +14,8 @@ import type {
   ListAnchorsParams,
   ListAnchorsResponse,
   ListAnchorRelationsParams,
+  AnchorRelationSortField,
+  ListAnchorUnrelationsParams,
   AnchorRelationItem,
   UpdateAnchorParams,
   UpdateAnchorStatusParams,
@@ -255,6 +257,8 @@ export class PlatformService {
    * ```typescript
    * const relations = await client.platform.listAnchorRelations({ anchorId: 1 });
    * console.log(relations.contents);
+   * // Newest start time first
+   * const newest = await client.platform.listAnchorRelations({ anchorId: 1, sortField: 'startTime_desc' });
    * ```
    */
   async listAnchorRelations(
@@ -265,12 +269,19 @@ export class PlatformService {
     // Validate pagination
     this.validatePagination(params);
 
+    if (params.sortField !== undefined) {
+      this.validateAnchorRelationSortField(params.sortField);
+    }
+
     const apiParams: Record<string, unknown> = { anchorId: params.anchorId };
     if (params.pageNumber !== undefined) {
       apiParams.pageNumber = params.pageNumber;
     }
     if (params.pageSize !== undefined) {
       apiParams.pageSize = params.pageSize;
+    }
+    if (params.sortField !== undefined) {
+      apiParams.sortField = params.sortField;
     }
 
     const response = await this.client.httpClient.get<PaginationResponse<AnchorRelationItem>>(
@@ -294,7 +305,7 @@ export class PlatformService {
    * ```
    */
   async listAnchorUnrelations(
-    params: ListAnchorRelationsParams
+    params: ListAnchorUnrelationsParams
   ): Promise<PaginationResponse<AnchorRelationItem>> {
     this.validateAnchorId(params.anchorId);
 
@@ -492,6 +503,15 @@ export class PlatformService {
   private validateSex(sex: SexType): void {
     if (sex !== 'U' && sex !== 'M' && sex !== 'W') {
       throw new PolyVValidationError('sex must be "U", "M" or "W"');
+    }
+  }
+
+  /**
+   * Validate the sort field of an anchor's relation list
+   */
+  private validateAnchorRelationSortField(sortField: AnchorRelationSortField): void {
+    if (sortField !== 'startTime_asc' && sortField !== 'startTime_desc') {
+      throw new PolyVValidationError('sortField must be "startTime_asc" or "startTime_desc"');
     }
   }
 

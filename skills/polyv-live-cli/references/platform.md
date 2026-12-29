@@ -435,7 +435,7 @@
 | `<CLI> platform anchor create --nickname <昵称> [--sex <U\|M\|W>] [--avatar <URL>] [--actor <头衔>] [--mobile <手机号>] [--wx-qr-code <图片URL>] [--wx-work-qr-code <图片URL>] [--profile-photos <图片URL,...>]` | 创建主讲，昵称最长 20 个字。`--sex` 省略时是 `U`（未知）；`--avatar` 可省略，省略时用系统默认头像 `https://s1.videocc.net/default-img/avatar/teacher.png`（与后台新建表单的预填值相同）；可选 `--description`、`--add-channel-ids`、`--force`。后台表单「更多设置」里的头衔、主讲手机、主讲微信二维码、企业微信二维码、主讲形象分别是 `--actor`（最长 100 个字符）、`--mobile`（最长 20 个字符）、`--wx-qr-code`（主讲微信二维码图片的 URL）、`--wx-work-qr-code`（企业微信二维码图片的 URL）、`--profile-photos`（主讲形象图片的 URL，多张用英文逗号分隔，最多 6 张） |
 | `<CLI> platform anchor update --anchor-id <ID>` | 更新主讲信息或关联频道，支持 `--nickname`、`--sex <U\|M\|W>`、`--avatar`、`--description`、`--actor <头衔>`、`--mobile <手机号>`、`--wx-qr-code <图片URL>`、`--wx-work-qr-code <图片URL>`、`--profile-photos <图片URL,...>`、`--add-channel-ids <ID,ID>`、`--del-channel-ids <ID,ID>`、`--force`；没带的选项保持原值 |
 | `<CLI> platform anchor update-status --anchor-id <ID> --status <0\|1>` | 启用（`1`）或禁用（`0`）主讲 |
-| `<CLI> platform anchor relation-list --anchor-id <ID>` | 查询主讲已关联的频道列表 |
+| `<CLI> platform anchor relation-list --anchor-id <ID> [--order-by <startTimeAsc\|startTimeDesc>]` | 查询主讲已关联的频道列表，分页，默认第 1 页、每页 10 条（`--page`、`--page-size`）；`--order-by` 按频道开播时间升序（`startTimeAsc`）或降序（`startTimeDesc`）排，见下面「主讲关联频道列表」 |
 | `<CLI> platform anchor unrelation-list --anchor-id <ID>` | 查询主讲未关联的频道列表 |
 | `<CLI> platform anchor wechat-bind-qr-code --anchor-id <ID> --output-file <图片路径> [--rebind]` | 取主讲微信绑定邀请链接，并把它的二维码存成本地 PNG；`--rebind` 取换绑链接 |
 
@@ -469,6 +469,20 @@
 - 回答「一共有多少个主讲」读 `totalItems`，「现在是启用还是禁用」读 `status`（`0` 禁用、`1` 启用），它是数字，不是 `Y` / `N`。
 - 不带 `-o json` 时，表格输出把整个分页对象打成两列（字段名、值），每条主讲的原样 JSON 挤在 `Contents` 一个单元格里，没有「启用 / 禁用」字样。要逐个主讲列出 ID、昵称、状态、频道数，一律加 `-o json`。
 - `platform anchor get` 的返回里也有 `status`，含义相同；详情里没有 `channelCount`，关联频道数只在列表里有。
+
+### 主讲关联频道列表
+
+`platform anchor relation-list -o json` 返回一个分页对象，频道在 `contents` 数组里，每条有 `channelId`、`name`、`startTime`（开播时间，毫秒时间戳）、`endTime`、`liveStatus`、`streamType`、`splashImg`、`lastPushStreamTime`。后台主讲详情的「已关联频道」按开播时间排序，对应 `--order-by`：
+
+| 后台的排序 | 命令 |
+|------|------|
+| 开播时间升序 | `<CLI> platform anchor relation-list --anchor-id <ID> --order-by startTimeAsc -o json` |
+| 开播时间降序 | `<CLI> platform anchor relation-list --anchor-id <ID> --order-by startTimeDesc -o json` |
+
+- 排序由接口完成（接口参数 `sortField`），不要自己拉取后在本地重排。不带 `--order-by` 时是接口的默认顺序，实测不是开播时间升序（两场的样本里开播晚的在前），要按开播时间排就带上它。
+- `--order-by` 只收 `startTimeAsc`、`startTimeDesc` 两个值，写法与 `channel list --order-by` 相同；接口原文的 `startTime_asc` 不收，别的值在发请求前报 `order-by must be startTimeAsc or startTimeDesc`，退出码 1。
+- `platform anchor unrelation-list` 没有排序参数，`--order-by` 只在 `relation-list` 上。
+- 空列表不代表主讲不存在：主讲不存在时接口同样返回空页（`totalItems` 为 0），退出码 0。
 
 ### 示例
 
@@ -511,6 +525,10 @@
 # 查看主讲详情及已关联频道
 <CLI> platform anchor get --anchor-id 9481 -o json
 <CLI> platform anchor relation-list --anchor-id 9481 -o json
+
+# 已关联频道按开播时间升序 / 降序（startTime 是毫秒时间戳）
+<CLI> platform anchor relation-list --anchor-id 9481 --order-by startTimeAsc -o json
+<CLI> platform anchor relation-list --anchor-id 9481 --order-by startTimeDesc -o json
 
 # 为主讲关联频道 / 取消关联频道
 <CLI> platform anchor update --anchor-id 9481 --add-channel-ids 8947503 --force -o json

@@ -308,6 +308,14 @@ describe('PlatformServiceSdk', () => {
       expect(mockSdkClient.v4Channel.getChannel).toHaveBeenCalledWith({ channelId: '123456' });
     });
 
+    it('should pass the relation list sort field through to the SDK', async () => {
+      mockSdkClient.platform.listAnchorRelations.mockResolvedValue({ contents: [] });
+
+      await service.listAnchorRelations({ anchorId: 1, pageSize: 50, sortField: 'startTime_asc' });
+
+      expect(mockSdkClient.platform.listAnchorRelations).toHaveBeenCalledWith({ anchorId: 1, pageSize: 50, sortField: 'startTime_asc' });
+    });
+
     it('should pass the title, WeChat QR code and mobile through to the SDK', async () => {
       const params = {
         nickname: 'host',

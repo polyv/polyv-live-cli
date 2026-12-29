@@ -272,6 +272,18 @@ describe('Platform Commands', () => {
       expect(option('--rebind')?.mandatory).toBe(false);
     });
 
+    it('should let relation-list sort by start time and keep unrelation-list unsorted', () => {
+      const anchorCmd = program.commands.find(cmd => cmd.name() === 'platform')?.commands.find(cmd => cmd.name() === 'anchor');
+      const relationCmd = anchorCmd?.commands.find(cmd => cmd.name() === 'relation-list');
+      const parse = relationCmd?.options.find(opt => opt.long === '--order-by')?.parseArg as (value: string) => string;
+
+      expect(parse('startTimeAsc')).toBe('startTimeAsc');
+      expect(parse('startTimeDesc')).toBe('startTimeDesc');
+      expect(() => parse('startTime_asc')).toThrow('order-by must be startTimeAsc or startTimeDesc');
+      expect(() => parse('channelCreatedTimeDesc')).toThrow('order-by must be startTimeAsc or startTimeDesc');
+      expect(anchorCmd?.commands.find(cmd => cmd.name() === 'unrelation-list')?.options.some(opt => opt.long === '--order-by')).toBe(false);
+    });
+
     it('should add force option to existing platform write commands', () => {
       const platformCmd = program.commands.find(cmd => cmd.name() === 'platform');
       const switchUpdate = platformCmd?.commands.find(cmd => cmd.name() === 'switch')?.commands.find(cmd => cmd.name() === 'update');
@@ -853,6 +865,46 @@ describe('action execution', () => {
   afterEach(() => {
     restoreConsole();
     restoreExit();
+  });
+
+  describe('platform anchor relation-list action', () => {
+    it('should pass --order-by to listAnchorRelations as orderBy', async () => {
+      const mockHandler = { listAnchorRelations: jest.fn().mockResolvedValue(undefined) };
+      MockPlatformHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerPlatformCommands(program);
+      await program.parseAsync(['node', 'test', 'platform', 'anchor', 'relation-list', '--anchor-id', '9481', '--order-by', 'startTimeDesc', '-o', 'json']);
+
+      expect(mockHandler.listAnchorRelations).toHaveBeenCalledWith({
+        anchorId: 9481,
+        orderBy: 'startTimeDesc',
+        output: 'json',
+      });
+    });
+
+    it('should leave orderBy out when --order-by is not given', async () => {
+      const mockHandler = { listAnchorRelations: jest.fn().mockResolvedValue(undefined) };
+      MockPlatformHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerPlatformCommands(program);
+      await program.parseAsync(['node', 'test', 'platform', 'anchor', 'relation-list', '--anchor-id', '9481']);
+
+      expect(mockHandler.listAnchorRelations).toHaveBeenCalledWith({ anchorId: 9481, output: 'table' });
+    });
+
+    it('should refuse an unknown --order-by before the handler runs', async () => {
+      const mockHandler = { listAnchorRelations: jest.fn().mockResolvedValue(undefined) };
+      MockPlatformHandler.mockImplementation(() => mockHandler);
+
+      const program = createTestProgram();
+      registerPlatformCommands(program);
+      await expect(program.parseAsync(['node', 'test', 'platform', 'anchor', 'relation-list', '--anchor-id', '9481', '--order-by', 'channelCreatedTimeDesc']))
+        .rejects.toThrow('order-by must be startTimeAsc or startTimeDesc');
+
+      expect(mockHandler.listAnchorRelations).not.toHaveBeenCalled();
+    });
   });
 
   describe('platform get action', () => {

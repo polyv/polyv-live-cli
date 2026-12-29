@@ -334,6 +334,8 @@ export type {
   AnchorItem,
   ListAnchorsResponse,
   ListAnchorRelationsParams,
+  AnchorRelationSortField,
+  ListAnchorUnrelationsParams,
   AnchorRelationItem,
   UpdateAnchorParams,
   UpdateAnchorStatusParams,

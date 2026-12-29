@@ -135,9 +135,29 @@ export interface ListAnchorsResponse {
 }
 
 /**
+ * Sort field of an anchor's relation list: by channel start time, ascending or descending
+ */
+export type AnchorRelationSortField = 'startTime_asc' | 'startTime_desc';
+
+/**
  * List anchor relations parameters
  */
 export interface ListAnchorRelationsParams {
+  /** Anchor ID (required) */
+  anchorId: number;
+  /** Page number (optional) */
+  pageNumber?: number;
+  /** Page size (optional) */
+  pageSize?: number;
+  /** Sort by channel start time (optional; omitted leaves the order to the API) */
+  sortField?: AnchorRelationSortField;
+}
+
+/**
+ * List anchor unrelations parameters
+ * The unrelation endpoint has no sort field
+ */
+export interface ListAnchorUnrelationsParams {
   /** Anchor ID (required) */
   anchorId: number;
   /** Page number (optional) */

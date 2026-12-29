@@ -406,6 +406,34 @@ describe('PlatformService', () => {
       await expect(service.listAnchorRelations({ anchorId: NaN }))
         .rejects.toThrow('anchorId must be a number');
     });
+
+    it.each([
+      ['startTime_asc', 'startTime_asc'],
+      ['startTime_desc', 'startTime_desc'],
+    ] as const)('should send sortField %s with the pagination', async (sortField, sent) => {
+      const mockResponse = { contents: [], totalItems: 2 };
+      mockClient.httpClient.get.mockResolvedValue(mockResponse);
+
+      const result = await service.listAnchorRelations({
+        anchorId: 1,
+        pageNumber: 1,
+        pageSize: 50,
+        sortField,
+      });
+
+      expect(mockClient.httpClient.get).toHaveBeenCalledWith(
+        '/live/v4/channel/anchor/list-relation',
+        { params: { anchorId: 1, pageNumber: 1, pageSize: 50, sortField: sent } }
+      );
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should refuse a sortField outside the two start-time orders before any request', async () => {
+      await expect(
+        service.listAnchorRelations({ anchorId: 1, sortField: 'createdTime_asc' as never })
+      ).rejects.toThrow('sortField must be "startTime_asc" or "startTime_desc"');
+      expect(mockClient.httpClient.get).not.toHaveBeenCalled();
+    });
   });
 
   describe('listAnchorUnrelations', () => {

@@ -30,6 +30,7 @@ import {
   PlatformCouponUpdateOptions,
   PlatformCouponViewerListOptions,
   PlatformListAnchorsOptions,
+  AnchorRelationOrderBy,
   PlatformServiceConfig,
   VALID_SWITCH_PARAMS,
 } from '../types/platform';
@@ -209,6 +210,14 @@ function validateSex(value: string): 'M' | 'W' {
 function validateSexWithUnknown(value: string): 'U' | 'M' | 'W' {
   if (value !== 'U' && value !== 'M' && value !== 'W') {
     throw new Error('sex must be U, M or W');
+  }
+  return value;
+}
+
+/** The relation list sorts by channel start time only, the API's `sortField`. */
+function validateAnchorRelationOrderBy(value: string): AnchorRelationOrderBy {
+  if (value !== 'startTimeAsc' && value !== 'startTimeDesc') {
+    throw new Error('order-by must be startTimeAsc or startTimeDesc');
   }
   return value;
 }
@@ -833,6 +842,7 @@ Note:
     .requiredOption('--anchor-id <id>', 'anchor ID', parsePositiveInteger)
     .option('--page <page>', 'page number', parsePositiveInteger)
     .option('--page-size <size>', 'page size', parsePositiveInteger)
+    .option('--order-by <order>', 'sort by channel start time (startTimeAsc|startTimeDesc); omitted: the API default order', validateAnchorRelationOrderBy)
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -843,6 +853,7 @@ Note:
           anchorId: options.anchorId,
           pageNumber: options.page,
           pageSize: options.pageSize,
+          orderBy: options.orderBy,
           output: options.output,
         };
         await platformHandler.listAnchorRelations(relationOptions);

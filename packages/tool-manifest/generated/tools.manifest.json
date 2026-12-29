@@ -19715,6 +19715,17 @@
             "origin": "option",
             "description": "anchor ID"
           },
+          "orderBy": {
+            "type": "string",
+            "flag": "--order-by",
+            "origin": "option",
+            "description": "sort by channel start time (startTimeAsc|startTimeDesc); omitted: the API default order",
+            "enum": [
+              "startTimeAsc",
+              "startTimeDesc"
+            ],
+            "enumConfidence": "medium"
+          },
           "output": {
             "type": "string",
             "flag": "--output",
@@ -36547,7 +36558,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-29T08:11:38.496Z",
+  "generatedAt": "2026-12-29T08:20:24.721Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

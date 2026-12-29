@@ -16,7 +16,7 @@ import {
   GlobalChannelSettingsResponse,
   GlobalChannelSettingsUpdateParams,
 } from '../services/platform-service';
-import type { CallbackSettings, SwitchGetResponse } from 'polyv-live-api-sdk';
+import type { AnchorRelationSortField, CallbackSettings, SwitchGetResponse } from 'polyv-live-api-sdk';
 import {
   PlatformGetOptions,
   PlatformSwitchGetOptions,
@@ -38,6 +38,7 @@ import {
   PlatformCouponUpdateOptions,
   PlatformCouponViewerListOptions,
   PlatformListAnchorsOptions,
+  AnchorRelationOrderBy,
 } from '../types/platform';
 
 export type {
@@ -72,6 +73,15 @@ export const DEFAULT_ANCHOR_AVATAR = 'https://s1.videocc.net/default-img/avatar/
  * hence this default.
  */
 export const DEFAULT_ANCHOR_SEX = 'U';
+
+/**
+ * The `--order-by` values of `platform anchor relation-list` as the API's
+ * `sortField` values. The unrelation endpoint takes no sort field.
+ */
+const ANCHOR_RELATION_SORT_FIELD: Record<AnchorRelationOrderBy, AnchorRelationSortField> = {
+  startTimeAsc: 'startTime_asc',
+  startTimeDesc: 'startTime_desc',
+};
 
 /**
  * The page the console sends an anchor to for binding WeChat. The console assembles
@@ -490,6 +500,7 @@ export class PlatformHandler extends BaseHandler {
         anchorId: options.anchorId,
         pageNumber: options.pageNumber,
         pageSize: options.pageSize,
+        sortField: options.orderBy === undefined ? undefined : ANCHOR_RELATION_SORT_FIELD[options.orderBy],
       }) as any);
       this.displayData(result, options.output || 'table');
     }, 'platform.listAnchorRelations');

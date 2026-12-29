@@ -227,10 +227,17 @@ export interface PlatformAnchorUpdateStatusOptions {
   output?: OutputFormat;
 }
 
+/**
+ * Sort order of an anchor's relation list: by channel start time, as the
+ * `--order-by` values of `platform anchor relation-list` (relation-list only)
+ */
+export type AnchorRelationOrderBy = 'startTimeAsc' | 'startTimeDesc';
+
 export interface PlatformAnchorRelationOptions {
   anchorId: number;
   pageNumber?: number;
   pageSize?: number;
+  orderBy?: AnchorRelationOrderBy;
   output?: OutputFormat;
 }
 

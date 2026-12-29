@@ -1299,6 +1299,35 @@ describe('PlatformHandler', () => {
   });
 
   // ========================================
+  // Anchor Relation List Tests
+  // ========================================
+  describe('listAnchorRelations', () => {
+    it.each([
+      ['startTimeAsc', 'startTime_asc'],
+      ['startTimeDesc', 'startTime_desc'],
+    ] as const)('should turn orderBy %s into the API sortField %s', async (orderBy, sortField) => {
+      mockPlatformService.listAnchorRelations.mockResolvedValueOnce({ contents: [], totalItems: 0 });
+
+      await platformHandler.listAnchorRelations({ anchorId: 9481, pageNumber: 1, pageSize: 50, orderBy, output: 'json' });
+
+      expect(mockPlatformService.listAnchorRelations).toHaveBeenCalledWith({
+        anchorId: 9481,
+        pageNumber: 1,
+        pageSize: 50,
+        sortField,
+      });
+    });
+
+    it('should send no sortField when orderBy is omitted', async () => {
+      mockPlatformService.listAnchorRelations.mockResolvedValueOnce({ contents: [], totalItems: 0 });
+
+      await platformHandler.listAnchorRelations({ anchorId: 9481, output: 'json' });
+
+      expect(mockPlatformService.listAnchorRelations).toHaveBeenCalledWith({ anchorId: 9481 });
+    });
+  });
+
+  // ========================================
   // Anchor Create Tests
   // ========================================
   describe('createAnchor', () => {
