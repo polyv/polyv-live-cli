@@ -99,8 +99,16 @@ function extractTitle(markdown, fallback) {
   return stripMarkdown(match?.[1] || fallback);
 }
 
+// Some docs space a label's Chinese and Latin words apart: `接口 URL` for `接口URL`.
+function spacedLabelPattern(name) {
+  return escapeRegExp(name).replace(
+    /(?<=[\u4e00-\u9fff])(?=[A-Za-z0-9])|(?<=[A-Za-z0-9])(?=[\u4e00-\u9fff])/g,
+    '[ \\t]*'
+  );
+}
+
 function extractSection(markdown, names) {
-  const alternates = names.map(escapeRegExp).join('|');
+  const alternates = names.map(spacedLabelPattern).join('|');
   const pattern = new RegExp(
     `^#{2,5}[ \\t]*(?:\\d+[.、]?[ \\t]*)?(?:${alternates})(?:[ \\t]*[:：]?.*)?$`,
     'mi'
@@ -133,7 +141,7 @@ function cleanEndpoint(value) {
     .trim();
 }
 
-function extractEndpoint(markdown) {
+export function extractEndpoint(markdown) {
   const section = extractSection(markdown, ['接口URL', '接口地址', '请求URL', '请求地址', 'URL']);
   if (!section) return '';
 
@@ -190,7 +198,7 @@ export function normalizeEndpointPath(pathValue) {
     .replace(/\/+$/, '');
 }
 
-function extractMethod(markdown) {
+export function extractMethod(markdown) {
   const section = extractSection(markdown, ['请求方式', '请求方法', 'HTTP Method', 'Method']);
   const candidate = extractFirstCodeBlock(section) || section;
   const match = candidate.match(/\b(GET|POST|PUT|DELETE|PATCH)\b/i);

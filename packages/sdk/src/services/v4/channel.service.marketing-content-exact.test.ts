@@ -81,6 +81,17 @@ describe('V4ChannelService marketing and content exact API paths', () => {
     });
   });
 
+  it('sends an empty WeChat share icon to clear it, out of the signature', async () => {
+    mockHttpClient.get.mockResolvedValue({});
+
+    await service.shareUpdate({ channelId: '123', shareBtnEnable: 'Y', titleType: 'follow', weixinShareCoverImg: '' });
+
+    expect(mockHttpClient.get).toHaveBeenCalledWith('/live/v4/channel/share/update', {
+      params: { channelId: '123', shareBtnEnable: 'Y', titleType: 'follow', weixinShareCoverImg: '' },
+      headers: { 'X-Unsigned-Params': 'weixinShareCoverImg' },
+    });
+  });
+
   it('creates a card without a link only for the multiplatform link type', async () => {
     mockHttpClient.get.mockResolvedValue({});
     const base = { channelId: '123', imageType: 'weixinWork', title: 'QR Card', duration: 0, showCondition: 'PUSH' };

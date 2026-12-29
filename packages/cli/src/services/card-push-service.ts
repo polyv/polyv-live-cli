@@ -240,17 +240,24 @@ export class CardPushServiceSdk {
       throw new Error('titleType is required');
     }
 
-    const requestParams = this.compactParams({
-      channelId: params.channelId,
-      shareBtnEnable: params.shareBtnEnable,
-      titleType: params.titleType,
-      weixinShareTitle: params.weixinShareTitle,
-      weixinShareDesc: params.weixinShareDesc,
-      weixinShareCustomUrl: params.weixinShareCustomUrl,
-      webShareCustomUrl: params.webShareCustomUrl,
-      weixinShareCustomUrlWithParamEnabled: params.weixinShareCustomUrlWithParamEnabled,
-      webShareCustomUrlWithParamEnabled: params.webShareCustomUrlWithParamEnabled,
-    });
+    const { weixinShareCoverImg, ...share } = params;
+
+    // An empty weixinShareCoverImg clears the icon, so it is added after compactParams,
+    // which drops empty values.
+    const requestParams = {
+      ...this.compactParams({
+        channelId: share.channelId,
+        shareBtnEnable: share.shareBtnEnable,
+        titleType: share.titleType,
+        weixinShareTitle: share.weixinShareTitle,
+        weixinShareDesc: share.weixinShareDesc,
+        weixinShareCustomUrl: share.weixinShareCustomUrl,
+        webShareCustomUrl: share.webShareCustomUrl,
+        weixinShareCustomUrlWithParamEnabled: share.weixinShareCustomUrlWithParamEnabled,
+        webShareCustomUrlWithParamEnabled: share.webShareCustomUrlWithParamEnabled,
+      }),
+      ...(weixinShareCoverImg === undefined ? {} : { weixinShareCoverImg }),
+    };
 
     const result = await this.v4Channel.shareUpdate(
       requestParams as Parameters<PolyVClient['v4Channel']['shareUpdate']>[0]

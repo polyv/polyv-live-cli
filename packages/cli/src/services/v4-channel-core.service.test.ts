@@ -47,6 +47,7 @@ describe('V4 channel core CLI service wrappers', () => {
       setPullBitrate: jest.fn().mockResolvedValue(undefined),
       updateTemplate: jest.fn().mockResolvedValue(undefined),
       updateSubtitleConfig: jest.fn().mockResolvedValue({ realTimeSubtitleEnabled: 'Y' }),
+      updateSubtitleClientEnabled: jest.fn().mockResolvedValue(undefined),
       updateMasterSwitch: jest.fn().mockResolvedValue(undefined),
     };
 
@@ -81,6 +82,7 @@ describe('V4 channel core CLI service wrappers', () => {
     await service.setPullBitrate({ channelId: '1', pullBitRate: 400 });
     await service.updateTemplate({ channelId: '1', template: 'ppt' });
     await service.updateSubtitleConfig({ channelId: '1', realTimeSubtitleEnabled: 'Y' });
+    await service.updateSubtitleClientEnabled({ channelId: '1', enabled: 'N' });
 
     expect(v4Channel.distributeList).toHaveBeenCalledWith({ channelId: '1' });
     expect(v4Channel.getAccountViewerConfig).toHaveBeenCalledWith({ channelId: '1' });
@@ -107,6 +109,7 @@ describe('V4 channel core CLI service wrappers', () => {
     expect(v4Channel.setPullBitrate).toHaveBeenCalledWith({ channelId: '1', pullBitRate: 400 });
     expect(v4Channel.updateTemplate).toHaveBeenCalledWith({ channelId: '1', template: 'ppt' });
     expect(v4Channel.updateSubtitleConfig).toHaveBeenCalledWith({ channelId: '1', realTimeSubtitleEnabled: 'Y' });
+    expect(v4Channel.updateSubtitleClientEnabled).toHaveBeenCalledWith({ channelId: '1', enabled: 'N' });
   });
 
   it('delegates monitor, statistics, and player wrappers to V4ChannelService methods', async () => {

@@ -1969,6 +1969,8 @@ export interface ShareSettings {
   webShareCustomUrl?: string;
   weixinShareCustomUrlWithParamEnabled?: YNFlag;
   webShareCustomUrlWithParamEnabled?: YNFlag;
+  /** WeChat share icon; empty or null when the watch page falls back to the channel icon */
+  weixinShareCoverImg?: string;
   [key: string]: unknown;
 }
 
@@ -1994,6 +1996,8 @@ export interface ShareUpdateParams {
   webShareCustomUrl?: string;
   weixinShareCustomUrlWithParamEnabled?: YNFlag;
   webShareCustomUrlWithParamEnabled?: YNFlag;
+  /** WeChat share icon, at most 256 characters on a PolyV image domain; omitted keeps it, an empty string clears it */
+  weixinShareCoverImg?: string;
 }
 
 /**
@@ -3630,6 +3634,14 @@ export interface UpdateTemplateExactParams {
 
 export interface UpdateSubtitleConfigParams extends SubtitleConfig {
   channelId: string | number;
+}
+
+/** Shows or hides the realtime subtitle entry of the lecturer client; it grants no service or permission */
+export interface UpdateSubtitleClientEnabledParams {
+  /** Channel ID */
+  channelId: string | number;
+  /** Y shows the entry, N hides it */
+  enabled: YNFlag;
 }
 
 // ============================================

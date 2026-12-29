@@ -39,6 +39,7 @@ describe('remaining channel CLI service wrappers', () => {
       getRealtimeViewersV1: jest.fn().mockResolvedValue([]),
       getViewlogV1: jest.fn().mockResolvedValue([]),
       getViewlog2: jest.fn().mockResolvedValue({ contents: [] }),
+      getInvalidViewlogPage: jest.fn().mockResolvedValue({ contents: [] }),
       getChannelApiAccessToken: jest.fn().mockResolvedValue({ channelToken: 'token' }),
       getTestModeToken: jest.fn().mockResolvedValue('test-token'),
       getHlsPullUrl: jest.fn().mockResolvedValue('https://example.com/live.m3u8'),
@@ -68,6 +69,7 @@ describe('remaining channel CLI service wrappers', () => {
     await service.getRealtimeViewersV1({ channelId: '1' });
     await service.getViewlogV1({ channelId: '1', currentDay: '2026-06-20' });
     await service.getViewlog2({ channelId: '1', currentDay: '2026-06-20', page: 1 });
+    await service.getInvalidViewlog({ channelId: '1', currentDay: '2026-06-20', param1s: '["u1","u2"]' });
 
     expect(channel.getChannelPlaySummary).toHaveBeenCalledWith('user123', {
       startDate: '2026-06-01',
@@ -106,6 +108,10 @@ describe('remaining channel CLI service wrappers', () => {
     expect(channel.getViewlog2).toHaveBeenCalledWith('1', {
       currentDay: '2026-06-20',
       page: 1,
+    });
+    expect(channel.getInvalidViewlogPage).toHaveBeenCalledWith('1', {
+      currentDay: '2026-06-20',
+      param1s: '["u1","u2"]',
     });
   });
 

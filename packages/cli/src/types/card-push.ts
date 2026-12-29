@@ -182,6 +182,8 @@ export interface CardPushShareUpdateOptions extends CardPushShareGetOptions {
   weixinShareCustomUrlWithParamEnabled?: 'Y' | 'N';
   /** Whether to append params to custom web share URL */
   webShareCustomUrlWithParamEnabled?: 'Y' | 'N';
+  /** WeChat share icon; omitted keeps it, an empty string clears it */
+  weixinShareCoverImg?: string;
   /** Skip confirmation prompt */
   force?: boolean;
 }

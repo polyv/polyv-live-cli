@@ -167,6 +167,12 @@ export class StatisticsServiceSdk {
     return client.channel.getViewlog2(channelId, options);
   }
 
+  async getInvalidViewlog(params: any): Promise<any> {
+    const { channelId, ...options } = params;
+    const client = createSdkClient(this.authConfig, this.config.baseUrl);
+    return client.channel.getInvalidViewlogPage(channelId, options);
+  }
+
   /**
    * Get daily view statistics for a channel
    * @param options Statistics view options from CLI

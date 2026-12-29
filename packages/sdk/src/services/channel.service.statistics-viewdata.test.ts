@@ -696,6 +696,38 @@ describe('ChannelService Statistics + ViewData APIs', () => {
   })
 
   // ============================================
+  // getInvalidViewlogPage
+  // ============================================
+  describe('getInvalidViewlogPage', () => {
+    it('should read one page of the invalid viewlog and leave out options that are not given', async () => {
+      mockAxiosInstance.get.mockResolvedValueOnce({
+        pageNumber: 1,
+        pageSize: 1000,
+        totalItems: 0,
+        totalPages: 0,
+        contents: [],
+      })
+
+      const result = await channelService.getInvalidViewlogPage('ch123456', {
+        currentDay: '2024-12-14',
+        param1: undefined,
+      })
+
+      expect(mockAxiosInstance.get).toHaveBeenCalledWith(
+        '/live/v4/statistics/ch123456/invalid-viewlog',
+        { params: { currentDay: '2024-12-14' } }
+      )
+      expect(result.contents).toHaveLength(0)
+    })
+
+    it('should validate channelId is required', async () => {
+      await expect(
+        channelService.getInvalidViewlogPage('', { currentDay: '2024-12-14' })
+      ).rejects.toThrow(PolyVValidationError)
+    })
+  })
+
+  // ============================================
   // AC14: getViewlogV1
   // ============================================
   describe('AC14: getViewlogV1', () => {

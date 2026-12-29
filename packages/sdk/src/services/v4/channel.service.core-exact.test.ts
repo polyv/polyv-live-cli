@@ -306,4 +306,20 @@ describe('V4ChannelService core exact API paths', () => {
     expect(mockHttpClient.get).not.toHaveBeenCalled();
     expect(mockHttpClient.post).not.toHaveBeenCalled();
   });
+
+  it('sends the subtitle client switch in the body and the channel in the query', async () => {
+    mockHttpClient.post.mockResolvedValue(null);
+
+    await service.updateSubtitleClientEnabled({ channelId: '123', enabled: 'Y' });
+
+    expect(mockHttpClient.post).toHaveBeenCalledWith(
+      '/live/v4/channel/subtitle/config/update-client-enabled',
+      { enabled: 'Y' },
+      { params: { channelId: '123' } }
+    );
+
+    await expect(
+      service.updateSubtitleClientEnabled({ channelId: '123', enabled: 'X' })
+    ).rejects.toBeInstanceOf(PolyVValidationError);
+  });
 });

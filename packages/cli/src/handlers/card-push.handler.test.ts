@@ -17,6 +17,7 @@ const mockCardPushService = {
   pushCard: jest.fn(),
   cancelPush: jest.fn(),
   deleteCardPush: jest.fn(),
+  updateShare: jest.fn(),
 };
 
 jest.mock('../services/card-push-service', () => ({
@@ -1123,6 +1124,36 @@ describe('CardPushHandler', () => {
       await cardPushHandler.listCardPushes(optionsWithDefaultOutput);
 
       expect(mockConsoleLog).toHaveBeenCalled();
+    });
+  });
+
+  // ========================================
+  // updateShare
+  // ========================================
+  describe('updateShare', () => {
+    const validOptions = {
+      channelId: '3151318',
+      shareBtnEnable: 'Y' as const,
+      titleType: 'follow',
+      force: true,
+    };
+
+    it('[P1] should pass a WeChat share icon to the service, an empty one included', async () => {
+      // The API clears the icon on an empty string and keeps it when the field is absent.
+      for (const weixinShareCoverImg of ['https://liveimages.videocc.net/a.jpeg', '']) {
+        await cardPushHandler.updateShare({ ...validOptions, weixinShareCoverImg });
+      }
+
+      expect(mockCardPushService.updateShare).toHaveBeenNthCalledWith(1, expect.objectContaining({ weixinShareCoverImg: 'https://liveimages.videocc.net/a.jpeg' }));
+      expect(mockCardPushService.updateShare).toHaveBeenNthCalledWith(2, expect.objectContaining({ weixinShareCoverImg: '' }));
+    });
+
+    it('[P1] should refuse a WeChat share icon longer than 256 characters before calling the service', async () => {
+      await expect(cardPushHandler.updateShare({ ...validOptions, weixinShareCoverImg: `https://liveimages.videocc.net/${'a'.repeat(240)}.jpeg` }))
+        .rejects
+        .toThrow('weixinShareCoverImg cannot exceed 256 characters');
+
+      expect(mockCardPushService.updateShare).not.toHaveBeenCalled();
     });
   });
 });

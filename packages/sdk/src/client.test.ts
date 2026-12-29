@@ -5,6 +5,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { PolyVClient } from './client.js';
+import { generateSignature } from './auth/signature.js';
 import axios from 'axios';
 
 // Mock axios
@@ -329,6 +330,27 @@ describe('PolyVClient', () => {
       const result = requestHandler(config);
 
       expect(result.headers['X-Skip-Auth']).toBeUndefined();
+    });
+
+    it('[P1] should keep an X-Unsigned-Params param in the request but out of the signature', () => {
+      const mockAxiosCreate = vi.mocked(axios.create);
+      const mockInstance = mockAxiosCreate();
+      const requestInterceptorCalls = vi.mocked(mockInstance.interceptors.request.use).mock.calls;
+      const requestHandler = requestInterceptorCalls[0][0];
+
+      // The API signs non-empty values only, and an empty value still has to be sent to clear a field.
+      const result = requestHandler({
+        headers: { 'X-Unsigned-Params': 'weixinShareCoverImg' },
+        params: { channelId: '123', weixinShareCoverImg: '' },
+      });
+
+      expect(result.headers['X-Unsigned-Params']).toBeUndefined();
+      expect(result.params.weixinShareCoverImg).toBe('');
+      const signed = generateSignature(
+        { appId: 'test-app-id', timestamp: result.params.timestamp, channelId: '123' },
+        { appSecret: 'test-app-secret' }
+      );
+      expect(result.params.sign).toBe(signed.sign);
     });
 
     it('[P0] should inject signature params', async () => {

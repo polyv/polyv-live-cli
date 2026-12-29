@@ -2002,6 +2002,57 @@ export interface GetViewlogPageResponse {
 }
 
 /**
+ * Get Invalid Viewlog Page Request
+ *
+ * Give currentDay, or startTime and endTime together; a time range wins over currentDay when both are given.
+ */
+export interface GetInvalidViewlogPageParams {
+  /** View log type; `vod` only, and the default */
+  viewLogType?: string;
+  /** Query date (yyyy-MM-dd) */
+  currentDay?: string;
+  /** Start time (13-digit ms timestamp); must fall in the same calendar month as endTime */
+  startTime?: number;
+  /** End time (13-digit ms timestamp) */
+  endTime?: number;
+  /** Page number (default 1) */
+  page?: number;
+  /** Page size (default 1000, from 1 to 65536) */
+  pageSize?: number;
+  /** Viewer user ID */
+  param1?: string;
+  /** Viewer user IDs as a JSON array string, such as `["user1","user2"]` */
+  param1s?: string;
+  /** Viewer nickname */
+  param2?: string;
+  /** Session IDs (comma-separated) */
+  sessionIds?: string;
+}
+
+/**
+ * A viewing log that the offline analysis judged abnormal
+ */
+export interface InvalidViewlogItem extends ViewlogPageItem {
+  /** Playback video ID */
+  videoId: string;
+  /** Rules the log hit, separated by `;` */
+  invalidReason: string;
+  /** Why each rule was hit, separated by `；` */
+  evidence: string;
+}
+
+/**
+ * Invalid Viewlog Page Response
+ */
+export interface GetInvalidViewlogPageResponse {
+  pageSize: number;
+  pageNumber: number;
+  totalItems: number;
+  totalPages: number;
+  contents: InvalidViewlogItem[];
+}
+
+/**
  * Get Viewlog V1 Request
  */
 export interface GetViewlogV1Request {

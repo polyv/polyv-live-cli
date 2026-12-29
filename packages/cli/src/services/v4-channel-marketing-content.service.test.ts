@@ -76,6 +76,20 @@ describe('v4 channel marketing/content CLI wrappers', () => {
     });
   });
 
+  it('sends a WeChat share icon only when it is given, and sends an empty one as it is', async () => {
+    const service = new CardPushServiceSdk(authConfig, serviceConfig);
+    const base = { channelId: '3151318', shareBtnEnable: 'Y' as const, titleType: 'follow' };
+
+    // The API clears the icon on an empty string and keeps it when the field is absent.
+    await service.updateShare({ ...base, weixinShareCoverImg: 'https://liveimages.videocc.net/a.jpeg' });
+    await service.updateShare({ ...base, weixinShareCoverImg: '' });
+    await service.updateShare(base);
+
+    const sent = v4Channel.shareUpdate.mock.calls.map(([params]) => params);
+    expect(sent.map((params) => params.weixinShareCoverImg)).toEqual(['https://liveimages.videocc.net/a.jpeg', '', undefined]);
+    expect('weixinShareCoverImg' in sent[2]).toBe(false);
+  });
+
   it('delegates product setting, tags, stats, and rank actions through V4ChannelService', async () => {
     const service = new ProductServiceSdk(authConfig, serviceConfig);
 

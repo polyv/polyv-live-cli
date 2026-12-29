@@ -412,6 +412,7 @@ export function registerCardPushCommands(program: Command): void {
     .option('--web-share-custom-url <url>', 'Custom web share URL')
     .option('--weixin-share-custom-url-with-param-enabled <yn>', 'Append params to custom WeChat share URL (Y|N)', validateYn)
     .option('--web-share-custom-url-with-param-enabled <yn>', 'Append params to custom web share URL (Y|N)', validateYn)
+    .option('--weixin-share-cover-img <url>', 'WeChat share icon address, at most 256 characters on a PolyV image domain; "" clears it')
     .option('-f, --force', 'Skip confirmation prompt')
     .option('-o, --output <format>', 'Output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
@@ -428,6 +429,7 @@ export function registerCardPushCommands(program: Command): void {
           webShareCustomUrl: options.webShareCustomUrl,
           weixinShareCustomUrlWithParamEnabled: options.weixinShareCustomUrlWithParamEnabled,
           webShareCustomUrlWithParamEnabled: options.webShareCustomUrlWithParamEnabled,
+          weixinShareCoverImg: options.weixinShareCoverImg,
           force: options.force,
           output: options.output as OutputFormat,
         });
