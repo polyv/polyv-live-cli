@@ -755,7 +755,7 @@ Note:
           wxQrCode: options.wxQrCode,
           mobile: options.mobile,
           wxWorkQrCode: options.wxWorkQrCode,
-          profilePhotoList: options.profilePhotoList,
+          profilePhotoList: options.profilePhotos,
           force: options.force,
           output: options.output,
         };
