@@ -373,7 +373,7 @@ export class ProductHandler extends BaseHandler {
    */
   async addProduct(options: ProductAddOptions): Promise<void> {
     return this.executeWithErrorHandling(async () => {
-      this.validateProductTexts(options);
+      this.validateProductFields(options);
       const result = await this.productService.addProduct(options);
       this.displayAddResult(result, options.output);
     }, 'product.add');
@@ -408,7 +408,7 @@ export class ProductHandler extends BaseHandler {
    */
   async updateProduct(options: ProductUpdateOptions): Promise<void> {
     return this.executeWithErrorHandling(async () => {
-      this.validateProductTexts(options);
+      this.validateProductFields(options);
       await this.productService.updateProduct(options);
       this.displayUpdateResult(options, options.output);
     }, 'product.update');
@@ -738,11 +738,12 @@ export class ProductHandler extends BaseHandler {
   }
 
   /**
-   * Refuses a name, a button text or feature tags the console's product form could not hold, before any request
+   * Refuses a name, a button text or feature tags the console's product form could not hold, and a link
+   * without its scheme, before any request
    * @param options Command options
-   * @throws {PolyVValidationError} When one of them is over the console's limit or --features is not a JSON array of strings
+   * @throws {PolyVValidationError} When one of them breaks a rule of the console's product form
    */
-  private validateProductTexts(options: { name?: string; btnShow?: string; features?: string }): void {
+  private validateProductFields(options: { name?: string; btnShow?: string; features?: string; link?: string }): void {
     const counting = '(a Chinese character counts 1, an ASCII character 0.5, as the console\'s input counts them)';
     const errors: string[] = [];
 
@@ -751,6 +752,10 @@ export class ProductHandler extends BaseHandler {
     }
     if (options.btnShow !== undefined && consoleTextLength(options.btnShow) > PRODUCT_BTN_SHOW_MAX_LENGTH) {
       errors.push(`--btn-show must be at most ${PRODUCT_BTN_SHOW_MAX_LENGTH} characters ${counting}`);
+    }
+    // The console's form fixes the https:// prefix, so a link can only be typed in with a scheme.
+    if (options.link && !options.link.startsWith('http://') && !options.link.startsWith('https://')) {
+      errors.push('--link must start with http:// or https://');
     }
     // The service drops an empty --features, so it is left alone here too.
     if (options.features && options.features.trim() !== '') {

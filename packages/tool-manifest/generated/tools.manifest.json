@@ -22549,7 +22549,7 @@
             "type": "string",
             "flag": "--link",
             "origin": "option",
-            "description": "universal link (required when link-type=10)"
+            "description": "universal link (required when link-type=10), must start with http:// or https://"
           },
           "linkType": {
             "type": "integer",
@@ -24916,7 +24916,7 @@
             "type": "string",
             "flag": "--link",
             "origin": "option",
-            "description": "universal link"
+            "description": "universal link, must start with http:// or https://"
           },
           "linkType": {
             "type": "integer",
@@ -36736,7 +36736,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-30T02:19:19.802Z",
+  "generatedAt": "2026-12-30T02:35:15.829Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

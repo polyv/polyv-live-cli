@@ -147,6 +147,7 @@ describe('Product Commands', () => {
         expect(helpText).toContain('at most 50 characters');
         expect(helpText).toContain('at most 2 tags of 6 characters each');
         expect(helpText).toContain('button text, at most 6 characters');
+        expect(helpText).toContain('must start with http:// or https://');
       }
     });
   });

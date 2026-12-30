@@ -245,7 +245,7 @@
 | `--link-type` | `10` 通用链接，`11` 多平台链接 |
 | `-t, --product-type` | `normal`、`finance`、`position`，默认 `normal`。`add`、`update` 使用，`list` 不能按它筛选 |
 | `--cover` | 商品封面 URL |
-| `-l, --link` | 通用链接，`--link-type 10` 时使用 |
+| `-l, --link` | 通用链接，`--link-type 10` 时使用；必须以 `http://` 或 `https://` 开头，见下 |
 | `--pc-link`、`--mobile-link` | 多平台链接 |
 | `--wx-miniprogram-link`、`--wx-miniprogram-original-id` | 微信小程序链接信息 |
 | `--params` | JSON 字符串 |
@@ -257,6 +257,8 @@
 | `--original-price-type`、`--price`、`--custom-original-price` | 原价配置 |
 
 商品名称、按钮文案和特色标签的长度上限和后台商品表单的输入框一致：名称最多 50 个字，按钮文案最多 6 个字，特色标签最多 2 个、每个最多 6 个字。字数按后台输入框的算法计：汉字算 1 个字，英文、数字、半角符号算半个字，所以 50 个汉字或 100 个半角字符的名称都可以；正好等于上限的值放行，例如 6 个汉字的按钮文案。`add` 和 `update` 超出时都在发请求前报错，整条命令都不写入，例如 `Error: --btn-show must be at most 6 characters (a Chinese character counts 1, an ASCII character 0.5, as the console's input counts them)`；几项同时超出时报错用 `; ` 把每一项列出来。`--features` 的引号要保留，写成 `'["新品", "热卖"]'`；不是字符串数组时（包括引号被 shell 吃掉的 `[新品]`）报 `--features must be a JSON array of strings`。
+
+购买链接 `-l` 必须以 `http://` 或 `https://` 开头：后台的输入框固定 `https://` 前缀，只能填域名和路径。只写 `example.com/nohttp` 这样的域名和路径时，`add` 和 `update` 都在发请求前报 `Error: --link must start with http:// or https://`，数据不变。多平台链接（`--pc-link`、`--mobile-link` 等）不校验。
 
 ## 使用注意
 

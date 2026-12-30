@@ -874,6 +874,8 @@ describe('ProductHandler', () => {
       await expect(run({ features: '["新品", "热卖", "限时"]' })).rejects.toThrow('--features must hold at most 2 tags');
       await expect(run({ features: '["新品", 7]' })).rejects.toThrow('--features must be a JSON array of strings');
       await expect(run({ features: '[超值特惠专区]' })).rejects.toThrow('--features must be a JSON array of strings');
+      await expect(run({ link: 'example.com/nohttp' })).rejects.toThrow('--link must start with http:// or https://');
+      await expect(run({ link: 'ftp://example.com/product' })).rejects.toThrow('--link must start with http:// or https://');
       expect(mockProductService.addProduct).not.toHaveBeenCalled();
       expect(mockProductService.updateProduct).not.toHaveBeenCalled();
     });
@@ -894,8 +896,9 @@ describe('ProductHandler', () => {
         features: '["超值特惠专区"]',
       });
       await add({ name: '名'.repeat(50), btnShow: 'BUY NOW', features: '["新品", "SALE!!"]' });
+      await add({ name: '商品', link: 'http://example.com/product' });
       expect(mockProductService.addProduct).toHaveBeenLastCalledWith(expect.objectContaining({
-        name: '名'.repeat(50), btnShow: 'BUY NOW', features: '["新品", "SALE!!"]',
+        name: '商品', link: 'http://example.com/product',
       }));
     });
 
