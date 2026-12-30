@@ -76,7 +76,7 @@ describe('V4 channel core CLI service wrappers', () => {
     await service.distributeUpdateBatch({ channelId: '1', distributes: [] });
     await service.updateSwitch({ channelId: '1', distributeId: 1, enabled: 'Y' });
     await service.updateMasterSwitch({ channelId: '1', enabled: 'Y' });
-    await service.updateAccountViewerConfig({ channelId: '1', actorEnabled: 'Y' });
+    await service.updateAccountViewerConfig({ channelId: '1', actorEnabled: 'Y', levelEnabled: 'N' });
     await service.updateAccountInfo({ channelId: '1', account: 'a1' });
     await service.updateByRole({ channelId: '1', role: 'Teacher', config: {} });
     await service.setPullBitrate({ channelId: '1', pullBitRate: 400 });
@@ -103,7 +103,7 @@ describe('V4 channel core CLI service wrappers', () => {
     expect(v4Channel.distributeUpdateBatch).toHaveBeenCalledWith({ channelId: '1', distributes: [] });
     expect(v4Channel.updateSwitch).toHaveBeenCalledWith({ channelId: '1', distributeId: 1, enabled: 'Y' });
     expect(v4Channel.updateMasterSwitch).toHaveBeenCalledWith({ channelId: '1', enabled: 'Y' });
-    expect(v4Channel.updateAccountViewerConfig).toHaveBeenCalledWith({ channelId: '1', actorEnabled: 'Y' });
+    expect(v4Channel.updateAccountViewerConfig).toHaveBeenCalledWith({ channelId: '1', actorEnabled: 'Y', levelEnabled: 'N' });
     expect(v4Channel.updateAccountInfo).toHaveBeenCalledWith({ channelId: '1', account: 'a1' });
     expect(v4Channel.updateByRole).toHaveBeenCalledWith({ channelId: '1', role: 'Teacher', config: {} });
     expect(v4Channel.setPullBitrate).toHaveBeenCalledWith({ channelId: '1', pullBitRate: 400 });

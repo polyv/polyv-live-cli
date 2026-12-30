@@ -130,6 +130,8 @@
   --price 199.9
 ```
 
+`add` 和 `update` 都没有 `--force` 选项，非交互环境用全局 `--yes` 跳过确认（写 `--force` 报 `error: unknown option '--force'`）。
+
 ## 更新商品
 
 更新商品的上架状态只影响该商品是否可售，不会自动修改频道商品库开关。
@@ -141,7 +143,9 @@
   -n "新商品名" \
   --status 1 \
   --link-type 10 \
-  -l "https://example.com/product"
+  -l "https://example.com/product" \
+  --cover "https://example.com/cover.jpg" \
+  --real-price 99.9
 ```
 
 下架商品：
@@ -152,8 +156,12 @@
   -p 12345 \
   -n "商品名" \
   --status 2 \
-  --link-type 10
+  --link-type 10 \
+  --cover "https://example.com/cover.jpg" \
+  --real-price 99.9
 ```
+
+`update` 不是部分更新：`-n`、`--status`、`--link-type`、`--cover`、`--real-price` 每次都要带。缺前三项时 CLI 在发请求前报 `Error: name is required`、`Error: status is required`、`Error: linkType is required`；缺后两项时接口报 `Error: Failed to updateProduct: param should not be empty: cover`、`…: realPrice`。所以改之前先 `product list -c <频道ID> -o json` 读出现值，名称、封面（照抄读回的地址）和价格一起带上。其它没带的项保留原值，`--btn-show` 例外：不带时被重置为默认的「去购买」，要保留就每次带上读回的值。特色标签省略 `--features` 时保留原值，`--features '[]'` 存成空数组 `[]`，CLI 没有把它清回 `null` 的写法。
 
 ## 删除商品
 
@@ -232,20 +240,25 @@
 | --- | --- |
 | `-c, --channel-id` | 频道 ID |
 | `-p, --product-id` | 商品 ID，更新和删除时使用 |
-| `-n, --name` | 商品名称 |
+| `-n, --name` | 商品名称，最多 50 个字，见下 |
 | `--status` | `1` 上架，`2` 下架。`add`、`update` 必填；`list` 用它只列一种状态 |
 | `--link-type` | `10` 通用链接，`11` 多平台链接 |
 | `-t, --product-type` | `normal`、`finance`、`position`，默认 `normal`。`add`、`update` 使用，`list` 不能按它筛选 |
 | `--cover` | 商品封面 URL |
-| `-l, --link` | 通用链接，`--link-type 10` 时使用 |
+| `-l, --link` | 通用链接，`--link-type 10` 时使用；必须以 `http://` 或 `https://` 开头，见下 |
 | `--pc-link`、`--mobile-link` | 多平台链接 |
 | `--wx-miniprogram-link`、`--wx-miniprogram-original-id` | 微信小程序链接信息 |
-| `--params`、`--features` | JSON 字符串 |
+| `--params` | JSON 字符串 |
+| `--features` | 特色标签，字符串组成的 JSON 数组，最多 2 个、每个最多 6 个字，见下 |
 | `--product-desc` | 商品描述 |
-| `--btn-show` | 按钮文案 |
+| `--btn-show` | 按钮文案，最多 6 个字，见下 |
 | `--yield` | 金融产品的收益率或价格文本，如 `5.5%` |
 | `--price-type`、`--real-price`、`--custom-price` | 到手价配置 |
 | `--original-price-type`、`--price`、`--custom-original-price` | 原价配置 |
+
+商品名称、按钮文案和特色标签的长度上限和后台商品表单的输入框一致：名称最多 50 个字，按钮文案最多 6 个字，特色标签最多 2 个、每个最多 6 个字。字数按后台输入框的算法计：汉字算 1 个字，英文、数字、半角符号算半个字，所以 50 个汉字或 100 个半角字符的名称都可以；正好等于上限的值放行，例如 6 个汉字的按钮文案。`add` 和 `update` 超出时都在发请求前报错，整条命令都不写入，例如 `Error: --btn-show must be at most 6 characters (a Chinese character counts 1, an ASCII character 0.5, as the console's input counts them)`；几项同时超出时报错用 `; ` 把每一项列出来。`--features` 的引号要保留，写成 `'["新品", "热卖"]'`；不是字符串数组时（包括引号被 shell 吃掉的 `[新品]`）报 `--features must be a JSON array of strings`。
+
+购买链接 `-l` 必须以 `http://` 或 `https://` 开头：后台的输入框固定 `https://` 前缀，只能填域名和路径。只写 `example.com/nohttp` 这样的域名和路径时，`add` 和 `update` 都在发请求前报 `Error: --link must start with http:// or https://`，数据不变。多平台链接（`--pc-link`、`--mobile-link` 等）不校验。
 
 ## 使用注意
 

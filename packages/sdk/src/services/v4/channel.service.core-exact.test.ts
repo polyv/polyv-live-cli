@@ -240,6 +240,7 @@ describe('V4ChannelService core exact API paths', () => {
       actor: 'Guest',
       actorEnabled: 'Y',
       questionStudentTitleEnabled: 'N',
+      levelEnabled: 'N',
     });
     await service.setPullBitrate({ channelId: '123', pullBitRate: 1000 });
     await service.updateTemplate({ channelId: '123', template: 'portrait_ppt' });
@@ -268,7 +269,7 @@ describe('V4ChannelService core exact API paths', () => {
     expect(mockHttpClient.post).toHaveBeenNthCalledWith(
       3,
       '/live/v4/channel/account/viewer/update',
-      { actor: 'Guest', actorEnabled: 'Y', questionStudentTitleEnabled: 'N' },
+      { actor: 'Guest', actorEnabled: 'Y', questionStudentTitleEnabled: 'N', levelEnabled: 'N' },
       { params: { channelId: '123' } }
     );
     expect(mockHttpClient.post).toHaveBeenNthCalledWith(
@@ -301,6 +302,9 @@ describe('V4ChannelService core exact API paths', () => {
     ).rejects.toBeInstanceOf(PolyVValidationError);
     await expect(
       service.setPullBitrate({ channelId: '123', pullBitRate: 123 })
+    ).rejects.toBeInstanceOf(PolyVValidationError);
+    await expect(
+      service.updateAccountViewerConfig({ channelId: '123', actorEnabled: 'Y', levelEnabled: 'yes' } as any)
     ).rejects.toBeInstanceOf(PolyVValidationError);
 
     expect(mockHttpClient.get).not.toHaveBeenCalled();

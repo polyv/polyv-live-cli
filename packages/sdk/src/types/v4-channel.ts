@@ -3052,6 +3052,7 @@ export interface AccountViewerConfig {
   actorEnabled?: YNFlag;
   questionStudentTitle?: string;
   questionStudentTitleEnabled?: YNFlag;
+  levelEnabled?: YNFlag;
 }
 
 export interface LiveDataParams {

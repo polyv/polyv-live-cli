@@ -854,6 +854,61 @@ describe('ProductHandler', () => {
     });
   });
 
+  describe('console text limits on product add and update', () => {
+    const add = (fields: Record<string, unknown>) => productHandler.addProduct({
+      channelId: '789', status: 1, linkType: 10, link: 'https://example.com/p', output: 'json', ...fields,
+    } as any);
+    const update = (fields: Record<string, unknown>) => productHandler.updateProduct({
+      channelId: '789', productId: 123456, output: 'json', ...fields,
+    } as any);
+
+    it.each([
+      ['product add', add],
+      ['product update', update],
+    ])('%s refuses a name, a button text or feature tags the console could not hold, before the request', async (_label, run) => {
+      await expect(run({ name: '名'.repeat(51) })).rejects.toThrow(
+        '--name must be at most 50 characters (a Chinese character counts 1, an ASCII character 0.5'
+      );
+      await expect(run({ btnShow: '立即马上去抢购' })).rejects.toThrow('--btn-show must be at most 6 characters');
+      await expect(run({ features: '["超值特惠专区啊"]' })).rejects.toThrow('each --features tag must be at most 6 characters');
+      await expect(run({ features: '["新品", "热卖", "限时"]' })).rejects.toThrow('--features must hold at most 2 tags');
+      await expect(run({ features: '["新品", 7]' })).rejects.toThrow('--features must be a JSON array of strings');
+      await expect(run({ features: '[超值特惠专区]' })).rejects.toThrow('--features must be a JSON array of strings');
+      await expect(run({ link: 'example.com/nohttp' })).rejects.toThrow('--link must start with http:// or https://');
+      await expect(run({ link: 'ftp://example.com/product' })).rejects.toThrow('--link must start with http:// or https://');
+      expect(mockProductService.addProduct).not.toHaveBeenCalled();
+      expect(mockProductService.updateProduct).not.toHaveBeenCalled();
+    });
+
+    it('counts as the console does: what fits the console reaches the service, the rest is named', async () => {
+      // The audit's samples fit the console and so are not refused: a name of 40 ASCII and 11 Chinese
+      // characters is 31 to the console, and 马上去抢购哦 and 超值特惠专区 are 6 characters each
+      await expect(add({ name: 'a'.repeat(101) })).rejects.toThrow('--name must be at most 50 characters');
+      await expect(add({ name: '名'.repeat(51), btnShow: '立即马上去抢购' })).rejects.toThrow(
+        '--name must be at most 50 characters (a Chinese character counts 1, an ASCII character 0.5, as the console\'s input counts them); --btn-show must be at most 6 characters'
+      );
+      expect(mockProductService.addProduct).not.toHaveBeenCalled();
+
+      mockProductService.addProduct.mockResolvedValue({ productId: 1, name: 'x', channelId: '789', createdTime: 0 });
+      await add({
+        name: '20261215-030133-31e020261215-030133-31e0超长名称测试用例一二三',
+        btnShow: '马上去抢购哦',
+        features: '["超值特惠专区"]',
+      });
+      await add({ name: '名'.repeat(50), btnShow: 'BUY NOW', features: '["新品", "SALE!!"]' });
+      await add({ name: '商品', link: 'http://example.com/product' });
+      expect(mockProductService.addProduct).toHaveBeenLastCalledWith(expect.objectContaining({
+        name: '商品', link: 'http://example.com/product',
+      }));
+    });
+
+    it('leaves a name, a button text and feature tags that were not given alone', async () => {
+      mockProductService.updateProduct.mockResolvedValue(true);
+      await update({ name: undefined, btnShow: undefined, features: '' });
+      expect(mockProductService.updateProduct).toHaveBeenCalledWith(expect.objectContaining({ features: '' }));
+    });
+  });
+
   describe('updateProductPushRule', () => {
     const base = { channelId: '789', force: true, output: 'json' as const };
 

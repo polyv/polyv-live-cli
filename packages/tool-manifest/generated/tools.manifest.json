@@ -6270,6 +6270,12 @@
             "origin": "option",
             "description": "skip confirmation prompt"
           },
+          "levelEnabled": {
+            "type": "string",
+            "flag": "--level-enabled",
+            "origin": "option",
+            "description": "level display switch"
+          },
           "output": {
             "type": "string",
             "flag": "--output",
@@ -22501,7 +22507,7 @@
             "type": "string",
             "flag": "--btn-show",
             "origin": "option",
-            "description": "button text"
+            "description": "button text, at most 6 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "channelId": {
             "type": "string",
@@ -22531,7 +22537,7 @@
             "type": "string",
             "flag": "--features",
             "origin": "option",
-            "description": "features/tags as JSON array string"
+            "description": "feature tags as a JSON array string, at most 2 tags of 6 characters each as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "iosLink": {
             "type": "string",
@@ -22543,7 +22549,7 @@
             "type": "string",
             "flag": "--link",
             "origin": "option",
-            "description": "universal link (required when link-type=10)"
+            "description": "universal link (required when link-type=10), must start with http:// or https://"
           },
           "linkType": {
             "type": "integer",
@@ -22567,7 +22573,7 @@
             "type": "string",
             "flag": "--name",
             "origin": "option",
-            "description": "product name"
+            "description": "product name, at most 50 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "originalPriceType": {
             "type": "string",
@@ -24868,7 +24874,7 @@
             "type": "string",
             "flag": "--btn-show",
             "origin": "option",
-            "description": "button text"
+            "description": "button text, at most 6 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "channelId": {
             "type": "string",
@@ -24898,7 +24904,7 @@
             "type": "string",
             "flag": "--features",
             "origin": "option",
-            "description": "features/tags as JSON array string"
+            "description": "feature tags as a JSON array string, at most 2 tags of 6 characters each as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "iosLink": {
             "type": "string",
@@ -24910,7 +24916,7 @@
             "type": "string",
             "flag": "--link",
             "origin": "option",
-            "description": "universal link"
+            "description": "universal link, must start with http:// or https://"
           },
           "linkType": {
             "type": "integer",
@@ -24934,7 +24940,7 @@
             "type": "string",
             "flag": "--name",
             "origin": "option",
-            "description": "product name"
+            "description": "product name, at most 50 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "originalPriceType": {
             "type": "string",
@@ -36730,7 +36736,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-29T14:23:53.004Z",
+  "generatedAt": "2026-12-30T02:35:15.829Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

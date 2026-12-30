@@ -2828,6 +2828,7 @@ export class V4ChannelService {
     this.validateChannelId(params.channelId);
     this.validateOptionalYn(params.actorEnabled, 'actorEnabled');
     this.validateOptionalYn(params.questionStudentTitleEnabled, 'questionStudentTitleEnabled');
+    this.validateOptionalYn(params.levelEnabled, 'levelEnabled');
 
     const { channelId, ...body } = params;
     await this.client.httpClient.post(
