@@ -1169,6 +1169,7 @@ Note:
     .option('--actor-enabled <Y|N>', 'actor title switch', validateYnFlag)
     .option('--question-student-title <title>', 'question student title')
     .option('--question-student-title-enabled <Y|N>', 'question student title switch', validateYnFlag)
+    .option('--level-enabled <Y|N>', 'level display switch', validateYnFlag)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => runChannelApiWriteCommand(
