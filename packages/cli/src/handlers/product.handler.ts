@@ -40,6 +40,13 @@ const PRODUCT_HOT_EFFECT_TIPS_OPTIONS: Record<string, string> = {
   jobProductHotEffectTips: '--job-product-hot-effect-tips',
   financeProductHotEffectTips: '--finance-product-hot-effect-tips',
 };
+// The console's product form stops the name at 50 characters and the button text
+// at 6 (pc-product-add, PwcInput maxlength 50 / 6, en-length 0.5), and holds at
+// most 2 feature tags of 6 characters each.
+const PRODUCT_NAME_MAX_LENGTH = 50;
+const PRODUCT_BTN_SHOW_MAX_LENGTH = 6;
+const PRODUCT_FEATURE_MAX_COUNT = 2;
+const PRODUCT_FEATURE_MAX_LENGTH = 6;
 
 /**
  * Length of a text as the console's inputs count it for their maxlength
@@ -366,6 +373,7 @@ export class ProductHandler extends BaseHandler {
    */
   async addProduct(options: ProductAddOptions): Promise<void> {
     return this.executeWithErrorHandling(async () => {
+      this.validateProductTexts(options);
       const result = await this.productService.addProduct(options);
       this.displayAddResult(result, options.output);
     }, 'product.add');
@@ -400,6 +408,7 @@ export class ProductHandler extends BaseHandler {
    */
   async updateProduct(options: ProductUpdateOptions): Promise<void> {
     return this.executeWithErrorHandling(async () => {
+      this.validateProductTexts(options);
       await this.productService.updateProduct(options);
       this.displayUpdateResult(options, options.output);
     }, 'product.update');
@@ -725,6 +734,46 @@ export class ProductHandler extends BaseHandler {
         options,
         'validation_failed'
       );
+    }
+  }
+
+  /**
+   * Refuses a name, a button text or feature tags the console's product form could not hold, before any request
+   * @param options Command options
+   * @throws {PolyVValidationError} When one of them is over the console's limit or --features is not a JSON array of strings
+   */
+  private validateProductTexts(options: { name?: string; btnShow?: string; features?: string }): void {
+    const counting = '(a Chinese character counts 1, an ASCII character 0.5, as the console\'s input counts them)';
+    const errors: string[] = [];
+
+    if (options.name !== undefined && consoleTextLength(options.name) > PRODUCT_NAME_MAX_LENGTH) {
+      errors.push(`--name must be at most ${PRODUCT_NAME_MAX_LENGTH} characters ${counting}`);
+    }
+    if (options.btnShow !== undefined && consoleTextLength(options.btnShow) > PRODUCT_BTN_SHOW_MAX_LENGTH) {
+      errors.push(`--btn-show must be at most ${PRODUCT_BTN_SHOW_MAX_LENGTH} characters ${counting}`);
+    }
+    // The service drops an empty --features, so it is left alone here too.
+    if (options.features && options.features.trim() !== '') {
+      let tags: unknown;
+      try {
+        tags = JSON.parse(options.features);
+      } catch {
+        tags = null;
+      }
+      if (!Array.isArray(tags) || !tags.every((tag) => typeof tag === 'string')) {
+        errors.push('--features must be a JSON array of strings');
+      } else {
+        if (tags.length > PRODUCT_FEATURE_MAX_COUNT) {
+          errors.push(`--features must hold at most ${PRODUCT_FEATURE_MAX_COUNT} tags`);
+        }
+        if (tags.some((tag) => consoleTextLength(tag) > PRODUCT_FEATURE_MAX_LENGTH)) {
+          errors.push(`each --features tag must be at most ${PRODUCT_FEATURE_MAX_LENGTH} characters ${counting}`);
+        }
+      }
+    }
+
+    if (errors.length > 0) {
+      throw new PolyVValidationError(errors.join('; '), 'options', options, 'validation_failed');
     }
   }
 

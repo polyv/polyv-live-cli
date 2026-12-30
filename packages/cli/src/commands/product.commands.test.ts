@@ -137,6 +137,18 @@ describe('Product Commands', () => {
         expect(helpText).toContain('at most 20 characters');
       }
     });
+
+    it('should state the console limits of the name, the button text and the feature tags on add and update', () => {
+      const productCmd = program.commands.find(cmd => cmd.name() === 'product');
+
+      for (const action of ['add', 'update']) {
+        // The help wraps a long description, so the text is read as one line
+        const helpText = (productCmd?.commands.find(cmd => cmd.name() === action)?.helpInformation() || '').replace(/\s+/g, ' ');
+        expect(helpText).toContain('at most 50 characters');
+        expect(helpText).toContain('at most 2 tags of 6 characters each');
+        expect(helpText).toContain('button text, at most 6 characters');
+      }
+    });
   });
 
   describe('parseInteger', () => {

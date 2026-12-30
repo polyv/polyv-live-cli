@@ -22507,7 +22507,7 @@
             "type": "string",
             "flag": "--btn-show",
             "origin": "option",
-            "description": "button text"
+            "description": "button text, at most 6 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "channelId": {
             "type": "string",
@@ -22537,7 +22537,7 @@
             "type": "string",
             "flag": "--features",
             "origin": "option",
-            "description": "features/tags as JSON array string"
+            "description": "feature tags as a JSON array string, at most 2 tags of 6 characters each as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "iosLink": {
             "type": "string",
@@ -22573,7 +22573,7 @@
             "type": "string",
             "flag": "--name",
             "origin": "option",
-            "description": "product name"
+            "description": "product name, at most 50 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "originalPriceType": {
             "type": "string",
@@ -24874,7 +24874,7 @@
             "type": "string",
             "flag": "--btn-show",
             "origin": "option",
-            "description": "button text"
+            "description": "button text, at most 6 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "channelId": {
             "type": "string",
@@ -24904,7 +24904,7 @@
             "type": "string",
             "flag": "--features",
             "origin": "option",
-            "description": "features/tags as JSON array string"
+            "description": "feature tags as a JSON array string, at most 2 tags of 6 characters each as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "iosLink": {
             "type": "string",
@@ -24940,7 +24940,7 @@
             "type": "string",
             "flag": "--name",
             "origin": "option",
-            "description": "product name"
+            "description": "product name, at most 50 characters as the console counts them (Chinese 1, ASCII 0.5)"
           },
           "originalPriceType": {
             "type": "string",
@@ -36736,7 +36736,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-30T02:00:27.358Z",
+  "generatedAt": "2026-12-30T02:19:19.802Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
