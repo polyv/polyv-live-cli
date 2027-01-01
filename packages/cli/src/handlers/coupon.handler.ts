@@ -9,6 +9,7 @@ import { createSdkClient } from '../sdk';
 import type {
   CreateCouponParams,
   SearchCouponsParams,
+  SearchCouponsResponse,
   Coupon,
   CouponRule,
 } from 'polyv-live-api-sdk';
@@ -28,6 +29,14 @@ const BATCH_DELETE_MAX_IDS = 200;
 
 /** Maximum page size for list queries */
 const PAGE_SIZE_MAX = 1000;
+
+/** Pages `--status VALID` reads at most before it stops looking for more coupons */
+const VALID_LIST_MAX_PAGES = 100;
+
+/** The statuses `coupon list --status` takes: the search API's four, or VALID for the coupons a channel can still take */
+const COUPON_STATUSES = ['NOT_START', 'GOING', 'FINISHED', 'INVALID', 'VALID'] as const;
+type CouponListStatus = (typeof COUPON_STATUSES)[number];
+export type { CouponListStatus };
 
 /**
  * Options for coupon add command from CLI
@@ -73,8 +82,10 @@ export interface CouponListOptions {
   page?: number;
   /** Page size for pagination (1-1000) */
   size?: number;
-  /** Filter by status */
-  status?: 'NOT_START' | 'GOING' | 'FINISHED' | 'INVALID';
+  /** Filter by status: NOT_START, GOING, FINISHED, INVALID, or VALID (NOT_START or GOING, paged by the CLI) */
+  status?: CouponListStatus;
+  /** Filter by coupon name (fuzzy match) */
+  name?: string;
   /** Output format (table or json) */
   output?: OutputFormat;
 }
@@ -213,10 +224,12 @@ export class CouponHandler extends BaseHandler {
 
       // Create SDK client and list coupons
       const client = createSdkClient(this.authConfig, this.serviceConfig.baseUrl);
-      const result = await client.v4Platform.searchCoupons(params);
+      const result = options.status === 'VALID'
+        ? await this.searchValidCoupons(client, params)
+        : await client.v4Platform.searchCoupons(params);
 
       // Display results
-      this.displayListResult(result.contents, result.total, params.pageNumber ?? 1, params.pageSize ?? 10, options.output);
+      this.displayListResult(result, options.output);
 
     }, 'coupon.list');
   }
@@ -460,8 +473,8 @@ export class CouponHandler extends BaseHandler {
     }
 
     // Validate status parameter
-    if (options.status !== undefined && !['NOT_START', 'GOING', 'FINISHED', 'INVALID'].includes(options.status)) {
-      errors.push('status must be one of: NOT_START, GOING, FINISHED, INVALID');
+    if (options.status !== undefined && !COUPON_STATUSES.includes(options.status)) {
+      errors.push(`status must be one of: ${COUPON_STATUSES.join(', ')}`);
     }
 
     // Validate output format
@@ -624,7 +637,44 @@ export class CouponHandler extends BaseHandler {
     return {
       pageNumber: options.page ?? 1,
       pageSize: options.size ?? 10,
-      ...(options.status && { status: options.status }),
+      // VALID is not a status of the search API: searchValidCoupons reads every status instead
+      ...(options.status && options.status !== 'VALID' && { status: options.status }),
+      ...(options.name && { name: options.name }),
+    };
+  }
+
+  /**
+   * Lists the coupons a channel can still take (NOT_START or GOING) as one page. The search
+   * API filters one status at a time, so every page of the search without a status is read and
+   * filtered here; the order stays the API's, the one the console's coupon picker shows.
+   * @param client SDK client
+   * @param params Page and size to cut, plus the name filter when there is one
+   * @returns The page in the shape of the search API's response
+   */
+  private async searchValidCoupons(
+    client: ReturnType<typeof createSdkClient>,
+    params: SearchCouponsParams
+  ): Promise<SearchCouponsResponse> {
+    const pageNumber = params.pageNumber ?? 1;
+    const pageSize = params.pageSize ?? 10;
+    const coupons: Coupon[] = [];
+
+    for (let page = 1; page <= VALID_LIST_MAX_PAGES; page++) {
+      const result = await client.v4Platform.searchCoupons({ ...params, pageNumber: page, pageSize: PAGE_SIZE_MAX });
+      coupons.push(...result.contents);
+      if (result.contents.length < PAGE_SIZE_MAX || page >= result.totalPages) {
+        break;
+      }
+    }
+
+    const valid = coupons.filter((coupon) => coupon.status === 'NOT_START' || coupon.status === 'GOING');
+    const start = (pageNumber - 1) * pageSize;
+    return {
+      pageNumber,
+      pageSize,
+      totalPages: Math.ceil(valid.length / pageSize),
+      totalItems: valid.length,
+      contents: valid.slice(start, start + pageSize)
     };
   }
 
@@ -654,34 +704,25 @@ export class CouponHandler extends BaseHandler {
 
   /**
    * Displays list coupons result
-   * @param coupons Array of coupons
-   * @param total Total count
-   * @param page Current page
-   * @param size Page size
+   * @param result One page as the search API returns it: contents, totalItems, totalPages, pageNumber, pageSize
    * @param format Output format
    */
-  private displayListResult(
-    coupons: Coupon[],
-    total: number,
-    page: number,
-    size: number,
-    format: OutputFormat = 'table'
-  ): void {
-    if (coupons.length === 0) {
-      this.displayInfo('No coupons found');
-      return;
+  private displayListResult(result: SearchCouponsResponse, format: OutputFormat = 'table'): void {
+    const { contents, totalItems, totalPages, pageNumber, pageSize } = result;
+    const fromItem = (pageNumber - 1) * pageSize + 1;
+    const toItem = Math.min(fromItem + contents.length - 1, fromItem + pageSize - 1);
+
+    if (contents.length === 0) {
+      this.displayInfo(`No coupons found (${totalItems} in total)`);
+    } else {
+      this.displayInfo(`Showing coupons ${fromItem}-${toItem} of ${totalItems} (page ${pageNumber} of ${totalPages}, size ${pageSize})`);
     }
 
-    // Display pagination info
-    const fromItem = (page - 1) * size + 1;
-    const toItem = Math.min(fromItem + coupons.length - 1, fromItem + size - 1);
-
-    this.displayInfo(`Showing coupons ${fromItem}-${toItem} of ${total} (page ${page}, size ${size})`);
-
     if (format === 'json') {
-      this.displayData(coupons, 'json');
-    } else {
-      this.displayCouponsTable(coupons);
+      // An empty page is reported the same way, so a script can tell "nothing matched" from an error
+      this.displayData({ pageNumber, pageSize, totalPages, totalItems, contents }, 'json');
+    } else if (contents.length > 0) {
+      this.displayCouponsTable(contents);
     }
   }
 

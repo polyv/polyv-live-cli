@@ -295,6 +295,16 @@ describe('ProductServiceSdk', () => {
       expect(mockClient.channel.addChannelProduct).toHaveBeenCalled();
     });
 
+    it('should store the jump way in the ext object, and send no ext without one', async () => {
+      mockClient.channel.addChannelProduct.mockResolvedValue({ productId: 123456, name: 'Test Product', channelId: 'c', createdTime: 0 });
+
+      await service.addProduct({ ...validOptions, jumpWay: 'POP_UP' });
+      expect(mockClient.channel.addChannelProduct).toHaveBeenLastCalledWith(expect.objectContaining({ ext: '{"jumpWay":"POP_UP"}' }));
+
+      await service.addProduct(validOptions);
+      expect(mockClient.channel.addChannelProduct).toHaveBeenLastCalledWith(expect.not.objectContaining({ ext: expect.anything() }));
+    });
+
     it('should add a finance product with yield field', async () => {
       const options = {
         ...validOptions,
@@ -399,6 +409,26 @@ describe('ProductServiceSdk', () => {
 
       expect(result).toBe(true);
       expect(mockClient.channel.updateChannelProduct).toHaveBeenCalled();
+    });
+
+    it('should store the jump way in the ext object, next to the keys an ext already has', async () => {
+      mockClient.channel.updateChannelProduct.mockResolvedValue(true);
+      const video = '{"videoList":[{"videoId":"v1","videoSource":"MATERIAL_LIBRARY"}]}';
+
+      await service.updateProduct({ ...validOptions, jumpWay: 'CURRENT_WINDOW' });
+      expect(mockClient.channel.updateChannelProduct).toHaveBeenLastCalledWith(expect.objectContaining({ ext: '{"jumpWay":"CURRENT_WINDOW"}' }));
+
+      await service.updateProduct({ ...validOptions, jumpWay: 'NEW_WINDOW', ext: video });
+      expect(mockClient.channel.updateChannelProduct).toHaveBeenLastCalledWith(expect.objectContaining({
+        ext: '{"videoList":[{"videoId":"v1","videoSource":"MATERIAL_LIBRARY"}],"jumpWay":"NEW_WINDOW"}',
+      }));
+
+      await service.updateProduct({ ...validOptions, jumpWay: 'NEW_WINDOW', ext: 'not json' });
+      expect(mockClient.channel.updateChannelProduct).toHaveBeenLastCalledWith(expect.objectContaining({ ext: '{"jumpWay":"NEW_WINDOW"}' }));
+
+      // Without a jump way no ext is sent, so the API rebuilds ext from the cover
+      await service.updateProduct(validOptions);
+      expect(mockClient.channel.updateChannelProduct).toHaveBeenLastCalledWith(expect.not.objectContaining({ ext: expect.anything() }));
     });
 
     it('should validate required channelId', async () => {

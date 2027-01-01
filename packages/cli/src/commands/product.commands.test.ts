@@ -150,6 +150,18 @@ describe('Product Commands', () => {
         expect(helpText).toContain('must start with http:// or https://');
       }
     });
+
+    it('should name the three jump ways of a universal link on add and update', () => {
+      const productCmd = program.commands.find(cmd => cmd.name() === 'product');
+
+      for (const action of ['add', 'update']) {
+        const helpText = (productCmd?.commands.find(cmd => cmd.name() === action)?.helpInformation() || '').replace(/\s+/g, ' ');
+        expect(helpText).toContain('--jump-way <way>');
+        for (const way of ['POP_UP', 'NEW_WINDOW', 'CURRENT_WINDOW']) {
+          expect(helpText).toContain(way);
+        }
+      }
+    });
   });
 
   describe('parseInteger', () => {
@@ -704,6 +716,7 @@ describe('action execution', () => {
         mobileAppLink: undefined,
         androidLink: undefined,
         iosLink: undefined,
+        jumpWay: undefined,
         params: undefined,
         productDesc: undefined,
         features: undefined,
@@ -755,6 +768,7 @@ describe('action execution', () => {
         mobileAppLink: undefined,
         androidLink: undefined,
         iosLink: undefined,
+        jumpWay: undefined,
         params: undefined,
         productDesc: undefined,
         features: undefined,
@@ -768,6 +782,24 @@ describe('action execution', () => {
         customOrignalPrice: undefined,
         output: 'json',
       });
+    });
+
+    it('[P1] should pass --jump-way to the handler and refuse a value outside the three ways before the handler runs', async () => {
+      const mockHandler = { addProduct: jest.fn().mockResolvedValue(undefined) };
+      MockProductHandler.mockImplementation(() => mockHandler);
+      const args = ['node', 'test', 'product', 'add', '-c', '123456', '-n', 'Jumping', '--status', '1', '--link-type', '10'];
+
+      const program = createTestProgram();
+      registerProductCommands(program);
+      await program.parseAsync([...args, '--jump-way', 'POP_UP']);
+      expect(mockHandler.addProduct).toHaveBeenCalledWith(expect.objectContaining({ jumpWay: 'POP_UP' }));
+
+      const again = createTestProgram();
+      registerProductCommands(again);
+      await expect(again.parseAsync([...args, '--jump-way', 'popup'])).rejects.toThrow(
+        'Jump way must be POP_UP (弹出框打开), NEW_WINDOW (新窗口打开) or CURRENT_WINDOW (当前窗口打开)'
+      );
+      expect(mockHandler.addProduct).toHaveBeenCalledTimes(1);
     });
 
     it('[P1] should handle API errors in add action', async () => {
@@ -822,6 +854,7 @@ describe('action execution', () => {
         mobileAppLink: undefined,
         androidLink: undefined,
         iosLink: undefined,
+        jumpWay: undefined,
         params: undefined,
         productDesc: undefined,
         features: undefined,
@@ -835,6 +868,24 @@ describe('action execution', () => {
         customOrignalPrice: undefined,
         output: 'table',
       });
+    });
+
+    it('[P1] should pass --jump-way to the handler and refuse a value outside the three ways before the handler runs', async () => {
+      const mockHandler = { updateProduct: jest.fn().mockResolvedValue(undefined) };
+      MockProductHandler.mockImplementation(() => mockHandler);
+      const args = ['node', 'test', 'product', 'update', '-c', '123456', '-p', '789'];
+
+      const program = createTestProgram();
+      registerProductCommands(program);
+      await program.parseAsync([...args, '--jump-way', 'CURRENT_WINDOW']);
+      expect(mockHandler.updateProduct).toHaveBeenCalledWith(expect.objectContaining({ jumpWay: 'CURRENT_WINDOW' }));
+
+      const again = createTestProgram();
+      registerProductCommands(again);
+      await expect(again.parseAsync([...args, '--jump-way', 'new_window'])).rejects.toThrow(
+        'Jump way must be POP_UP (弹出框打开), NEW_WINDOW (新窗口打开) or CURRENT_WINDOW (当前窗口打开)'
+      );
+      expect(mockHandler.updateProduct).toHaveBeenCalledTimes(1);
     });
 
     it('[P1] should handle API errors in update action', async () => {

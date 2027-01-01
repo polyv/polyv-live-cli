@@ -61,7 +61,7 @@
 | `originalPriceType`、`price`、`customOriginalPrice` | 普通产品的划线价格，规则同上 |
 | `tags` | 商品标签，`[{"id": 1, "name": "标签名"}]`，没有标签时为 `null` |
 | `originId`、`version` | 来源：从平台商品库引用的商品带源商品 ID `originId`，`version` 为 `v3`；频道里新建的商品 `version` 为 `v1` |
-| `ext` | 扩展信息，JSON 对象字符串：`coverList`、`videoList`、`jumpWay` |
+| `ext` | 扩展信息，JSON 对象字符串：`coverList` 封面地址数组、`videoList` 视频、`jumpWay` 跳转方式（没有设置时没有这个键，见「跳转方式」） |
 | `rank`、`toppingEnable` | 排序号；是否置顶，`Y` 或 `N` |
 | `createdAt`、`updatedAt` | 创建时间、最后修改时间，ISO 8601；接口原值是毫秒时间戳 `createdTime`、`lastModified` |
 
@@ -161,7 +161,41 @@
   --real-price 99.9
 ```
 
-`update` 不是部分更新：`-n`、`--status`、`--link-type`、`--cover`、`--real-price` 每次都要带。缺前三项时 CLI 在发请求前报 `Error: name is required`、`Error: status is required`、`Error: linkType is required`；缺后两项时接口报 `Error: Failed to updateProduct: param should not be empty: cover`、`…: realPrice`。所以改之前先 `product list -c <频道ID> -o json` 读出现值，名称、封面（照抄读回的地址）和价格一起带上。其它没带的项保留原值，`--btn-show` 例外：不带时被重置为默认的「去购买」，要保留就每次带上读回的值。特色标签省略 `--features` 时保留原值，`--features '[]'` 存成空数组 `[]`，CLI 没有把它清回 `null` 的写法。
+`update` 不是部分更新：`-n`、`--status`、`--link-type`、`--cover`、`--real-price` 每次都要带。缺前三项时 CLI 在发请求前报 `Error: name is required`、`Error: status is required`、`Error: linkType is required`；缺后两项时接口报 `Error: Failed to updateProduct: param should not be empty: cover`、`…: realPrice`。所以改之前先 `product list -c <频道ID> -o json` 读出现值，名称、封面（照抄读回的地址）和价格一起带上。其它没带的项保留原值，`--btn-show` 例外：不带时被重置为默认的「去购买」，要保留就每次带上读回的值；跳转方式 `--jump-way` 也是这样，见下。特色标签省略 `--features` 时保留原值，`--features '[]'` 存成空数组 `[]`，CLI 没有把它清回 `null` 的写法。
+
+### 跳转方式
+
+后台编辑商品页的「跳转方式」是通用链接（`--link-type 10`）被点开时的打开方式。`add` 和 `update` 用 `--jump-way` 设置，取值只有下面三个，区分大小写：
+
+| 取值 | 后台的选项 |
+| --- | --- |
+| `POP_UP` | 弹出框打开：在当前页半屏弹出 |
+| `NEW_WINDOW` | 新窗口打开：在新标签页打开 |
+| `CURRENT_WINDOW` | 当前窗口打开：直接覆盖当前页 |
+
+```bash
+<CLI> product update \
+  -c <频道ID> \
+  -p 12345 \
+  -n "商品名" \
+  --status 1 \
+  --link-type 10 \
+  -l "https://example.com/product" \
+  --cover "https://example.com/cover.jpg" \
+  --real-price 99.9 \
+  --jump-way CURRENT_WINDOW
+```
+
+- 不带 `--jump-way` 的商品没有跳转方式，后台的表单显示它默认的「新窗口打开」。`add` 时也可以带。
+- `update` 不带 `--jump-way` 会把已经设置的跳转方式清掉：接口每次更新都按这一次的请求重建 `ext`。要保留就每次带上读回的值。
+- 读回没有单独的命令，从 `product list` 的 `ext` 里解析：
+
+  ```bash
+  <CLI> product list -c <频道ID> -o json | sed -n '/^{/,$p' | jq -r '.products[] | select(.productId == "12345") | (.ext // "{}" | fromjson | .jumpWay) // "not set"'
+  ```
+
+  输出 `POP_UP`、`NEW_WINDOW`、`CURRENT_WINDOW` 之一，或者 `not set`（没有设置）。
+- 写成别的值时 `add` 和 `update` 都在发请求前报错，数据不变：`Error: Jump way must be POP_UP (弹出框打开), NEW_WINDOW (新窗口打开) or CURRENT_WINDOW (当前窗口打开)`。
 
 ## 删除商品
 
@@ -246,6 +280,7 @@
 | `-t, --product-type` | `normal`、`finance`、`position`，默认 `normal`。`add`、`update` 使用，`list` 不能按它筛选 |
 | `--cover` | 商品封面 URL |
 | `-l, --link` | 通用链接，`--link-type 10` 时使用；必须以 `http://` 或 `https://` 开头，见下 |
+| `--jump-way` | 通用链接的跳转方式：`POP_UP` 弹出框打开、`NEW_WINDOW` 新窗口打开、`CURRENT_WINDOW` 当前窗口打开，见「跳转方式」 |
 | `--pc-link`、`--mobile-link` | 多平台链接 |
 | `--wx-miniprogram-link`、`--wx-miniprogram-original-id` | 微信小程序链接信息 |
 | `--params` | JSON 字符串 |

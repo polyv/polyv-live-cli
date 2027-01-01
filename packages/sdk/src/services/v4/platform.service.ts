@@ -186,7 +186,7 @@ export class V4PlatformService {
    *   pageNumber: 1,
    *   pageSize: 20
    * });
-   * console.log(`Found ${result.total} active coupons`);
+   * console.log(`Found ${result.totalItems} active coupons on ${result.totalPages} page(s)`);
    * ```
    */
   async searchCoupons(params: SearchCouponsParams = {}): Promise<SearchCouponsResponse> {
