@@ -83,7 +83,7 @@ describe('Coupon Commands', () => {
       const listCmd = couponCmd?.commands.find(cmd => cmd.name() === 'list');
       const options = listCmd?.options || [];
 
-      const expectedOptions = ['--page', '--size', '--status', '--output'];
+      const expectedOptions = ['--page', '--size', '--status', '--name', '--output'];
 
       expectedOptions.forEach(optionName => {
         const option = options.find(opt => opt.long === optionName);
@@ -414,8 +414,32 @@ describe('action execution', () => {
         page: 1,
         size: 10,
         status: undefined,
+        name: undefined,
         output: 'table',
       });
+    });
+
+    it('[P1] should pass --name and --status VALID to the handler, and refuse two statuses before the handler runs', async () => {
+      const mockHandler = { listCoupons: jest.fn().mockResolvedValue(undefined) };
+      MockCouponHandler.mockImplementation(() => mockHandler);
+      const args = ['node', 'test', 'coupon', 'list'];
+
+      const program = createTestProgram();
+      registerCouponCommands(program);
+      await program.parseAsync([...args, '--name', '双十一', '--status', 'VALID', '-p', '2', '-s', '10', '-o', 'json']);
+      expect(mockHandler.listCoupons).toHaveBeenCalledWith({
+        page: 2,
+        size: 10,
+        status: 'VALID',
+        name: '双十一',
+        output: 'json',
+      });
+
+      const again = createTestProgram();
+      registerCouponCommands(again);
+      // The search API filters one status at a time
+      await expect(again.parseAsync([...args, '--status', 'NOT_START,GOING'])).rejects.toThrow('Invalid coupon status');
+      expect(mockHandler.listCoupons).toHaveBeenCalledTimes(1);
     });
 
     it('[P1] should call listCoupons with pagination and status', async () => {
@@ -436,6 +460,7 @@ describe('action execution', () => {
         page: 2,
         size: 20,
         status: 'GOING',
+        name: undefined,
         output: 'json',
       });
     });

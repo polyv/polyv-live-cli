@@ -287,11 +287,22 @@ describe('CouponHandler', () => {
     beforeEach(() => {
       mockV4Platform.searchCoupons.mockResolvedValue({
         contents: mockCouponList,
-        total: 2,
+        totalItems: 2,
+        totalPages: 1,
         pageNumber: 1,
         pageSize: 10
       });
     });
+
+    // What the JSON output printed, parsed
+    const jsonPrinted = () => mockConsoleLog.mock.calls
+      .map((call) => call[0])
+      .filter((arg): arg is string => typeof arg === 'string' && arg.trimStart().startsWith('{'))
+      .map((arg) => JSON.parse(arg));
+    const lastJson = () => {
+      const all = jsonPrinted();
+      return all[all.length - 1];
+    };
 
     it('[P0] should list coupons with default pagination', async () => {
       await expect(couponHandler.listCoupons()).resolves.toBeUndefined();
@@ -343,6 +354,81 @@ describe('CouponHandler', () => {
       });
     });
 
+    it('[P1] should send the name filter', async () => {
+      await couponHandler.listCoupons({ name: '满100', status: 'GOING' });
+
+      expect(mockV4Platform.searchCoupons).toHaveBeenCalledWith(expect.objectContaining({ name: '满100', status: 'GOING' }));
+    });
+
+    it('[P1] should print the totals the search API returns: the info line and the JSON object', async () => {
+      await couponHandler.listCoupons({ output: 'json' });
+
+      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Showing coupons 1-2 of 2 (page 1 of 1, size 10)');
+      expect(lastJson()).toEqual({
+        pageNumber: 1, pageSize: 10, totalPages: 1, totalItems: 2, contents: mockCouponList
+      });
+    });
+
+    it('[P1] should report an empty page as JSON with its totals', async () => {
+      mockV4Platform.searchCoupons.mockResolvedValue({ contents: [], totalItems: 0, totalPages: 0, pageNumber: 1, pageSize: 10 });
+
+      await couponHandler.listCoupons({ output: 'json', name: 'zz不存在的券' });
+
+      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  No coupons found (0 in total)');
+      expect(lastJson()).toEqual({ pageNumber: 1, pageSize: 10, totalPages: 0, totalItems: 0, contents: [] });
+    });
+
+    it('[P1] should page the valid coupons itself: every page without a status, NOT_START and GOING kept in the API order', async () => {
+      // 1002 coupons on two pages, the statuses mixed in the API's order
+      const statuses = ['GOING', 'FINISHED', 'NOT_START', 'INVALID'];
+      const first = Array.from({ length: 1000 }, (_, i) => ({ couponId: `c${String(i).padStart(4, '0')}`, name: `券${i}`, status: statuses[i % 4] }));
+      const last = [
+        { couponId: 'c1000', name: '券1000', status: 'FINISHED' },
+        { couponId: 'c1001', name: '券1001', status: 'GOING' },
+      ];
+      mockV4Platform.searchCoupons
+        .mockResolvedValueOnce({ contents: first, totalItems: 1002, totalPages: 2, pageNumber: 1, pageSize: 1000 })
+        .mockResolvedValueOnce({ contents: last, totalItems: 1002, totalPages: 2, pageNumber: 2, pageSize: 1000 });
+
+      // 250 GOING + 250 NOT_START on the first page and one GOING on the second make 501
+      await couponHandler.listCoupons({ status: 'VALID', page: 251, size: 2, output: 'json' });
+
+      expect(mockV4Platform.searchCoupons).toHaveBeenNthCalledWith(1, { pageNumber: 1, pageSize: 1000 });
+      expect(mockV4Platform.searchCoupons).toHaveBeenNthCalledWith(2, { pageNumber: 2, pageSize: 1000 });
+      expect(mockV4Platform.searchCoupons).toHaveBeenCalledTimes(2);
+      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Showing coupons 501-501 of 501 (page 251 of 251, size 2)');
+      expect(lastJson()).toEqual({
+        pageNumber: 251, pageSize: 2, totalPages: 251, totalItems: 501, contents: [{ couponId: 'c1001', name: '券1001', status: 'GOING' }]
+      });
+    });
+
+    it('[P1] should cut a page of the valid coupons out of their own order, with the name filter sent along', async () => {
+      // The API order: finished, going, not started, invalid, going
+      mockV4Platform.searchCoupons.mockResolvedValue({
+        contents: [
+          { ...mockCouponList[0], couponId: 'f1', status: 'FINISHED' },
+          { ...mockCouponList[0], couponId: 'g1', status: 'GOING' },
+          { ...mockCouponList[1], couponId: 'n1', status: 'NOT_START' },
+          { ...mockCouponList[0], couponId: 'i1', status: 'INVALID' },
+          { ...mockCouponList[0], couponId: 'g2', status: 'GOING' },
+        ],
+        totalItems: 5, totalPages: 1, pageNumber: 1, pageSize: 1000
+      });
+
+      await couponHandler.listCoupons({ status: 'VALID', page: 2, size: 2, name: '审计' });
+
+      expect(mockV4Platform.searchCoupons).toHaveBeenCalledWith({ pageNumber: 1, pageSize: 1000, name: '审计' });
+      expect(mockConsoleLog).toHaveBeenCalledWith('ℹ️  Showing coupons 3-3 of 3 (page 2 of 2, size 2)');
+    });
+
+    it('[P1] should refuse two statuses in one filter before any request', async () => {
+      await expect(couponHandler.listCoupons({ status: 'NOT_START,GOING' as never })).rejects.toThrow(
+        'status must be one of: NOT_START, GOING, FINISHED, INVALID, VALID'
+      );
+
+      expect(mockV4Platform.searchCoupons).not.toHaveBeenCalled();
+    });
+
     it('[P1] should output table format by default', async () => {
       await couponHandler.listCoupons();
 
@@ -370,7 +456,8 @@ describe('CouponHandler', () => {
     it('[P1] should handle empty coupon list', async () => {
       mockV4Platform.searchCoupons.mockResolvedValue({
         contents: [],
-        total: 0,
+        totalItems: 0,
+        totalPages: 0,
         pageNumber: 1,
         pageSize: 10
       });

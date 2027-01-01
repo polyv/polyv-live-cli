@@ -170,8 +170,10 @@ export interface SearchCouponsParams {
 export interface SearchCouponsResponse {
   /** List of coupons */
   contents: Coupon[];
-  /** Total number of items */
-  total: number;
+  /** Total number of coupons on all pages */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
   /** Current page number */
   pageNumber: number;
   /** Page size */

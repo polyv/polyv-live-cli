@@ -46,14 +46,39 @@
 <CLI> coupon list
 <CLI> coupon list -p 2 -s 20
 <CLI> coupon list --status GOING -o json
+<CLI> coupon list --name "双十一" -o json
+```
+
+可以加进频道的券（后台「选择优惠券」弹窗里列的，也就是未开始和进行中的）：
+
+```bash
+<CLI> coupon list --status VALID -p 2 -s 10 -o json
 ```
 
 | 参数 | 说明 |
 | --- | --- |
-| `-p, --page` | 页码 |
-| `-s, --size` | 每页条数 |
-| `--status` | `NOT_START`、`GOING`、`FINISHED`、`INVALID` |
+| `-p, --page` | 页码，从 `1` 开始 |
+| `-s, --size` | 每页条数，`1-1000` |
+| `--status` | `NOT_START` 未开始、`GOING` 进行中、`FINISHED` 已结束、`INVALID` 已失效，一次只能给一个；`VALID` 表示未开始或进行中，见下 |
+| `--name` | 按名称模糊匹配，可以和 `--status` 一起用 |
 | `-o, --output` | `table` 或 `json` |
+
+`-o json` 输出一个对象：
+
+```json
+{
+  "pageNumber": 1,
+  "pageSize": 10,
+  "totalPages": 1,
+  "totalItems": 2,
+  "contents": []
+}
+```
+
+- `totalItems` 是符合条件的券总数，`totalPages` 是总页数，`contents` 是当前页的券。没有符合条件的券时也输出这个对象：`contents` 是空数组，两个总数是 `0`，前面一行是 `ℹ️  No coupons found (0 in total)`。
+- JSON 前面有一行 `ℹ️` 提示（`Showing coupons 1-2 of 2 (page 1 of 1, size 10)`）。接管道时先去掉它，例如 `<CLI> coupon list -o json | sed -n '/^{/,$p' | jq .totalItems`。
+- 查询接口的 `status` 一次只收一个值，`--status NOT_START,GOING` 这样的写法在发请求前报错。`--status VALID` 由 CLI 完成：把不带状态的查询按每页 1000 条全部读出来，只留 `NOT_START` 和 `GOING`，再按 `-p`、`-s` 分页；顺序就是接口返回的顺序，和后台弹窗里的一致。账号里的券很多时它会多读几页。
+- 旧版本的 `-o json` 输出的是裸数组；现在券在 `contents` 里，脚本要改成取 `.contents[]`。
 
 ## 频道优惠券展示
 
@@ -130,5 +155,5 @@
 
 - 优惠券命令不接收频道 ID。
 - `coupon add` 创建的是账号级优惠券；观看页展示还需要 `coupon channel add` 绑定频道，并确认 `coupon channel update-enabled --enabled Y`。
-- 当前 npm 版没有单张优惠券详情查询子命令，详情类需求先使用 `coupon list -o json`。
+- 当前 npm 版没有单张优惠券详情查询子命令，详情类需求先使用 `coupon list -o json`（券在 `contents` 里，用 `--name` 或 `--status` 缩小范围）。
 - 删除优惠券不可撤销，执行前核对 `--couponIds`。

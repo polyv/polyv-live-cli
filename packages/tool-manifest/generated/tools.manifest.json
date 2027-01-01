@@ -12139,6 +12139,12 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string",
+            "flag": "--name",
+            "origin": "option",
+            "description": "filter by coupon name (fuzzy match)"
+          },
           "output": {
             "type": "string",
             "flag": "--output",
@@ -12169,12 +12175,13 @@
             "type": "string",
             "flag": "--status",
             "origin": "option",
-            "description": "filter by status (NOT_START|GOING|FINISHED|INVALID)",
+            "description": "filter by status (NOT_START|GOING|FINISHED|INVALID), or VALID for NOT_START or GOING, paged by the CLI",
             "enum": [
               "NOT_START",
               "GOING",
               "FINISHED",
-              "INVALID"
+              "INVALID",
+              "VALID"
             ],
             "enumConfidence": "high"
           }
@@ -36748,7 +36755,7 @@
       }
     }
   ],
-  "generatedAt": "2027-01-01T05:03:32.344Z",
+  "generatedAt": "2027-01-01T05:18:39.546Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

@@ -65,7 +65,7 @@
 - 商品标签（频道商品标签的查询、新建、改名、删除）：`product channel-tag`；商品统计：`product stats`
 - 商品设置（后台「商品设置」弹窗：推送规则、热卖特效等）：`product push-rule get|update`，见 products.md「商品设置」
 - 商品的“跳转方式”（后台编辑商品页：弹出框打开 / 新窗口打开 / 当前窗口打开）是 `product add|update` 的 `--jump-way POP_UP|NEW_WINDOW|CURRENT_WINDOW`，从 `product list -o json` 的 `ext.jumpWay` 读回；`update` 不带它会清掉。见 products.md「跳转方式」
-- 优惠券：`coupon`
+- 优惠券：`coupon`；按名称找券用 `coupon list --name`，用户说“可以加的优惠券”“未开始和进行中的券”（后台「选择优惠券」弹窗里的券）用 `coupon list --status VALID`，见 coupons.md「查询优惠券」
 - 用户说“观看页展示优惠券”“直播间可领券”“打开领券入口”：先用 `coupon channel add` 绑定优惠券到频道，再用 `coupon channel enabled` 查询，必要时用 `coupon channel update-enabled --enabled Y` 打开；不要只创建账号级优惠券。
 - 卡片推送、推送/取消/删除卡片：`card-push`
 - 推广渠道：`promotion`

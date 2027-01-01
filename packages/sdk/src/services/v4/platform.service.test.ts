@@ -187,7 +187,8 @@ describe('V4PlatformService', () => {
     it('[P0] should search coupons successfully', async () => {
       const mockResponse = {
         contents: [{ couponId: 'coupon123', name: 'Test Coupon', status: 'GOING' }],
-        total: 1,
+        totalItems: 1,
+        totalPages: 1,
         pageNumber: 1,
         pageSize: 20,
       };
@@ -204,7 +205,7 @@ describe('V4PlatformService', () => {
     });
 
     it('[P0] should search coupons with default params', async () => {
-      mockHttpClient.get.mockResolvedValueOnce({ contents: [], total: 0 });
+      mockHttpClient.get.mockResolvedValueOnce({ contents: [], totalItems: 0, totalPages: 0 });
 
       await service.searchCoupons();
 

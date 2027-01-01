@@ -25,6 +25,7 @@ import {
   CouponHandler,
   CouponAddOptions,
   CouponListOptions,
+  CouponListStatus,
   CouponDeleteOptions,
   ChannelCouponListOptions,
   ChannelCouponWriteOptions,
@@ -126,17 +127,18 @@ export function validateCouponType(value: string): 'MAX_OUT' | 'DISCOUNT' {
 }
 
 /**
- * Validate coupon status
+ * Validate coupon status: one of the API's four statuses, or VALID for the ones a channel
+ * can still take (NOT_START or GOING)
  * @param value Coupon status string
  * @returns Validated coupon status
  * @throws Error if status is invalid
  */
-export function validateCouponStatus(value: string): 'NOT_START' | 'GOING' | 'FINISHED' | 'INVALID' {
-  const validStatuses = ['NOT_START', 'GOING', 'FINISHED', 'INVALID'];
-  if (!validStatuses.includes(value)) {
+export function validateCouponStatus(value: string): CouponListStatus {
+  const validStatuses: CouponListStatus[] = ['NOT_START', 'GOING', 'FINISHED', 'INVALID', 'VALID'];
+  if (!validStatuses.includes(value as CouponListStatus)) {
     throw new Error(`Invalid coupon status. Must be one of: ${validStatuses.join(', ')}`);
   }
-  return value as 'NOT_START' | 'GOING' | 'FINISHED' | 'INVALID';
+  return value as CouponListStatus;
 }
 
 /**
@@ -283,7 +285,8 @@ Rule Conditions:
     .description('List coupons with pagination and status filter')
     .option('-p, --page <number>', 'page number (minimum 1)', parseInteger, 1)
     .option('-s, --size <number>', 'items per page (1-1000)', validateSize, 10)
-    .option('--status <status>', 'filter by status (NOT_START|GOING|FINISHED|INVALID)', validateCouponStatus)
+    .option('--status <status>', 'filter by status (NOT_START|GOING|FINISHED|INVALID), or VALID for NOT_START or GOING, paged by the CLI', validateCouponStatus)
+    .option('--name <name>', 'filter by coupon name (fuzzy match)')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action(async (options) => {
       try {
@@ -299,6 +302,7 @@ Rule Conditions:
           page: options.page,
           size: options.size,
           status: options.status,
+          name: options.name,
           output: options.output,
         };
 
@@ -316,21 +320,31 @@ Examples:
   $ polyv-live-cli coupon list
   $ polyv-live-cli coupon list -p 2 -s 20
   $ polyv-live-cli coupon list --status GOING
+  $ polyv-live-cli coupon list --status VALID -p 2 -s 10
+  $ polyv-live-cli coupon list --name "双十一" -o json
   $ polyv-live-cli coupon list -o json
 
 Pagination:
   --page, -p    Page number (minimum 1, default 1)
   --size, -s    Items per page (1-1000, default 10)
 
-Status Filters:
+Status Filters (one at a time):
   NOT_START  - Coupons not yet started
   GOING      - Active coupons
   FINISHED   - Finished coupons
   INVALID    - Invalid/disabled coupons
+  VALID      - NOT_START or GOING: the coupons a channel can still take, as the console's
+               coupon picker lists them. The search API filters one status at a time, so
+               the CLI reads every page without a status and pages the valid ones itself.
+
+Name Filter:
+  --name      Coupons whose name contains the text (fuzzy match); works with --status
 
 Output Formats:
   table  - Formatted table output (default)
-  json   - JSON format for programmatic use
+  json   - { pageNumber, pageSize, totalPages, totalItems, contents } where contents is the
+           current page. Printed for an empty page too (contents [], totals 0). One info
+           line (Showing coupons 1-2 of 2 ...) comes before the JSON on stdout.
 `);
 
   // ========================================
