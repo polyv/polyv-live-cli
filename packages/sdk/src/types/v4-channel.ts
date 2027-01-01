@@ -3087,6 +3087,8 @@ export interface SubtitleConfigParams {
 
 export interface SubtitleConfig {
   realTimeSubtitleEnabled?: YNFlag;
+  /** Where the subtitle audio is recognised: CLIENT names a lecturer client (the default), CLOUD the live stream */
+  subtitleAudioSource?: 'CLIENT' | 'CLOUD';
   realTimeSubtitleDisplayEnabled?: YNFlag;
   sourceLanguage?: string;
   subtitleTranslationEnabled?: YNFlag;

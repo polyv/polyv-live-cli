@@ -1214,6 +1214,7 @@ Note:
     .description('Update realtime subtitle config')
     .requiredOption('--channel-id <id>', 'channel ID')
     .option('--real-time-subtitle-enabled <Y|N>', 'realtime subtitle switch', validateYnFlag)
+    .option('--subtitle-audio-source <source>', 'where the subtitle audio is recognised: CLIENT (a lecturer client, the default) | CLOUD (the live stream)', validateSubtitleAudioSource)
     .option('--real-time-subtitle-display-enabled <Y|N>', 'display realtime subtitle switch', validateYnFlag)
     .option('--source-language <code>', 'source language code')
     .option('--subtitle-translation-enabled <Y|N>', 'translation switch', validateYnFlag)
@@ -1933,6 +1934,13 @@ function validateChannelViewerScope(value: string): 'user' | 'teacher' {
 function validateYnFlag(value: string): 'Y' | 'N' {
   if (value !== 'Y' && value !== 'N') {
     throw new Error('Invalid value. Must be Y or N');
+  }
+  return value;
+}
+
+function validateSubtitleAudioSource(value: string): 'CLIENT' | 'CLOUD' {
+  if (value !== 'CLIENT' && value !== 'CLOUD') {
+    throw new Error('Invalid value. Must be CLIENT or CLOUD');
   }
   return value;
 }

@@ -1870,4 +1870,26 @@ describe('Channel Commands', () => {
       expect(mockChannelHandler.create).toHaveBeenCalled();
     });
   });
+
+  describe('subtitle config-update command', () => {
+    type Parser = (value: string, previous: unknown) => unknown;
+
+    const audioSourceParser = (): Parser | undefined => {
+      registerChannelCommands(program);
+      const channelCommand = program.commands.find(cmd => cmd.name() === 'channel');
+      const subtitleCommand = channelCommand?.commands.find(cmd => cmd.name() === 'subtitle');
+      const updateCommand = subtitleCommand?.commands.find(cmd => cmd.name() === 'config-update');
+      const option = updateCommand?.options.find(opt => opt.long === '--subtitle-audio-source');
+      return option ? (option.parseArg as Parser) : undefined;
+    };
+
+    it('should take the subtitle audio source CLIENT or CLOUD', () => {
+      expect(audioSourceParser()?.('CLIENT', undefined)).toBe('CLIENT');
+      expect(audioSourceParser()?.('CLOUD', undefined)).toBe('CLOUD');
+    });
+
+    it('should refuse a subtitle audio source the API does not take', () => {
+      expect(() => audioSourceParser()?.('cloud', undefined)).toThrow('Invalid value. Must be CLIENT or CLOUD');
+    });
+  });
 });
