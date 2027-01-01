@@ -6790,6 +6790,12 @@
             "origin": "option",
             "description": "source language code"
           },
+          "subtitleAudioSource": {
+            "type": "string",
+            "flag": "--subtitle-audio-source",
+            "origin": "option",
+            "description": "where the subtitle audio is recognised: CLIENT (a lecturer client, the default) | CLOUD (the live stream)"
+          },
           "subtitleCallbackEnabled": {
             "type": "string",
             "flag": "--subtitle-callback-enabled",
@@ -30029,6 +30035,12 @@
             "origin": "option",
             "description": "channel ID"
           },
+          "endTimes": {
+            "type": "string",
+            "flag": "--end-times",
+            "origin": "option",
+            "description": "loop end times, 13-digit ms, comma-separated; leave an empty slot for a normal video"
+          },
           "force": {
             "type": "boolean",
             "flag": "--force",
@@ -30053,11 +30065,17 @@
             "enumConfidence": "medium",
             "default": "table"
           },
+          "playTypes": {
+            "type": "string",
+            "flag": "--play-types",
+            "origin": "option",
+            "description": "play types, one per vid: normal|loop, comma-separated (loop needs the real/pseudo live permission)"
+          },
           "startTimes": {
             "type": "string",
             "flag": "--start-times",
             "origin": "option",
-            "description": "record start times, comma-separated"
+            "description": "start times, 13-digit ms timestamps, comma-separated (required for material and record)"
           },
           "vids": {
             "type": "string",
@@ -36736,7 +36754,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-30T02:35:15.829Z",
+  "generatedAt": "2027-01-01T18:49:11.598Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",
