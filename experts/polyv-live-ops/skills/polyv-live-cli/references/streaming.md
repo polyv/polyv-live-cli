@@ -91,6 +91,25 @@
 - `--stream-type` 只收 `client`、`pull`、`thirdpull`、`disk`、`audio`，其它值在发请求前就被拒：`stream type must be one of: client, pull, thirdpull, disk, audio`（退出码 1）。
 - 切到伪直播只改推流方式，要播的视频另外配置：`stream disk-video add`，`stream disk-video list` 查看。
 
+```bash
+# 素材库视频，单次播放：不传 --play-types 就是单次
+<CLI> stream disk-video add -c <频道ID> --origin material --vids <素材ID> --start-times <13位毫秒时间戳> --force -o json
+
+# 三个视频，第二个循环 30 分钟：三个列表都按 vids 的顺序一一对应，单次播放的位置留空槽
+<CLI> stream disk-video add -c <频道ID> --origin material --vids <A>,<B>,<C> --start-times <t1>,<t2>,<t3> --play-types normal,loop,normal --end-times ",<t2加30分钟>," --force -o json
+
+# 读回
+<CLI> stream disk-video list -c <频道ID> -o json
+```
+
+- `--vids` 按 `--origin` 填对应的 ID：`vod` 填点播 vid，`material` 填素材库视频 ID，`record` 填直播暂存回放的 fileId。`--start-times` 的数量要和 `--vids` 一致，素材库和 `record` 来源必填；点播来源可以整组省略，表示暂不排期。
+- `--play-types` 每项只能是 `normal` 或 `loop`，数量和 `--vids` 一致。`loop` 需要账号开通真伪直播，否则整批都不添加。
+- `--end-times` 只对循环播放的视频生效，单次播放的位置留空，首尾的逗号要保留（`",<时间>,"`）；全部单次播放时整个参数被忽略。只传开始时间不传结束时间时，循环视频播一遍就结束。
+- `--origin record` 不支持 `--play-types` 和 `--end-times`，发请求前就被拒。
+- 接口成功和失败都返回空字符串，`Disk videos configured successfully` 不能当证据。列表接口不返回播放方式，`stream disk-video list -o json` 读回的是每个视频的 `startTime` 和 `endTime`：循环播放时 `endTime` 是传入的结束时间，单次播放时是开始时间加视频时长。
+- 批量添加时某个视频被拒（例如循环视频的结束时间不早于下一个视频的开始时间，报 `伪直播播放时间有冲突`），排在它前面的视频已经加进去了，整批不会回滚。重试前先 `stream disk-video list` 看哪些已经加上。
+- 只支持正常延迟的纯视频频道。
+
 ## 直播状态
 
 ### 单次状态查询
