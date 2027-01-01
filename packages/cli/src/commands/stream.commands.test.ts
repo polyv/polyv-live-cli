@@ -1650,4 +1650,30 @@ describe('Stream Commands', () => {
       consoleErrorSpy.mockRestore();
     });
   });
+
+  describe('disk-video add command', () => {
+    type Parser = (value: string, previous: unknown) => unknown;
+
+    const parserOf = (long: string): Parser | undefined => {
+      registerStreamCommands(program);
+      const streamCommand = program.commands.find(cmd => cmd.name() === 'stream');
+      const diskVideoCommand = streamCommand?.commands.find(cmd => cmd.name() === 'disk-video');
+      const addCommand = diskVideoCommand?.commands.find(cmd => cmd.name() === 'add');
+      const option = addCommand?.options.find(opt => opt.long === long);
+      return option ? (option.parseArg as Parser) : undefined;
+    };
+
+    it('should register play type and end time options', () => {
+      expect(parserOf('--play-types')).toBeDefined();
+      expect(parserOf('--end-times')).toBeDefined();
+    });
+
+    it('should split play types like the other lists', () => {
+      expect(parserOf('--play-types')?.('normal, loop ,normal', undefined)).toEqual(['normal', 'loop', 'normal']);
+    });
+
+    it('should keep an empty end time slot between commas', () => {
+      expect(parserOf('--end-times')?.(',1900005400000,', undefined)).toEqual(['', '1900005400000', '']);
+    });
+  });
 }); 

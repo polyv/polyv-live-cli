@@ -3097,6 +3097,10 @@ export interface AddDiskVideosParams {
   origin?: 'vod' | 'material' | 'record';
   /** Start times in 13-digit ms timestamps */
   startTimes?: string | number | Array<string | number>;
+  /** Play type per video, normal or loop; loop needs the account's real/pseudo live permission. Not for origin record */
+  playTypes?: string | Array<string>;
+  /** End times in 13-digit ms timestamps, one slot per video; an empty slot keeps a normal video at its own length. Not for origin record */
+  endTimes?: string | number | Array<string | number>;
 }
 
 export interface SetChannelTokenParams {
