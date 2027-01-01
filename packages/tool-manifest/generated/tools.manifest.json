@@ -22545,6 +22545,12 @@
             "origin": "option",
             "description": "iOS native link"
           },
+          "jumpWay": {
+            "type": "string",
+            "flag": "--jump-way",
+            "origin": "option",
+            "description": "how a universal link (link-type 10) opens: POP_UP (dialog) | NEW_WINDOW (new window) | CURRENT_WINDOW (current window)"
+          },
           "link": {
             "type": "string",
             "flag": "--link",
@@ -24911,6 +24917,12 @@
             "flag": "--ios-link",
             "origin": "option",
             "description": "iOS native link"
+          },
+          "jumpWay": {
+            "type": "string",
+            "flag": "--jump-way",
+            "origin": "option",
+            "description": "how a universal link (link-type 10) opens: POP_UP (dialog) | NEW_WINDOW (new window) | CURRENT_WINDOW (current window)"
           },
           "link": {
             "type": "string",
@@ -36736,7 +36748,7 @@
       }
     }
   ],
-  "generatedAt": "2026-12-30T02:35:15.829Z",
+  "generatedAt": "2027-01-01T05:03:32.344Z",
   "curation": {
     "version": 1,
     "decidedAt": "2026-11-07",

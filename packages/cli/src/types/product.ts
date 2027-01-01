@@ -155,6 +155,14 @@ export interface ProductValidationError {
 export type ProductLinkType = 10 | 11;
 
 /**
+ * How a universal link (link type 10) opens, the console's 跳转方式
+ * - POP_UP: In a dialog (弹出框打开)
+ * - NEW_WINDOW: In a new window (新窗口打开)
+ * - CURRENT_WINDOW: In the current window (当前窗口打开)
+ */
+export type ProductJumpWay = 'POP_UP' | 'NEW_WINDOW' | 'CURRENT_WINDOW';
+
+/**
  * Product status enum
  * - 1: On shelf (上架)
  * - 2: Off shelf (下架)
@@ -218,6 +226,8 @@ export interface ProductAddOptions {
   productDetail?: string;
   /** Extension info as JSON string */
   ext?: string;
+  /** How a universal link opens; the service stores it in `ext.jumpWay` */
+  jumpWay?: ProductJumpWay;
   /** Tag IDs as JSON array string */
   tagIds?: string;
   /** Real price type */
@@ -296,6 +306,8 @@ export interface ProductUpdateOptions {
   productDetail?: string;
   /** Extension info as JSON string */
   ext?: string;
+  /** How a universal link opens; the service stores it in `ext.jumpWay` */
+  jumpWay?: ProductJumpWay;
   /** Tag IDs as JSON array string */
   tagIds?: string;
   /** Real price type */

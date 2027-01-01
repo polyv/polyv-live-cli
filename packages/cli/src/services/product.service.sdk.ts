@@ -22,7 +22,8 @@ import {
   ProductTagDeleteOptions,
   ProductOrderListOptions,
   ProductOrderGetOptions,
-  ProductOrderBatchStatusOptions
+  ProductOrderBatchStatusOptions,
+  ProductJumpWay
 } from '../types/product';
 import { AuthConfig } from '../types/auth';
 import { PolyVError, PolyVAPIError, PolyVValidationError } from '../utils/errors';
@@ -155,6 +156,7 @@ export class ProductServiceSdk {
       const client = createSdkClient(this.authConfig, this.config.baseUrl);
 
       // Build SDK params
+      const ext = this.withJumpWay(options.ext, options.jumpWay);
       const params: AddChannelProductParams = {
         channelId: options.channelId,
         name: options.name,
@@ -178,7 +180,7 @@ export class ProductServiceSdk {
         ...(options.originId && { originId: options.originId }),
         ...(options.strategy && { strategy: options.strategy }),
         ...(options.productDetail && { productDetail: options.productDetail }),
-        ...(options.ext && { ext: options.ext }),
+        ...(ext && { ext }),
         ...(options.tagIds && { tagIds: options.tagIds }),
         ...(options.priceType && { priceType: options.priceType }),
         ...(options.realPrice !== undefined && { realPrice: options.realPrice }),
@@ -213,6 +215,7 @@ export class ProductServiceSdk {
       const client = createSdkClient(this.authConfig, this.config.baseUrl);
 
       // Build SDK params
+      const ext = this.withJumpWay(options.ext, options.jumpWay);
       const params: UpdateChannelProductParams = {
         channelId: options.channelId,
         productId: options.productId,
@@ -234,7 +237,7 @@ export class ProductServiceSdk {
         ...(options.btnShow && { btnShow: options.btnShow }),
         ...(options.yield && { yield: options.yield }),
         ...(options.productDetail && { productDetail: options.productDetail }),
-        ...(options.ext && { ext: options.ext }),
+        ...(ext && { ext }),
         ...(options.tagIds && { tagIds: options.tagIds }),
         ...(options.priceType && { priceType: options.priceType }),
         ...(options.realPrice !== undefined && { realPrice: options.realPrice }),
@@ -898,6 +901,31 @@ export class ProductServiceSdk {
     return Object.fromEntries(
       Object.entries(params).filter(([, value]) => value !== undefined && value !== '')
     ) as Partial<T>;
+  }
+
+  /**
+   * Puts the jump way into a product's `ext` JSON object string and keeps its other keys
+   * (the API takes `ext` as one object: coverList, videoList, jumpWay)
+   * @param ext Extension info as given, a JSON object string
+   * @param jumpWay How a universal link opens
+   * @returns The JSON object string to send, or undefined when there is nothing to send
+   */
+  private withJumpWay(ext: string | undefined, jumpWay: ProductJumpWay | undefined): string | undefined {
+    if (!jumpWay) {
+      return ext;
+    }
+    let parsed: Record<string, unknown> = {};
+    if (ext) {
+      try {
+        const value: unknown = JSON.parse(ext);
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          parsed = value as Record<string, unknown>;
+        }
+      } catch {
+        // Not a JSON object: the jump way is sent alone
+      }
+    }
+    return JSON.stringify({ ...parsed, jumpWay });
   }
 
   private handleError(error: unknown, operation: string): Error {

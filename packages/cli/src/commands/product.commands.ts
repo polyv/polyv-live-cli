@@ -12,7 +12,8 @@ import {
   ProductUpdateOptions,
   ProductDeleteOptions,
   ProductLibraryCreateOptions,
-  ProductLibraryUpdateOptions
+  ProductLibraryUpdateOptions,
+  ProductJumpWay
 } from '../types/product';
 import { configManager } from '../config/manager';
 import { authAdapter } from '../config/auth-adapter';
@@ -194,6 +195,19 @@ export function validateLinkType(value: string): 10 | 11 {
     throw new Error('Link type must be 10 (通用链接) or 11 (多平台链接)');
   }
   return parsed as 10 | 11;
+}
+
+/**
+ * Validate how a universal link opens (the console's 跳转方式)
+ * @param value Jump way string
+ * @returns Validated jump way
+ * @throws Error if jump way is invalid
+ */
+export function validateProductJumpWay(value: string): ProductJumpWay {
+  if (value !== 'POP_UP' && value !== 'NEW_WINDOW' && value !== 'CURRENT_WINDOW') {
+    throw new Error('Jump way must be POP_UP (弹出框打开), NEW_WINDOW (新窗口打开) or CURRENT_WINDOW (当前窗口打开)');
+  }
+  return value;
 }
 
 /**
@@ -447,6 +461,7 @@ Notes:
     .option('--mobile-app-link <url>', 'mobile app link')
     .option('--android-link <url>', 'Android native link')
     .option('--ios-link <url>', 'iOS native link')
+    .option('--jump-way <way>', 'how a universal link (link-type 10) opens: POP_UP (dialog) | NEW_WINDOW (new window) | CURRENT_WINDOW (current window)', validateProductJumpWay)
     .option('--params <json>', 'custom params as JSON string')
     .option('--product-desc <desc>', 'product description')
     .option('--features <json>', 'feature tags as a JSON array string, at most 2 tags of 6 characters each as the console counts them (Chinese 1, ASCII 0.5)')
@@ -481,6 +496,7 @@ Notes:
           mobileAppLink: options.mobileAppLink,
           androidLink: options.androidLink,
           iosLink: options.iosLink,
+          jumpWay: options.jumpWay,
           params: options.params,
           productDesc: options.productDesc,
           features: options.features,
@@ -553,6 +569,7 @@ Price Types:
     .option('--mobile-app-link <url>', 'mobile app link')
     .option('--android-link <url>', 'Android native link')
     .option('--ios-link <url>', 'iOS native link')
+    .option('--jump-way <way>', 'how a universal link (link-type 10) opens: POP_UP (dialog) | NEW_WINDOW (new window) | CURRENT_WINDOW (current window)', validateProductJumpWay)
     .option('--params <json>', 'custom params as JSON string')
     .option('--product-desc <desc>', 'product description')
     .option('--features <json>', 'feature tags as a JSON array string, at most 2 tags of 6 characters each as the console counts them (Chinese 1, ASCII 0.5)')
@@ -587,6 +604,7 @@ Price Types:
           mobileAppLink: options.mobileAppLink,
           androidLink: options.androidLink,
           iosLink: options.iosLink,
+          jumpWay: options.jumpWay,
           params: options.params,
           productDesc: options.productDesc,
           features: options.features,
