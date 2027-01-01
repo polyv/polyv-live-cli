@@ -416,4 +416,90 @@ describe('ChannelService historical write APIs', () => {
 
     expect(mockHttpClient.post).not.toHaveBeenCalled();
   });
+
+  it('sends disk video play types and end times as lists with one slot per video', async () => {
+    mockHttpClient.post.mockResolvedValue('');
+    const batch = {
+      channelId: '123456',
+      vids: ['vid-a', 'vid-b', 'vid-c'],
+      origin: 'vod' as const,
+      startTimes: [1900000000000, 1900003600000, 1900007200000],
+    };
+
+    // Video B loops for 30 minutes; the empty slots keep A and C single-play.
+    await service.addDiskVideos({
+      ...batch,
+      playTypes: 'normal,loop,normal',
+      endTimes: ['', 1900005400000, ''],
+    });
+    await service.addDiskVideos({
+      channelId: '123456',
+      vids: ['vid-a'],
+      playTypes: ['loop'],
+      endTimes: 1900005400000,
+    });
+
+    expect(mockHttpClient.post).toHaveBeenNthCalledWith(
+      1,
+      '/live/v3/channel/stream/add-disk-videos',
+      null,
+      {
+        params: {
+          channelId: '123456',
+          vids: 'vid-a,vid-b,vid-c',
+          origin: 'vod',
+          startTimes: '1900000000000,1900003600000,1900007200000',
+          playTypes: 'normal,loop,normal',
+          endTimes: ',1900005400000,',
+        },
+      }
+    );
+    expect(mockHttpClient.post).toHaveBeenNthCalledWith(
+      2,
+      '/live/v3/channel/stream/add-disk-videos',
+      null,
+      {
+        params: {
+          channelId: '123456',
+          vids: 'vid-a',
+          playTypes: 'loop',
+          endTimes: '1900005400000',
+        },
+      }
+    );
+  });
+
+  it('leaves disk video play types and end times out when they are empty as a whole', async () => {
+    mockHttpClient.post.mockResolvedValue('');
+
+    await service.addDiskVideos({
+      channelId: '123456',
+      vids: ['vid-a'],
+      playTypes: ['', ''],
+      endTimes: ',',
+    });
+
+    expect(mockHttpClient.post).toHaveBeenCalledWith('/live/v3/channel/stream/add-disk-videos', null, {
+      params: { channelId: '123456', vids: 'vid-a' },
+    });
+  });
+
+  it('refuses disk video play types and end times the request cannot take', async () => {
+    const single = { channelId: '123456', vids: ['vid-a'], startTimes: [1900000000000] };
+
+    await expect(service.addDiskVideos({ ...single, playTypes: ['loopx'] })).rejects.toThrow(
+      'playTypes must be normal or loop'
+    );
+    await expect(service.addDiskVideos({ ...single, endTimes: [1900005400] })).rejects.toThrow(
+      'endTimes must hold 13-digit millisecond timestamps'
+    );
+    await expect(
+      service.addDiskVideos({ ...single, origin: 'record', playTypes: ['normal'] })
+    ).rejects.toThrow('playTypes is not supported for record videos');
+    await expect(
+      service.addDiskVideos({ ...single, origin: 'record', endTimes: [1900005400000] })
+    ).rejects.toThrow('endTimes is not supported for record videos');
+
+    expect(mockHttpClient.post).not.toHaveBeenCalled();
+  });
 });

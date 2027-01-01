@@ -915,6 +915,8 @@ export class StreamHandler extends BaseHandler {
     vids: string[];
     origin?: 'vod' | 'material' | 'record';
     startTimes?: Array<string | number>;
+    playTypes?: string[];
+    endTimes?: string[];
     force?: boolean;
     output?: OutputFormat;
   }): Promise<void> {

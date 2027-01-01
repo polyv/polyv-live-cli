@@ -372,6 +372,84 @@ export class ChannelService {
     return String(values).trim();
   }
 
+  /**
+   * Splits a list of the add-disk-videos request into its slots and keeps an empty slot,
+   * because the API reads playTypes and endTimes position by position, one slot per video.
+   */
+  private splitDiskVideoList(values: string | number | Array<string | number>): string[] {
+    const items = Array.isArray(values) ? values : String(values).split(',');
+    return items.map((item) => String(item).trim());
+  }
+
+  private normalizeDiskVideoPlayTypes(
+    values: string | Array<string> | undefined,
+    origin: string | undefined
+  ): string | undefined {
+    if (values === undefined) {
+      return undefined;
+    }
+    if (origin === 'record') {
+      throw new PolyVValidationError(
+        'playTypes is not supported for record videos',
+        'playTypes',
+        values
+      );
+    }
+
+    const items = this.splitDiskVideoList(values);
+    // A list left empty as a whole means single play for every video, the API default.
+    if (items.every((item) => item === '')) {
+      return undefined;
+    }
+
+    const normalized = items.map((item, index) => {
+      if (item !== 'normal' && item !== 'loop') {
+        throw new PolyVValidationError(
+          'playTypes must be normal or loop',
+          `playTypes[${index}]`,
+          item,
+          { allowedValues: ['normal', 'loop'] }
+        );
+      }
+      return item;
+    });
+    return normalized.join(',');
+  }
+
+  private normalizeDiskVideoEndTimes(
+    values: string | number | Array<string | number> | undefined,
+    origin: string | undefined
+  ): string | undefined {
+    if (values === undefined) {
+      return undefined;
+    }
+    if (origin === 'record') {
+      throw new PolyVValidationError(
+        'endTimes is not supported for record videos',
+        'endTimes',
+        values
+      );
+    }
+
+    const items = this.splitDiskVideoList(values);
+    if (items.every((item) => item === '')) {
+      return undefined;
+    }
+
+    // An empty slot belongs to a single-play video, whose end stays at its own length.
+    const normalized = items.map((item, index) => {
+      if (item !== '' && !/^\d{13}$/.test(item)) {
+        throw new PolyVValidationError(
+          'endTimes must hold 13-digit millisecond timestamps',
+          `endTimes[${index}]`,
+          item
+        );
+      }
+      return item;
+    });
+    return normalized.join(',');
+  }
+
   private validateRequiredYn(value: YNFlag | undefined, field: string): void {
     if (value === undefined) {
       throw PolyVValidationError.required(field);
@@ -6485,6 +6563,9 @@ export class ChannelService {
       throw PolyVValidationError.required('startTimes');
     }
 
+    const playTypes = this.normalizeDiskVideoPlayTypes(params.playTypes, params.origin);
+    const endTimes = this.normalizeDiskVideoEndTimes(params.endTimes, params.origin);
+
     const queryParams: Record<string, unknown> = {
       channelId: params.channelId,
       vids,
@@ -6494,6 +6575,12 @@ export class ChannelService {
     }
     if (startTimes !== undefined) {
       queryParams.startTimes = startTimes;
+    }
+    if (playTypes !== undefined) {
+      queryParams.playTypes = playTypes;
+    }
+    if (endTimes !== undefined) {
+      queryParams.endTimes = endTimes;
     }
 
     const response = await this.client.httpClient.post<string>(

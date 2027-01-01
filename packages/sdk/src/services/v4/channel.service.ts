@@ -2902,6 +2902,7 @@ export class V4ChannelService {
     );
     this.validateOptionalYn(params.subtitleTranslationEnabled, 'subtitleTranslationEnabled');
     this.validateOptionalYn(params.subtitleCallbackEnabled, 'subtitleCallbackEnabled');
+    this.validateOptionalChoice(params.subtitleAudioSource, 'subtitleAudioSource', ['CLIENT', 'CLOUD']);
 
     const response = await this.client.httpClient.post<SubtitleConfig>(
       '/live/v4/channel/subtitle/config/update',
@@ -3772,6 +3773,21 @@ export class V4ChannelService {
   private validateOptionalYn(value: string | undefined, field: string): void {
     if (value !== undefined && value !== 'Y' && value !== 'N') {
       throw new PolyVValidationError(`${field} must be Y or N`, field, value);
+    }
+  }
+
+  private validateOptionalChoice(
+    value: string | undefined,
+    field: string,
+    allowedValues: readonly string[]
+  ): void {
+    if (value !== undefined && !allowedValues.includes(value)) {
+      throw new PolyVValidationError(
+        `${field} must be ${allowedValues.join(' or ')}`,
+        field,
+        value,
+        { allowedValues }
+      );
     }
   }
 

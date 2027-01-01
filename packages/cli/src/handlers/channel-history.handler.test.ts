@@ -216,13 +216,31 @@ describe('channel historical operate/state/marquee handlers', () => {
     (handler as any).streamService = service;
 
     await handler.addDiskVideos({ channelId: '1', vids: ['vid1'], origin: 'vod', force: true, output: 'json' });
+    await handler.addDiskVideos({
+      channelId: '1',
+      vids: ['vid1', 'vid2'],
+      origin: 'material',
+      startTimes: [1900000000000, 1900003600000],
+      playTypes: ['normal', 'loop'],
+      endTimes: ['', 1900005400000],
+      force: true,
+      output: 'json',
+    });
     await handler.deleteDiskVideos({ channelId: '1', vids: ['vid1'], force: true, output: 'json' });
     await handler.endDiskPush({ channelId: '1', diskVideoId: 'd1', force: true, output: 'json' });
     await handler.banPush({ channelId: '1', userId: 'user', forbidTime: 60, force: true, output: 'json' });
     await handler.resumePush({ channelId: '1', userId: 'user', force: true, output: 'json' });
     await handler.updateStreamType({ channelId: '1', streamType: 'pull', force: true, output: 'json' });
 
-    expect(service.addDiskVideos).toHaveBeenCalledWith({ channelId: '1', vids: ['vid1'], origin: 'vod' });
+    expect(service.addDiskVideos).toHaveBeenNthCalledWith(1, { channelId: '1', vids: ['vid1'], origin: 'vod' });
+    expect(service.addDiskVideos).toHaveBeenNthCalledWith(2, {
+      channelId: '1',
+      vids: ['vid1', 'vid2'],
+      origin: 'material',
+      startTimes: [1900000000000, 1900003600000],
+      playTypes: ['normal', 'loop'],
+      endTimes: ['', 1900005400000],
+    });
     expect(service.deleteDiskVideos).toHaveBeenCalledWith({ channelId: '1', vids: ['vid1'] });
     expect(service.endDiskPush).toHaveBeenCalledWith({ channelId: '1', diskVideoId: 'd1' });
     expect(service.banPush).toHaveBeenCalledWith({ channelId: '1', userId: 'user', forbidTime: 60 });

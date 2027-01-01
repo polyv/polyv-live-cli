@@ -495,7 +495,9 @@ Watch Mode:
     .requiredOption('-c, --channel-id <id>', 'channel ID')
     .requiredOption('--vids <ids>', 'VOD/material/record IDs, comma-separated', parseStringList)
     .option('--origin <origin>', 'video origin: vod|material|record', validateDiskVideoOrigin)
-    .option('--start-times <times>', 'record start times, comma-separated', parseStringList)
+    .option('--start-times <times>', 'start times, 13-digit ms timestamps, comma-separated (required for material and record)', parseStringList)
+    .option('--play-types <types>', 'play types, one per vid: normal|loop, comma-separated (loop needs the real/pseudo live permission)', parseStringList)
+    .option('--end-times <times>', 'loop end times, 13-digit ms, comma-separated; leave an empty slot for a normal video', parseDiskVideoEndTimes)
     .option('-f, --force', 'skip confirmation prompt')
     .option('-o, --output <format>', 'output format (table|json)', validateOutputFormat, 'table')
     .action((options) => withStreamHandler(handler => handler.addDiskVideos(options)));
@@ -831,6 +833,12 @@ function validateDiskVideoOrigin(value: string): 'vod' | 'material' | 'record' {
     throw new Error('origin must be vod, material, or record');
   }
   return value;
+}
+
+// The disk-video API reads endTimes position by position, so an empty slot between commas is
+// kept: it marks a single-play video whose end stays at the video's own length.
+function parseDiskVideoEndTimes(value: string): string[] {
+  return value.split(',').map((item) => item.trim());
 }
 
 function validateHistoricalStreamType(value: string): 'client' | 'pull' | 'thirdpull' | 'disk' | 'audio' {

@@ -247,6 +247,7 @@ describe('V4ChannelService core exact API paths', () => {
     await service.updateSubtitleConfig({
       channelId: '123',
       realTimeSubtitleEnabled: 'Y',
+      subtitleAudioSource: 'CLOUD',
       translationLanguages: ['English'],
     });
 
@@ -287,7 +288,12 @@ describe('V4ChannelService core exact API paths', () => {
     expect(mockHttpClient.post).toHaveBeenNthCalledWith(
       6,
       '/live/v4/channel/subtitle/config/update',
-      { channelId: '123', realTimeSubtitleEnabled: 'Y', translationLanguages: ['English'] }
+      {
+        channelId: '123',
+        realTimeSubtitleEnabled: 'Y',
+        subtitleAudioSource: 'CLOUD',
+        translationLanguages: ['English'],
+      }
     );
   });
 
@@ -300,6 +306,9 @@ describe('V4ChannelService core exact API paths', () => {
     await expect(
       service.updateChannelSubtitleBatch({ channelId: '123', body: [] })
     ).rejects.toBeInstanceOf(PolyVValidationError);
+    await expect(
+      service.updateSubtitleConfig({ channelId: '123', subtitleAudioSource: 'MIC' as any })
+    ).rejects.toThrow('subtitleAudioSource must be CLIENT or CLOUD');
     await expect(
       service.setPullBitrate({ channelId: '123', pullBitRate: 123 })
     ).rejects.toBeInstanceOf(PolyVValidationError);
